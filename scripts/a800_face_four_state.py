@@ -35,20 +35,20 @@ def teacher(name, output=OUT):
     return t
 
 
-def synthetic(output=OUT, make_question=question, decode=lambda p:p):
+def synthetic(output=OUT, make_question=question, decode=lambda p:p, render=panel):
     contract();configure_worker();guard=generation_guard();t=teacher('smoke',output)
     imgs=[];qs=[]
     for a,b in [('blue','blue'),('red','blue'),('blue','red'),('red','red')]:
         im=Image.new('RGB',(320,160),'gray');draw=ImageDraw.Draw(im)
         boxes=[(20,30,90,90),(190,30,90,90)]
         for (x,y,w,h),color in zip(boxes,[a,b]):draw.rectangle((x,y,x+w,y+h),fill=color)
-        imgs.append(panel(im,boxes,[Image.new('RGB',(320,320),c) for c in (a,b)]));qs.append(make_question('a red square'))
+        imgs.append(render(im,boxes,[Image.new('RGB',(320,320),c) for c in (a,b)]));qs.append(make_question('a red square'))
     rows,sec=forecast(t,imgs,qs);t.close()
     assert not guard and all(np.isclose(sum(r['p']),1.) for r in rows)
     atomic_json(output/'smoke.json',dict(rows=rows,truth=list(range(4)),pred=[int(np.argmax(decode(r['p']))) for r in rows],seconds=sec,GT_open_attempts=0))
 
 
-def frame_run(i,f,bank,items,t,*,output=OUT,make_question=question):
+def frame_run(i,f,bank,items,t,*,output=OUT,make_question=question,render=panel):
     image=Path(f['image']);assert file_sha(image)==f['image_sha']
     with Image.open(image) as h:full=h.convert('RGB')
     queries={e['id']:e['text'] for e in f['queries']};ref=bank[f['queries'][0]['id']]
@@ -65,7 +65,7 @@ def frame_run(i,f,bank,items,t,*,output=OUT,make_question=question):
         if (a,b) not in pictures:
             for j in (a,b):
                 if j not in crops:crops[j]=t.backend.upstream['crop_with_margin'](full,tuple(ref['boxes'][j]),.2,None,8).resize((320,320))
-            pictures[a,b]=panel(full,[ref['boxes'][a],ref['boxes'][b]],[crops[a],crops[b]])
+            pictures[a,b]=render(full,[ref['boxes'][a],ref['boxes'][b]],[crops[a],crops[b]])
         return pictures[a,b]
     keys=list(ordered);files={};answers=[];secs=0.
     for j in range(0,len(keys),4):
