@@ -1,0 +1,1875 @@
+{
+  "results": {
+    "C1": {
+      "metrics": {
+        "original/BASE": {
+          "HOTA": 34.49860562407345,
+          "DetA": 37.792170200885316,
+          "AssA": 31.49412999626947,
+          "IDF1": 33.21815913235435,
+          "IDSW": 45
+        },
+        "original/VISUAL": {
+          "HOTA": 36.07469117537172,
+          "DetA": 40.2469530309886,
+          "AssA": 32.33802708732656,
+          "IDF1": 34.311102618001144,
+          "IDSW": 39
+        },
+        "original/HALF": {
+          "HOTA": 34.49860562407345,
+          "DetA": 37.792170200885316,
+          "AssA": 31.49412999626947,
+          "IDF1": 33.21815913235435,
+          "IDSW": 45
+        },
+        "original/COUNT": {
+          "HOTA": 34.49860562407345,
+          "DetA": 37.792170200885316,
+          "AssA": 31.49412999626947,
+          "IDF1": 33.21815913235435,
+          "IDSW": 45
+        },
+        "original/RANK": {
+          "HOTA": 34.49860562407345,
+          "DetA": 37.792170200885316,
+          "AssA": 31.49412999626947,
+          "IDF1": 33.21815913235435,
+          "IDSW": 45
+        },
+        "original/JOINT": {
+          "HOTA": 34.49860562407345,
+          "DetA": 37.792170200885316,
+          "AssA": 31.49412999626947,
+          "IDF1": 33.21815913235435,
+          "IDSW": 45
+        },
+        "pair/BASE": {
+          "HOTA": 29.569681554966067,
+          "DetA": 33.86275655734222,
+          "AssA": 25.83073098757818,
+          "IDF1": 28.05192129391161,
+          "IDSW": 57
+        },
+        "pair/VISUAL": {
+          "HOTA": 35.8479704741861,
+          "DetA": 40.464625265102846,
+          "AssA": 31.766960749434602,
+          "IDF1": 34.20605935908647,
+          "IDSW": 51
+        },
+        "pair/HALF": {
+          "HOTA": 29.57070783655843,
+          "DetA": 33.865108641603214,
+          "AssA": 25.83073098757818,
+          "IDF1": 28.053366300932364,
+          "IDSW": 57
+        },
+        "pair/COUNT": {
+          "HOTA": 29.572175053016014,
+          "DetA": 33.866887593773754,
+          "AssA": 25.83194937694067,
+          "IDF1": 28.05192129391161,
+          "IDSW": 57
+        },
+        "pair/RANK": {
+          "HOTA": 29.569681554966067,
+          "DetA": 33.86275655734222,
+          "AssA": 25.83073098757818,
+          "IDF1": 28.05192129391161,
+          "IDSW": 57
+        },
+        "pair/JOINT": {
+          "HOTA": 29.5755505559955,
+          "DetA": 33.87077834143572,
+          "AssA": 25.83487072273853,
+          "IDF1": 28.05192129391161,
+          "IDSW": 57
+        },
+        "25/SINGLE": {
+          "HOTA": 19.614412397232368,
+          "DetA": 12.364885028981835,
+          "AssA": 31.12634130103182,
+          "IDF1": 12.933333333333334,
+          "IDSW": 38
+        },
+        "100/SINGLE": {
+          "HOTA": 28.094172875715586,
+          "DetA": 24.83911156311788,
+          "AssA": 31.776397351195374,
+          "IDF1": 21.866433786963587,
+          "IDSW": 53
+        },
+        "25/FACE": {
+          "HOTA": 19.614412397232368,
+          "DetA": 12.364885028981835,
+          "AssA": 31.12634130103182,
+          "IDF1": 12.933333333333334,
+          "IDSW": 38
+        },
+        "100/FACE": {
+          "HOTA": 28.094172875715586,
+          "DetA": 24.83911156311788,
+          "AssA": 31.776397351195374,
+          "IDF1": 21.866433786963587,
+          "IDSW": 53
+        },
+        "25/POOLED": {
+          "HOTA": 19.65196208084369,
+          "DetA": 12.693932179733963,
+          "AssA": 30.436363567781648,
+          "IDF1": 12.876514859451214,
+          "IDSW": 39
+        },
+        "100/POOLED": {
+          "HOTA": 27.70341930421591,
+          "DetA": 24.202936704057567,
+          "AssA": 31.710783290835003,
+          "IDF1": 21.27599310784337,
+          "IDSW": 53
+        }
+      },
+      "cost": {
+        "original": {
+          "calls": 25,
+          "new_calls": 0,
+          "tested": 3,
+          "replaced_pairs": 0,
+          "seconds": 10.780749545956496,
+          "forward_seconds": 3.8885898390435614
+        },
+        "pair": {
+          "calls": 25,
+          "new_calls": 25,
+          "tested": 6,
+          "replaced_pairs": 5,
+          "seconds": 13.576697483018506,
+          "forward_seconds": 3.706067686842289
+        }
+      },
+      "contrasts": {
+        "pair/JOINT minus original/JOINT": {
+          "delta": -4.92305506807795,
+          "interval": [
+            -5.480109804441355,
+            -4.918716564744926
+          ]
+        },
+        "pair/JOINT minus original/BASE": {
+          "delta": -4.92305506807795,
+          "interval": [
+            -5.480109804441355,
+            -4.918716564744926
+          ]
+        },
+        "pair/JOINT minus pair/BASE": {
+          "delta": 0.005869001029431331,
+          "interval": [
+            0.0,
+            0.011730740833328923
+          ]
+        },
+        "pair/JOINT minus pair/HALF": {
+          "delta": 0.004842719437068155,
+          "interval": [
+            0.0,
+            0.010560322083829732
+          ]
+        },
+        "pair/JOINT minus pair/VISUAL": {
+          "delta": -6.2724199181906,
+          "interval": [
+            -7.403125766745944,
+            -5.001683867176865
+          ]
+        },
+        "pair/COUNT minus pair/BASE": {
+          "delta": 0.0024934980499473625,
+          "interval": [
+            0.0,
+            0.004814706102372668
+          ]
+        },
+        "pair/RANK minus pair/BASE": {
+          "delta": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "pair/JOINT minus 25/POOLED": {
+          "delta": 9.92358847515181,
+          "interval": [
+            4.725592259352915,
+            17.93639972755141
+          ]
+        },
+        "pair/JOINT minus 100/SINGLE": {
+          "delta": 1.4813776802799126,
+          "interval": [
+            -6.845695629626519,
+            1.4813776802799126
+          ]
+        }
+      },
+      "action_audit": {
+        "original": {
+          "tested": 3,
+          "truth_KEEP": 2,
+          "BASE_exact_type": 2,
+          "BASE_exact_set": 2,
+          "BASE_pred_KEEP": 3,
+          "BASE_net_right": 0,
+          "BASE_KEEP_right": 2,
+          "BASE_GT_count_SE": 0.25,
+          "BASE_GT_rank_SE": 0.25,
+          "BASE_teacher_count_SE": 0.25909118872732506,
+          "BASE_teacher_rank_SE": 0.25909977031187736,
+          "HALF_exact_type": 2,
+          "HALF_exact_set": 2,
+          "HALF_pred_KEEP": 3,
+          "HALF_net_right": 0,
+          "HALF_KEEP_right": 2,
+          "HALF_GT_count_SE": 0.1564891528599359,
+          "HALF_GT_rank_SE": 0.08191400298523144,
+          "HALF_teacher_count_SE": 0.15352295044969952,
+          "HALF_teacher_rank_SE": 0.08400240593855225,
+          "VISUAL_exact_type": 2,
+          "VISUAL_exact_set": 2,
+          "VISUAL_pred_KEEP": 3,
+          "VISUAL_net_right": 0,
+          "VISUAL_KEEP_right": 2,
+          "VISUAL_GT_count_SE": 0.09433797102808075,
+          "VISUAL_GT_rank_SE": 0.010169650462651038,
+          "VISUAL_teacher_count_SE": 0.0793143774802829,
+          "VISUAL_teacher_rank_SE": 0.005246686057415326,
+          "JOINT_exact_type": 2,
+          "JOINT_exact_set": 2,
+          "JOINT_pred_KEEP": 3,
+          "JOINT_net_right": 0,
+          "JOINT_KEEP_right": 2,
+          "JOINT_GT_count_SE": 0.15647349374742434,
+          "JOINT_GT_rank_SE": 0.08191396941396849,
+          "JOINT_teacher_count_SE": 0.1535401708762438,
+          "JOINT_teacher_rank_SE": 0.08400246730463654,
+          "after_teacher_exact_type": 3,
+          "after_teacher_net_right": 1,
+          "truth_DROP": 1,
+          "BASE_DROP_right": 0,
+          "HALF_DROP_right": 0,
+          "VISUAL_DROP_right": 0,
+          "JOINT_DROP_right": 0
+        },
+        "pair": {
+          "tested": 6,
+          "truth_KEEP": 1,
+          "BASE_exact_type": 1,
+          "BASE_exact_set": 1,
+          "BASE_pred_KEEP": 6,
+          "BASE_net_right": 0,
+          "BASE_KEEP_right": 1,
+          "BASE_GT_count_SE": 1.25,
+          "BASE_GT_rank_SE": 1.25,
+          "BASE_teacher_count_SE": 0.513119652900059,
+          "BASE_teacher_rank_SE": 0.8738271554502717,
+          "HALF_exact_type": 1,
+          "HALF_exact_set": 1,
+          "HALF_pred_KEEP": 6,
+          "HALF_net_right": 0,
+          "HALF_KEEP_right": 1,
+          "HALF_GT_count_SE": 0.9392937506672923,
+          "HALF_GT_rank_SE": 0.30310498102252215,
+          "HALF_teacher_count_SE": 0.3100987174954914,
+          "HALF_teacher_rank_SE": 0.23658246945635625,
+          "VISUAL_exact_type": 1,
+          "VISUAL_exact_set": 1,
+          "VISUAL_pred_KEEP": 5,
+          "VISUAL_net_right": 0,
+          "VISUAL_KEEP_right": 1,
+          "VISUAL_GT_count_SE": 0.7170416935668497,
+          "VISUAL_GT_rank_SE": 0.02999602454975009,
+          "VISUAL_teacher_count_SE": 0.19553197432318878,
+          "VISUAL_teacher_rank_SE": 0.2731238459671465,
+          "JOINT_exact_type": 1,
+          "JOINT_exact_set": 1,
+          "JOINT_pred_KEEP": 6,
+          "JOINT_net_right": 0,
+          "JOINT_KEEP_right": 1,
+          "JOINT_GT_count_SE": 0.9364342631591586,
+          "JOINT_GT_rank_SE": 0.2776413211574901,
+          "JOINT_teacher_count_SE": 0.3115360503036982,
+          "JOINT_teacher_rank_SE": 0.2743682349816018,
+          "after_teacher_exact_type": 5,
+          "after_teacher_net_right": 4,
+          "truth_ADD": 2,
+          "BASE_ADD_right": 0,
+          "HALF_ADD_right": 0,
+          "VISUAL_ADD_right": 0,
+          "JOINT_ADD_right": 0,
+          "truth_DROP": 3,
+          "BASE_DROP_right": 0,
+          "HALF_DROP_right": 0,
+          "VISUAL_DROP_right": 0,
+          "JOINT_DROP_right": 0,
+          "VISUAL_pred_SWAP": 1
+        }
+      },
+      "videos": [
+        "dancetrack0004",
+        "dancetrack0005"
+      ]
+    },
+    "C2": {
+      "metrics": {
+        "original/BASE": {
+          "HOTA": 33.62469165869872,
+          "DetA": 19.684390210832635,
+          "AssA": 57.47931647824981,
+          "IDF1": 33.224706760061345,
+          "IDSW": 305
+        },
+        "original/VISUAL": {
+          "HOTA": 34.60927872365598,
+          "DetA": 20.359355670211478,
+          "AssA": 58.868052818833206,
+          "IDF1": 34.27683848797251,
+          "IDSW": 270
+        },
+        "original/HALF": {
+          "HOTA": 33.63717980486909,
+          "DetA": 19.70746452800476,
+          "AssA": 57.45465161406903,
+          "IDF1": 33.257512022351705,
+          "IDSW": 305
+        },
+        "original/COUNT": {
+          "HOTA": 33.61347901479494,
+          "DetA": 19.683731368643993,
+          "AssA": 57.44264550475165,
+          "IDF1": 33.22384734624143,
+          "IDSW": 304
+        },
+        "original/RANK": {
+          "HOTA": 33.64582271226189,
+          "DetA": 19.703830682369738,
+          "AssA": 57.49480611184637,
+          "IDF1": 33.25371989886849,
+          "IDSW": 305
+        },
+        "original/JOINT": {
+          "HOTA": 33.65849604526389,
+          "DetA": 19.727009853633334,
+          "AssA": 57.47046282644721,
+          "IDF1": 33.28616348118702,
+          "IDSW": 305
+        },
+        "pair/BASE": {
+          "HOTA": 30.93504096557364,
+          "DetA": 17.911454566567233,
+          "AssA": 53.46217737470145,
+          "IDF1": 30.53975165882613,
+          "IDSW": 263
+        },
+        "pair/VISUAL": {
+          "HOTA": 30.699669864618595,
+          "DetA": 17.866100313171486,
+          "AssA": 52.78097673742658,
+          "IDF1": 30.45369376969608,
+          "IDSW": 249
+        },
+        "pair/HALF": {
+          "HOTA": 30.912283833673804,
+          "DetA": 17.90963563596193,
+          "AssA": 53.38914082957169,
+          "IDF1": 30.533203146919856,
+          "IDSW": 264
+        },
+        "pair/COUNT": {
+          "HOTA": 31.232591021077344,
+          "DetA": 18.256745652165186,
+          "AssA": 53.46424544547869,
+          "IDF1": 31.028630801200645,
+          "IDSW": 261
+        },
+        "pair/RANK": {
+          "HOTA": 31.05098983725174,
+          "DetA": 17.93474007068032,
+          "AssA": 53.79228163016988,
+          "IDF1": 30.567177211045223,
+          "IDSW": 266
+        },
+        "pair/JOINT": {
+          "HOTA": 31.37620812758221,
+          "DetA": 18.309710341655205,
+          "AssA": 53.79915698145105,
+          "IDF1": 31.09732163472639,
+          "IDSW": 263
+        },
+        "25/SINGLE": {
+          "HOTA": 29.902849544897457,
+          "DetA": 16.81802211288896,
+          "AssA": 53.20365905915709,
+          "IDF1": 29.081051627843618,
+          "IDSW": 347
+        },
+        "100/SINGLE": {
+          "HOTA": 33.89710335193495,
+          "DetA": 19.643771169319628,
+          "AssA": 58.52856307533695,
+          "IDF1": 33.294724196076956,
+          "IDSW": 381
+        },
+        "25/FACE": {
+          "HOTA": 29.513162192166302,
+          "DetA": 16.605254719303275,
+          "AssA": 52.48481195936749,
+          "IDF1": 28.990471147264856,
+          "IDSW": 258
+        },
+        "100/FACE": {
+          "HOTA": 35.69241214586958,
+          "DetA": 21.95159878701467,
+          "AssA": 58.05518825461722,
+          "IDF1": 36.76694587403048,
+          "IDSW": 374
+        },
+        "25/POOLED": {
+          "HOTA": 35.33898708833105,
+          "DetA": 18.167990033333187,
+          "AssA": 68.7529370056424,
+          "IDF1": 31.3719114737504,
+          "IDSW": 131
+        },
+        "100/POOLED": {
+          "HOTA": 41.052474491788956,
+          "DetA": 23.833592237437543,
+          "AssA": 70.73306487442238,
+          "IDF1": 39.44469349684025,
+          "IDSW": 224
+        }
+      },
+      "cost": {
+        "original": {
+          "calls": 1448,
+          "new_calls": 0,
+          "tested": 9,
+          "replaced_pairs": 0,
+          "seconds": 17.740612418041565,
+          "forward_seconds": 80.60681246541208
+        },
+        "pair": {
+          "calls": 1448,
+          "new_calls": 1448,
+          "tested": 379,
+          "replaced_pairs": 365,
+          "seconds": 206.19942907098448,
+          "forward_seconds": 106.53984496783232
+        }
+      },
+      "contrasts": {
+        "pair/JOINT minus original/JOINT": {
+          "delta": -2.2822879176816784,
+          "interval": null
+        },
+        "pair/JOINT minus original/BASE": {
+          "delta": -2.248483531116513,
+          "interval": null
+        },
+        "pair/JOINT minus pair/BASE": {
+          "delta": 0.4411671620085684,
+          "interval": null
+        },
+        "pair/JOINT minus pair/HALF": {
+          "delta": 0.4639242939084056,
+          "interval": null
+        },
+        "pair/JOINT minus pair/VISUAL": {
+          "delta": 0.6765382629636143,
+          "interval": null
+        },
+        "pair/COUNT minus pair/BASE": {
+          "delta": 0.2975500555037023,
+          "interval": null
+        },
+        "pair/RANK minus pair/BASE": {
+          "delta": 0.11594887167809986,
+          "interval": null
+        },
+        "pair/JOINT minus 25/POOLED": {
+          "delta": -3.9627789607488424,
+          "interval": null
+        },
+        "pair/JOINT minus 100/POOLED": {
+          "delta": -9.676266364206747,
+          "interval": null
+        }
+      },
+      "action_audit": {
+        "original": {
+          "tested": 9,
+          "truth_DROP": 6,
+          "BASE_exact_type": 2,
+          "BASE_exact_set": 2,
+          "BASE_pred_KEEP": 9,
+          "BASE_net_right": 0,
+          "BASE_DROP_right": 0,
+          "BASE_GT_count_SE": 1.75,
+          "BASE_GT_rank_SE": 1.75,
+          "BASE_teacher_count_SE": 1.1912168264389038,
+          "BASE_teacher_rank_SE": 1.6382678747177124,
+          "HALF_exact_type": 2,
+          "HALF_exact_set": 2,
+          "HALF_pred_KEEP": 9,
+          "HALF_net_right": 0,
+          "HALF_DROP_right": 0,
+          "HALF_GT_count_SE": 1.588274596208051,
+          "HALF_GT_rank_SE": 0.5321284030483816,
+          "HALF_teacher_count_SE": 1.17567484935263,
+          "HALF_teacher_rank_SE": 0.4638369720399098,
+          "VISUAL_exact_type": 2,
+          "VISUAL_exact_set": 2,
+          "VISUAL_pred_KEEP": 9,
+          "VISUAL_net_right": 0,
+          "VISUAL_DROP_right": 0,
+          "VISUAL_GT_count_SE": 1.4795799646279626,
+          "VISUAL_GT_rank_SE": 0.20230412380034077,
+          "VISUAL_teacher_count_SE": 1.2131636444782172,
+          "VISUAL_teacher_rank_SE": 0.17745338706568511,
+          "JOINT_exact_type": 2,
+          "JOINT_exact_set": 2,
+          "JOINT_pred_KEEP": 9,
+          "JOINT_net_right": 0,
+          "JOINT_DROP_right": 0,
+          "JOINT_GT_count_SE": 1.5702898899433744,
+          "JOINT_GT_rank_SE": 0.2946210373168293,
+          "JOINT_teacher_count_SE": 1.2033559030469485,
+          "JOINT_teacher_rank_SE": 0.3598405365058197,
+          "after_teacher_exact_type": 2,
+          "after_teacher_net_right": -2,
+          "truth_ADD": 1,
+          "BASE_ADD_right": 0,
+          "HALF_ADD_right": 0,
+          "VISUAL_ADD_right": 0,
+          "JOINT_ADD_right": 0,
+          "truth_KEEP": 2,
+          "BASE_KEEP_right": 2,
+          "HALF_KEEP_right": 2,
+          "VISUAL_KEEP_right": 2,
+          "JOINT_KEEP_right": 2
+        },
+        "pair": {
+          "tested": 379,
+          "truth_DROP": 294,
+          "BASE_exact_type": 39,
+          "BASE_exact_set": 39,
+          "BASE_pred_KEEP": 379,
+          "BASE_net_right": 0,
+          "BASE_DROP_right": 0,
+          "BASE_GT_count_SE": 77.0,
+          "BASE_GT_rank_SE": 109.0,
+          "BASE_teacher_count_SE": 56.47606536930152,
+          "BASE_teacher_rank_SE": 102.63672484251993,
+          "HALF_exact_type": 41,
+          "HALF_exact_set": 41,
+          "HALF_pred_KEEP": 377,
+          "HALF_net_right": 2,
+          "HALF_DROP_right": 2,
+          "HALF_GT_count_SE": 40.989693521233825,
+          "HALF_GT_rank_SE": 36.4249656496189,
+          "HALF_teacher_count_SE": 29.139495151858956,
+          "HALF_teacher_rank_SE": 29.411912801659717,
+          "VISUAL_exact_type": 270,
+          "VISUAL_exact_set": 270,
+          "VISUAL_pred_SWAP": 51,
+          "VISUAL_net_right": 250,
+          "VISUAL_DROP_right": 250,
+          "VISUAL_GT_count_SE": 27.052246546924128,
+          "VISUAL_GT_rank_SE": 16.929325522110883,
+          "VISUAL_teacher_count_SE": 23.875784438872927,
+          "VISUAL_teacher_rank_SE": 9.266494983672608,
+          "JOINT_exact_type": 190,
+          "JOINT_exact_set": 190,
+          "JOINT_pred_KEEP": 162,
+          "JOINT_net_right": 168,
+          "JOINT_DROP_right": 146,
+          "JOINT_GT_count_SE": 33.80736505495317,
+          "JOINT_GT_rank_SE": 16.51752852690826,
+          "JOINT_teacher_count_SE": 21.552404773446334,
+          "JOINT_teacher_rank_SE": 9.583045741360715,
+          "after_teacher_exact_type": 293,
+          "after_teacher_net_right": 261,
+          "truth_KEEP": 39,
+          "BASE_KEEP_right": 39,
+          "HALF_KEEP_right": 39,
+          "VISUAL_pred_DROP": 306,
+          "VISUAL_KEEP_right": 3,
+          "JOINT_KEEP_right": 29,
+          "truth_ADD": 14,
+          "BASE_ADD_right": 0,
+          "HALF_ADD_right": 0,
+          "VISUAL_pred_KEEP": 22,
+          "VISUAL_ADD_right": 0,
+          "JOINT_ADD_right": 0,
+          "JOINT_pred_SWAP": 59,
+          "truth_SWAP": 32,
+          "BASE_SWAP_right": 0,
+          "HALF_SWAP_right": 0,
+          "VISUAL_SWAP_right": 17,
+          "JOINT_SWAP_right": 15,
+          "HALF_pred_DROP": 2,
+          "JOINT_pred_DROP": 158
+        }
+      },
+      "videos": [
+        "0005",
+        "0011"
+      ]
+    },
+    "C3": {
+      "metrics": {
+        "original/BASE": {
+          "HOTA": 63.807448791510716,
+          "DetA": 65.16480087230161,
+          "AssA": 62.496004792682804,
+          "IDF1": 67.62262138473668,
+          "IDSW": 622
+        },
+        "original/VISUAL": {
+          "HOTA": 64.87524775499388,
+          "DetA": 66.75883213916315,
+          "AssA": 63.06286101451221,
+          "IDF1": 68.52327572785303,
+          "IDSW": 624
+        },
+        "original/HALF": {
+          "HOTA": 63.783285459647175,
+          "DetA": 65.14641451236642,
+          "AssA": 62.46630230510053,
+          "IDF1": 67.60450145236194,
+          "IDSW": 622
+        },
+        "original/COUNT": {
+          "HOTA": 63.786118097639985,
+          "DetA": 65.14855523249172,
+          "AssA": 62.46983705184109,
+          "IDF1": 67.60783858998144,
+          "IDSW": 622
+        },
+        "original/RANK": {
+          "HOTA": 63.90206833882257,
+          "DetA": 65.20344244306384,
+          "AssA": 62.64402673346676,
+          "IDF1": 67.64039820067707,
+          "IDSW": 624
+        },
+        "original/JOINT": {
+          "HOTA": 63.87976173505455,
+          "DetA": 65.18575265063029,
+          "AssA": 62.617308862418696,
+          "IDF1": 67.62561842918986,
+          "IDSW": 624
+        },
+        "pair/BASE": {
+          "HOTA": 63.850868697365634,
+          "DetA": 65.21716656157656,
+          "AssA": 62.53137588857837,
+          "IDF1": 67.5732564274979,
+          "IDSW": 635
+        },
+        "pair/VISUAL": {
+          "HOTA": 64.64084263192818,
+          "DetA": 66.47657439158054,
+          "AssA": 62.874079927982784,
+          "IDF1": 68.315384511963,
+          "IDSW": 587
+        },
+        "pair/HALF": {
+          "HOTA": 63.82915559004937,
+          "DetA": 65.19956546743883,
+          "AssA": 62.505725950070214,
+          "IDF1": 67.5572642701056,
+          "IDSW": 635
+        },
+        "pair/COUNT": {
+          "HOTA": 63.84980439597702,
+          "DetA": 65.21641115924197,
+          "AssA": 62.53001307872722,
+          "IDF1": 67.57174287809663,
+          "IDSW": 635
+        },
+        "pair/RANK": {
+          "HOTA": 63.93205370636794,
+          "DetA": 65.2808943643674,
+          "AssA": 62.62927280460669,
+          "IDF1": 67.62887854757692,
+          "IDSW": 634
+        },
+        "pair/JOINT": {
+          "HOTA": 63.93141611447789,
+          "DetA": 65.28065390553084,
+          "AssA": 62.628252674762884,
+          "IDF1": 67.62850856723782,
+          "IDSW": 634
+        },
+        "25/SINGLE": {
+          "HOTA": 62.282230292801835,
+          "DetA": 56.26860785537057,
+          "AssA": 68.95236340606012,
+          "IDF1": 63.379415298897975,
+          "IDSW": 526
+        },
+        "100/SINGLE": {
+          "HOTA": 66.49953335783746,
+          "DetA": 63.79725284598127,
+          "AssA": 69.3313612789099,
+          "IDF1": 67.36022294983302,
+          "IDSW": 563
+        },
+        "25/FACE": {
+          "HOTA": 62.704783542392676,
+          "DetA": 57.092477118717696,
+          "AssA": 68.88312007173303,
+          "IDF1": 63.796345091372714,
+          "IDSW": 553
+        },
+        "100/FACE": {
+          "HOTA": 67.01508856407528,
+          "DetA": 64.61773532598117,
+          "AssA": 69.51713123558298,
+          "IDF1": 67.91984922130742,
+          "IDSW": 565
+        },
+        "25/POOLED": {
+          "HOTA": 63.32941219758601,
+          "DetA": 57.09340988985535,
+          "AssA": 70.26219477662077,
+          "IDF1": 64.00648467910126,
+          "IDSW": 459
+        },
+        "100/POOLED": {
+          "HOTA": 67.45408906978571,
+          "DetA": 64.94058111085216,
+          "AssA": 70.08053556855187,
+          "IDF1": 68.20955743077256,
+          "IDSW": 530
+        }
+      },
+      "cost": {
+        "original": {
+          "calls": 129,
+          "new_calls": 0,
+          "tested": 6,
+          "replaced_pairs": 0,
+          "seconds": 20.381701145903207,
+          "forward_seconds": 22.657630755275022
+        },
+        "pair": {
+          "calls": 129,
+          "new_calls": 129,
+          "tested": 19,
+          "replaced_pairs": 19,
+          "seconds": 59.032912479073275,
+          "forward_seconds": 22.972954564145766
+        }
+      },
+      "contrasts": {
+        "pair/JOINT minus original/JOINT": {
+          "delta": 0.05165437942333995,
+          "interval": [
+            -1.498778358120886,
+            2.041776918746443
+          ]
+        },
+        "pair/JOINT minus original/BASE": {
+          "delta": 0.12396732296717516,
+          "interval": [
+            -1.4532211167293028,
+            1.9979544813867705
+          ]
+        },
+        "pair/JOINT minus pair/BASE": {
+          "delta": 0.08054741711225688,
+          "interval": [
+            -0.0012034617919880475,
+            0.2674095053227532
+          ]
+        },
+        "pair/JOINT minus pair/HALF": {
+          "delta": 0.10226052442852307,
+          "interval": [
+            0.007367898381225757,
+            0.301867268517654
+          ]
+        },
+        "pair/JOINT minus pair/VISUAL": {
+          "delta": -0.7094265174502894,
+          "interval": [
+            -1.3434709681470878,
+            0.46865076826845353
+          ]
+        },
+        "pair/COUNT minus pair/BASE": {
+          "delta": -0.001064301388616684,
+          "interval": [
+            -0.00198572362135252,
+            4.649528860056762e-05
+          ]
+        },
+        "pair/RANK minus pair/BASE": {
+          "delta": 0.0811850090023043,
+          "interval": [
+            0.0,
+            0.2672996741146605
+          ]
+        },
+        "pair/JOINT minus 25/POOLED": {
+          "delta": 0.6020039168918814,
+          "interval": [
+            -2.027677525769491,
+            5.3476163895445765
+          ]
+        },
+        "pair/JOINT minus 100/POOLED": {
+          "delta": -3.5226729553078187,
+          "interval": [
+            -6.449275442808499,
+            -0.34191007762174763
+          ]
+        }
+      },
+      "action_audit": {
+        "original": {
+          "tested": 6,
+          "truth_SWAP": 1,
+          "BASE_exact_type": 3,
+          "BASE_exact_set": 3,
+          "BASE_pred_KEEP": 6,
+          "BASE_net_right": 0,
+          "BASE_SWAP_right": 0,
+          "BASE_GT_count_SE": 0.5,
+          "BASE_GT_rank_SE": 1.5,
+          "BASE_teacher_count_SE": 0.9329157862812281,
+          "BASE_teacher_rank_SE": 1.9464772660285234,
+          "HALF_exact_type": 3,
+          "HALF_exact_set": 3,
+          "HALF_pred_KEEP": 6,
+          "HALF_net_right": 0,
+          "HALF_SWAP_right": 0,
+          "HALF_GT_count_SE": 0.5695616095155804,
+          "HALF_GT_rank_SE": 0.8815836940537881,
+          "HALF_teacher_count_SE": 0.942902790545546,
+          "HALF_teacher_rank_SE": 0.8871813396825763,
+          "VISUAL_exact_type": 2,
+          "VISUAL_exact_set": 2,
+          "VISUAL_pred_KEEP": 5,
+          "VISUAL_net_right": -1,
+          "VISUAL_SWAP_right": 0,
+          "VISUAL_GT_count_SE": 0.7623382915271457,
+          "VISUAL_GT_rank_SE": 0.7589964138330354,
+          "VISUAL_teacher_count_SE": 1.0761048673058484,
+          "VISUAL_teacher_rank_SE": 0.3237144390620886,
+          "JOINT_exact_type": 3,
+          "JOINT_exact_set": 3,
+          "JOINT_pred_KEEP": 6,
+          "JOINT_net_right": 0,
+          "JOINT_SWAP_right": 0,
+          "JOINT_GT_count_SE": 0.5715420692290959,
+          "JOINT_GT_rank_SE": 0.8514411882308834,
+          "JOINT_teacher_count_SE": 0.9511755408699245,
+          "JOINT_teacher_rank_SE": 0.815462199833315,
+          "after_teacher_exact_type": 4,
+          "after_teacher_net_right": 2,
+          "truth_ADD": 1,
+          "BASE_ADD_right": 0,
+          "HALF_ADD_right": 0,
+          "VISUAL_ADD_right": 0,
+          "JOINT_ADD_right": 0,
+          "truth_KEEP": 3,
+          "BASE_KEEP_right": 3,
+          "HALF_KEEP_right": 3,
+          "VISUAL_pred_DROP": 1,
+          "VISUAL_KEEP_right": 2,
+          "JOINT_KEEP_right": 3,
+          "truth_DROP": 1,
+          "BASE_DROP_right": 0,
+          "HALF_DROP_right": 0,
+          "VISUAL_DROP_right": 0,
+          "JOINT_DROP_right": 0
+        },
+        "pair": {
+          "tested": 19,
+          "truth_ADD": 8,
+          "BASE_exact_type": 4,
+          "BASE_exact_set": 4,
+          "BASE_pred_KEEP": 19,
+          "BASE_net_right": 0,
+          "BASE_ADD_right": 0,
+          "BASE_GT_count_SE": 3.5,
+          "BASE_GT_rank_SE": 4.5,
+          "BASE_teacher_count_SE": 2.614969128077064,
+          "BASE_teacher_rank_SE": 4.350438683559332,
+          "HALF_exact_type": 2,
+          "HALF_exact_set": 2,
+          "HALF_pred_KEEP": 17,
+          "HALF_net_right": -2,
+          "HALF_ADD_right": 0,
+          "HALF_GT_count_SE": 3.8502772186829795,
+          "HALF_GT_rank_SE": 1.2994089201587986,
+          "HALF_teacher_count_SE": 3.0579448032794794,
+          "HALF_teacher_rank_SE": 1.1990449497912723,
+          "VISUAL_exact_type": 3,
+          "VISUAL_exact_set": 3,
+          "VISUAL_pred_DROP": 8,
+          "VISUAL_net_right": -4,
+          "VISUAL_ADD_right": 0,
+          "VISUAL_GT_count_SE": 5.2042428969008245,
+          "VISUAL_GT_rank_SE": 1.1377269995706314,
+          "VISUAL_teacher_count_SE": 4.504608938016761,
+          "VISUAL_teacher_rank_SE": 1.0865603752762465,
+          "JOINT_exact_type": 2,
+          "JOINT_exact_set": 2,
+          "JOINT_pred_KEEP": 14,
+          "JOINT_net_right": -2,
+          "JOINT_ADD_right": 0,
+          "JOINT_GT_count_SE": 3.8766464544875423,
+          "JOINT_GT_rank_SE": 0.9101245194825479,
+          "JOINT_teacher_count_SE": 3.048031302438231,
+          "JOINT_teacher_rank_SE": 0.933879931973338,
+          "after_teacher_exact_type": 16,
+          "after_teacher_net_right": 13,
+          "truth_KEEP": 4,
+          "BASE_KEEP_right": 4,
+          "HALF_pred_DROP": 2,
+          "HALF_KEEP_right": 2,
+          "VISUAL_KEEP_right": 0,
+          "JOINT_pred_DROP": 2,
+          "JOINT_KEEP_right": 2,
+          "VISUAL_pred_SWAP": 10,
+          "truth_DROP": 6,
+          "BASE_DROP_right": 0,
+          "HALF_DROP_right": 0,
+          "VISUAL_DROP_right": 2,
+          "JOINT_DROP_right": 0,
+          "VISUAL_pred_KEEP": 1,
+          "truth_SWAP": 1,
+          "BASE_SWAP_right": 0,
+          "HALF_SWAP_right": 0,
+          "VISUAL_SWAP_right": 1,
+          "JOINT_SWAP_right": 0,
+          "JOINT_pred_SWAP": 3
+        }
+      },
+      "videos": [
+        "v_00HRwkvvjtQ_c001",
+        "v_00HRwkvvjtQ_c003",
+        "v_0kUtTtmLaJA_c004",
+        "v_5ekaksddqrc_c001",
+        "v_G-vNjfx1GGc_c004",
+        "v_i2_L4qquVg0_c006"
+      ]
+    },
+    "C4": {
+      "metrics": {
+        "original/BASE": {
+          "HOTA": 57.4072396650137,
+          "DetA": 56.56508346054827,
+          "AssA": 58.274063326113804,
+          "IDF1": 61.31647046884514,
+          "IDSW": 566
+        },
+        "original/VISUAL": {
+          "HOTA": 57.998184420734624,
+          "DetA": 57.077293018100804,
+          "AssA": 58.94521767196929,
+          "IDF1": 61.68609372247595,
+          "IDSW": 519
+        },
+        "original/HALF": {
+          "HOTA": 57.40504186125725,
+          "DetA": 56.56218448807525,
+          "AssA": 58.27258244997072,
+          "IDF1": 61.314581584694714,
+          "IDSW": 566
+        },
+        "original/COUNT": {
+          "HOTA": 57.404147903488244,
+          "DetA": 56.5618807404334,
+          "AssA": 58.27108720312876,
+          "IDF1": 61.31301983568224,
+          "IDSW": 566
+        },
+        "original/RANK": {
+          "HOTA": 57.4072396650137,
+          "DetA": 56.56508346054827,
+          "AssA": 58.274063326113804,
+          "IDF1": 61.31647046884514,
+          "IDSW": 566
+        },
+        "original/JOINT": {
+          "HOTA": 57.40461586346722,
+          "DetA": 56.56185348070192,
+          "AssA": 58.272058426340614,
+          "IDF1": 61.314288372171696,
+          "IDSW": 566
+        },
+        "pair/BASE": {
+          "HOTA": 58.25576880634643,
+          "DetA": 57.658218298593034,
+          "AssA": 58.87132864801631,
+          "IDF1": 61.98930758134651,
+          "IDSW": 545
+        },
+        "pair/VISUAL": {
+          "HOTA": 59.193486201651304,
+          "DetA": 59.005206217385705,
+          "AssA": 59.39389630247251,
+          "IDF1": 62.8721014031964,
+          "IDSW": 489
+        },
+        "pair/HALF": {
+          "HOTA": 58.25417071019567,
+          "DetA": 57.65574144799292,
+          "AssA": 58.87062049589253,
+          "IDF1": 61.988514073495736,
+          "IDSW": 545
+        },
+        "pair/COUNT": {
+          "HOTA": 58.25576880634643,
+          "DetA": 57.658218298593034,
+          "AssA": 58.87132864801631,
+          "IDF1": 61.98930758134651,
+          "IDSW": 545
+        },
+        "pair/RANK": {
+          "HOTA": 58.23075781856289,
+          "DetA": 57.61684549107192,
+          "AssA": 58.86300639726297,
+          "IDF1": 61.967179577104616,
+          "IDSW": 543
+        },
+        "pair/JOINT": {
+          "HOTA": 58.23075781856289,
+          "DetA": 57.61684549107192,
+          "AssA": 58.86300639726297,
+          "IDF1": 61.967179577104616,
+          "IDSW": 543
+        },
+        "25/SINGLE": {
+          "HOTA": 57.4416677270554,
+          "DetA": 48.08618406533691,
+          "AssA": 68.6292517581909,
+          "IDF1": 57.376687165829075,
+          "IDSW": 482
+        },
+        "100/SINGLE": {
+          "HOTA": 65.42390644222937,
+          "DetA": 62.08002732560512,
+          "AssA": 68.96212920167648,
+          "IDF1": 66.04929317438548,
+          "IDSW": 580
+        },
+        "25/FACE": {
+          "HOTA": 57.69131420142711,
+          "DetA": 48.55466029990318,
+          "AssA": 68.5589154361431,
+          "IDF1": 57.6668916638542,
+          "IDSW": 485
+        },
+        "100/FACE": {
+          "HOTA": 65.09333725229271,
+          "DetA": 61.623842654948014,
+          "AssA": 68.7719605468185,
+          "IDF1": 65.66727654172334,
+          "IDSW": 595
+        },
+        "25/POOLED": {
+          "HOTA": 58.298452662908886,
+          "DetA": 48.353338741177524,
+          "AssA": 70.30004303356023,
+          "IDF1": 58.03772785292293,
+          "IDSW": 399
+        },
+        "100/POOLED": {
+          "HOTA": 65.74756304129143,
+          "DetA": 62.02440668165483,
+          "AssA": 69.70838227430134,
+          "IDF1": 65.9633373743041,
+          "IDSW": 528
+        }
+      },
+      "cost": {
+        "original": {
+          "calls": 129,
+          "new_calls": 0,
+          "tested": 1,
+          "replaced_pairs": 0,
+          "seconds": 17.71824137790827,
+          "forward_seconds": 23.692963528970722
+        },
+        "pair": {
+          "calls": 129,
+          "new_calls": 129,
+          "tested": 19,
+          "replaced_pairs": 19,
+          "seconds": 58.25887173600495,
+          "forward_seconds": 24.657943235186394
+        }
+      },
+      "contrasts": {
+        "pair/JOINT minus original/JOINT": {
+          "delta": 0.8261419550956717,
+          "interval": [
+            -0.04307691218359366,
+            1.5740692060427435
+          ]
+        },
+        "pair/JOINT minus original/BASE": {
+          "delta": 0.8235181535491947,
+          "interval": [
+            -0.047907304488745694,
+            1.5724753856304616
+          ]
+        },
+        "pair/JOINT minus pair/BASE": {
+          "delta": -0.025010987783538496,
+          "interval": [
+            -0.08155680810146038,
+            0.0
+          ]
+        },
+        "pair/JOINT minus pair/HALF": {
+          "delta": -0.023412891632780486,
+          "interval": [
+            -0.08186405983271783,
+            0.0030591372440511577
+          ]
+        },
+        "pair/JOINT minus pair/VISUAL": {
+          "delta": -0.962728383088411,
+          "interval": [
+            -2.1272812923126523,
+            -0.24530648873555094
+          ]
+        },
+        "pair/COUNT minus pair/BASE": {
+          "delta": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "pair/RANK minus pair/BASE": {
+          "delta": -0.025010987783538496,
+          "interval": [
+            -0.08155680810146038,
+            0.0
+          ]
+        },
+        "pair/JOINT minus 25/POOLED": {
+          "delta": -0.06769484434599349,
+          "interval": [
+            -4.148925297466796,
+            5.074697460798639
+          ]
+        },
+        "pair/JOINT minus 100/POOLED": {
+          "delta": -7.516805222728536,
+          "interval": [
+            -9.524601959325757,
+            -4.338335464907414
+          ]
+        }
+      },
+      "action_audit": {
+        "original": {
+          "tested": 1,
+          "truth_KEEP": 1,
+          "BASE_exact_type": 1,
+          "BASE_exact_set": 1,
+          "BASE_pred_KEEP": 1,
+          "BASE_net_right": 0,
+          "BASE_KEEP_right": 1,
+          "BASE_GT_count_SE": 0.0,
+          "BASE_GT_rank_SE": 0.0,
+          "BASE_teacher_count_SE": 9.5367431640625e-05,
+          "BASE_teacher_rank_SE": 9.5367431640625e-05,
+          "HALF_exact_type": 1,
+          "HALF_exact_set": 1,
+          "HALF_pred_KEEP": 1,
+          "HALF_net_right": 0,
+          "HALF_KEEP_right": 1,
+          "HALF_GT_count_SE": 0.060532048858384764,
+          "HALF_GT_rank_SE": 0.0011254640862876648,
+          "HALF_teacher_count_SE": 0.055822091730094406,
+          "HALF_teacher_rank_SE": 0.0005655983706806332,
+          "VISUAL_exact_type": 0,
+          "VISUAL_exact_set": 0,
+          "VISUAL_pred_DROP": 1,
+          "VISUAL_net_right": -1,
+          "VISUAL_KEEP_right": 0,
+          "VISUAL_GT_count_SE": 0.24212819543353906,
+          "VISUAL_GT_rank_SE": 0.004501856345150659,
+          "VISUAL_teacher_count_SE": 0.23261291374531773,
+          "VISUAL_teacher_rank_SE": 0.003286757482295971,
+          "JOINT_exact_type": 1,
+          "JOINT_exact_set": 1,
+          "JOINT_pred_KEEP": 1,
+          "JOINT_net_right": 0,
+          "JOINT_KEEP_right": 1,
+          "JOINT_GT_count_SE": 0.060532048858384764,
+          "JOINT_GT_rank_SE": 0.0011254640862876648,
+          "JOINT_teacher_count_SE": 0.055822091730094406,
+          "JOINT_teacher_rank_SE": 0.0005655983706806332,
+          "after_teacher_exact_type": 1,
+          "after_teacher_net_right": 0
+        },
+        "pair": {
+          "tested": 19,
+          "truth_ADD": 13,
+          "BASE_exact_type": 0,
+          "BASE_exact_set": 0,
+          "BASE_pred_KEEP": 19,
+          "BASE_net_right": 0,
+          "BASE_ADD_right": 0,
+          "BASE_GT_count_SE": 4.75,
+          "BASE_GT_rank_SE": 4.75,
+          "BASE_teacher_count_SE": 4.12345124152489,
+          "BASE_teacher_rank_SE": 4.767251481083804,
+          "HALF_exact_type": 0,
+          "HALF_exact_set": 0,
+          "HALF_pred_KEEP": 19,
+          "HALF_net_right": 0,
+          "HALF_ADD_right": 0,
+          "HALF_GT_count_SE": 7.046563766609095,
+          "HALF_GT_rank_SE": 0.9786733182061264,
+          "HALF_teacher_count_SE": 6.179239740079671,
+          "HALF_teacher_rank_SE": 1.0025652176946604,
+          "VISUAL_exact_type": 3,
+          "VISUAL_exact_set": 3,
+          "VISUAL_pred_DROP": 12,
+          "VISUAL_net_right": -6,
+          "VISUAL_ADD_right": 0,
+          "VISUAL_GT_count_SE": 10.650228575332648,
+          "VISUAL_GT_rank_SE": 0.1629469430237097,
+          "VISUAL_teacher_count_SE": 9.54212928074891,
+          "VISUAL_teacher_rank_SE": 0.19347926091697382,
+          "JOINT_exact_type": 0,
+          "JOINT_exact_set": 0,
+          "JOINT_pred_KEEP": 18,
+          "JOINT_net_right": 0,
+          "JOINT_ADD_right": 0,
+          "JOINT_GT_count_SE": 6.847062547621038,
+          "JOINT_GT_rank_SE": 0.599125264976226,
+          "JOINT_teacher_count_SE": 5.996596414765168,
+          "JOINT_teacher_rank_SE": 0.592847488553958,
+          "after_teacher_exact_type": 19,
+          "after_teacher_net_right": 19,
+          "truth_DROP": 6,
+          "BASE_DROP_right": 0,
+          "HALF_DROP_right": 0,
+          "VISUAL_DROP_right": 3,
+          "JOINT_DROP_right": 0,
+          "VISUAL_pred_SWAP": 7,
+          "JOINT_pred_SWAP": 1
+        }
+      },
+      "videos": [
+        "v_00HRwkvvjtQ_c001",
+        "v_00HRwkvvjtQ_c003",
+        "v_0kUtTtmLaJA_c004",
+        "v_5ekaksddqrc_c001",
+        "v_G-vNjfx1GGc_c004",
+        "v_i2_L4qquVg0_c006"
+      ]
+    },
+    "C5": {
+      "metrics": {
+        "original/BASE": {
+          "HOTA": 32.84945886018587,
+          "DetA": 20.040470867810008,
+          "AssA": 53.9031012287905,
+          "IDF1": 33.71429344663807,
+          "IDSW": 387
+        },
+        "original/VISUAL": {
+          "HOTA": 33.98150000666036,
+          "DetA": 21.00771332977754,
+          "AssA": 55.021107041482566,
+          "IDF1": 35.06814359450212,
+          "IDSW": 328
+        },
+        "original/HALF": {
+          "HOTA": 32.84045801999548,
+          "DetA": 20.043133717284835,
+          "AssA": 53.86643632854625,
+          "IDF1": 33.718241046761,
+          "IDSW": 388
+        },
+        "original/COUNT": {
+          "HOTA": 32.82853881098694,
+          "DetA": 20.028343545242514,
+          "AssA": 53.86694876353546,
+          "IDF1": 33.696650990065464,
+          "IDSW": 387
+        },
+        "original/RANK": {
+          "HOTA": 32.887397009052464,
+          "DetA": 20.065155352187087,
+          "AssA": 53.9608949031312,
+          "IDF1": 33.75001691452078,
+          "IDSW": 387
+        },
+        "original/JOINT": {
+          "HOTA": 32.8798344870158,
+          "DetA": 20.06711090091993,
+          "AssA": 53.93081852811956,
+          "IDF1": 33.75303254137132,
+          "IDSW": 388
+        },
+        "pair/BASE": {
+          "HOTA": 30.984393663808284,
+          "DetA": 18.730459917485366,
+          "AssA": 51.32911536759036,
+          "IDF1": 31.945324599667515,
+          "IDSW": 348
+        },
+        "pair/VISUAL": {
+          "HOTA": 31.950228405220315,
+          "DetA": 19.446813306808576,
+          "AssA": 52.55201123376393,
+          "IDF1": 33.04767576716923,
+          "IDSW": 277
+        },
+        "pair/HALF": {
+          "HOTA": 30.966751811943976,
+          "DetA": 18.729319574194243,
+          "AssA": 51.27384914262393,
+          "IDF1": 31.94519190521343,
+          "IDSW": 348
+        },
+        "pair/COUNT": {
+          "HOTA": 31.27900939853801,
+          "DetA": 19.08062778614713,
+          "AssA": 51.34964513314358,
+          "IDF1": 32.419605403955394,
+          "IDSW": 347
+        },
+        "pair/RANK": {
+          "HOTA": 31.612603647202135,
+          "DetA": 19.125063518083422,
+          "AssA": 52.318105594575904,
+          "IDF1": 32.5619858196337,
+          "IDSW": 344
+        },
+        "pair/JOINT": {
+          "HOTA": 31.951091091836183,
+          "DetA": 19.506690232504205,
+          "AssA": 52.398146193963534,
+          "IDF1": 33.075201999805444,
+          "IDSW": 344
+        },
+        "25/SINGLE": {
+          "HOTA": 33.417810763612074,
+          "DetA": 19.1322238350324,
+          "AssA": 58.41033027883603,
+          "IDF1": 32.54447980520729,
+          "IDSW": 344
+        },
+        "100/SINGLE": {
+          "HOTA": 36.39463969628663,
+          "DetA": 21.374680435784683,
+          "AssA": 61.99931761959113,
+          "IDF1": 35.746274076285616,
+          "IDSW": 346
+        },
+        "25/FACE": {
+          "HOTA": 33.041321292139244,
+          "DetA": 19.639214406166662,
+          "AssA": 55.60936380605067,
+          "IDF1": 33.39138626007711,
+          "IDSW": 313
+        },
+        "100/FACE": {
+          "HOTA": 39.114820444300356,
+          "DetA": 24.558948511777608,
+          "AssA": 62.32213136698523,
+          "IDF1": 40.20834789904216,
+          "IDSW": 372
+        },
+        "25/POOLED": {
+          "HOTA": 37.7213749251976,
+          "DetA": 20.959813841614647,
+          "AssA": 67.90021923811587,
+          "IDF1": 35.36214912636668,
+          "IDSW": 200
+        },
+        "100/POOLED": {
+          "HOTA": 43.598969038379934,
+          "DetA": 26.392687015626958,
+          "AssA": 72.04881343464353,
+          "IDF1": 42.73282006781315,
+          "IDSW": 255
+        }
+      },
+      "cost": {
+        "original": {
+          "calls": 1448,
+          "new_calls": 0,
+          "tested": 9,
+          "replaced_pairs": 0,
+          "seconds": 17.8605835220078,
+          "forward_seconds": 140.5811997363926
+        },
+        "pair": {
+          "calls": 1448,
+          "new_calls": 1448,
+          "tested": 375,
+          "replaced_pairs": 365,
+          "seconds": 209.32611397502478,
+          "forward_seconds": 112.69883441523416
+        }
+      },
+      "contrasts": {
+        "pair/JOINT minus original/JOINT": {
+          "delta": -0.928743395179616,
+          "interval": null
+        },
+        "pair/JOINT minus original/BASE": {
+          "delta": -0.8983677683496865,
+          "interval": null
+        },
+        "pair/JOINT minus pair/BASE": {
+          "delta": 0.9666974280278993,
+          "interval": null
+        },
+        "pair/JOINT minus pair/HALF": {
+          "delta": 0.9843392798922075,
+          "interval": null
+        },
+        "pair/JOINT minus pair/VISUAL": {
+          "delta": 0.0008626866158678581,
+          "interval": null
+        },
+        "pair/COUNT minus pair/BASE": {
+          "delta": 0.294615734729728,
+          "interval": null
+        },
+        "pair/RANK minus pair/BASE": {
+          "delta": 0.6282099833938517,
+          "interval": null
+        },
+        "pair/JOINT minus 25/POOLED": {
+          "delta": -5.770283833361418,
+          "interval": null
+        },
+        "pair/JOINT minus 100/POOLED": {
+          "delta": -11.647877946543751,
+          "interval": null
+        }
+      },
+      "action_audit": {
+        "original": {
+          "tested": 9,
+          "truth_SWAP": 3,
+          "BASE_exact_type": 1,
+          "BASE_exact_set": 1,
+          "BASE_pred_KEEP": 9,
+          "BASE_net_right": 0,
+          "BASE_SWAP_right": 0,
+          "BASE_GT_count_SE": 1.25,
+          "BASE_GT_rank_SE": 4.25,
+          "BASE_teacher_count_SE": 0.3296515494585037,
+          "BASE_teacher_rank_SE": 2.177287772297859,
+          "HALF_exact_type": 1,
+          "HALF_exact_set": 1,
+          "HALF_pred_KEEP": 9,
+          "HALF_net_right": 0,
+          "HALF_SWAP_right": 0,
+          "HALF_GT_count_SE": 1.031560931156577,
+          "HALF_GT_rank_SE": 2.0712763691276717,
+          "HALF_teacher_count_SE": 0.40548023983120185,
+          "HALF_teacher_rank_SE": 0.7307740897629798,
+          "VISUAL_exact_type": 2,
+          "VISUAL_exact_set": 2,
+          "VISUAL_pred_SWAP": 3,
+          "VISUAL_net_right": 2,
+          "VISUAL_SWAP_right": 1,
+          "VISUAL_GT_count_SE": 0.8763648077933396,
+          "VISUAL_GT_rank_SE": 1.0408437867067692,
+          "VISUAL_teacher_count_SE": 0.5445518756840857,
+          "VISUAL_teacher_rank_SE": 0.4325514556795257,
+          "JOINT_exact_type": 1,
+          "JOINT_exact_set": 1,
+          "JOINT_pred_KEEP": 9,
+          "JOINT_net_right": 0,
+          "JOINT_SWAP_right": 0,
+          "JOINT_GT_count_SE": 1.0540247200715178,
+          "JOINT_GT_rank_SE": 1.8880858124026023,
+          "JOINT_teacher_count_SE": 0.40091432136441196,
+          "JOINT_teacher_rank_SE": 0.6396762832197795,
+          "after_teacher_exact_type": 1,
+          "after_teacher_net_right": 1,
+          "VISUAL_pred_KEEP": 6,
+          "truth_DROP": 5,
+          "BASE_DROP_right": 0,
+          "HALF_DROP_right": 0,
+          "VISUAL_DROP_right": 0,
+          "JOINT_DROP_right": 0,
+          "truth_KEEP": 1,
+          "BASE_KEEP_right": 1,
+          "HALF_KEEP_right": 1,
+          "VISUAL_KEEP_right": 1,
+          "JOINT_KEEP_right": 1
+        },
+        "pair": {
+          "tested": 375,
+          "truth_SWAP": 21,
+          "BASE_exact_type": 21,
+          "BASE_exact_set": 21,
+          "BASE_pred_KEEP": 375,
+          "BASE_net_right": 0,
+          "BASE_SWAP_right": 0,
+          "BASE_GT_count_SE": 86.25,
+          "BASE_GT_rank_SE": 103.25,
+          "BASE_teacher_count_SE": 56.48214505195216,
+          "BASE_teacher_rank_SE": 97.9654633570463,
+          "HALF_exact_type": 28,
+          "HALF_exact_set": 21,
+          "HALF_pred_KEEP": 368,
+          "HALF_net_right": -1,
+          "HALF_SWAP_right": 0,
+          "HALF_GT_count_SE": 42.07441563960004,
+          "HALF_GT_rank_SE": 32.57410920654743,
+          "HALF_teacher_count_SE": 27.185953106944822,
+          "HALF_teacher_rank_SE": 28.521022123075646,
+          "VISUAL_exact_type": 300,
+          "VISUAL_exact_set": 292,
+          "VISUAL_pred_SWAP": 34,
+          "VISUAL_net_right": 279,
+          "VISUAL_SWAP_right": 8,
+          "VISUAL_GT_count_SE": 21.092543632250283,
+          "VISUAL_GT_rank_SE": 12.060919110007784,
+          "VISUAL_teacher_count_SE": 21.083473514987716,
+          "VISUAL_teacher_rank_SE": 9.239281586017867,
+          "JOINT_exact_type": 191,
+          "JOINT_exact_set": 184,
+          "JOINT_pred_KEEP": 163,
+          "JOINT_net_right": 166,
+          "JOINT_SWAP_right": 6,
+          "JOINT_GT_count_SE": 29.768343645373854,
+          "JOINT_GT_rank_SE": 12.72022010167893,
+          "JOINT_teacher_count_SE": 19.366042426965677,
+          "JOINT_teacher_rank_SE": 9.643043415865488,
+          "after_teacher_exact_type": 275,
+          "after_teacher_net_right": 257,
+          "truth_DROP": 325,
+          "BASE_DROP_right": 0,
+          "HALF_DROP_right": 7,
+          "VISUAL_pred_DROP": 323,
+          "VISUAL_DROP_right": 289,
+          "JOINT_DROP_right": 171,
+          "JOINT_pred_SWAP": 36,
+          "truth_ADD": 8,
+          "BASE_ADD_right": 0,
+          "HALF_ADD_right": 0,
+          "VISUAL_ADD_right": 0,
+          "JOINT_ADD_right": 0,
+          "HALF_pred_DROP": 7,
+          "VISUAL_pred_KEEP": 16,
+          "truth_KEEP": 21,
+          "BASE_KEEP_right": 21,
+          "HALF_KEEP_right": 21,
+          "VISUAL_KEEP_right": 3,
+          "JOINT_KEEP_right": 14,
+          "JOINT_pred_DROP": 176,
+          "VISUAL_pred_ADD": 2
+        }
+      },
+      "videos": [
+        "0005",
+        "0011"
+      ]
+    },
+    "C6": {
+      "metrics": {
+        "original/BASE": {
+          "HOTA": 17.93889430347311,
+          "DetA": 15.481193113683528,
+          "AssA": 20.789645594025274,
+          "IDF1": 16.586091483822983,
+          "IDSW": 57
+        },
+        "original/VISUAL": {
+          "HOTA": 19.49852300081413,
+          "DetA": 18.767068109860737,
+          "AssA": 20.263585053221053,
+          "IDF1": 18.72700660627398,
+          "IDSW": 63
+        },
+        "original/HALF": {
+          "HOTA": 17.94785596520186,
+          "DetA": 15.489398341762698,
+          "AssA": 20.799376525258904,
+          "IDF1": 16.592292089249494,
+          "IDSW": 57
+        },
+        "original/COUNT": {
+          "HOTA": 17.944754408658568,
+          "DetA": 15.48578262628412,
+          "AssA": 20.797045095597287,
+          "IDF1": 16.592292089249494,
+          "IDSW": 57
+        },
+        "original/RANK": {
+          "HOTA": 17.93889430347311,
+          "DetA": 15.481193113683528,
+          "AssA": 20.789645594025274,
+          "IDF1": 16.586091483822983,
+          "IDSW": 57
+        },
+        "original/JOINT": {
+          "HOTA": 17.94785596520186,
+          "DetA": 15.489398341762698,
+          "AssA": 20.799376525258904,
+          "IDF1": 16.592292089249494,
+          "IDSW": 57
+        },
+        "pair/BASE": {
+          "HOTA": 21.054521217531562,
+          "DetA": 18.335343541756586,
+          "AssA": 24.17963567892655,
+          "IDF1": 19.487755366475188,
+          "IDSW": 39
+        },
+        "pair/VISUAL": {
+          "HOTA": 23.580798321408604,
+          "DetA": 20.786145898358335,
+          "AssA": 26.751720773918812,
+          "IDF1": 21.781897285538637,
+          "IDSW": 34
+        },
+        "pair/HALF": {
+          "HOTA": 21.06113127369004,
+          "DetA": 18.34017826310921,
+          "AssA": 24.188419409233937,
+          "IDF1": 19.495551524574587,
+          "IDSW": 39
+        },
+        "pair/COUNT": {
+          "HOTA": 21.061670978075885,
+          "DetA": 18.341118368479854,
+          "AssA": 24.188419409233937,
+          "IDF1": 19.496393555910682,
+          "IDSW": 39
+        },
+        "pair/RANK": {
+          "HOTA": 21.054521217531562,
+          "DetA": 18.335343541756586,
+          "AssA": 24.17963567892655,
+          "IDF1": 19.487755366475188,
+          "IDSW": 39
+        },
+        "pair/JOINT": {
+          "HOTA": 21.061670978075885,
+          "DetA": 18.341118368479854,
+          "AssA": 24.188419409233937,
+          "IDF1": 19.496393555910682,
+          "IDSW": 39
+        },
+        "25/SINGLE": {
+          "HOTA": 18.98216479879832,
+          "DetA": 11.313884888821606,
+          "AssA": 31.855366922189315,
+          "IDF1": 12.349412441449585,
+          "IDSW": 33
+        },
+        "100/SINGLE": {
+          "HOTA": 25.021690534456358,
+          "DetA": 20.40329592941906,
+          "AssA": 30.68674386967028,
+          "IDF1": 19.347533790956053,
+          "IDSW": 50
+        },
+        "25/FACE": {
+          "HOTA": 18.98216479879832,
+          "DetA": 11.313884888821606,
+          "AssA": 31.855366922189315,
+          "IDF1": 12.349412441449585,
+          "IDSW": 33
+        },
+        "100/FACE": {
+          "HOTA": 25.021690534456358,
+          "DetA": 20.40329592941906,
+          "AssA": 30.68674386967028,
+          "IDF1": 19.347533790956053,
+          "IDSW": 50
+        },
+        "25/POOLED": {
+          "HOTA": 19.043714669316987,
+          "DetA": 11.328287245255341,
+          "AssA": 32.02150696395375,
+          "IDF1": 12.368098159509202,
+          "IDSW": 33
+        },
+        "100/POOLED": {
+          "HOTA": 25.061129441131015,
+          "DetA": 20.307786644607685,
+          "AssA": 30.928845179320586,
+          "IDF1": 18.84996191926885,
+          "IDSW": 45
+        }
+      },
+      "cost": {
+        "original": {
+          "calls": 25,
+          "new_calls": 0,
+          "tested": 0,
+          "replaced_pairs": 0,
+          "seconds": 10.095608917996287,
+          "forward_seconds": 4.3541219210019335
+        },
+        "pair": {
+          "calls": 25,
+          "new_calls": 25,
+          "tested": 5,
+          "replaced_pairs": 5,
+          "seconds": 13.861621674965136,
+          "forward_seconds": 4.187731312995311
+        }
+      },
+      "contrasts": {
+        "pair/JOINT minus original/JOINT": {
+          "delta": 3.1138150128740243,
+          "interval": [
+            -1.5681379343384023,
+            6.644316343287482
+          ]
+        },
+        "pair/JOINT minus original/BASE": {
+          "delta": 3.1227766746027754,
+          "interval": [
+            -1.5463156498657575,
+            6.645167504774438
+          ]
+        },
+        "pair/JOINT minus pair/BASE": {
+          "delta": 0.007149760544322703,
+          "interval": [
+            0.0,
+            0.016452394482968202
+          ]
+        },
+        "pair/JOINT minus pair/HALF": {
+          "delta": 0.00053970438584372,
+          "interval": [
+            0.0,
+            0.0009415268421122391
+          ]
+        },
+        "pair/JOINT minus pair/VISUAL": {
+          "delta": -2.5191273433327197,
+          "interval": [
+            -3.5316401560055084,
+            -1.388473105785753
+          ]
+        },
+        "pair/COUNT minus pair/BASE": {
+          "delta": 0.007149760544322703,
+          "interval": [
+            0.0,
+            0.016452394482968202
+          ]
+        },
+        "pair/RANK minus pair/BASE": {
+          "delta": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "pair/JOINT minus 25/POOLED": {
+          "delta": 2.0179563087588974,
+          "interval": [
+            -5.242272313968478,
+            8.782094674499158
+          ]
+        },
+        "pair/JOINT minus 100/POOLED": {
+          "delta": -3.999458463055131,
+          "interval": [
+            -34.035602926326135,
+            6.443061652395016
+          ]
+        }
+      },
+      "action_audit": {
+        "original": {},
+        "pair": {
+          "tested": 5,
+          "truth_DROP": 4,
+          "BASE_exact_type": 1,
+          "BASE_exact_set": 1,
+          "BASE_pred_KEEP": 5,
+          "BASE_net_right": 0,
+          "BASE_DROP_right": 0,
+          "BASE_GT_count_SE": 1.0,
+          "BASE_GT_rank_SE": 1.0,
+          "BASE_teacher_count_SE": 0.9493619830172975,
+          "BASE_teacher_rank_SE": 1.3736007588740904,
+          "HALF_exact_type": 1,
+          "HALF_exact_set": 1,
+          "HALF_pred_KEEP": 5,
+          "HALF_net_right": 0,
+          "HALF_DROP_right": 0,
+          "HALF_GT_count_SE": 0.8117155636707887,
+          "HALF_GT_rank_SE": 0.32260342824103433,
+          "HALF_teacher_count_SE": 0.7819677271283421,
+          "HALF_teacher_rank_SE": 0.3787872008127071,
+          "VISUAL_exact_type": 1,
+          "VISUAL_exact_set": 1,
+          "VISUAL_pred_KEEP": 4,
+          "VISUAL_net_right": 0,
+          "VISUAL_DROP_right": 0,
+          "VISUAL_GT_count_SE": 0.6734020996787746,
+          "VISUAL_GT_rank_SE": 0.3129521522358114,
+          "VISUAL_teacher_count_SE": 0.6645444435765842,
+          "VISUAL_teacher_rank_SE": 0.0517189385050666,
+          "JOINT_exact_type": 1,
+          "JOINT_exact_set": 1,
+          "JOINT_pred_KEEP": 5,
+          "JOINT_net_right": 0,
+          "JOINT_DROP_right": 0,
+          "JOINT_GT_count_SE": 0.795468803943299,
+          "JOINT_GT_rank_SE": 0.25171692334202267,
+          "JOINT_teacher_count_SE": 0.7684864121144028,
+          "JOINT_teacher_rank_SE": 0.2913846486236177,
+          "after_teacher_exact_type": 3,
+          "after_teacher_net_right": 1,
+          "VISUAL_pred_SWAP": 1,
+          "truth_KEEP": 1,
+          "BASE_KEEP_right": 1,
+          "HALF_KEEP_right": 1,
+          "VISUAL_KEEP_right": 1,
+          "JOINT_KEEP_right": 1
+        }
+      },
+      "videos": [
+        "dancetrack0004",
+        "dancetrack0005"
+      ]
+    }
+  },
+  "master": "89b5ee592dc68b244831e9ddf694bdcb394cdf37be2b7654282f432e91a06a2f",
+  "root": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_pair_decision_20261201",
+  "official": {
+    "status": "PASS_FAST_BATCH_OFFICIAL_EVALUATION",
+    "total_tasks": 240,
+    "evaluated_tasks": 240,
+    "unique_episodes": 7587,
+    "cache_hits": 1102,
+    "unique_computed": 6485,
+    "eval_phase_seconds": 122.793,
+    "total_wall_seconds": 130.596,
+    "max_workers": 10
+  }
+}
