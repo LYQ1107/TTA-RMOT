@@ -1,0 +1,1016 @@
+{
+  "results": {
+    "C1": {
+      "metrics": {
+        "reference/COLOR": {
+          "HOTA": 25.424339244508644,
+          "DetA": 22.686277291415156,
+          "AssA": 28.539444215879602,
+          "IDF1": 22.312913452078483,
+          "IDSW": 1893
+        },
+        "reference/ALL": {
+          "HOTA": 25.356604499157598,
+          "DetA": 22.5490682232003,
+          "AssA": 28.560261701692234,
+          "IDF1": 22.213548871586102,
+          "IDSW": 1893
+        },
+        "reference/HALF": {
+          "HOTA": 25.37195080603376,
+          "DetA": 22.57627152861675,
+          "AssA": 28.56042704972,
+          "IDF1": 22.235153513290747,
+          "IDSW": 1893
+        },
+        "reference/LEARN": {
+          "HOTA": 25.37195080603376,
+          "DetA": 22.57627152861675,
+          "AssA": 28.56042704972,
+          "IDF1": 22.235153513290747,
+          "IDSW": 1893
+        },
+        "active/COLOR": {
+          "HOTA": 25.203784251670918,
+          "DetA": 22.365255645971622,
+          "AssA": 28.446085797036442,
+          "IDF1": 22.004029279208556,
+          "IDSW": 1884
+        },
+        "active/ALL": {
+          "HOTA": 25.146917246519536,
+          "DetA": 22.247935790423952,
+          "AssA": 28.46717493532426,
+          "IDF1": 21.920290450836788,
+          "IDSW": 1884
+        },
+        "active/HALF": {
+          "HOTA": 25.15147312632127,
+          "DetA": 22.25587835154257,
+          "AssA": 28.467340889158137,
+          "IDF1": 21.926523415397977,
+          "IDSW": 1884
+        },
+        "active/LEARN": {
+          "HOTA": 25.204050571934623,
+          "DetA": 22.349120385192773,
+          "AssA": 28.467340889158137,
+          "IDF1": 22.001178386996152,
+          "IDSW": 1884
+        },
+        "SINGLE": {
+          "HOTA": 21.49106087139215,
+          "DetA": 12.70936641315816,
+          "AssA": 36.38770267347816,
+          "IDF1": 14.770780401009347,
+          "IDSW": 1504
+        },
+        "FACE": {
+          "HOTA": 21.49106087139215,
+          "DetA": 12.70936641315816,
+          "AssA": 36.38770267347816,
+          "IDF1": 14.770780401009347,
+          "IDSW": 1504
+        },
+        "POOLED": {
+          "HOTA": 22.256695672831587,
+          "DetA": 13.010108438930882,
+          "AssA": 38.121808929972396,
+          "IDF1": 15.282691046874131,
+          "IDSW": 1257
+        }
+      },
+      "intervals": {
+        "active/COLOR minus reference/COLOR": [
+          -1.0223367027784802,
+          0.2932867195587831
+        ],
+        "active/ALL minus reference/ALL": [
+          -1.0421621845015934,
+          0.33684024587014044
+        ],
+        "active/HALF minus reference/HALF": [
+          -1.0496079221100068,
+          0.316402162645883
+        ],
+        "active/LEARN minus reference/LEARN": [
+          -0.9707604343066635,
+          0.36326979595410847
+        ],
+        "active/LEARN minus POOLED": [
+          -1.1051895637061468,
+          6.723501061491337
+        ],
+        "active/ALL minus POOLED": [
+          -1.1453852546222716,
+          6.663271777919221
+        ],
+        "active/LEARN minus active/HALF": [
+          0.02083058459613607,
+          0.09071758679646952
+        ],
+        "active/LEARN minus active/ALL": [
+          0.02341729170408353,
+          0.09544483310315989
+        ]
+      },
+      "cost": {
+        "reference": {
+          "trials": 1,
+          "soft_yes": 0.70703125,
+          "ALL": 3466,
+          "SHUFFLE": 18083,
+          "HALF": 2867,
+          "LEARN": 2867,
+          "calls": 883,
+          "switched": 0,
+          "actual_paid": 883,
+          "forward_seconds": 168.95803267561132,
+          "summed_stream_wall": 258.3678943781415
+        },
+        "active": {
+          "trials": 60,
+          "soft_yes": 16.879554748535156,
+          "ALL": 3087,
+          "SHUFFLE": 18937,
+          "HALF": 2905,
+          "LEARN": 842,
+          "calls": 883,
+          "switched": 58,
+          "actual_paid": 883,
+          "forward_seconds": 138.1573877449846,
+          "summed_stream_wall": 218.4476775539224
+        }
+      },
+      "strongest": "POOLED",
+      "videos": [
+        "dancetrack0004",
+        "dancetrack0005",
+        "dancetrack0007",
+        "dancetrack0010",
+        "dancetrack0014",
+        "dancetrack0018",
+        "dancetrack0019",
+        "dancetrack0025",
+        "dancetrack0026",
+        "dancetrack0030",
+        "dancetrack0034",
+        "dancetrack0035",
+        "dancetrack0041",
+        "dancetrack0043",
+        "dancetrack0047",
+        "dancetrack0058",
+        "dancetrack0063",
+        "dancetrack0065",
+        "dancetrack0073",
+        "dancetrack0077",
+        "dancetrack0079",
+        "dancetrack0081",
+        "dancetrack0090",
+        "dancetrack0094",
+        "dancetrack0097"
+      ]
+    },
+    "C2": {
+      "metrics": {
+        "reference/COLOR": {
+          "HOTA": 28.80219407233799,
+          "DetA": 17.24667800759344,
+          "AssA": 48.277279041335056,
+          "IDF1": 29.003004691676658,
+          "IDSW": 2472
+        },
+        "reference/ALL": {
+          "HOTA": 29.01646769247047,
+          "DetA": 17.36359599511338,
+          "AssA": 48.66435999331745,
+          "IDF1": 29.17027321918363,
+          "IDSW": 2490
+        },
+        "reference/HALF": {
+          "HOTA": 28.952862855774804,
+          "DetA": 17.33733362294401,
+          "AssA": 48.52586198928919,
+          "IDF1": 29.13383570215144,
+          "IDSW": 2484
+        },
+        "reference/LEARN": {
+          "HOTA": 28.969069435181225,
+          "DetA": 17.350756187130703,
+          "AssA": 48.54259053620312,
+          "IDF1": 29.153496696692873,
+          "IDSW": 2484
+        },
+        "active/COLOR": {
+          "HOTA": 29.931981741100845,
+          "DetA": 18.23578645206649,
+          "AssA": 49.294793787028695,
+          "IDF1": 30.4467440022143,
+          "IDSW": 2519
+        },
+        "active/ALL": {
+          "HOTA": 30.125741654957398,
+          "DetA": 18.318562161669067,
+          "AssA": 49.70634165350858,
+          "IDF1": 30.56840266819171,
+          "IDSW": 2529
+        },
+        "active/HALF": {
+          "HOTA": 30.06405796823427,
+          "DetA": 18.29747301898198,
+          "AssA": 49.5610598794459,
+          "IDF1": 30.535555446327916,
+          "IDSW": 2526
+        },
+        "active/LEARN": {
+          "HOTA": 30.068887708951113,
+          "DetA": 18.312097449962923,
+          "AssA": 49.537603216145065,
+          "IDF1": 30.556160286796217,
+          "IDSW": 2527
+        },
+        "SINGLE": {
+          "HOTA": 28.894412623341864,
+          "DetA": 17.230494607141814,
+          "AssA": 48.5487370154455,
+          "IDF1": 29.346054381463617,
+          "IDSW": 2322
+        },
+        "FACE": {
+          "HOTA": 28.36338348716452,
+          "DetA": 17.061751675131195,
+          "AssA": 47.26483450965412,
+          "IDF1": 29.068537126076066,
+          "IDSW": 2242
+        },
+        "POOLED": {
+          "HOTA": 32.5699088577668,
+          "DetA": 18.06804311540513,
+          "AssA": 58.831374101123515,
+          "IDF1": 30.891490138857282,
+          "IDSW": 1307
+        }
+      },
+      "intervals": {},
+      "cost": {
+        "reference": {
+          "trials": 25,
+          "soft_yes": 14.72509765625,
+          "ALL": 10901,
+          "SHUFFLE": 17087,
+          "HALF": 7801,
+          "LEARN": 7633,
+          "calls": 5228,
+          "switched": 0,
+          "actual_paid": 5228,
+          "forward_seconds": 368.95453116326826,
+          "summed_stream_wall": 688.4293208279414
+        },
+        "active": {
+          "trials": 576,
+          "soft_yes": 270.7891960144043,
+          "ALL": 10556,
+          "SHUFFLE": 17438,
+          "HALF": 7711,
+          "LEARN": 4923,
+          "calls": 5228,
+          "switched": 563,
+          "actual_paid": 5228,
+          "forward_seconds": 505.96581213123864,
+          "summed_stream_wall": 839.341263857903
+        }
+      },
+      "strongest": "POOLED",
+      "videos": [
+        "0005",
+        "0011",
+        "0013",
+        "0019"
+      ]
+    },
+    "C3": {
+      "metrics": {
+        "reference/COLOR": {
+          "HOTA": 59.3579672573454,
+          "DetA": 57.73135037564118,
+          "AssA": 61.04663589746774,
+          "IDF1": 63.30080899792853,
+          "IDSW": 4399
+        },
+        "reference/ALL": {
+          "HOTA": 62.20985006777829,
+          "DetA": 60.72617395516035,
+          "AssA": 63.7468660535491,
+          "IDF1": 65.24575899727053,
+          "IDSW": 4402
+        },
+        "reference/HALF": {
+          "HOTA": 61.21587030643924,
+          "DetA": 59.77421154947221,
+          "AssA": 62.709177159111675,
+          "IDF1": 64.6132423515149,
+          "IDSW": 4426
+        },
+        "reference/LEARN": {
+          "HOTA": 61.25006579008995,
+          "DetA": 59.80879281356151,
+          "AssA": 62.7429843542889,
+          "IDF1": 64.64206988191532,
+          "IDSW": 4428
+        },
+        "active/COLOR": {
+          "HOTA": 60.97255261658358,
+          "DetA": 59.6346979939056,
+          "AssA": 62.357077580944676,
+          "IDF1": 64.51032194054528,
+          "IDSW": 4363
+        },
+        "active/ALL": {
+          "HOTA": 62.19739481727634,
+          "DetA": 60.84627722024848,
+          "AssA": 63.59549176440286,
+          "IDF1": 65.25607258593948,
+          "IDSW": 4368
+        },
+        "active/HALF": {
+          "HOTA": 61.949583125265114,
+          "DetA": 60.62683825486225,
+          "AssA": 63.31815878241475,
+          "IDF1": 65.10483981377824,
+          "IDSW": 4365
+        },
+        "active/LEARN": {
+          "HOTA": 61.956193936198375,
+          "DetA": 60.63574122968692,
+          "AssA": 63.322374144403206,
+          "IDF1": 65.10835221693111,
+          "IDSW": 4370
+        },
+        "SINGLE": {
+          "HOTA": 59.94951594927376,
+          "DetA": 52.34305914602858,
+          "AssA": 68.67795861177224,
+          "IDF1": 59.85241878882628,
+          "IDSW": 3806
+        },
+        "FACE": {
+          "HOTA": 60.762746429507686,
+          "DetA": 53.80073416893497,
+          "AssA": 68.64250112494908,
+          "IDF1": 60.8556265898033,
+          "IDSW": 3795
+        },
+        "POOLED": {
+          "HOTA": 61.58801018986421,
+          "DetA": 53.990557944214466,
+          "AssA": 70.27068311761417,
+          "IDF1": 61.23228686967136,
+          "IDSW": 3172
+        }
+      },
+      "intervals": {
+        "active/COLOR minus reference/COLOR": [
+          0.8881324917150492,
+          2.6073281776254555
+        ],
+        "active/ALL minus reference/ALL": [
+          -0.31800937072389723,
+          0.29308244578964143
+        ],
+        "active/HALF minus reference/HALF": [
+          0.25729685118002055,
+          1.3852733750629975
+        ],
+        "active/LEARN minus reference/LEARN": [
+          0.24001269280369203,
+          1.3162276604544214
+        ],
+        "active/LEARN minus POOLED": [
+          -1.2453522345965216,
+          1.9020545616555726
+        ],
+        "active/ALL minus POOLED": [
+          -0.9408283896709279,
+          2.1303728818880403
+        ],
+        "active/LEARN minus active/HALF": [
+          -0.04467864218145099,
+          0.054529426145126465
+        ],
+        "active/LEARN minus active/ALL": [
+          -0.42792349666603346,
+          -0.11496276424667312
+        ]
+      },
+      "cost": {
+        "reference": {
+          "trials": 55,
+          "soft_yes": 50.2137451171875,
+          "ALL": 67534,
+          "SHUFFLE": 74785,
+          "HALF": 45650,
+          "LEARN": 46224,
+          "calls": 908,
+          "switched": 0,
+          "actual_paid": 908,
+          "forward_seconds": 211.0067079446162,
+          "summed_stream_wall": 308.32932061806787
+        },
+        "active": {
+          "trials": 339,
+          "soft_yes": 289.92340087890625,
+          "ALL": 27887,
+          "SHUFFLE": 33954,
+          "HALF": 22357,
+          "LEARN": 22137,
+          "calls": 908,
+          "switched": 322,
+          "actual_paid": 908,
+          "forward_seconds": 137.34962670336245,
+          "summed_stream_wall": 225.15470177779207
+        }
+      },
+      "strongest": "POOLED",
+      "videos": [
+        "v_00HRwkvvjtQ_c001",
+        "v_00HRwkvvjtQ_c003",
+        "v_00HRwkvvjtQ_c005",
+        "v_00HRwkvvjtQ_c007",
+        "v_00HRwkvvjtQ_c008",
+        "v_00HRwkvvjtQ_c011",
+        "v_0kUtTtmLaJA_c004",
+        "v_0kUtTtmLaJA_c005",
+        "v_0kUtTtmLaJA_c006",
+        "v_0kUtTtmLaJA_c007",
+        "v_0kUtTtmLaJA_c008",
+        "v_0kUtTtmLaJA_c010",
+        "v_2QhNRucNC7E_c017",
+        "v_4-EmEtrturE_c009",
+        "v_4r8QL_wglzQ_c001",
+        "v_5ekaksddqrc_c001",
+        "v_5ekaksddqrc_c002",
+        "v_5ekaksddqrc_c003",
+        "v_5ekaksddqrc_c004",
+        "v_5ekaksddqrc_c005",
+        "v_9MHDmAMxO5I_c002",
+        "v_9MHDmAMxO5I_c003",
+        "v_9MHDmAMxO5I_c004",
+        "v_9MHDmAMxO5I_c006",
+        "v_9MHDmAMxO5I_c009",
+        "v_BgwzTUxJaeU_c008",
+        "v_BgwzTUxJaeU_c012",
+        "v_BgwzTUxJaeU_c014",
+        "v_G-vNjfx1GGc_c004",
+        "v_G-vNjfx1GGc_c008",
+        "v_G-vNjfx1GGc_c600",
+        "v_G-vNjfx1GGc_c601",
+        "v_ITo3sCnpw_k_c007",
+        "v_ITo3sCnpw_k_c010",
+        "v_ITo3sCnpw_k_c011",
+        "v_ITo3sCnpw_k_c012",
+        "v_cC2mHWqMcjk_c007",
+        "v_cC2mHWqMcjk_c008",
+        "v_cC2mHWqMcjk_c009",
+        "v_dw7LOz17Omg_c053",
+        "v_dw7LOz17Omg_c067",
+        "v_i2_L4qquVg0_c006",
+        "v_i2_L4qquVg0_c007",
+        "v_i2_L4qquVg0_c009",
+        "v_i2_L4qquVg0_c010"
+      ]
+    },
+    "C4": {
+      "metrics": {
+        "reference/COLOR": {
+          "HOTA": 46.74131500886908,
+          "DetA": 38.98387609243656,
+          "AssA": 56.05007496630287,
+          "IDF1": 48.56945543063273,
+          "IDSW": 3111
+        },
+        "reference/ALL": {
+          "HOTA": 58.038039590175735,
+          "DetA": 55.86081645724076,
+          "AssA": 60.31305710942236,
+          "IDF1": 61.41359228325031,
+          "IDSW": 3785
+        },
+        "reference/HALF": {
+          "HOTA": 51.72937335550516,
+          "DetA": 48.20758767649516,
+          "AssA": 55.51983889983825,
+          "IDF1": 56.07388089327197,
+          "IDSW": 3776
+        },
+        "reference/LEARN": {
+          "HOTA": 51.816542147694136,
+          "DetA": 48.310854166590225,
+          "AssA": 55.58804249005562,
+          "IDF1": 56.14966055090104,
+          "IDSW": 3770
+        },
+        "active/COLOR": {
+          "HOTA": 54.86517370458661,
+          "DetA": 51.72383167427026,
+          "AssA": 58.20941500585065,
+          "IDF1": 58.91798176506772,
+          "IDSW": 3647
+        },
+        "active/ALL": {
+          "HOTA": 58.67465418379414,
+          "DetA": 56.02685635846149,
+          "AssA": 61.46093925429056,
+          "IDF1": 61.51444274886728,
+          "IDSW": 3707
+        },
+        "active/HALF": {
+          "HOTA": 57.22905810681367,
+          "DetA": 54.5354818264633,
+          "AssA": 60.06852156378001,
+          "IDF1": 60.61357768440237,
+          "IDSW": 3700
+        },
+        "active/LEARN": {
+          "HOTA": 57.392518140205226,
+          "DetA": 54.69402882447994,
+          "AssA": 60.236929439696965,
+          "IDF1": 60.676477217131264,
+          "IDSW": 3696
+        },
+        "SINGLE": {
+          "HOTA": 57.58972573063383,
+          "DetA": 48.3939055577697,
+          "AssA": 68.54570480169521,
+          "IDF1": 57.1678965772726,
+          "IDSW": 3606
+        },
+        "FACE": {
+          "HOTA": 57.57233926171325,
+          "DetA": 48.45452562158179,
+          "AssA": 68.41928811516375,
+          "IDF1": 57.088918741413906,
+          "IDSW": 3541
+        },
+        "POOLED": {
+          "HOTA": 58.2644563855664,
+          "DetA": 48.38678484302888,
+          "AssA": 70.17181297908948,
+          "IDF1": 57.291667883940974,
+          "IDSW": 2931
+        }
+      },
+      "intervals": {
+        "active/COLOR minus reference/COLOR": [
+          6.214335343451928,
+          10.77569872129884
+        ],
+        "active/ALL minus reference/ALL": [
+          0.04462810423847437,
+          1.5849048953661233
+        ],
+        "active/HALF minus reference/HALF": [
+          4.1437469114357794,
+          7.320363927425152
+        ],
+        "active/LEARN minus reference/LEARN": [
+          4.078881946981131,
+          7.5415210060864455
+        ],
+        "active/LEARN minus POOLED": [
+          -4.238198805565068,
+          2.5088284877340907
+        ],
+        "active/ALL minus POOLED": [
+          -3.1003356256240746,
+          3.7688170958357143
+        ],
+        "active/LEARN minus active/HALF": [
+          0.059938824159757154,
+          0.2603039790935892
+        ],
+        "active/LEARN minus active/ALL": [
+          -1.9748962034201347,
+          -0.7748487655151678
+        ]
+      },
+      "cost": {
+        "reference": {
+          "trials": 32,
+          "soft_yes": 28.1044921875,
+          "ALL": 332680,
+          "SHUFFLE": 335717,
+          "HALF": 182299,
+          "LEARN": 184075,
+          "calls": 908,
+          "switched": 0,
+          "actual_paid": 908,
+          "forward_seconds": 216.0313755077077,
+          "summed_stream_wall": 308.33670252695447
+        },
+        "active": {
+          "trials": 495,
+          "soft_yes": 430.4123840332031,
+          "ALL": 86153,
+          "SHUFFLE": 89158,
+          "HALF": 56532,
+          "LEARN": 59313,
+          "calls": 908,
+          "switched": 486,
+          "actual_paid": 908,
+          "forward_seconds": 209.8794243176817,
+          "summed_stream_wall": 299.97936431405833
+        }
+      },
+      "strongest": "POOLED",
+      "videos": [
+        "v_00HRwkvvjtQ_c001",
+        "v_00HRwkvvjtQ_c003",
+        "v_00HRwkvvjtQ_c005",
+        "v_00HRwkvvjtQ_c007",
+        "v_00HRwkvvjtQ_c008",
+        "v_00HRwkvvjtQ_c011",
+        "v_0kUtTtmLaJA_c004",
+        "v_0kUtTtmLaJA_c005",
+        "v_0kUtTtmLaJA_c006",
+        "v_0kUtTtmLaJA_c007",
+        "v_0kUtTtmLaJA_c008",
+        "v_0kUtTtmLaJA_c010",
+        "v_2QhNRucNC7E_c017",
+        "v_4-EmEtrturE_c009",
+        "v_4r8QL_wglzQ_c001",
+        "v_5ekaksddqrc_c001",
+        "v_5ekaksddqrc_c002",
+        "v_5ekaksddqrc_c003",
+        "v_5ekaksddqrc_c004",
+        "v_5ekaksddqrc_c005",
+        "v_9MHDmAMxO5I_c002",
+        "v_9MHDmAMxO5I_c003",
+        "v_9MHDmAMxO5I_c004",
+        "v_9MHDmAMxO5I_c006",
+        "v_9MHDmAMxO5I_c009",
+        "v_BgwzTUxJaeU_c008",
+        "v_BgwzTUxJaeU_c012",
+        "v_BgwzTUxJaeU_c014",
+        "v_G-vNjfx1GGc_c004",
+        "v_G-vNjfx1GGc_c008",
+        "v_G-vNjfx1GGc_c600",
+        "v_G-vNjfx1GGc_c601",
+        "v_ITo3sCnpw_k_c007",
+        "v_ITo3sCnpw_k_c010",
+        "v_ITo3sCnpw_k_c011",
+        "v_ITo3sCnpw_k_c012",
+        "v_cC2mHWqMcjk_c007",
+        "v_cC2mHWqMcjk_c008",
+        "v_cC2mHWqMcjk_c009",
+        "v_dw7LOz17Omg_c053",
+        "v_dw7LOz17Omg_c067",
+        "v_i2_L4qquVg0_c006",
+        "v_i2_L4qquVg0_c007",
+        "v_i2_L4qquVg0_c009",
+        "v_i2_L4qquVg0_c010"
+      ]
+    },
+    "C5": {
+      "metrics": {
+        "reference/COLOR": {
+          "HOTA": 29.458727382941706,
+          "DetA": 18.7203259285526,
+          "AssA": 46.52888969896416,
+          "IDF1": 30.970422306433814,
+          "IDSW": 2762
+        },
+        "reference/ALL": {
+          "HOTA": 29.708972446288794,
+          "DetA": 18.872575606200726,
+          "AssA": 46.93873781285685,
+          "IDF1": 31.176661264181522,
+          "IDSW": 2779
+        },
+        "reference/HALF": {
+          "HOTA": 29.598641471740983,
+          "DetA": 18.80922444349453,
+          "AssA": 46.748934917839016,
+          "IDF1": 31.09491142078168,
+          "IDSW": 2773
+        },
+        "reference/LEARN": {
+          "HOTA": 29.581567568772112,
+          "DetA": 18.80208873447377,
+          "AssA": 46.71300911659675,
+          "IDF1": 31.084606721356266,
+          "IDSW": 2775
+        },
+        "active/COLOR": {
+          "HOTA": 30.097996180763193,
+          "DetA": 19.365718230355732,
+          "AssA": 46.94120849518518,
+          "IDF1": 31.852801829766378,
+          "IDSW": 2827
+        },
+        "active/ALL": {
+          "HOTA": 30.275143814410697,
+          "DetA": 19.436662161645767,
+          "AssA": 47.31987638612362,
+          "IDF1": 31.947009806626696,
+          "IDSW": 2837
+        },
+        "active/HALF": {
+          "HOTA": 30.221122525996662,
+          "DetA": 19.41341566511299,
+          "AssA": 47.20835130796434,
+          "IDF1": 31.915395029604262,
+          "IDSW": 2841
+        },
+        "active/LEARN": {
+          "HOTA": 30.246649396916137,
+          "DetA": 19.453831068499547,
+          "AssA": 47.18997412953303,
+          "IDF1": 31.969299881584327,
+          "IDSW": 2834
+        },
+        "SINGLE": {
+          "HOTA": 31.86739313428597,
+          "DetA": 19.909002289636106,
+          "AssA": 51.127617031591846,
+          "IDF1": 32.98683679829868,
+          "IDSW": 2531
+        },
+        "FACE": {
+          "HOTA": 32.14409632502964,
+          "DetA": 20.531254810492154,
+          "AssA": 50.4321547640648,
+          "IDF1": 33.96482756071936,
+          "IDSW": 2571
+        },
+        "POOLED": {
+          "HOTA": 35.837628572247674,
+          "DetA": 21.64555077178944,
+          "AssA": 59.442416506030405,
+          "IDF1": 35.72239412637091,
+          "IDSW": 1763
+        }
+      },
+      "intervals": {},
+      "cost": {
+        "reference": {
+          "trials": 14,
+          "soft_yes": 8.488616943359375,
+          "ALL": 8804,
+          "SHUFFLE": 16961,
+          "HALF": 6500,
+          "LEARN": 6126,
+          "calls": 5228,
+          "switched": 0,
+          "actual_paid": 5228,
+          "forward_seconds": 764.0098544669454,
+          "summed_stream_wall": 1106.7420157790184
+        },
+        "active": {
+          "trials": 589,
+          "soft_yes": 291.8844299316406,
+          "ALL": 8028,
+          "SHUFFLE": 16825,
+          "HALF": 6366,
+          "LEARN": 3678,
+          "calls": 5228,
+          "switched": 573,
+          "actual_paid": 5228,
+          "forward_seconds": 778.8624740218511,
+          "summed_stream_wall": 1117.1776645789505
+        }
+      },
+      "strongest": "POOLED",
+      "videos": [
+        "0005",
+        "0011",
+        "0013",
+        "0019"
+      ]
+    },
+    "C6": {
+      "metrics": {
+        "reference/COLOR": {
+          "HOTA": 21.262606048651143,
+          "DetA": 17.243477944845118,
+          "AssA": 26.27590856190003,
+          "IDF1": 18.006120655350994,
+          "IDSW": 2051
+        },
+        "reference/ALL": {
+          "HOTA": 21.489172473530395,
+          "DetA": 17.200214639474634,
+          "AssA": 26.908600633825557,
+          "IDF1": 18.056291794347008,
+          "IDSW": 2049
+        },
+        "reference/HALF": {
+          "HOTA": 21.351453529618457,
+          "DetA": 17.156467915347548,
+          "AssA": 26.630671477142755,
+          "IDF1": 17.982446807756087,
+          "IDSW": 2049
+        },
+        "reference/LEARN": {
+          "HOTA": 21.358166971577376,
+          "DetA": 17.167268749169796,
+          "AssA": 26.630671477142755,
+          "IDF1": 17.99206887644309,
+          "IDSW": 2049
+        },
+        "active/COLOR": {
+          "HOTA": 22.301681028195862,
+          "DetA": 17.86144681695012,
+          "AssA": 27.904279284197735,
+          "IDF1": 19.094944676340024,
+          "IDSW": 2051
+        },
+        "active/ALL": {
+          "HOTA": 22.219407871963547,
+          "DetA": 17.689899309308522,
+          "AssA": 27.96754241635286,
+          "IDF1": 18.948765899130635,
+          "IDSW": 2051
+        },
+        "active/HALF": {
+          "HOTA": 22.23660442136269,
+          "DetA": 17.71816610127948,
+          "AssA": 27.96619343326676,
+          "IDF1": 18.974266608344127,
+          "IDSW": 2051
+        },
+        "active/LEARN": {
+          "HOTA": 22.298441784289917,
+          "DetA": 17.816943327354394,
+          "AssA": 27.96619343326676,
+          "IDF1": 19.063649863991106,
+          "IDSW": 2051
+        },
+        "SINGLE": {
+          "HOTA": 20.1140150686419,
+          "DetA": 11.196603926407308,
+          "AssA": 36.18238158994284,
+          "IDF1": 13.529453599233591,
+          "IDSW": 1469
+        },
+        "FACE": {
+          "HOTA": 20.1140150686419,
+          "DetA": 11.196603926407308,
+          "AssA": 36.18238158994284,
+          "IDF1": 13.529453599233591,
+          "IDSW": 1469
+        },
+        "POOLED": {
+          "HOTA": 20.970053899565105,
+          "DetA": 11.584544659228605,
+          "AssA": 38.01142239768816,
+          "IDF1": 14.111535842620121,
+          "IDSW": 1205
+        }
+      },
+      "intervals": {
+        "active/COLOR minus reference/COLOR": [
+          -0.23663026619407282,
+          2.4900540595433616
+        ],
+        "active/ALL minus reference/ALL": [
+          -0.36877934910367305,
+          1.9652504989895079
+        ],
+        "active/HALF minus reference/HALF": [
+          -0.26449847373720337,
+          2.2044537396077115
+        ],
+        "active/LEARN minus reference/LEARN": [
+          -0.22221497524787157,
+          2.275114835911343
+        ],
+        "active/LEARN minus POOLED": [
+          -2.2797277540385372,
+          4.668969546856583
+        ],
+        "active/ALL minus POOLED": [
+          -2.3433995998281634,
+          4.5760781340188315
+        ],
+        "active/LEARN minus active/HALF": [
+          0.041024441922486596,
+          0.08401511172997109
+        ],
+        "active/LEARN minus active/ALL": [
+          0.044187707677810106,
+          0.11788436714470761
+        ]
+      },
+      "cost": {
+        "reference": {
+          "trials": 2,
+          "soft_yes": 0.0022125244140625,
+          "ALL": 6920,
+          "SHUFFLE": 22748,
+          "HALF": 6325,
+          "LEARN": 5948,
+          "calls": 883,
+          "switched": 0,
+          "actual_paid": 883,
+          "forward_seconds": 197.59441560180858,
+          "summed_stream_wall": 282.900755446055
+        },
+        "active": {
+          "trials": 93,
+          "soft_yes": 18.088329315185547,
+          "ALL": 6232,
+          "SHUFFLE": 23138,
+          "HALF": 5280,
+          "LEARN": 2000,
+          "calls": 883,
+          "switched": 92,
+          "actual_paid": 883,
+          "forward_seconds": 189.60182229126804,
+          "summed_stream_wall": 270.0502194360597
+        }
+      },
+      "strongest": "POOLED",
+      "videos": [
+        "dancetrack0004",
+        "dancetrack0005",
+        "dancetrack0007",
+        "dancetrack0010",
+        "dancetrack0014",
+        "dancetrack0018",
+        "dancetrack0019",
+        "dancetrack0025",
+        "dancetrack0026",
+        "dancetrack0030",
+        "dancetrack0034",
+        "dancetrack0035",
+        "dancetrack0041",
+        "dancetrack0043",
+        "dancetrack0047",
+        "dancetrack0058",
+        "dancetrack0063",
+        "dancetrack0065",
+        "dancetrack0073",
+        "dancetrack0077",
+        "dancetrack0079",
+        "dancetrack0081",
+        "dancetrack0090",
+        "dancetrack0094",
+        "dancetrack0097"
+      ]
+    }
+  },
+  "master": "715f30cbb972b6a4d70b26473f1fce82a3d7f462ce61696e0c644020051acd28",
+  "root": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_parent_gaze_full_20261201",
+  "workers": [
+    {
+      "shard": 3,
+      "units": 13,
+      "start": 1796071397.487147,
+      "end": 1796072077.5997288
+    },
+    {
+      "shard": 0,
+      "units": 13,
+      "start": 1796071397.3915963,
+      "end": 1796071772.4601488
+    },
+    {
+      "shard": 2,
+      "units": 13,
+      "start": 1796071397.7765186,
+      "end": 1796072051.3786674
+    },
+    {
+      "shard": 5,
+      "units": 51,
+      "start": 1796071396.238908,
+      "end": 1796071712.7755249
+    },
+    {
+      "shard": 6,
+      "units": 51,
+      "start": 1796071396.259109,
+      "end": 1796072162.225877
+    },
+    {
+      "shard": 4,
+      "units": 51,
+      "start": 1796071395.4909081,
+      "end": 1796071957.3317983
+    },
+    {
+      "shard": 1,
+      "units": 13,
+      "start": 1796071397.816427,
+      "end": 1796072038.1391258
+    },
+    {
+      "shard": 7,
+      "units": 51,
+      "start": 1796071397.6917326,
+      "end": 1796072248.150955
+    }
+  ],
+  "wall": 852.6600468158722,
+  "new_worker_gpu_hours": 1.3455304108725654
+}
