@@ -93,27 +93,80 @@ class CurrentFrameTeacher(OnlineTeacher):
         return result
 
 
+class RecordedFrameTeacher(CurrentFrameTeacher):
+    """Replay complete ordered frame batches only when all freshly prepared keys match."""
+    def begin(self,pair,video):
+        p=V6.parent/'face_stream25_fresh_20261130'/pair/video
+        seal=read(p/'sealed.json')
+        assert seal['fresh_same_frame'] and not seal['GT_open_attempts'] and not seal['cost']['cache_hits']
+        assert file_sha(p/'answers.jsonl')==seal['answers_sha'] and file_sha(p/'batches.json')==seal['batches_sha']
+        rows=[json.loads(l) for l in (p/'answers.jsonl').read_text().splitlines()]
+        self.by_key={r['key']:r for r in rows}
+        self.reference={b['frame']:b for b in read(p/'batches.json')}
+        assert len(self.by_key)==len(rows) and sum(len(b['keys']) for b in self.reference.values())==len(rows)
+
+    def ask(self,spec,requests):
+        from flex_uda.teacher.peripheral_foveal_views import PeripheralFovealTeacher
+        from scripts.a800_face_prefix_pilot import ROOT
+        if self.client is None:
+            self.client=PeripheralFovealTeacher(ROOT,[spec],self.cache_path,pf_mode='FACE_V6')
+        else:
+            self.client.set_videos([spec])
+        t=requests[0]['frame_id']
+        assert 1<=len(requests)<=4 and all(r['frame_id']==t for r in requests)
+        saved=self.reference.get(t)
+        if saved and len(saved['keys'])==len(requests):
+            current=[self.client.prepare(req) for req in requests]
+            keys=[row[0] for row in current]
+            if keys==saved['keys']:
+                out=[]
+                for key,(_,_,_,info) in zip(keys,current):
+                    assert max(info['clip']['causal_frames'])<=t
+                    out.append(dict(request_id=key,cache_hit=True,yes_probability=self.by_key[key]['probability'],clip=info['clip']))
+                self.batches.append(dict(saved,reused_entire_original_batch=True))
+                self.client.stats['cache_hits']+=len(keys)
+                self.client.stats['logical_calls']+=len(keys)
+                self.client.stats['equivalent_forward_seconds']+=saved['batch_forward_sec']
+                return out
+        out=super().ask(spec,requests)
+        self.batches[-1]['reused_entire_original_batch']=False
+        return out
+
+
+def ready_in_shard(items,raw):
+    from scripts.a800_face_frame_appearance import OUT as features
+    pending=list(items)
+    while pending:
+        for idx,c in enumerate(pending):
+            p=features/c['target']/c['evaluated_video']/'receipt.json'
+            if not raw or p.exists():
+                yield pending.pop(idx)
+                break
+        else:
+            time.sleep(4)
+
+
 def cases():
     items=read(V6/'registration.json')['cases']
     assert len({(c['pair'],c['evaluated_video']) for c in items})==len(items)==148
     return items
 
 
-def generate(shard,workers,fresh):
+def generate(shard,workers,fresh,raw=False):
     from flex_uda.active.deterministic_observation_runtime import configure_before_cuda
     configure_before_cuda()
     torch.set_num_threads(1)
     torch.cuda.set_per_process_memory_fraction(.18)
     guard=generation_guard()
     OUT.mkdir(exist_ok=True,parents=True)
-    teacher=(CurrentFrameTeacher if fresh else SharedTeacher)(OUT/f'worker_{shard}.sqlite')
+    teacher=(RecordedFrameTeacher if raw else CurrentFrameTeacher if fresh else SharedTeacher)(OUT/f'worker_{shard}.sqlite')
     groups=[[] for _ in range(workers)]
     costs=np.zeros(workers)
     for c in sorted(cases(),key=lambda x:-x['logical_budget']):
         i=int(np.argmin(costs))
         groups[i].append(c)
         costs[i]+=100+c['logical_budget']
-    for c in groups[shard]:
+    for c in ready_in_shard(groups[shard],raw):
         pair,v=c['pair'],c['evaluated_video']
         root=OUT/pair/v
         root.mkdir(parents=True,exist_ok=True)
@@ -124,13 +177,19 @@ def generate(shard,workers,fresh):
                 verify_predictions(Path(t['folder']))
             continue
         assert file_sha(Path(c['temporal_queries']))==c['temporal_queries_sha256']
+        feature_root=None
+        if raw:
+            from scripts.a800_face_frame_appearance import OUT as feature_root
+            fp=feature_root/c['target']/v
+            assert read(fp/'receipt.json')['fresh_sha']==file_sha(fp/'features.npy')
+            teacher.begin(pair,v)
         if fresh:
             teacher.batches=[]
         old=dict(teacher.client.stats) if teacher.client else {}
         model,target=PAIRS[pair]
         start=time.perf_counter()
         # Duration, terminal candidate count and budget are not exposed to the ranker.
-        scores,answers,stats=stream(c,teacher,root,ranker_class=DirectSchur,external_budget=False)
+        scores,answers,stats=stream(c,teacher,root,ranker_class=DirectSchur,external_budget=False,feature_root=feature_root)
         wall=time.perf_counter()-start
         cost={k:value-old.get(k,0) for k,value in teacher.client.stats.items()}
         assert cost['cache_hits']+cost['new_calls']==cost['logical_calls']==len(answers)==stats['actual_calls']
@@ -147,7 +206,7 @@ def generate(shard,workers,fresh):
         tasks=[]
         (root/'answers.jsonl').write_text(''.join(json.dumps(a)+'\n' for a in answers))
         if fresh:
-            assert cost['cache_hits']==0 and [k for b in teacher.batches for k in b['keys']]==[a['key'] for a in answers]
+            assert (raw or cost['cache_hits']==0) and [k for b in teacher.batches for k in b['keys']]==[a['key'] for a in answers]
             atomic_json(root/'batches.json',teacher.batches)
         np.save(root/'scores.npy',scores)
         for name,values in [('DIRECT',scores),('PREFIX_MEAN',avg),('NATIVE',native)]:
@@ -157,7 +216,7 @@ def generate(shard,workers,fresh):
             tasks.append(dict(pair=pair,video=v,method=name,folder=str(p)))
         assert not guard
         atomic_json(root/'sealed.json',dict(tasks=tasks,stats=stats,cost=cost,GT_open_attempts=0,
-            fresh_same_frame=fresh,batches_sha=file_sha(root/'batches.json') if fresh else None,
+            fresh_same_frame=fresh,frame_appearance=raw,batches_sha=file_sha(root/'batches.json') if fresh else None,
             weight_sha=EXPECTED_WEIGHT_SHA,answers_sha=file_sha(root/'answers.jsonl'),scores_sha=file_sha(root/'scores.npy'),
             stream_wall_seconds=wall,episodes=len(md['episodes'])))
         print(pair,v,len(answers),cost['new_calls'],round(wall,1),flush=True)
@@ -176,7 +235,8 @@ def seal_all():
         assert r['answers_sha']==file_sha(p/'answers.jsonl') and r['scores_sha']==file_sha(p/'scores.npy')
         assert not r['GT_open_attempts'] and r['weight_sha']==EXPECTED_WEIGHT_SHA
         if r.get('fresh_same_frame'):
-            assert r['batches_sha']==file_sha(p/'batches.json') and r['cost']['cache_hits']==0
+            assert r['batches_sha']==file_sha(p/'batches.json')
+            assert r.get('frame_appearance') or r['cost']['cache_hits']==0
         counts[pair,v]=r['episodes']
         for t in r['tasks']:
             verify_predictions(Path(t['folder']))
@@ -209,9 +269,13 @@ if __name__=='__main__':
     p.add_argument('--shard',type=int,default=0)
     p.add_argument('--workers',type=int,default=6)
     p.add_argument('--fresh',action='store_true')
+    p.add_argument('--raw',action='store_true')
     args=p.parse_args()
-    if args.fresh:
+    if args.raw:
+        args.fresh=True
+        OUT=V6.parent/'face_stream25_raw_frame_20261201'
+    elif args.fresh:
         OUT=V6.parent/'face_stream25_fresh_20261130'
-    if args.phase=='generate':generate(args.shard,args.workers,args.fresh)
+    if args.phase=='generate':generate(args.shard,args.workers,args.fresh,args.raw)
     elif args.phase=='seal':seal_all()
     else:evaluate()
