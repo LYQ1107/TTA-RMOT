@@ -13,7 +13,7 @@ from scripts.a800_face_conditional_transfer import read,atomic_json,file_sha,PUB
 
 
 def verify(mode):
-    new_modes={'four_state':'face_four_state','four_state_active':'face_four_state_active','four_state_kd':'face_four_state_kd','shared':'face_shared_scene','dual_question':'face_dual_question','shared_kd':'face_shared_kd','scene_count':'face_scene_count','verified':'face_verified_gaze','verified_sports':'face_verified_gaze_sports','support':'face_direct_support','calibration':'face_rank_calibration','random_audit':'face_random_audit','rank_stream':'face_rank_stream','attribute_probe':'face_attribute_fixation','attribute_active':'face_attribute_active','exclusive_witness':'face_exclusive_witness','two_question':'face_two_question'}
+    new_modes={'pair_codebook':'face_pair_codebook','four_state':'face_four_state','four_state_active':'face_four_state_active','four_state_kd':'face_four_state_kd','shared':'face_shared_scene','dual_question':'face_dual_question','shared_kd':'face_shared_kd','scene_count':'face_scene_count','verified':'face_verified_gaze','verified_sports':'face_verified_gaze_sports','support':'face_direct_support','calibration':'face_rank_calibration','random_audit':'face_random_audit','rank_stream':'face_rank_stream','attribute_probe':'face_attribute_fixation','attribute_active':'face_attribute_active','exclusive_witness':'face_exclusive_witness','two_question':'face_two_question'}
     roots={'pilot':PILOT,'full':FULL,'attention':ATT,'reach':REACH}
     roots.update({k:FULL.parent/(v+'_20261201') for k,v in new_modes.items()})
     root=roots[mode]
@@ -32,7 +32,7 @@ def verify(mode):
         for folder in (root,root.parent/'face_positive_nomination_20261201'):
             add(folder/'before_GT.json')
             for f,h in read(folder/'before_GT.json')['files'].items():add(f,h)
-    elif mode in ('calibration','random_audit','attribute_probe','four_state'):
+    elif mode in ('calibration','random_audit','attribute_probe','four_state','pair_codebook'):
         for f,h in m['files'].items():add(f,h)
     elif mode=='support':
         for d,h in m['files'].items():
@@ -88,5 +88,5 @@ def verify(mode):
 
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('mode',choices=['four_state','four_state_active','four_state_kd','pilot','full','attention','reach','shared','dual_question','shared_kd','scene_count','verified','verified_sports','support','calibration','random_audit','rank_stream','attribute_probe','attribute_active','exclusive_witness','two_question']);verify(parser.parse_args().mode)
+    parser=argparse.ArgumentParser();parser.add_argument('mode',choices=['pair_codebook','four_state','four_state_active','four_state_kd','pilot','full','attention','reach','shared','dual_question','shared_kd','scene_count','verified','verified_sports','support','calibration','random_audit','rank_stream','attribute_probe','attribute_active','exclusive_witness','two_question']);verify(parser.parse_args().mode)
 

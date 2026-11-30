@@ -28,27 +28,27 @@ def forecast(teacher,imgs,qs):
             for a,c in zip(ans,teacher.backend.capture,strict=True)],sec
 
 
-def teacher(name):
-    OUT.mkdir(parents=True,exist_ok=True)
-    t=PeripheralFovealTeacher(REPO,[],OUT/(name+'.sqlite'),pf_mode='FACE_V6')
+def teacher(name, output=OUT):
+    output.mkdir(parents=True,exist_ok=True)
+    t=PeripheralFovealTeacher(REPO,[],output/(name+'.sqlite'),pf_mode='FACE_V6')
     assert t.backend.weight_sha==EXPECTED_WEIGHT_SHA
     return t
 
 
-def synthetic():
-    contract();configure_worker();guard=generation_guard();t=teacher('smoke')
+def synthetic(output=OUT, make_question=question, decode=lambda p:p):
+    contract();configure_worker();guard=generation_guard();t=teacher('smoke',output)
     imgs=[];qs=[]
     for a,b in [('blue','blue'),('red','blue'),('blue','red'),('red','red')]:
         im=Image.new('RGB',(320,160),'gray');draw=ImageDraw.Draw(im)
         boxes=[(20,30,90,90),(190,30,90,90)]
         for (x,y,w,h),color in zip(boxes,[a,b]):draw.rectangle((x,y,x+w,y+h),fill=color)
-        imgs.append(panel(im,boxes,[Image.new('RGB',(320,320),c) for c in (a,b)]));qs.append(question('a red square'))
+        imgs.append(panel(im,boxes,[Image.new('RGB',(320,320),c) for c in (a,b)]));qs.append(make_question('a red square'))
     rows,sec=forecast(t,imgs,qs);t.close()
     assert not guard and all(np.isclose(sum(r['p']),1.) for r in rows)
-    atomic_json(OUT/'smoke.json',dict(rows=rows,truth=list(range(4)),pred=[int(np.argmax(r['p'])) for r in rows],seconds=sec,GT_open_attempts=0))
+    atomic_json(output/'smoke.json',dict(rows=rows,truth=list(range(4)),pred=[int(np.argmax(decode(r['p']))) for r in rows],seconds=sec,GT_open_attempts=0))
 
 
-def frame_run(i,f,bank,items,t):
+def frame_run(i,f,bank,items,t,*,output=OUT,make_question=question):
     image=Path(f['image']);assert file_sha(image)==f['image_sha']
     with Image.open(image) as h:full=h.convert('RGB')
     queries={e['id']:e['text'] for e in f['queries']};ref=bank[f['queries'][0]['id']]
@@ -69,17 +69,17 @@ def frame_run(i,f,bank,items,t):
         return pictures[a,b]
     keys=list(ordered);files={};answers=[];secs=0.
     for j in range(0,len(keys),4):
-        batch=keys[j:j+4];qs=[question(queries[k]) for k,_,_ in batch]
+        batch=keys[j:j+4];qs=[make_question(queries[k]) for k,_,_ in batch]
         ims=[make(a,b) for _,a,b in batch]
         signature=[(k,f['track_ids'][a],f['track_ids'][b],digest(im.tobytes()),digest(q.encode())) for (k,a,b),im,q in zip(batch,ims,qs)]
-        path=OUT/'batches'/str(i)/f'{j}.json'
+        path=output/'batches'/str(i)/f'{j}.json'
         if not path.exists():
             rows,s=forecast(t,ims,qs);path.parent.mkdir(exist_ok=True,parents=True)
             atomic_json(path,dict(signature=signature,rows=rows,seconds=s,image=f['image_sha'],weight=EXPECTED_WEIGHT_SHA))
         data=read(path)
         assert data['signature']==[list(x) for x in signature] and data['image']==f['image_sha'] and data['weight']==EXPECTED_WEIGHT_SHA
         files[str(path)]=file_sha(path);answers.extend(data['rows']);secs+=data['seconds']
-    dst=OUT/'frames'/f'{i}.json';dst.parent.mkdir(parents=True,exist_ok=True)
+    dst=output/'frames'/f'{i}.json';dst.parent.mkdir(parents=True,exist_ok=True)
     atomic_json(dst,dict(tasks=tasks,answers=answers,batches=files,seconds=secs,image=f['image_sha'],frame=i))
 
 
