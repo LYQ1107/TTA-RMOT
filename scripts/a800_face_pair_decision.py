@@ -99,12 +99,14 @@ class PairGaze(VerifyingGaze):
     def emit(self,margin,pred):
         output=super().emit(margin,pred)
         base=output>0
+        self.color_score=self.readouts['COLOR']
         self.readouts={'BASE':output}
         w=self.calibration.weight
         specs={'VISUAL':(1.,1.),'HALF':(.5,.5),'COUNT':(w[0],0.),'RANK':(0.,w[1]),'JOINT':w}
         if len(self.tids)>1:
             alt=self.visual(margin,pred)
             pair=self.proposals if self.proposals is not None else nominate(base,alt,self.tids)
+            self.final_pair,self.final_visual=pair,alt
         for name,weights in specs.items():
             mask=corrected(base,pair,alt,np.asarray(weights),self.tids) if len(self.tids)>1 else base
             self.readouts[name]=np.where(mask,1.,-1.)
