@@ -18,6 +18,7 @@ def focal_data(key, case, plan, source, folder):
 
     target, video = case['target'], case['evaluated_video']
     md = subset_metadata(target, video)
+    assert [r['query_id'] for r in read(Path(case['temporal_queries']))['queries']]==[e['expression_id'] for e in md['episodes']]
     obs, truth = labels(md, target, video)
     official_frames = np.asarray([int(float(l.split(',')[0])) for l in md['videos'][video]['lines']])
     present = [set(k for k,v in load_eval_gt(gt_root(target), video, ep['expression_id']).items() if v) for ep in md['episodes']]
