@@ -165,7 +165,20 @@ def offline():
     for pair,rows in samples.items():
         y=[any(r['hits']) for r in rows]
         sc=np.array([[r['scores'][k] for k in RUNS] for r in rows])
-        summary[pair]=dict(groups=len(y),by_true_count=np.bincount([sum(r['hits']) for r in rows],minlength=4).tolist(),
+        individual=sc[:,2:]>=.5
+        passed=sc[:,0]>=.5
+        g=np.asarray([r['hits'] for r in rows],bool)
+        kept=passed[:,None]&individual
+        cascade=dict(questions=len(y)+3*int(passed.sum()),three_single_questions=3*len(y),
+            skipped_groups=int((~passed).sum()),matched_people_in_skipped_groups=int(g[~passed].sum()),
+            lost_individual_TP=int((g&individual&~kept).sum()),
+            removed_individual_FP=int((~g&individual&~kept).sum()))
+        off_anchor=g.any(1)&~g[:,0]
+        diagnostic=dict(positive_groups_with_negative_anchor=int(off_anchor.sum()),
+            group_yes_on_off_anchor=int((passed&off_anchor).sum()),
+            anchor_yes_on_off_anchor=int(((sc[:,2]>=.5)&off_anchor).sum()),
+            group_anchor_different=int((passed!=(sc[:,2]>=.5)).sum()))
+        summary[pair]=dict(anchor_check=diagnostic,cascade=cascade,groups=len(y),by_true_count=np.bincount([sum(r['hits']) for r in rows],minlength=4).tolist(),
             GROUP=measure(sc[:,0],y),ROTATED=measure(sc[:,1],y),FIRST_ONLY=measure(sc[:,2],y),
             THREE_SINGLE_MAX=measure(sc[:,2:].max(1),y),INDIVIDUAL=measure(sc[:,2:].ravel(),
                 [g for r in rows for g in r['hits']]),rotation_flips=int(((sc[:,0]>=.5)!=(sc[:,1]>=.5)).sum()))
