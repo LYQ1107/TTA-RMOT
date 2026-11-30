@@ -46,11 +46,13 @@ def run():
     wins=sum(r[-2]>0 for r in rows);big=sum(r[-2]>=15 for r in rows)
     rows.append(['六方向等权',*avg])
     paid,sumfull=map(sum,zip(*exposures));assert paid==14038 and sumfull==55019
-    docs=[('主实验、实际调用与区间','face_parent_gaze_full_report_20261201.md'),('三种同费对照的双向 CountMatched','face_parent_gaze_countmatched_report_20261201.md'),('全部满预算 KD','face_full_budget_fixed4800_report_20261201.md'),('两种均匀接口的真实请求重合度','face_uniform_interface_audit_20261201.md'),('研究过程、视觉生理与 2026 年文献','face_witness_synthesis_20261201.md'),('三段真实速度及精度','face_parent_gaze_full_budget_pilot_report_20261201.md')]
+    docs=[('主实验、实际调用与区间','face_parent_gaze_full_report_20261201.md'),('反馈对教师与 GT 的前瞻性','face_parent_gaze_forecast_20261201.md'),('方向与查询类别的误差来源','face_parent_gaze_error_sources_20261201.md'),('独立视觉遮挡诊断','face_target_mask_report_20261201.md'),('三种同费对照的双向 CountMatched','face_parent_gaze_countmatched_report_20261201.md'),('全部满预算 KD','face_full_budget_fixed4800_report_20261201.md'),('两种均匀接口的真实请求重合度','face_uniform_interface_audit_20261201.md'),('研究过程、视觉生理与 2026 年文献','face_witness_synthesis_20261201.md'),('三段真实速度及精度','face_parent_gaze_full_budget_pilot_report_20261201.md')]
     paragraphs=['# 固定教师下的因果 RMOT：泛称核查研究结论',
         f'在已开发验证集全部 148 个方向–视频单元、3,506 个表达上，25% 配额定向核查+在线校准读出为 **{avg[3]:.3f} HOTA**。每方向等权，比三种同费 KD 中较强者均值 {avg[-2]:+.3f}，{wins}/6 领先；相对满预算最强 KD 为 {avg[-1]:+.3f}。逐方向同费增益达到 +15 的有 {big}/6。此统计固定使用在线校准版本，同时列出独立收集的全收与原动作校准。',
         table(['方向','上一轮因果','原颜色动作+校准','定向动作+全收','定向动作+校准','同费单框','同费三种最强','满预算三种最强','校准减同费最强','校准减满预算最强'],rows),
         f'六方向合计每个主方法或同费对照使用 {paid:,} 次真实教师判断，满预算 KD 每种视野 {sumfull:,} 次（主方法占 {paid/sumfull:.2%}）。普通 KD 均保留全部 9,352 维输入、4,800 步和原历史辅助数据。全量新动作与原颜色动作对照另行实际生成，封存之前目标 GT 打开为零。与 KD 相比，在线方法与对照的整视频上下文仍有差异。Dance 两个均匀视觉接口的请求与软答案逐行相同，源自原 FACE 的纯外观裁剪路由；这两列在 Dance 共享同一份视觉证据。',
+        '## 主方案相对满预算最强 KD 的不确定性',
+        table(['方向','满预算对照','差值','视频聚类 95% CI'],[[p,v['strongest100'],v['contrast_full_cost_best'],ci(v['full_cost_cluster_interval'])] for p,v in final.items()]),
         '## 双向严格等人数的身份排序',
         table(['方向','P@O−O','视频聚类 95% CI','P−O@P','视频聚类 95% CI'],rank),
         'O 为该方向同费三种 KD 中 HOTA 最高者，P 为定向核查+在线校准。正差表示在相同逐句逐帧人数下 P 的排序更好。主方法由集合延伸出的完整次序事先登记，按自身人数截断时原始预测逐行相同。KITTI 仅有 4 个验证视频；Dance 与 Sports 按来源视频 bootstrap 2,000 次、seed 0。',

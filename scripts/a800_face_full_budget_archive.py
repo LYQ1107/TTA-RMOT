@@ -7,6 +7,7 @@ from pathlib import Path
 
 from scripts.a800_face_conditional_transfer import PUBLIC, read, file_sha, atomic_json
 from scripts.a800_face_full_budget_fixed4800 import OUT, INVENTORY
+from scripts.a800_face_target_mask import OUT as MASK
 from scripts.a800_face_verify_witness_backup import check
 
 LOG = Path('a100_runs/face_identity_scope_logs_20261201')
@@ -19,12 +20,12 @@ def sources():
                   for x in unit['exact_receipts_in_registered_roots'].values()}
     banks = {Path(x['path']) for unit in inputs.values() for x in unit['uniform'].values()}
     assert len(referenced) == 12 and len(banks) == 296
-    docs = [f for stem in ('face_full_budget_', 'face_uniform_interface_audit_', 'face_parent_gaze_conclusion_')
+    docs = [f for stem in ('face_full_budget_', 'face_uniform_interface_audit_', 'face_parent_gaze_conclusion_', 'face_target_mask_', 'face_gaze_redesign_')
             for f in PUBLIC.glob(stem+'*20261201.*')]
-    return [OUT, *sorted(referenced), *sorted(banks), *docs,
+    return [OUT, MASK, *sorted(referenced), *sorted(banks), *docs,
             *map(Path, ['scripts/a800_face_full_budget_fixed4800.py','scripts/a800_face_v6_fixed_kd.py',
                         'scripts/a800_face_full_budget_archive.py','scripts/a800_face_full_budget_inventory.py',
-                        'scripts/a800_face_uniform_interface_audit.py','scripts/a800_face_parent_gaze_conclusion.py'])]
+                        'scripts/a800_face_uniform_interface_audit.py','scripts/a800_face_parent_gaze_conclusion.py','scripts/a800_face_target_mask.py','scripts/a800_face_gaze_final_figure.py'])]
 
 
 def archive():
@@ -67,13 +68,16 @@ def verify():
             add(s,info['prediction_seal_sha256'])
             for e in read(s)['episodes']:
                 add(e['prediction_path'],e['prediction_sha256'])
+    add(MASK/'before_GT.json')
+    for name, digest in read(MASK/'before_GT.json')['files'].items():
+        add(MASK/name,digest)
     snap = read(RECEIPT)
     for rel in snap['included_files']:
         if rel.startswith(('scripts/a800_face_','docs/a100_six_direction_20261122/face_')):
             blob = subprocess.check_output(['git','show',snap['git_head']+':'+rel])
             add(rel,hashlib.sha256(blob).hexdigest())
     result = check(RECEIPT,paths)
-    result.update(units=148, full_controls=592, referenced_existing_fits=12, uniform_answer_banks=296)
+    result.update(units=148, full_controls=592, referenced_existing_fits=12, uniform_answer_banks=296, independently_masked_teacher_calls=read(MASK/'before_GT.json')['calls'])
     atomic_json(PUBLIC/'face_full_budget_archive_20261201.json',result)
     print(result,flush=True)
 
