@@ -1,0 +1,831 @@
+{
+  "costs": {
+    "C1": {
+      "questions": 25,
+      "batches": 16,
+      "switched": 4,
+      "same_keys": 19,
+      "live_wall": 7.622274422028568,
+      "teacher_forward": 3.109451533004176,
+      "fit_emit": 3.7666188255534507,
+      "fresh_pairs": 23,
+      "supported_new": 12
+    },
+    "C2": {
+      "questions": 1448,
+      "batches": 373,
+      "switched": 260,
+      "same_keys": 165,
+      "live_wall": 205.51636293303454,
+      "teacher_forward": 129.6237054928788,
+      "fit_emit": 17.355307842663024,
+      "fresh_pairs": 1436,
+      "supported_new": 1266
+    },
+    "C3": {
+      "questions": 22,
+      "batches": 15,
+      "switched": 7,
+      "same_keys": 14,
+      "live_wall": 9.678973422967829,
+      "teacher_forward": 5.088075247884262,
+      "fit_emit": 4.002490324550308,
+      "fresh_pairs": 22,
+      "supported_new": 3
+    },
+    "C4": {
+      "questions": 22,
+      "batches": 15,
+      "switched": 6,
+      "same_keys": 15,
+      "live_wall": 7.488494137011003,
+      "teacher_forward": 2.8917431998997927,
+      "fit_emit": 3.8138865036307834,
+      "fresh_pairs": 22,
+      "supported_new": 4
+    },
+    "C5": {
+      "questions": 1448,
+      "batches": 373,
+      "switched": 191,
+      "same_keys": 215,
+      "live_wall": 271.9724317819928,
+      "teacher_forward": 196.14723563747248,
+      "fit_emit": 17.72344529721886,
+      "fresh_pairs": 1412,
+      "supported_new": 1040
+    },
+    "C6": {
+      "questions": 25,
+      "batches": 16,
+      "switched": 5,
+      "same_keys": 18,
+      "live_wall": 8.936608522955794,
+      "teacher_forward": 4.279728118039202,
+      "fit_emit": 3.895720579836052,
+      "fresh_pairs": 23,
+      "supported_new": 3
+    }
+  },
+  "official": {
+    "live/C1/BASE": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 36.22825384672112,
+      "DetA": 44.07301896018534,
+      "AssA": 29.795243950955214,
+      "IDF1": 34.35121951219512,
+      "IDSW": 44
+    },
+    "live/C1/LOCAL": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 37.988229826724925,
+      "DetA": 47.23725239801666,
+      "AssA": 30.562918733482093,
+      "IDF1": 37.51077586206897,
+      "IDSW": 41
+    },
+    "live/C1/BASE_LOCAL": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 35.95553891433781,
+      "DetA": 43.55674210389625,
+      "AssA": 29.69613746260193,
+      "IDF1": 33.32838553263075,
+      "IDSW": 42
+    },
+    "live/C1/FIXED": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 33.76832051232549,
+      "DetA": 38.85045871676096,
+      "AssA": 29.365739745346147,
+      "IDF1": 31.446886446886445,
+      "IDSW": 43
+    },
+    "live/C1/WITNESS_AT_BASE": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 35.884334722791614,
+      "DetA": 43.41993968778709,
+      "AssA": 29.67273700398661,
+      "IDF1": 33.1609756097561,
+      "IDSW": 45
+    },
+    "live/C1/BASE_AT_WITNESS": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 36.25748811597987,
+      "DetA": 43.77784284903881,
+      "AssA": 30.040650151878307,
+      "IDF1": 35.313164019022565,
+      "IDSW": 41
+    },
+    "live/C1/WITNESS": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 35.6976547068067,
+      "DetA": 43.13333287679839,
+      "AssA": 29.558699022775176,
+      "IDF1": 33.68410401699889,
+      "IDSW": 43
+    },
+    "live/C2/BASE": {
+      "repeat_error": 0.0,
+      "vendor_error": 7.105427357601002e-15,
+      "HOTA": 32.69668493668736,
+      "DetA": 18.429980406960876,
+      "AssA": 58.052854062202606,
+      "IDF1": 31.414105493144763,
+      "IDSW": 274
+    },
+    "live/C2/LOCAL": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 27.302610681240267,
+      "DetA": 14.13200810650553,
+      "AssA": 52.79376927786616,
+      "IDF1": 24.84862007678636,
+      "IDSW": 250
+    },
+    "live/C2/BASE_LOCAL": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 31.457030331133524,
+      "DetA": 17.690694668103987,
+      "AssA": 55.981897204172206,
+      "IDF1": 30.33752454689064,
+      "IDSW": 277
+    },
+    "live/C2/FIXED": {
+      "repeat_error": 0.0,
+      "vendor_error": 3.552713678800501e-15,
+      "HOTA": 24.764616960064707,
+      "DetA": 13.337726121639356,
+      "AssA": 46.04694948981794,
+      "IDF1": 23.543891994310652,
+      "IDSW": 316
+    },
+    "live/C2/WITNESS_AT_BASE": {
+      "repeat_error": 0.0,
+      "vendor_error": 1.0658141036401503e-14,
+      "HOTA": 24.8492090760991,
+      "DetA": 13.38207404231217,
+      "AssA": 46.20965151830648,
+      "IDF1": 23.612514678831015,
+      "IDSW": 316
+    },
+    "live/C2/BASE_AT_WITNESS": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 32.53880572561197,
+      "DetA": 18.370368766312563,
+      "AssA": 57.67956001822905,
+      "IDF1": 31.314841342188654,
+      "IDSW": 276
+    },
+    "live/C2/WITNESS": {
+      "repeat_error": 0.0,
+      "vendor_error": 3.552713678800501e-15,
+      "HOTA": 24.766296446222995,
+      "DetA": 13.338274064031875,
+      "AssA": 46.051415286259285,
+      "IDF1": 23.544732387029562,
+      "IDSW": 316
+    },
+    "live/C3/BASE": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 65.51251412737828,
+      "DetA": 63.704186270110384,
+      "AssA": 67.37562571675566,
+      "IDF1": 69.21941035694282,
+      "IDSW": 204
+    },
+    "live/C3/LOCAL": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 63.816944196061044,
+      "DetA": 62.06820988699231,
+      "AssA": 65.62051688604062,
+      "IDF1": 67.9890163442795,
+      "IDSW": 253
+    },
+    "live/C3/BASE_LOCAL": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 65.41263902184573,
+      "DetA": 63.63550659337669,
+      "AssA": 67.24294341206432,
+      "IDF1": 69.16377920658155,
+      "IDSW": 211
+    },
+    "live/C3/FIXED": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 64.65949223591193,
+      "DetA": 62.62300436073836,
+      "AssA": 66.7674493947083,
+      "IDF1": 68.58926123065133,
+      "IDSW": 245
+    },
+    "live/C3/WITNESS_AT_BASE": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 64.60885484145692,
+      "DetA": 62.69796639362274,
+      "AssA": 66.58291207532336,
+      "IDF1": 68.41303713853233,
+      "IDSW": 252
+    },
+    "live/C3/BASE_AT_WITNESS": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 65.18885876976182,
+      "DetA": 63.46119522075503,
+      "AssA": 66.96738863157834,
+      "IDF1": 69.10493355027418,
+      "IDSW": 217
+    },
+    "live/C3/WITNESS": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 64.31795647559953,
+      "DetA": 62.43209942304072,
+      "AssA": 66.26606278105373,
+      "IDF1": 68.31690052705503,
+      "IDSW": 246
+    },
+    "live/C4/BASE": {
+      "repeat_error": 0.0,
+      "vendor_error": 7.105427357601002e-15,
+      "HOTA": 46.12364691427583,
+      "DetA": 33.90962713473557,
+      "AssA": 62.739540187798056,
+      "IDF1": 44.946215481120284,
+      "IDSW": 103
+    },
+    "live/C4/LOCAL": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 43.639614326681304,
+      "DetA": 31.951297682764903,
+      "AssA": 59.605805744131445,
+      "IDF1": 43.100660541719414,
+      "IDSW": 107
+    },
+    "live/C4/BASE_LOCAL": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 46.021248829968435,
+      "DetA": 33.842729253692525,
+      "AssA": 62.58464151538314,
+      "IDF1": 44.86555415231065,
+      "IDSW": 105
+    },
+    "live/C4/FIXED": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 46.485525333197984,
+      "DetA": 34.38084857371732,
+      "AssA": 62.853733258234676,
+      "IDF1": 45.31780511846957,
+      "IDSW": 104
+    },
+    "live/C4/WITNESS_AT_BASE": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 45.92055492574367,
+      "DetA": 33.74157249578339,
+      "AssA": 62.497841555695786,
+      "IDF1": 44.6987331846806,
+      "IDSW": 99
+    },
+    "live/C4/BASE_AT_WITNESS": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 45.68053501787549,
+      "DetA": 33.71399949195107,
+      "AssA": 61.89677774378802,
+      "IDF1": 44.73074678217061,
+      "IDSW": 104
+    },
+    "live/C4/WITNESS": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 45.5610415586109,
+      "DetA": 33.55934093799126,
+      "AssA": 61.856729626606544,
+      "IDF1": 44.539059380087856,
+      "IDSW": 105
+    },
+    "live/C5/BASE": {
+      "repeat_error": 0.0,
+      "vendor_error": 1.0658141036401503e-14,
+      "HOTA": 31.39607554708516,
+      "DetA": 18.380919618393783,
+      "AssA": 53.691897984345886,
+      "IDF1": 31.289815679945637,
+      "IDSW": 385
+    },
+    "live/C5/LOCAL": {
+      "repeat_error": 0.0,
+      "vendor_error": 7.105427357601002e-15,
+      "HOTA": 28.37786044857536,
+      "DetA": 15.969724552376965,
+      "AssA": 50.49264104507567,
+      "IDF1": 27.7070231992813,
+      "IDSW": 369
+    },
+    "live/C5/BASE_LOCAL": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 30.780635468228613,
+      "DetA": 18.048291355160718,
+      "AssA": 52.55925095231404,
+      "IDF1": 30.809991425150592,
+      "IDSW": 390
+    },
+    "live/C5/FIXED": {
+      "repeat_error": 0.0,
+      "vendor_error": 1.0658141036401503e-14,
+      "HOTA": 26.921292890356302,
+      "DetA": 15.11811982867844,
+      "AssA": 47.99368505972209,
+      "IDF1": 26.42386486162693,
+      "IDSW": 353
+    },
+    "live/C5/WITNESS_AT_BASE": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 27.08427206672016,
+      "DetA": 15.189672547584356,
+      "AssA": 48.3468124221767,
+      "IDF1": 26.54431750615816,
+      "IDSW": 351
+    },
+    "live/C5/BASE_AT_WITNESS": {
+      "repeat_error": 0.0,
+      "vendor_error": 1.0658141036401503e-14,
+      "HOTA": 31.23044649222646,
+      "DetA": 18.317232093653733,
+      "AssA": 53.312594316700725,
+      "IDF1": 31.18797648962903,
+      "IDSW": 389
+    },
+    "live/C5/WITNESS": {
+      "repeat_error": 0.0,
+      "vendor_error": 1.4210854715202004e-14,
+      "HOTA": 26.928950749649346,
+      "DetA": 15.118132358214861,
+      "AssA": 48.02092402806012,
+      "IDF1": 26.425742152561863,
+      "IDSW": 355
+    },
+    "live/C6/BASE": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 20.754751239469748,
+      "DetA": 14.595838218993517,
+      "AssA": 29.516111449067505,
+      "IDF1": 14.448318056934408,
+      "IDSW": 51
+    },
+    "live/C6/LOCAL": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 19.490520443533235,
+      "DetA": 12.884524306110235,
+      "AssA": 29.48735990864197,
+      "IDF1": 13.108849883925279,
+      "IDSW": 48
+    },
+    "live/C6/BASE_LOCAL": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 20.55906667365719,
+      "DetA": 14.336473837534927,
+      "AssA": 29.486046299521828,
+      "IDF1": 14.247985064432402,
+      "IDSW": 50
+    },
+    "live/C6/FIXED": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 19.3168154276669,
+      "DetA": 13.050173574092083,
+      "AssA": 28.597788423358157,
+      "IDF1": 13.191322590312838,
+      "IDSW": 49
+    },
+    "live/C6/WITNESS_AT_BASE": {
+      "repeat_error": 0.0,
+      "vendor_error": 3.552713678800501e-15,
+      "HOTA": 20.688670616838063,
+      "DetA": 14.57207066981267,
+      "AssA": 29.376269383131355,
+      "IDF1": 14.429847851684253,
+      "IDSW": 51
+    },
+    "live/C6/BASE_AT_WITNESS": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 19.514580094685066,
+      "DetA": 13.070627374485735,
+      "AssA": 29.1404291972159,
+      "IDF1": 13.213706722334496,
+      "IDSW": 48
+    },
+    "live/C6/WITNESS": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 19.461549803765564,
+      "DetA": 13.029019782065998,
+      "AssA": 29.074303662670705,
+      "IDF1": 13.209265140242955,
+      "IDSW": 48
+    },
+    "replay/C1/BASE": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 38.4146239755153,
+      "DetA": 47.329256034720686,
+      "AssA": 31.193347994519293,
+      "IDF1": 36.07056303894493,
+      "IDSW": 43
+    },
+    "replay/C1/LOCAL": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 38.847952207003885,
+      "DetA": 47.16560903722306,
+      "AssA": 32.01196889303068,
+      "IDF1": 37.36625514403292,
+      "IDSW": 40
+    },
+    "replay/C1/BASE_LOCAL": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 38.95092011853439,
+      "DetA": 48.435332650952105,
+      "AssA": 31.33776868597496,
+      "IDF1": 36.34718688153803,
+      "IDSW": 41
+    },
+    "replay/C1/FIXED": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 36.32558918121735,
+      "DetA": 43.00913896477052,
+      "AssA": 30.69341418153216,
+      "IDF1": 34.25085857809216,
+      "IDSW": 43
+    },
+    "replay/C1/WITNESS_AT_BASE": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 38.484618095756126,
+      "DetA": 47.30669212085235,
+      "AssA": 31.322290134986158,
+      "IDF1": 35.89021022375021,
+      "IDSW": 47
+    },
+    "replay/C1/BASE_AT_WITNESS": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 38.14441189747673,
+      "DetA": 46.40299257808446,
+      "AssA": 31.36804476730645,
+      "IDF1": 35.79337867461076,
+      "IDSW": 42
+    },
+    "replay/C1/WITNESS": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 38.21810726412048,
+      "DetA": 46.387840835377354,
+      "AssA": 31.499912595163014,
+      "IDF1": 35.725928840424935,
+      "IDSW": 44
+    },
+    "replay/C2/BASE": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 32.07906826444753,
+      "DetA": 17.488116986461126,
+      "AssA": 58.87560125969706,
+      "IDF1": 30.070284977235985,
+      "IDSW": 300
+    },
+    "replay/C2/LOCAL": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 27.403472986492332,
+      "DetA": 14.041091615346524,
+      "AssA": 53.531210806484296,
+      "IDF1": 24.720220700321978,
+      "IDSW": 255
+    },
+    "replay/C2/BASE_LOCAL": {
+      "repeat_error": 0.0,
+      "vendor_error": 7.105427357601002e-15,
+      "HOTA": 31.10433741321956,
+      "DetA": 16.92998529144212,
+      "AssA": 57.17767671147366,
+      "IDF1": 29.2296295195126,
+      "IDSW": 295
+    },
+    "replay/C2/FIXED": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 25.317146632181203,
+      "DetA": 13.363267177693555,
+      "AssA": 48.02572318223229,
+      "IDF1": 23.692473113000272,
+      "IDSW": 288
+    },
+    "replay/C2/WITNESS_AT_BASE": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 25.36157463494058,
+      "DetA": 13.389823960306991,
+      "AssA": 48.09990177097595,
+      "IDF1": 23.748845707268888,
+      "IDSW": 285
+    },
+    "replay/C2/BASE_AT_WITNESS": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 31.926982393689347,
+      "DetA": 17.4484375955625,
+      "AssA": 58.4508764565924,
+      "IDF1": 29.986740657074105,
+      "IDSW": 309
+    },
+    "replay/C2/WITNESS": {
+      "repeat_error": 0.0,
+      "vendor_error": 7.105427357601002e-15,
+      "HOTA": 25.343547937185207,
+      "DetA": 13.372501665069564,
+      "AssA": 48.09290279844931,
+      "IDF1": 23.705249717625104,
+      "IDSW": 289
+    },
+    "replay/C3/BASE": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 63.840701288369296,
+      "DetA": 61.475543877830155,
+      "AssA": 66.30060403717589,
+      "IDF1": 67.71657187284515,
+      "IDSW": 237
+    },
+    "replay/C3/LOCAL": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 62.635006671150805,
+      "DetA": 60.42450169424104,
+      "AssA": 64.93243716773533,
+      "IDF1": 67.02403061511622,
+      "IDSW": 266
+    },
+    "replay/C3/BASE_LOCAL": {
+      "repeat_error": 0.0,
+      "vendor_error": 7.105427357601002e-15,
+      "HOTA": 63.74951716494066,
+      "DetA": 61.41145970747491,
+      "AssA": 66.18042206081952,
+      "IDF1": 67.64734480698976,
+      "IDSW": 233
+    },
+    "replay/C3/FIXED": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 63.68718793319845,
+      "DetA": 61.26577795370508,
+      "AssA": 66.2097752575945,
+      "IDF1": 67.64441811601581,
+      "IDSW": 264
+    },
+    "replay/C3/WITNESS_AT_BASE": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 63.26696467122454,
+      "DetA": 60.792162905682126,
+      "AssA": 65.84735459354087,
+      "IDF1": 67.18622010986519,
+      "IDSW": 273
+    },
+    "replay/C3/BASE_AT_WITNESS": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 63.75726619987089,
+      "DetA": 61.616810487263805,
+      "AssA": 65.97632241376189,
+      "IDF1": 67.91983915706388,
+      "IDSW": 246
+    },
+    "replay/C3/WITNESS": {
+      "repeat_error": 0.0,
+      "vendor_error": 1.4210854715202004e-14,
+      "HOTA": 63.22072737706017,
+      "DetA": 60.94072556203507,
+      "AssA": 65.59149237469668,
+      "IDF1": 67.38555764469349,
+      "IDSW": 263
+    },
+    "replay/C4/BASE": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 46.090116601274254,
+      "DetA": 33.62859312257637,
+      "AssA": 63.17210696323862,
+      "IDF1": 44.75391423363264,
+      "IDSW": 101
+    },
+    "replay/C4/LOCAL": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 43.54081601016998,
+      "DetA": 31.56058670025064,
+      "AssA": 60.07095726397136,
+      "IDF1": 42.792789962743534,
+      "IDSW": 105
+    },
+    "replay/C4/BASE_LOCAL": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 46.006891735408175,
+      "DetA": 33.56105042606987,
+      "AssA": 63.07080338634536,
+      "IDF1": 44.673007446730075,
+      "IDSW": 105
+    },
+    "replay/C4/FIXED": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 46.5083771355845,
+      "DetA": 34.29942701704371,
+      "AssA": 63.06539266953821,
+      "IDF1": 45.34851227720607,
+      "IDSW": 114
+    },
+    "replay/C4/WITNESS_AT_BASE": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 45.961430169367645,
+      "DetA": 33.481551988663924,
+      "AssA": 63.09572125095774,
+      "IDF1": 44.58451737238463,
+      "IDSW": 99
+    },
+    "replay/C4/BASE_AT_WITNESS": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 45.687160958507874,
+      "DetA": 33.557418786572676,
+      "AssA": 62.20375282772237,
+      "IDF1": 44.65432750764545,
+      "IDSW": 100
+    },
+    "replay/C4/WITNESS": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 45.64433831875986,
+      "DetA": 33.44341873190814,
+      "AssA": 62.2985848647127,
+      "IDF1": 44.564670048267644,
+      "IDSW": 107
+    },
+    "replay/C5/BASE": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 31.518605984246477,
+      "DetA": 18.634654990041895,
+      "AssA": 53.3769807140025,
+      "IDF1": 31.625384275218313,
+      "IDSW": 387
+    },
+    "replay/C5/LOCAL": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 28.57084353190823,
+      "DetA": 16.142215096780863,
+      "AssA": 50.63662989525082,
+      "IDF1": 27.988228730675367,
+      "IDSW": 367
+    },
+    "replay/C5/BASE_LOCAL": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 30.89700191076632,
+      "DetA": 18.25866535469439,
+      "AssA": 52.35004534683305,
+      "IDF1": 31.079702404577407,
+      "IDSW": 384
+    },
+    "replay/C5/FIXED": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 27.00168009258078,
+      "DetA": 15.245071493382135,
+      "AssA": 47.886033075310394,
+      "IDF1": 26.583358212138013,
+      "IDSW": 375
+    },
+    "replay/C5/WITNESS_AT_BASE": {
+      "repeat_error": 0.0,
+      "vendor_error": 7.105427357601002e-15,
+      "HOTA": 27.169700214606323,
+      "DetA": 15.30691101266029,
+      "AssA": 48.286949778910056,
+      "IDF1": 26.69440729710002,
+      "IDSW": 372
+    },
+    "replay/C5/BASE_AT_WITNESS": {
+      "repeat_error": 0.0,
+      "vendor_error": 3.552713678800501e-15,
+      "HOTA": 31.378251010066133,
+      "DetA": 18.587197332549053,
+      "AssA": 53.03886243174202,
+      "IDF1": 31.547362081554557,
+      "IDSW": 387
+    },
+    "replay/C5/WITNESS": {
+      "repeat_error": 0.0,
+      "vendor_error": 3.552713678800501e-15,
+      "HOTA": 27.028140006573096,
+      "DetA": 15.254334327512344,
+      "AssA": 47.95076328072184,
+      "IDF1": 26.598766715166633,
+      "IDSW": 374
+    },
+    "replay/C6/BASE": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 20.619728134502672,
+      "DetA": 14.279198852441006,
+      "AssA": 29.779650062859663,
+      "IDF1": 14.551607445008461,
+      "IDSW": 51
+    },
+    "replay/C6/LOCAL": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 19.547494902643887,
+      "DetA": 12.962158162463036,
+      "AssA": 29.482661979193818,
+      "IDF1": 13.176029309141661,
+      "IDSW": 48
+    },
+    "replay/C6/BASE_LOCAL": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 20.413436707866627,
+      "DetA": 14.00882097995991,
+      "AssA": 29.749963902677827,
+      "IDF1": 14.335297072658355,
+      "IDSW": 50
+    },
+    "replay/C6/FIXED": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 19.7069394904734,
+      "DetA": 13.301002001851861,
+      "AssA": 29.205018233407316,
+      "IDF1": 13.720980900045994,
+      "IDSW": 49
+    },
+    "replay/C6/WITNESS_AT_BASE": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 20.57305502623806,
+      "DetA": 14.271194501572335,
+      "AssA": 29.661674824687513,
+      "IDF1": 14.542335952529958,
+      "IDSW": 52
+    },
+    "replay/C6/BASE_AT_WITNESS": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 19.68286175861908,
+      "DetA": 13.246853158229424,
+      "AssA": 29.250774609661523,
+      "IDF1": 13.533319635641394,
+      "IDSW": 48
+    },
+    "replay/C6/WITNESS": {
+      "repeat_error": 0.0,
+      "vendor_error": 0.0,
+      "HOTA": 19.631366460521114,
+      "DetA": 13.216351288695352,
+      "AssA": 29.165105928953327,
+      "IDF1": 13.524187841015456,
+      "IDSW": 48
+    }
+  },
+  "max_repeat": 0.0,
+  "max_vendor": 1.4210854715202004e-14,
+  "checks": 84
+}
