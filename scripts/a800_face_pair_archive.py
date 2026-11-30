@@ -13,7 +13,10 @@ from scripts.a800_face_conditional_transfer import read,atomic_json,file_sha,PUB
 
 
 def verify(mode):
-    root={'pilot':PILOT,'full':FULL,'attention':ATT,'reach':REACH}[mode]
+    new_modes={'shared':'face_shared_scene','dual_question':'face_dual_question','shared_kd':'face_shared_kd','scene_count':'face_scene_count'}
+    roots={'pilot':PILOT,'full':FULL,'attention':ATT,'reach':REACH}
+    roots.update({k:FULL.parent/(v+'_20261201') for k,v in new_modes.items()})
+    root=roots[mode]
     receipt=Path('a100_runs')/f'face_pair_{mode}_backup_20261201.json'
     snap=read(receipt)
     need={}
@@ -23,7 +26,9 @@ def verify(mode):
         elif h:assert need[p]==h
     add(root/'before_GT.json')
     m=read(root/'before_GT.json')
-    if mode=='reach':
+    if mode=='scene_count':
+        add(root/'counts.json',m['counts'])
+    elif mode=='reach':
         for base in (REACH,PLANS):
             add(base/'before_GT.json')
             for folder,h in read(base/'before_GT.json')['files'].items():
@@ -41,17 +46,26 @@ def verify(mode):
         add(decisions);decision=read(decisions);add(decision['path'],decision['sha256'])
     else:
         add(root/'official_eval.json')
+        if mode in new_modes:
+            for log in (root/'logs').glob('*'):
+                if log.is_file():add(log)
+        for name in ('smoke.json','schedule.json','schedule_sha.json'):
+            if (root/name).is_file():add(root/name)
         for d,sha in m['units'].items():
             u=Path(d);add(u/'sealed.json',sha);s=read(u/'sealed.json')
             for f,h in s.get('files',{}).items():add(u/f,h)
+            if mode=='shared_kd':
+                for b in (u/'frames'/'batches').glob('*.json'):add(b)
+                add(u/'unlabeled_normalizer.npz')
             for t in s['tasks']:
+                if mode=='shared_kd':add(Path(t['folder'])/'scores.npy')
                 folder=Path(t['folder']);o=folder/'official_completion.json';add(o)
                 c=read(o);assert c['status']=='PASS'
                 add(folder/'results/pedestrian_detailed.csv',c['detailed_sha256'])
                 f=folder/'predictions_seal.json';add(f,c['prediction_seal_sha256'])
                 for a in read(f)['episodes']:add(a['prediction_path'],a['prediction_sha256'])
     for rel in snap['included_files']:
-        if rel.startswith(('scripts/a800_face_','flex_uda/active/pair_decision.py','flex_uda/active/frozen_spatial_attention.py','docs/a100_six_direction_20261122/face_')) and Path(rel).is_file():
+        if rel.startswith(('scripts/a800_face_','flex_uda/active/scene_gate.py','flex_uda/active/shared_scene.py','flex_uda/active/prefix_rkhs.py','flex_uda/active/pair_decision.py','flex_uda/active/frozen_spatial_attention.py','docs/a100_six_direction_20261122/face_')) and Path(rel).is_file():
             blob=subprocess.check_output(['git','show',snap['git_head']+':'+rel])
             add(rel,hashlib.sha256(blob).hexdigest())
     result=check(receipt,need)
@@ -60,5 +74,5 @@ def verify(mode):
 
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('mode',choices=['pilot','full','attention','reach']);verify(parser.parse_args().mode)
+    parser=argparse.ArgumentParser();parser.add_argument('mode',choices=['pilot','full','attention','reach','shared','dual_question','shared_kd','scene_count']);verify(parser.parse_args().mode)
 
