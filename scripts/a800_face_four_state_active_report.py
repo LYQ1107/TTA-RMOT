@@ -22,10 +22,40 @@ def sealed(root, count):
     return master
 
 
+def reachable(folder,md,truth,masks):
+    """Exact row-error ceiling for changing only an eligible secondary physical identity."""
+    actions=defaultdict(list)
+    for a in read(folder/'actions.json'):actions[a['frame_id']].append(a)
+    video=md['episodes'][0]['video_id']
+    query={e['expression_id']:i for i,e in enumerate(md['episodes'])}
+    by=defaultdict(dict)
+    for j,(t,tr) in enumerate(md['videos'][video]['observations']):by[t][tr]=j
+    eligible=np.zeros_like(truth);active={}
+    for t,visible in sorted(by.items()):
+        if t in actions:
+            batch=read(folder/'batches'/f'{t}.json')
+            updates=list(zip(actions[t],batch['partners'],strict=True))
+            for a,other in updates:
+                if other<0:active.pop((query[a['query_id']],a['track_id']),None)
+            for a,other in updates:
+                if other<0:continue
+                q=query[a['query_id']];secondary=batch['tracks'][other]
+                if any(b['query_id']==a['query_id'] and b['track_id']==secondary and k<0 for b,k in updates):continue
+                active[q,secondary]=a['track_id']
+        for (q,tr),first in active.items():
+            if first in visible and tr in visible:eligible[q,visible[tr]]=True
+    for name in ('MARGINAL','CONDITIONAL','RSI'):
+        assert not ((masks[name]!=masks['LOCAL'])&~eligible).any()
+    error=masks['LOCAL']!=truth
+    return dict(all_errors=int(error.sum()),reachable_errors=int((error&eligible).sum()),
+                all_misses=int((error&truth).sum()),reachable_misses=int((error&truth&eligible).sum()),
+                all_extra=int((error&~truth).sum()),reachable_extra=int((error&~truth&eligible).sum()))
+
+
 def report():
     manifest=sealed(OUT,144);sealed(UNIFORM_KD,12)
     cases={(c['pair'],c['evaluated_video']):c for _,c in jobs()}
-    result={};audits={};groups={};main=[];mechanism=[];costs=[];slices=[];checks={};kdrows=[];per_video=[]
+    result={};audits={};groups={};main=[];mechanism=[];costs=[];slices=[];checks={};kdrows=[];per_video=[];reach=[]
     for (p,v),c in sorted(cases.items()):
         if (c['target'],v) not in checks:
             md=subset_metadata(c['target'],v);_,truth=labels(md,c['target'],v);checks[c['target'],v]=(md,truth)
@@ -37,6 +67,10 @@ def report():
             for method,control in [('MARGINAL','LOCAL'),('CONDITIONAL','MARGINAL'),('RSI','CONDITIONAL'),('RSI','LOCAL')]:
                 move=masks[method]!=masks[control]
                 changes[method+'-'+control]=[int((move & (masks[method]==truth)).sum()),int((move & (masks[method]!=truth)).sum())]
+            if policy=='FEEDBACK':
+                bound=reachable(d,md,truth,masks)
+                reach.append([p,v,bound['all_errors'],bound['reachable_errors'],100*bound['reachable_errors']/max(1,bound['all_errors']),
+                              bound['all_misses'],bound['reachable_misses'],bound['all_extra'],bound['reachable_extra']])
             fb=read(d/'feedback.json')
             assert all(r['forecast_frame']<r['frame'] for r in fb) and len({(r['q'],r['id']) for r in fb})==s['temporal_verifications']==len(fb)
             gain=sum((r['base']-r['y'])**2-(r['base']+r['before']*(r['proposal']-r['base'])-r['y'])**2 for r in fb)
@@ -83,7 +117,7 @@ def report():
     for policy,row in means.items():main.append(['六向先导','等权',policy,*row])
     h=means['FEEDBACK']
     atomic_json(PUBLIC/'face_four_state_active_20261201.json',dict(results=result,means=means,per_unit={'/'.join(k):v for k,v in audits.items()},
-        comparisons=mechanism,uniform_rows=kdrows,seal=file_sha(OUT/'before_GT.json'),kd_seal=file_sha(UNIFORM_KD/'before_GT.json'),
+        comparisons=mechanism,uniform_rows=kdrows,reachable_row_errors=reach,seal=file_sha(OUT/'before_GT.json'),kd_seal=file_sha(UNIFORM_KD/'before_GT.json'),
         official=read(OUT/'official_eval.json'),raw=str(OUT),uniform_raw=str(UNIFORM_KD)))
     (PUBLIC/'face_four_state_active_report_20261201.md').write_text('\n\n'.join([
         '# 同时判断两人的真实逐帧跟踪结果',
@@ -93,6 +127,8 @@ def report():
         table(['范围','方向','选题','HOTA','DetA','AssA','IDF1','IDSW','相对LOCAL改对','改错','后续单人复核','相对原决定Brier改善'],slices),
         table(['方向','视频','均匀SOFT','均匀POOLED','问数','比较问','软标签数','去重后样本','优化步数','视觉token','前向秒','完整拟合与推理秒'],kdrows),
         table(['范围','方向','选题','问数','比较问','新问','批次恢复','图片','视觉token','前向秒','视频循环秒','峰值GiB'],costs),
+        '【ORACLE，仅诊断】给每个当时允许改动的次候选完美标签，以行错误计的最大可纠正量如下。各项真实读出改变的每一行都落在这一集合内。该上限只适用于相同动作和LOCAL的主候选预测，不能换算为HOTA上限。',
+        table(['方向','视频','全部行错','可触达行错','可纠正比例%','全部漏选','可触达漏选','全部误选','可触达误选'],reach),
         table(['方向','视频','选题',*READOUTS,'真实后续核查','相对LOCAL改对','改错'],per_video),
         '均匀挑战者只改变第二个人的采样。均匀蒸馏对照同时随机选择主候选和第二人，双人回答贡献两个边际。共享卡计时反映本次开销，独占同硬件冷启动需另测。改对/改错统计相对 IoU 0.5 的一对一匹配。六向先导只有三个不同视频，分方向四视频表只涉及 KITTI。全部生成 GT 打开数为零。[研究依据](face_four_state_design_20261201.md) · [机器结果](face_four_state_active_20261201.json)'])+'\n')
     print(means,flush=True)

@@ -46,7 +46,7 @@ def report():
     (PUBLIC/'face_pair_cardinality_report_20261201.md').write_text('\n\n'.join(['# 两个二值视觉问题能否提供人数信息',
         table(['方向','名单','逻辑冲突率','任一 Brier','都符合 Brier','实际任一','任一召回数','实际都符合','复式召回数','固定问两人','反馈问两人','反馈改变选题'],diag),
         table(['方向','问法','名单','问题数','整对正确','边际 Brier','加对','加错','名单 F1 增量','对两次单人差','视频聚类区间'],rows),
-        '所有图片、原始 logits、软答和决策在离线 GT 评价前封存。两次单人回答与三问方案中的四态回答来自历史实测。两种二值人数问题的新增真实调用和 GPU 成本见机器表。复式召回为真实两人都符合时原始 BOTH 概率大于 .5 的数量。反馈只按上一帧及更早的已付费问答更新。按真实人数拆分的全部结果见机器表。[固定规则](face_pair_cardinality_protocol_20261201.md) · [结果与费用](face_pair_cardinality_20261201.json)'])+'\n')
+        '所有图片、原始 logits、软答和决策在离线 GT 评价前封存。两次单人回答与三问方案中的四态回答来自历史实测。两种二值人数问题的新增真实调用和 GPU 成本见机器表。复式召回为真实两人都符合时原始 BOTH 概率大于 .5 的数量。两单人对照用 200 视觉 token，ANY_LOCAL 用 520，ANY_BOTH 用 840。两问的账面语义次数相等，但面板的实际视觉编码更贵。[逐候选 token 核对](face_pair_token_cost_20261201.md)。反馈只按上一帧及更早的已付费问答更新。按真实人数拆分的全部结果见机器表。[固定规则](face_pair_cardinality_protocol_20261201.md) · [结果与费用](face_pair_cardinality_20261201.json)'])+'\n')
     print(diag,flush=True)
 
 
