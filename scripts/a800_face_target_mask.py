@@ -138,11 +138,11 @@ def generate():
 
 
 def evaluate():
-    from sklearn.metrics import roc_auc_score
+    from scipy.stats import rankdata
     from scripts.a800_face_stay_switch_analysis import labels
     receipt=read(OUT/'before_GT.json')
     assert not receipt['gt_opens'] and all(file_sha(OUT/f)==h for f,h in receipt['files'].items())
-    items=read(OUT/'input.json')['items'];by=defaultdict(list);bank={}
+    items=read(OUT/'input.json')['items'];by=defaultdict(list);bank={};prior={}
     outputs=[read(OUT/(m+'.json')) for m in MODES]
     for group in zip(items,*outputs,strict=True):
         a,*rs=group;assert all(x['key']==a['key'] for x in rs)
@@ -151,19 +151,35 @@ def evaluate():
             obs,gt=labels(subset_metadata(target,v),target,v)
             bank[target,v]=({tuple(r):i for i,r in enumerate(obs)},gt)
         index,gt=bank[target,v]
-        by[a['pair']].append([gt[a['q'],index[a['frame'],a['track']]],*[r['y'] for r in rs]])
-    rows=[];results={}
+        pair=a['pair']
+        if (pair,v) not in prior:
+            d=(PILOT if (pair,v) in SEEN else LIVE)/'active'/pair/v
+            file=d/'forecasts.jsonl'
+            assert file_sha(file)==read(d/'sealed.json')['files'][file.name]
+            prior[pair,v]={(r['q'],r['frame'],r['track']):r['y'] for r in map(json.loads,file.read_text().splitlines())}
+        old=prior[pair,v][a['q'],a['frame'],a['track']]
+        by[pair].append([gt[a['q'],index[a['frame'],a['track']]],*[r['y'] for r in rs],old])
+    rows=[];results={};readouts=[]
     for p,values in sorted(by.items()):
-        truth,raw,masked,sham=np.asarray(values).T;ok=truth.astype(bool);d=sham-masked
-        score=lambda pred:float(roc_auc_score(truth,pred)) if ok.any() and not ok.all() else None
+        truth,raw,masked,sham,old=np.asarray(values).T;ok=truth.astype(bool);d=sham-masked
+        def score(pred):
+            n_pos=int(ok.sum());n_neg=int((~ok).sum())
+            if not n_pos or not n_neg:return None
+            return float((rankdata(pred,method="average")[ok].sum()-n_pos*(n_pos+1)/2)/(n_pos*n_neg))
         def avg(x,ix):return float(x[ix].mean()) if ix.any() else None
         res=dict(n=len(truth),pos=int(ok.sum()),neg=int((~ok).sum()),base_auc=score(raw),difference_auc=score(d),
             pos_difference=avg(d,ok),neg_difference=avg(d,~ok),full=raw.mean(),masked=masked.mean(),sham=sham.mean())
         results[p]=res;rows.append([p,*[v if v is not None else '—' for v in res.values()]])
+        brier=lambda v:float(np.mean((v-truth)**2))
+        post=dict(previous_auc=score(old),board_auc=score(raw),previous_brier=brier(old),board_brier=brier(raw),previous_mean=old.mean(),board_mean=raw.mean())
+        results[p]['posthoc_same_candidates']=post
+        readouts.append([p,*[v if v is not None else '—' for v in post.values()]])
     atomic_json(PUBLIC/'face_target_mask_20261201.json',dict(results=results,receipt=receipt,root=str(OUT)))
     (PUBLIC/'face_target_mask_report_20261201.md').write_text('# 教师有多依赖被指认对象的中心像素\n\n'+
         table(['方向','数','GT 正','GT 负','原概率 AUROC','遮挡差 AUROC','正例平均差','负例平均差','原图均值','遮目标','假遮挡'],rows)+
-        f"\n\n每个事件同一当前图像、同一红框与问法、相同批次成员；真实独立调用 {receipt['calls']} 次，缓存命中和生成期 GT 打开均为零。三臂实际 forward 合计 {sum(receipt['seconds'].values()):.1f} 秒。遮挡差为假遮挡减去目标遮挡的软 Yes。单类样本的 AUROC 无定义。名单源于既有主动策略，对未被提名的人无法外推。此次测量的选择单位是候选；未改变任何已封存 RMOT 预测。\n")
+        f"\n\n每个事件同一当前图像、同一红框与问法、相同批次成员；真实独立调用 {receipt['calls']} 次，缓存命中和生成期 GT 打开均为零。三臂实际 forward 合计 {sum(receipt['seconds'].values()):.1f} 秒。遮挡差为假遮挡减去目标遮挡的软 Yes。单类样本的 AUROC 无定义。名单源于既有主动策略，对未被提名的人无法外推。此次测量的选择单位是候选；未改变任何已封存 RMOT 预测。\n\n"+
+        '## 相同候选上的旧提问与本次未遮挡提问（事后描述）\n\n'+table(['方向','原已支付 AUROC','本次原图 AUROC','原 Brier','本次原图 Brier','原概率均值','本次原图均值'],readouts)+
+        '\n\n逐项连接同一视频、句子、帧和轨迹的真实旧教师回答。组合图、问法及批成员都发生变化，此表衡量总体变化。Brier 越小越好。\n')
 
 
 if __name__=='__main__':
