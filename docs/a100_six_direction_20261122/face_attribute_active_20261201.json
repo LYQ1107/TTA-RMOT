@@ -1,0 +1,916 @@
+{
+  "results": {
+    "C1/FIXED": {
+      "video": "dancetrack0004",
+      "metrics": {
+        "LOCAL": {
+          "HOTA": 34.021630095828854,
+          "DetA": 34.941948693545164,
+          "AssA": 33.1271146747229,
+          "IDF1": 50.19583268055773,
+          "IDSW": 13
+        },
+        "VETO": {
+          "HOTA": 25.862833135275704,
+          "DetA": 26.98142930086817,
+          "AssA": 24.801530808414185,
+          "IDF1": 40.31448645031783,
+          "IDSW": 15
+        },
+        "RSI": {
+          "HOTA": 34.021630095828854,
+          "DetA": 34.941948693545164,
+          "AssA": 33.1271146747229,
+          "IDF1": 50.19583268055773,
+          "IDSW": 13
+        }
+      },
+      "original": 48.32568635307211,
+      "controls": {
+        "25/SINGLE": 22.151062898724263,
+        "100/SINGLE": 46.83381537968548,
+        "25/FACE": 22.151062898724263,
+        "100/FACE": 46.83381537968548,
+        "25/POOLED": 22.051720022507553,
+        "100/POOLED": 45.352972043410226
+      },
+      "coverage": {
+        "global_calls": 4,
+        "focal_calls": 10,
+        "attribute_uses": 32708,
+        "proposed": 405,
+        "accepted": 0
+      },
+      "changes": {
+        "VETO minus LOCAL": [
+          8,
+          397
+        ],
+        "RSI minus LOCAL": [
+          0,
+          0
+        ],
+        "RSI minus VETO": [
+          397,
+          8
+        ]
+      },
+      "feedback": 0,
+      "final_trust": 0.5,
+      "prequential_teacher_Brier_gain": null,
+      "cost": {
+        "calls": 14,
+        "new_calls": 14,
+        "replayed": 0,
+        "visual_tokens": 1400,
+        "images": 14,
+        "seconds": 4.690909377008211,
+        "forward_seconds": 0.8610066839610226,
+        "peak": 4768136192
+      }
+    },
+    "C1/FEEDBACK": {
+      "video": "dancetrack0004",
+      "metrics": {
+        "LOCAL": {
+          "HOTA": 48.7722073370001,
+          "DetA": 70.25112492931723,
+          "AssA": 33.879903823790286,
+          "IDF1": 49.91398096111939,
+          "IDSW": 27
+        },
+        "VETO": {
+          "HOTA": 43.89299788407232,
+          "DetA": 62.528415110964986,
+          "AssA": 30.831603684091434,
+          "IDF1": 47.10275870377063,
+          "IDSW": 29
+        },
+        "RSI": {
+          "HOTA": 48.7722073370001,
+          "DetA": 70.25112492931723,
+          "AssA": 33.879903823790286,
+          "IDF1": 49.91398096111939,
+          "IDSW": 27
+        }
+      },
+      "original": 48.32568635307211,
+      "controls": {
+        "25/SINGLE": 22.151062898724263,
+        "100/SINGLE": 46.83381537968548,
+        "25/FACE": 22.151062898724263,
+        "100/FACE": 46.83381537968548,
+        "25/POOLED": 22.051720022507553,
+        "100/POOLED": 45.352972043410226
+      },
+      "coverage": {
+        "global_calls": 1,
+        "focal_calls": 13,
+        "proposed": 418,
+        "accepted": 0,
+        "attribute_uses": 6749
+      },
+      "changes": {
+        "VETO minus LOCAL": [
+          21,
+          397
+        ],
+        "RSI minus LOCAL": [
+          0,
+          0
+        ],
+        "RSI minus VETO": [
+          397,
+          21
+        ]
+      },
+      "feedback": 1,
+      "final_trust": 0.251953125,
+      "prequential_teacher_Brier_gain": -0.24609375,
+      "cost": {
+        "calls": 14,
+        "new_calls": 14,
+        "replayed": 0,
+        "visual_tokens": 1400,
+        "images": 14,
+        "seconds": 4.29844729200704,
+        "forward_seconds": 0.7865908620296977,
+        "peak": 4768136192
+      }
+    },
+    "C2/FIXED": {
+      "video": "0005",
+      "metrics": {
+        "LOCAL": {
+          "HOTA": 38.81661652705769,
+          "DetA": 24.483079902690903,
+          "AssA": 61.55595489142658,
+          "IDF1": 38.44753392916253,
+          "IDSW": 180
+        },
+        "VETO": {
+          "HOTA": 41.07615970061539,
+          "DetA": 27.31779643739629,
+          "AssA": 61.777307404276726,
+          "IDF1": 41.869094475145445,
+          "IDSW": 180
+        },
+        "RSI": {
+          "HOTA": 40.05861824655895,
+          "DetA": 26.10220932183494,
+          "AssA": 61.490587835826815,
+          "IDF1": 40.436002970459036,
+          "IDSW": 180
+        }
+      },
+      "original": 39.98806129743317,
+      "controls": {
+        "25/SINGLE": 32.678032037477415,
+        "100/SINGLE": 34.4683745443028,
+        "25/FACE": 31.77570045018542,
+        "100/FACE": 38.83469526300631,
+        "25/POOLED": 37.43273035500509,
+        "100/POOLED": 43.02703279921843
+      },
+      "coverage": {
+        "global_calls": 64,
+        "focal_calls": 409,
+        "attribute_uses": 150804,
+        "proposed": 9129,
+        "accepted": 5139
+      },
+      "changes": {
+        "VETO minus LOCAL": [
+          8665,
+          464
+        ],
+        "RSI minus LOCAL": [
+          4941,
+          198
+        ],
+        "RSI minus VETO": [
+          266,
+          3724
+        ]
+      },
+      "feedback": 34,
+      "final_trust": 0.48037632533482144,
+      "prequential_teacher_Brier_gain": 0.2193359392362348,
+      "cost": {
+        "calls": 473,
+        "new_calls": 473,
+        "replayed": 0,
+        "visual_tokens": 110286,
+        "images": 882,
+        "seconds": 39.70160002098419,
+        "forward_seconds": 24.74863901687786,
+        "peak": 4768136192
+      }
+    },
+    "C2/FEEDBACK": {
+      "video": "0005",
+      "metrics": {
+        "LOCAL": {
+          "HOTA": 38.07563429420614,
+          "DetA": 23.30745719054371,
+          "AssA": 62.217485282610994,
+          "IDF1": 36.97648376259799,
+          "IDSW": 178
+        },
+        "VETO": {
+          "HOTA": 39.44249367231027,
+          "DetA": 24.89356129361992,
+          "AssA": 62.50975093183912,
+          "IDF1": 38.917757161901136,
+          "IDSW": 178
+        },
+        "RSI": {
+          "HOTA": 39.44181965885456,
+          "DetA": 24.89271026995855,
+          "AssA": 62.50975093183912,
+          "IDF1": 38.91669840578922,
+          "IDSW": 178
+        }
+      },
+      "original": 39.98806129743317,
+      "controls": {
+        "25/SINGLE": 32.678032037477415,
+        "100/SINGLE": 34.4683745443028,
+        "25/FACE": 31.77570045018542,
+        "100/FACE": 38.83469526300631,
+        "25/POOLED": 37.43273035500509,
+        "100/POOLED": 43.02703279921843
+      },
+      "coverage": {
+        "global_calls": 63,
+        "focal_calls": 410,
+        "attribute_uses": 149940,
+        "proposed": 6856,
+        "accepted": 6854
+      },
+      "changes": {
+        "VETO minus LOCAL": [
+          6302,
+          554
+        ],
+        "RSI minus LOCAL": [
+          6300,
+          554
+        ],
+        "RSI minus VETO": [
+          0,
+          2
+        ]
+      },
+      "feedback": 132,
+      "final_trust": 0.7115771644993832,
+      "prequential_teacher_Brier_gain": 0.5044153682146283,
+      "cost": {
+        "calls": 473,
+        "new_calls": 473,
+        "replayed": 0,
+        "visual_tokens": 110440,
+        "images": 883,
+        "seconds": 38.88187533704331,
+        "forward_seconds": 23.822104357997887,
+        "peak": 4768136192
+      }
+    },
+    "C3/FIXED": {
+      "video": "v_00HRwkvvjtQ_c001",
+      "metrics": {
+        "LOCAL": {
+          "HOTA": 67.85826624996606,
+          "DetA": 71.35991648432042,
+          "AssA": 64.53529177091701,
+          "IDF1": 75.12377429732801,
+          "IDSW": 139
+        },
+        "VETO": {
+          "HOTA": 67.96394230289121,
+          "DetA": 71.38056997885315,
+          "AssA": 64.71789092665553,
+          "IDF1": 75.36915345960573,
+          "IDSW": 133
+        },
+        "RSI": {
+          "HOTA": 67.85826624996606,
+          "DetA": 71.35991648432042,
+          "AssA": 64.53529177091701,
+          "IDF1": 75.12377429732801,
+          "IDSW": 139
+        }
+      },
+      "original": 67.5074009683855,
+      "controls": {
+        "25/SINGLE": 65.9542524567033,
+        "100/SINGLE": 67.61376357694213,
+        "25/FACE": 65.92544644277648,
+        "100/FACE": 67.04993957795018,
+        "25/POOLED": 66.0364375187956,
+        "100/POOLED": 67.07527596295233
+      },
+      "coverage": {
+        "global_calls": 3,
+        "focal_calls": 8,
+        "attribute_uses": 8440,
+        "proposed": 338,
+        "accepted": 0
+      },
+      "changes": {
+        "VETO minus LOCAL": [
+          205,
+          133
+        ],
+        "RSI minus LOCAL": [
+          0,
+          0
+        ],
+        "RSI minus VETO": [
+          133,
+          205
+        ]
+      },
+      "feedback": 0,
+      "final_trust": 0.5,
+      "prequential_teacher_Brier_gain": null,
+      "cost": {
+        "calls": 11,
+        "new_calls": 11,
+        "replayed": 0,
+        "visual_tokens": 1364,
+        "images": 12,
+        "seconds": 3.9516640679794364,
+        "forward_seconds": 0.7299169449252076,
+        "peak": 4768136192
+      }
+    },
+    "C3/FEEDBACK": {
+      "video": "v_00HRwkvvjtQ_c001",
+      "metrics": {
+        "LOCAL": {
+          "HOTA": 68.04558668826039,
+          "DetA": 71.56226336249301,
+          "AssA": 64.70834892111993,
+          "IDF1": 75.19785093779895,
+          "IDSW": 130
+        },
+        "VETO": {
+          "HOTA": 68.12751390559197,
+          "DetA": 71.72921592370733,
+          "AssA": 64.71320034725314,
+          "IDF1": 75.30481904393265,
+          "IDSW": 128
+        },
+        "RSI": {
+          "HOTA": 68.0548180222548,
+          "DetA": 71.58042475766595,
+          "AssA": 64.70946403768369,
+          "IDF1": 75.21020585677007,
+          "IDSW": 130
+        }
+      },
+      "original": 67.5074009683855,
+      "controls": {
+        "25/SINGLE": 65.9542524567033,
+        "100/SINGLE": 67.61376357694213,
+        "25/FACE": 65.92544644277648,
+        "100/FACE": 67.04993957795018,
+        "25/POOLED": 66.0364375187956,
+        "100/POOLED": 67.07527596295233
+      },
+      "coverage": {
+        "global_calls": 2,
+        "focal_calls": 9,
+        "proposed": 147,
+        "accepted": 17,
+        "attribute_uses": 8136
+      },
+      "changes": {
+        "VETO minus LOCAL": [
+          147,
+          0
+        ],
+        "RSI minus LOCAL": [
+          17,
+          0
+        ],
+        "RSI minus VETO": [
+          0,
+          130
+        ]
+      },
+      "feedback": 1,
+      "final_trust": 0.745697021484375,
+      "prequential_teacher_Brier_gain": 0.74139404296875,
+      "cost": {
+        "calls": 11,
+        "new_calls": 11,
+        "replayed": 0,
+        "visual_tokens": 1364,
+        "images": 12,
+        "seconds": 4.2484377269865945,
+        "forward_seconds": 0.7203367991605774,
+        "peak": 4858630144
+      }
+    },
+    "C4/FIXED": {
+      "video": "v_00HRwkvvjtQ_c001",
+      "metrics": {
+        "LOCAL": {
+          "HOTA": 57.053345013690745,
+          "DetA": 55.398669134408394,
+          "AssA": 58.75969656416854,
+          "IDF1": 64.07145191155648,
+          "IDSW": 87
+        },
+        "VETO": {
+          "HOTA": 57.19479565361233,
+          "DetA": 55.64328195639149,
+          "AssA": 58.79131782399427,
+          "IDF1": 64.28782199101649,
+          "IDSW": 81
+        },
+        "RSI": {
+          "HOTA": 57.053345013690745,
+          "DetA": 55.398669134408394,
+          "AssA": 58.75969656416854,
+          "IDF1": 64.07145191155648,
+          "IDSW": 87
+        }
+      },
+      "original": 57.50183512259637,
+      "controls": {
+        "25/SINGLE": 62.47169009457687,
+        "100/SINGLE": 66.1047294847599,
+        "25/FACE": 62.87264637348146,
+        "100/FACE": 65.84597707005139,
+        "25/POOLED": 63.12882811454216,
+        "100/POOLED": 66.06747819857513
+      },
+      "coverage": {
+        "global_calls": 3,
+        "focal_calls": 8,
+        "attribute_uses": 8344,
+        "proposed": 309,
+        "accepted": 0
+      },
+      "changes": {
+        "VETO minus LOCAL": [
+          309,
+          0
+        ],
+        "RSI minus LOCAL": [
+          0,
+          0
+        ],
+        "RSI minus VETO": [
+          0,
+          309
+        ]
+      },
+      "feedback": 0,
+      "final_trust": 0.5,
+      "prequential_teacher_Brier_gain": null,
+      "cost": {
+        "calls": 11,
+        "new_calls": 11,
+        "replayed": 0,
+        "visual_tokens": 1100,
+        "images": 11,
+        "seconds": 5.20937594602583,
+        "forward_seconds": 1.8816932979389094,
+        "peak": 4770201600
+      }
+    },
+    "C4/FEEDBACK": {
+      "video": "v_00HRwkvvjtQ_c001",
+      "metrics": {
+        "LOCAL": {
+          "HOTA": 56.08864927849551,
+          "DetA": 54.04696540099694,
+          "AssA": 58.20854525476037,
+          "IDF1": 63.69438102132873,
+          "IDSW": 69
+        },
+        "VETO": {
+          "HOTA": 56.12748710509061,
+          "DetA": 54.118612859637864,
+          "AssA": 58.21195717488072,
+          "IDF1": 63.75260582143295,
+          "IDSW": 69
+        },
+        "RSI": {
+          "HOTA": 56.12037983448914,
+          "DetA": 54.107127330665286,
+          "AssA": 58.209605431219714,
+          "IDF1": 63.74123652737993,
+          "IDSW": 69
+        }
+      },
+      "original": 57.50183512259637,
+      "controls": {
+        "25/SINGLE": 62.47169009457687,
+        "100/SINGLE": 66.1047294847599,
+        "25/FACE": 62.87264637348146,
+        "100/FACE": 65.84597707005139,
+        "25/POOLED": 63.12882811454216,
+        "100/POOLED": 66.06747819857513
+      },
+      "coverage": {
+        "global_calls": 3,
+        "focal_calls": 8,
+        "attribute_uses": 8344,
+        "proposed": 82,
+        "accepted": 66
+      },
+      "changes": {
+        "VETO minus LOCAL": [
+          82,
+          0
+        ],
+        "RSI minus LOCAL": [
+          66,
+          0
+        ],
+        "RSI minus VETO": [
+          0,
+          16
+        ]
+      },
+      "feedback": 1,
+      "final_trust": 0.6904296875,
+      "prequential_teacher_Brier_gain": 0.630859375,
+      "cost": {
+        "calls": 11,
+        "new_calls": 11,
+        "replayed": 0,
+        "visual_tokens": 1100,
+        "images": 11,
+        "seconds": 5.499811029003467,
+        "forward_seconds": 1.8057574299746193,
+        "peak": 4768726016
+      }
+    },
+    "C5/FIXED": {
+      "video": "0005",
+      "metrics": {
+        "LOCAL": {
+          "HOTA": 38.05771018028709,
+          "DetA": 25.291295597191343,
+          "AssA": 57.29778430322746,
+          "IDF1": 38.889959093020884,
+          "IDSW": 235
+        },
+        "VETO": {
+          "HOTA": 39.545035596621034,
+          "DetA": 27.306462142859484,
+          "AssA": 57.29654745508774,
+          "IDF1": 41.21365044468872,
+          "IDSW": 235
+        },
+        "RSI": {
+          "HOTA": 39.54313591600223,
+          "DetA": 27.303837335910096,
+          "AssA": 57.29654745508774,
+          "IDF1": 41.21056181459369,
+          "IDSW": 235
+        }
+      },
+      "original": 36.972821365386686,
+      "controls": {
+        "25/SINGLE": 35.21177016328151,
+        "100/SINGLE": 38.51486887470868,
+        "25/FACE": 36.90639675696381,
+        "100/FACE": 42.56884064670993,
+        "25/POOLED": 40.61716334300303,
+        "100/POOLED": 45.32596620992613
+      },
+      "coverage": {
+        "global_calls": 64,
+        "focal_calls": 409,
+        "attribute_uses": 148779,
+        "proposed": 8193,
+        "accepted": 8187
+      },
+      "changes": {
+        "VETO minus LOCAL": [
+          7530,
+          663
+        ],
+        "RSI minus LOCAL": [
+          7524,
+          663
+        ],
+        "RSI minus VETO": [
+          0,
+          6
+        ]
+      },
+      "feedback": 40,
+      "final_trust": 0.5817999490877477,
+      "prequential_teacher_Brier_gain": 0.3328762006821833,
+      "cost": {
+        "calls": 473,
+        "new_calls": 473,
+        "replayed": 0,
+        "visual_tokens": 110286,
+        "images": 882,
+        "seconds": 82.12098295002943,
+        "forward_seconds": 67.46916601806879,
+        "peak": 4770201600
+      }
+    },
+    "C5/FEEDBACK": {
+      "video": "0005",
+      "metrics": {
+        "LOCAL": {
+          "HOTA": 36.596946099974446,
+          "DetA": 23.24795336104936,
+          "AssA": 57.641652285510894,
+          "IDF1": 36.54316087177642,
+          "IDSW": 218
+        },
+        "VETO": {
+          "HOTA": 38.09053175158489,
+          "DetA": 25.156928924912396,
+          "AssA": 57.70508533021893,
+          "IDF1": 38.84087442806304,
+          "IDSW": 218
+        },
+        "RSI": {
+          "HOTA": 38.088553887657234,
+          "DetA": 25.15431513091217,
+          "AssA": 57.70508533021893,
+          "IDF1": 38.837672597375835,
+          "IDSW": 218
+        }
+      },
+      "original": 36.972821365386686,
+      "controls": {
+        "25/SINGLE": 35.21177016328151,
+        "100/SINGLE": 38.51486887470868,
+        "25/FACE": 36.90639675696381,
+        "100/FACE": 42.56884064670993,
+        "25/POOLED": 40.61716334300303,
+        "100/POOLED": 45.32596620992613
+      },
+      "coverage": {
+        "global_calls": 62,
+        "focal_calls": 411,
+        "attribute_uses": 147681,
+        "proposed": 7838,
+        "accepted": 7832
+      },
+      "changes": {
+        "VETO minus LOCAL": [
+          7242,
+          596
+        ],
+        "RSI minus LOCAL": [
+          7236,
+          596
+        ],
+        "RSI minus VETO": [
+          0,
+          6
+        ]
+      },
+      "feedback": 133,
+      "final_trust": 0.613802041580428,
+      "prequential_teacher_Brier_gain": 0.3747712436949903,
+      "cost": {
+        "calls": 473,
+        "new_calls": 473,
+        "replayed": 0,
+        "visual_tokens": 110594,
+        "images": 884,
+        "seconds": 80.0632782690227,
+        "forward_seconds": 64.29033478390193,
+        "peak": 4768726016
+      }
+    },
+    "C6/FIXED": {
+      "video": "dancetrack0004",
+      "metrics": {
+        "LOCAL": {
+          "HOTA": 15.98558800716603,
+          "DetA": 13.72678829786814,
+          "AssA": 18.62313967780124,
+          "IDF1": 17.82137325761487,
+          "IDSW": 18
+        },
+        "VETO": {
+          "HOTA": 17.678939073877046,
+          "DetA": 16.831005650382565,
+          "AssA": 18.57790792593684,
+          "IDF1": 21.206853737273406,
+          "IDSW": 19
+        },
+        "RSI": {
+          "HOTA": 15.98558800716603,
+          "DetA": 13.72678829786814,
+          "AssA": 18.62313967780124,
+          "IDF1": 17.82137325761487,
+          "IDSW": 18
+        }
+      },
+      "original": 21.659232241250873,
+      "controls": {
+        "25/SINGLE": 22.847113763617315,
+        "100/SINGLE": 46.334302108363914,
+        "25/FACE": 22.847113763617315,
+        "100/FACE": 46.334302108363914,
+        "25/POOLED": 23.42329115215078,
+        "100/POOLED": 52.21662176450844
+      },
+      "coverage": {
+        "global_calls": 4,
+        "focal_calls": 10,
+        "attribute_uses": 33915,
+        "proposed": 1631,
+        "accepted": 0
+      },
+      "changes": {
+        "VETO minus LOCAL": [
+          1622,
+          9
+        ],
+        "RSI minus LOCAL": [
+          0,
+          0
+        ],
+        "RSI minus VETO": [
+          9,
+          1622
+        ]
+      },
+      "feedback": 0,
+      "final_trust": 0.5,
+      "prequential_teacher_Brier_gain": null,
+      "cost": {
+        "calls": 14,
+        "new_calls": 14,
+        "replayed": 0,
+        "visual_tokens": 1400,
+        "images": 14,
+        "seconds": 6.1909332139766775,
+        "forward_seconds": 2.3015245701535605,
+        "peak": 4770201600
+      }
+    },
+    "C6/FEEDBACK": {
+      "video": "dancetrack0004",
+      "metrics": {
+        "LOCAL": {
+          "HOTA": 14.802639434135237,
+          "DetA": 13.64181631926426,
+          "AssA": 16.06770339124182,
+          "IDF1": 17.293150684931508,
+          "IDSW": 18
+        },
+        "VETO": {
+          "HOTA": 15.851041095491713,
+          "DetA": 15.854503837968705,
+          "AssA": 15.854387661444989,
+          "IDF1": 19.532746074301034,
+          "IDSW": 19
+        },
+        "RSI": {
+          "HOTA": 14.818483266610896,
+          "DetA": 13.807930487469077,
+          "AssA": 15.909035934436236,
+          "IDF1": 17.36587560454392,
+          "IDSW": 18
+        }
+      },
+      "original": 21.659232241250873,
+      "controls": {
+        "25/SINGLE": 22.847113763617315,
+        "100/SINGLE": 46.334302108363914,
+        "25/FACE": 22.847113763617315,
+        "100/FACE": 46.334302108363914,
+        "25/POOLED": 23.42329115215078,
+        "100/POOLED": 52.21662176450844
+      },
+      "coverage": {
+        "global_calls": 4,
+        "focal_calls": 10,
+        "attribute_uses": 33915,
+        "proposed": 1292,
+        "accepted": 234
+      },
+      "changes": {
+        "VETO minus LOCAL": [
+          1268,
+          24
+        ],
+        "RSI minus LOCAL": [
+          217,
+          17
+        ],
+        "RSI minus VETO": [
+          7,
+          1051
+        ]
+      },
+      "feedback": 1,
+      "final_trust": 0.7499384880065918,
+      "prequential_teacher_Brier_gain": 0.7498769760131836,
+      "cost": {
+        "calls": 14,
+        "new_calls": 14,
+        "replayed": 0,
+        "visual_tokens": 1400,
+        "images": 14,
+        "seconds": 6.015627651009709,
+        "forward_seconds": 2.241508899955079,
+        "peak": 4768726016
+      }
+    }
+  },
+  "means": {
+    "FIXED": [
+      45.32583955802079,
+      42.13158556370349,
+      53.52032153584009,
+      41.96552601233275,
+      41.55361757714879,
+      42.420097254868814,
+      -2.9057423031519716,
+      0.2885116911653256,
+      2.2011103524720332,
+      -11.100224280971275
+    ],
+    "FEEDBACK": [
+      45.32583955802079,
+      42.13158556370349,
+      53.52032153584009,
+      43.730277188678635,
+      43.58867756902362,
+      44.21604366781113,
+      -1.1097958902096605,
+      2.084458104107637,
+      3.9970567654143445,
+      -9.304277868028963
+    ]
+  },
+  "comparisons": [
+    [
+      "C1",
+      14.750577241171243,
+      18.03016474879662,
+      14.750577241171243,
+      4.879209452927775
+    ],
+    [
+      "C2",
+      -0.7409822328515503,
+      -1.6336660283051216,
+      -0.6167985877043876,
+      -0.0006740134557077226
+    ],
+    [
+      "C3",
+      0.18732043829432143,
+      0.1635716027007561,
+      0.19655177228874265,
+      -0.07269588333716115
+    ],
+    [
+      "C4",
+      -0.9646957351952352,
+      -1.0673085485217229,
+      -0.9329651792016023,
+      -0.007107270601466098
+    ],
+    [
+      "C5",
+      -1.460764080312643,
+      -1.4545038450361432,
+      -1.4545820283449942,
+      -0.0019778639276566423
+    ],
+    [
+      "C6",
+      -1.1829485730307923,
+      -1.8278979783853337,
+      -1.1671047405551338,
+      -1.032557828880817
+    ]
+  ],
+  "root": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_attribute_active_20261201",
+  "seal": "1becea2a54138dd7ecd3082f6f9d5574694a8b2d58f7a84df364894a416dee2b",
+  "evaluation": {
+    "status": "PASS_FAST_BATCH_OFFICIAL_EVALUATION",
+    "total_tasks": 36,
+    "evaluated_tasks": 36,
+    "unique_episodes": 1453,
+    "cache_hits": 174,
+    "unique_computed": 1279,
+    "eval_phase_seconds": 17.251,
+    "total_wall_seconds": 22.846,
+    "max_workers": 8
+  },
+  "total_calls": 1992
+}
