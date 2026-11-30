@@ -13,7 +13,7 @@ from scripts.a800_face_conditional_transfer import read,atomic_json,file_sha,PUB
 
 
 def verify(mode):
-    new_modes={'shared':'face_shared_scene','dual_question':'face_dual_question','shared_kd':'face_shared_kd','scene_count':'face_scene_count','verified':'face_verified_gaze','verified_sports':'face_verified_gaze_sports','support':'face_direct_support','calibration':'face_rank_calibration','random_audit':'face_random_audit'}
+    new_modes={'shared':'face_shared_scene','dual_question':'face_dual_question','shared_kd':'face_shared_kd','scene_count':'face_scene_count','verified':'face_verified_gaze','verified_sports':'face_verified_gaze_sports','support':'face_direct_support','calibration':'face_rank_calibration','random_audit':'face_random_audit','rank_stream':'face_rank_stream','attribute_probe':'face_attribute_fixation','attribute_active':'face_attribute_active'}
     roots={'pilot':PILOT,'full':FULL,'attention':ATT,'reach':REACH}
     roots.update({k:FULL.parent/(v+'_20261201') for k,v in new_modes.items()})
     root=roots[mode]
@@ -28,7 +28,7 @@ def verify(mode):
     m=read(root/'before_GT.json')
     if mode=='scene_count':
         add(root/'counts.json',m['counts'])
-    elif mode in ('calibration','random_audit'):
+    elif mode in ('calibration','random_audit','attribute_probe'):
         for f,h in m['files'].items():add(f,h)
     elif mode=='support':
         for d,h in m['files'].items():
@@ -72,7 +72,7 @@ def verify(mode):
                 f=folder/'predictions_seal.json';add(f,c['prediction_seal_sha256'])
                 for a in read(f)['episodes']:add(a['prediction_path'],a['prediction_sha256'])
     for rel in snap['included_files']:
-        if rel.startswith(('scripts/a800_face_','flex_uda/active/verified_gaze.py','flex_uda/active/scene_gate.py','flex_uda/active/shared_scene.py','flex_uda/active/prefix_rkhs.py','flex_uda/active/pair_decision.py','flex_uda/active/frozen_spatial_attention.py','docs/a100_six_direction_20261122/face_')) and Path(rel).is_file():
+        if rel.startswith(('scripts/a800_face_','flex_uda/active/attribute_fixation.py','flex_uda/active/reciprocal_calibration.py','flex_uda/active/attribute_policy.py','flex_uda/active/verified_gaze.py','flex_uda/active/scene_gate.py','flex_uda/active/shared_scene.py','flex_uda/active/prefix_rkhs.py','flex_uda/active/pair_decision.py','flex_uda/active/frozen_spatial_attention.py','docs/a100_six_direction_20261122/face_')) and Path(rel).is_file():
             blob=subprocess.check_output(['git','show',snap['git_head']+':'+rel])
             add(rel,hashlib.sha256(blob).hexdigest())
     result=check(receipt,need)
@@ -81,5 +81,5 @@ def verify(mode):
 
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('mode',choices=['pilot','full','attention','reach','shared','dual_question','shared_kd','scene_count','verified','verified_sports','support','calibration','random_audit']);verify(parser.parse_args().mode)
+    parser=argparse.ArgumentParser();parser.add_argument('mode',choices=['pilot','full','attention','reach','shared','dual_question','shared_kd','scene_count','verified','verified_sports','support','calibration','random_audit','rank_stream','attribute_probe','attribute_active']);verify(parser.parse_args().mode)
 
