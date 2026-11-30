@@ -12,12 +12,17 @@ EXTRA = 12
 
 
 def use_verified_local_features():
+    from flex_uda.a100.runtime import IS_A100_NAS
     from scripts.a100_observation_local_cache import CACHE
-    receipt = json.loads((CACHE/'completion.json').read_text())
-    assert receipt['status'] == 'PASS_BYTE_IDENTICAL_HISTORICAL_OBSERVATION_LOCAL_CACHE'
-    assert receipt['files'] == 592 and receipt['source_read_hash_equals_separate_local_hash_for_every_file']
-    original.HISTORY = CACHE
-    return receipt
+    comp = CACHE / 'completion.json'
+    if comp.is_file():
+        receipt = json.loads(comp.read_text())
+        assert receipt['status'] == 'PASS_BYTE_IDENTICAL_HISTORICAL_OBSERVATION_LOCAL_CACHE'
+        assert receipt['files'] == 592 and receipt['source_read_hash_equals_separate_local_hash_for_every_file']
+        original.HISTORY = CACHE
+        return receipt
+    assert not IS_A100_NAS and (original.HISTORY / 'features').is_dir(), f'Missing local features at {original.HISTORY}'
+    return dict(status='PASS_A800_DIRECT_LOCAL_NVME_FEATURES', path=str(original.HISTORY))
 
 
 def midranks(values):

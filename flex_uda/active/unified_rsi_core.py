@@ -78,7 +78,18 @@ def batched_prob_harmonic_with_inverse(prior_prob, laps, track_llr, precision, l
     A = tau * eye + lam[:, None, None] * laps
     diag_idx = np.arange(k)
     A[:, diag_idx, diag_idx] += pi
-    M = np.linalg.inv(A)
+    if nq * k * k >= 500_000:
+        try:
+            import torch
+            if torch.cuda.is_available():
+                with torch.no_grad():
+                    M = torch.linalg.inv(torch.as_tensor(A, dtype=torch.float64, device='cuda')).cpu().numpy()
+            else:
+                M = np.linalg.inv(A)
+        except Exception:
+            M = np.linalg.inv(A)
+    else:
+        M = np.linalg.inv(A)
     rhs = tau * mu_p + pi * y_bayes
     p_star = np.clip(np.einsum('qij,qj->qi', M, rhs), 1e-7, 1.0 - 1e-7)
     leverage = np.clip(np.einsum('qij,qj->qi', M, pi), 0.0, 1.0)

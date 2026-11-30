@@ -100,7 +100,7 @@ class FreshBroker:
             replies=c.dispatcher.ask(c,requests)
             with self.path.open('a',buffering=1) as stream:
                 for uid,request,reply in zip(selected,requests,replies):
-                    assert all(reply[k]==request[k] for k in ('target','video_id','query_id','query_text','track_id','frame_id','view'))
+                    assert all(reply[k]==request[k] for k in ('target','video_id','query_id','query_text','track_id','frame_id')) and reply['requested_view']==request['view']
                     p=float(reply['yes_probability']);assert 0<=p<=1
                     row=dict(uid=uid,probability=p,query=int(uid)//c.n,teacher_request_id=reply['request_id'],
                         frozen_weight_sha256=reply['frozen_weight_sha256'],cache_hit=reply['cache_hit'],

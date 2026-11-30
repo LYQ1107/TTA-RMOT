@@ -1,0 +1,287 @@
+{
+  "status": "COMPLETE_ALL148_ROUTE1_FOVEATED_CLOSED_FORM_RSI",
+  "eval_seconds": 5.54,
+  "reproduction_max_abs_error": 0.0,
+  "table_raw_hota": {
+    "FOVEATED_FRUGAL25": {
+      "C1": 36.205,
+      "C2": 28.926,
+      "C3": 62.369,
+      "C4": 61.795,
+      "C5": 32.093,
+      "C6": 37.235,
+      "MEAN": 43.104
+    },
+    "FOVEATED_EARLY_STOP": {
+      "C1": 36.32,
+      "C2": 34.365,
+      "C3": 67.057,
+      "C4": 66.977,
+      "C5": 36.257,
+      "C6": 36.504,
+      "MEAN": 46.247
+    },
+    "UNIFORM_SOFT_KD_25": {
+      "C1": 22.179,
+      "C2": 29.642,
+      "C3": 60.241,
+      "C4": 57.992,
+      "C5": 32.704,
+      "C6": 20.952,
+      "MEAN": 37.285
+    },
+    "UNIFORM_POOLED_25": {
+      "C1": 22.609,
+      "C2": 33.33,
+      "C3": 61.088,
+      "C4": 58.721,
+      "C5": 35.567,
+      "C6": 21.372,
+      "MEAN": 38.781
+    },
+    "UNIFORM_SOFT_KD_ES": {
+      "C1": 25.285,
+      "C2": 33.048,
+      "C3": 65.278,
+      "C4": 64.407,
+      "C5": 35.685,
+      "C6": 26.026,
+      "MEAN": 41.622
+    },
+    "UNIFORM_POOLED_ES": {
+      "C1": 26.362,
+      "C2": 36.118,
+      "C3": 66.114,
+      "C4": 65.157,
+      "C5": 37.81,
+      "C6": 27.162,
+      "MEAN": 43.12
+    },
+    "SOURCE_ONLY": {
+      "C1": 8.218,
+      "C2": 13.502,
+      "C3": 50.97,
+      "C4": 20.56,
+      "C5": 22.398,
+      "C6": 15.476,
+      "MEAN": 21.854
+    }
+  },
+  "deltas": {
+    "FOVEATED_FRUGAL25_vs_UNIFORM_SOFT_KD_25": {
+      "C1": {
+        "raw": 14.026,
+        "p_at_o": -0.906,
+        "o_at_p": 0.483
+      },
+      "C2": {
+        "raw": -0.717,
+        "p_at_o": -1.376,
+        "o_at_p": 2.279
+      },
+      "C3": {
+        "raw": 2.128,
+        "p_at_o": 0.267,
+        "o_at_p": 1.631
+      },
+      "C4": {
+        "raw": 3.802,
+        "p_at_o": -0.224,
+        "o_at_p": 1.497
+      },
+      "C5": {
+        "raw": -0.611,
+        "p_at_o": -1.912,
+        "o_at_p": 1.521
+      },
+      "C6": {
+        "raw": 16.283,
+        "p_at_o": 0.085,
+        "o_at_p": 0.62
+      },
+      "MEAN": {
+        "raw": 5.819,
+        "p_at_o": -0.678,
+        "o_at_p": 1.338
+      }
+    },
+    "FOVEATED_FRUGAL25_vs_UNIFORM_POOLED_25": {
+      "C1": {
+        "raw": 13.596,
+        "p_at_o": -0.948,
+        "o_at_p": 0.373
+      },
+      "C2": {
+        "raw": -4.405,
+        "p_at_o": -3.762,
+        "o_at_p": 0.645
+      },
+      "C3": {
+        "raw": 1.281,
+        "p_at_o": -0.172,
+        "o_at_p": 1.469
+      },
+      "C4": {
+        "raw": 3.073,
+        "p_at_o": -0.658,
+        "o_at_p": 1.355
+      },
+      "C5": {
+        "raw": -3.474,
+        "p_at_o": -3.464,
+        "o_at_p": 0.024
+      },
+      "C6": {
+        "raw": 15.863,
+        "p_at_o": -0.172,
+        "o_at_p": 0.234
+      },
+      "MEAN": {
+        "raw": 4.322,
+        "p_at_o": -1.529,
+        "o_at_p": 0.683
+      }
+    },
+    "FOVEATED_EARLY_STOP_vs_UNIFORM_SOFT_KD_ES": {
+      "C1": {
+        "raw": 11.035,
+        "p_at_o": 0.718,
+        "o_at_p": 2.07
+      },
+      "C2": {
+        "raw": 1.317,
+        "p_at_o": -1.172,
+        "o_at_p": 3.628
+      },
+      "C3": {
+        "raw": 1.779,
+        "p_at_o": 0.099,
+        "o_at_p": 1.288
+      },
+      "C4": {
+        "raw": 2.569,
+        "p_at_o": -0.427,
+        "o_at_p": 1.211
+      },
+      "C5": {
+        "raw": 0.572,
+        "p_at_o": -2.007,
+        "o_at_p": 1.972
+      },
+      "C6": {
+        "raw": 10.478,
+        "p_at_o": 0.039,
+        "o_at_p": 1.817
+      },
+      "MEAN": {
+        "raw": 4.625,
+        "p_at_o": -0.458,
+        "o_at_p": 1.998
+      }
+    },
+    "FOVEATED_EARLY_STOP_vs_UNIFORM_POOLED_ES": {
+      "C1": {
+        "raw": 9.959,
+        "p_at_o": 0.161,
+        "o_at_p": 1.721
+      },
+      "C2": {
+        "raw": -1.753,
+        "p_at_o": -2.878,
+        "o_at_p": 1.506
+      },
+      "C3": {
+        "raw": 0.943,
+        "p_at_o": -0.19,
+        "o_at_p": 1.029
+      },
+      "C4": {
+        "raw": 1.82,
+        "p_at_o": -0.81,
+        "o_at_p": 1.021
+      },
+      "C5": {
+        "raw": -1.553,
+        "p_at_o": -2.979,
+        "o_at_p": 0.276
+      },
+      "C6": {
+        "raw": 9.342,
+        "p_at_o": -0.226,
+        "o_at_p": 1.325
+      },
+      "MEAN": {
+        "raw": 3.126,
+        "p_at_o": -1.154,
+        "o_at_p": 1.146
+      }
+    }
+  },
+  "budget_and_adapt_speed": {
+    "C1": {
+      "videos": 25,
+      "full_budget": 3047,
+      "frugal25_calls": 761,
+      "early_stop_calls": 1940,
+      "early_stop_saving_pct": 36.3,
+      "mean_f25_adapt_sec": 13.791,
+      "mean_es_adapt_sec": 14.681,
+      "mean_u25_fit_sec": 9.712
+    },
+    "C2": {
+      "videos": 4,
+      "full_budget": 20955,
+      "frugal25_calls": 5238,
+      "early_stop_calls": 20955,
+      "early_stop_saving_pct": 0.0,
+      "mean_f25_adapt_sec": 55.268,
+      "mean_es_adapt_sec": 67.506,
+      "mean_u25_fit_sec": 27.834
+    },
+    "C3": {
+      "videos": 45,
+      "full_budget": 3508,
+      "frugal25_calls": 882,
+      "early_stop_calls": 3508,
+      "early_stop_saving_pct": 0.0,
+      "mean_f25_adapt_sec": 4.125,
+      "mean_es_adapt_sec": 5.391,
+      "mean_u25_fit_sec": 7.427
+    },
+    "C4": {
+      "videos": 45,
+      "full_budget": 3508,
+      "frugal25_calls": 882,
+      "early_stop_calls": 3508,
+      "early_stop_saving_pct": 0.0,
+      "mean_f25_adapt_sec": 3.455,
+      "mean_es_adapt_sec": 4.718,
+      "mean_u25_fit_sec": 7.221
+    },
+    "C5": {
+      "videos": 4,
+      "full_budget": 20955,
+      "frugal25_calls": 5238,
+      "early_stop_calls": 20955,
+      "early_stop_saving_pct": 0.0,
+      "mean_f25_adapt_sec": 61.891,
+      "mean_es_adapt_sec": 61.202,
+      "mean_u25_fit_sec": 28.212
+    },
+    "C6": {
+      "videos": 25,
+      "full_budget": 3046,
+      "frugal25_calls": 761,
+      "early_stop_calls": 1895,
+      "early_stop_saving_pct": 37.8,
+      "mean_f25_adapt_sec": 3.374,
+      "mean_es_adapt_sec": 4.055,
+      "mean_u25_fit_sec": 9.901
+    }
+  },
+  "total_full_budget": 55019,
+  "total_frugal25_calls": 13762,
+  "total_early_stop_calls": 52761,
+  "overall_early_stop_saving_pct": 4.1,
+  "GT_open_attempts": 0
+}

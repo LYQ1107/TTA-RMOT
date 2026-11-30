@@ -1,0 +1,144 @@
+{
+  "aggregation": {
+    "all_four": {
+      "NATIVE": 13.501502990288703,
+      "DISTRIBUTED": 29.666031380214957,
+      "ABSOLUTE": 30.46723924628467,
+      "NATIVE_RANK": 24.742061474198824,
+      "EVIDENCE_RANK": 29.66577276733776,
+      "FIXED_RANK": 29.09126460078059,
+      "ABSOLUTE_AT_NATIVE": 14.843775688894306
+    },
+    "new_three": {
+      "NATIVE": 13.040893590503376,
+      "NATIVE_RANK": 24.156670447368704,
+      "FIXED_RANK": 28.5358231665972,
+      "EVIDENCE_RANK": 29.33299251623171,
+      "ABSOLUTE": 29.993083457686147,
+      "DISTRIBUTED": 29.162376105747327,
+      "ABSOLUTE_AT_NATIVE": 14.382432719544502
+    }
+  },
+  "videos": {
+    "0005": {
+      "metrics": {
+        "NATIVE": 17.420686014807274,
+        "DISTRIBUTED": 34.30868250345001,
+        "ABSOLUTE": 34.89814996129951,
+        "NATIVE_RANK": 30.15407092627224,
+        "EVIDENCE_RANK": 32.79775658224442,
+        "FIXED_RANK": 34.249773183832886,
+        "ABSOLUTE_AT_NATIVE": 18.82623070694967
+      },
+      "arms": {
+        "DISTRIBUTED": {
+          "actual_calls": 473,
+          "calls_cap": 473,
+          "adapt_and_emit_sec": 0.8345682161161676,
+          "stream_wall_sec": 31.377713282010518,
+          "GT_open_attempts": 0
+        },
+        "COSTED": {
+          "actual_calls": 473,
+          "calls_cap": 473,
+          "adapt_and_emit_sec": 2.2097817950998433,
+          "stream_wall_sec": 33.516365366987884,
+          "GT_open_attempts": 0
+        }
+      }
+    },
+    "0011": {
+      "metrics": {
+        "NATIVE": 11.65564923413445,
+        "NATIVE_RANK": 26.140991503805687,
+        "FIXED_RANK": 31.00130703577134,
+        "EVIDENCE_RANK": 30.131355105637216,
+        "ABSOLUTE": 32.41055389722912,
+        "DISTRIBUTED": 30.234287782078916,
+        "ABSOLUTE_AT_NATIVE": 13.115179249924068
+      },
+      "arms": {
+        "COSTED": {
+          "actual_calls": 974,
+          "calls_cap": 974,
+          "adapt_and_emit_sec": 11.314284259453416,
+          "stream_wall_sec": 170.1206470420002,
+          "GT_open_attempts": 0
+        },
+        "DISTRIBUTED": {
+          "actual_calls": 974,
+          "calls_cap": 974,
+          "adapt_and_emit_sec": 3.89419813582208,
+          "stream_wall_sec": 137.17151868797373,
+          "GT_open_attempts": 0
+        }
+      }
+    },
+    "0013": {
+      "metrics": {
+        "NATIVE": 9.806237975701361,
+        "NATIVE_RANK": 20.88034008119004,
+        "FIXED_RANK": 27.87690286265643,
+        "EVIDENCE_RANK": 28.46121613864863,
+        "ABSOLUTE": 29.498438415766888,
+        "DISTRIBUTED": 29.263558470553296,
+        "ABSOLUTE_AT_NATIVE": 11.913408833780673
+      },
+      "arms": {
+        "COSTED": {
+          "actual_calls": 796,
+          "calls_cap": 807,
+          "adapt_and_emit_sec": 6.104759523761459,
+          "stream_wall_sec": 61.728906902018934,
+          "GT_open_attempts": 0
+        },
+        "DISTRIBUTED": {
+          "actual_calls": 796,
+          "calls_cap": 807,
+          "adapt_and_emit_sec": 2.1832811965141445,
+          "stream_wall_sec": 56.43796678102808,
+          "GT_open_attempts": 0
+        }
+      }
+    },
+    "0019": {
+      "metrics": {
+        "NATIVE": 13.774479594496173,
+        "NATIVE_RANK": 23.65414184674936,
+        "FIXED_RANK": 27.580046603548823,
+        "EVIDENCE_RANK": 29.02446702855017,
+        "ABSOLUTE": 29.04594370564995,
+        "DISTRIBUTED": 28.64864044625806,
+        "ABSOLUTE_AT_NATIVE": 15.029426951591649
+      },
+      "arms": {
+        "COSTED": {
+          "actual_calls": 2984,
+          "calls_cap": 2984,
+          "adapt_and_emit_sec": 150.26376208889997,
+          "stream_wall_sec": 301.93396961397957,
+          "GT_open_attempts": 0
+        },
+        "DISTRIBUTED": {
+          "actual_calls": 2984,
+          "calls_cap": 2984,
+          "adapt_and_emit_sec": 69.75536428013584,
+          "stream_wall_sec": 245.73321575298905,
+          "GT_open_attempts": 0
+        }
+      }
+    }
+  },
+  "evaluation": {
+    "status": "PASS_FAST_BATCH_OFFICIAL_EVALUATION",
+    "total_tasks": 28,
+    "evaluated_tasks": 22,
+    "unique_episodes": 3422,
+    "cache_hits": 845,
+    "unique_computed": 2577,
+    "eval_phase_seconds": 53.014,
+    "total_wall_seconds": 58.042,
+    "max_workers": 12
+  },
+  "global_seal_sha256": "6f65c8c076a02e8c3f58a963705b50be0396f0bc162262857fa5c2bfffec0d8a"
+}

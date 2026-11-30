@@ -7,8 +7,10 @@ import time
 
 import numpy as np
 
-REPOSITORY=Path('/data3/liuyeqiang/.cache/torch/hub/facebookresearch_dinov2_main')
-WEIGHT=Path('/data3/liuyeqiang/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth')
+_A100_HUB = Path('/data3/liuyeqiang/.cache/torch/hub')
+_HUB_BASE = _A100_HUB if _A100_HUB.is_dir() else (Path(__file__).resolve().parents[2] / '.cache/torch/hub')
+REPOSITORY = _HUB_BASE / 'facebookresearch_dinov2_main'
+WEIGHT = _HUB_BASE / 'checkpoints/dinov2_vitb14_pretrain.pth'
 OFFICIAL_WEIGHT='https://dl.fbaipublicfiles.com/dinov2/dinov2_vitb14/dinov2_vitb14_pretrain.pth'
 OFFICIAL_BACKBONES_BLOB='af5fd95d38eb33f73a85b92a94a715773a4e70bc'
 

@@ -8,19 +8,27 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[2]
 NAS = Path('/data3/liuyeqiang/nas/A800')
+IS_A100_NAS = NAS.is_dir()
 OUTPUT = Path(os.environ.get('TTA_RMOT_A100_RUN_ROOT', ROOT / 'a100_runs/three_stage_20261120')).resolve()
 HISTORY = ROOT / 'results/runs/presence_active_20261102'
 
 
 def relocate(value):
     path = str(value)
+    if path.startswith('/data3/liuyeqiang/nas/A800/') and not IS_A100_NAS:
+        path = '/' + path[len('/data3/liuyeqiang/nas/A800/'):]
     prefix = '/data2/user/FlexHook-TTA/'
     if path.startswith(prefix):
-        return ROOT / path[len(prefix):]
-    for n in range(4):
-        prefix = f'/data{n}/user/'
-        if path.startswith(prefix):
-            return NAS / f'data{n}/user' / path[len(prefix):]
+        rel = path[len(prefix):]
+        cand = ROOT / rel
+        if cand.exists() or IS_A100_NAS:
+            return cand
+        return Path(path)
+    if IS_A100_NAS:
+        for n in range(4):
+            prefix = f'/data{n}/user/'
+            if path.startswith(prefix):
+                return NAS / f'data{n}/user' / path[len(prefix):]
     return Path(path)
 
 
