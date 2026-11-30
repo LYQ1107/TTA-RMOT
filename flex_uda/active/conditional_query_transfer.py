@@ -110,7 +110,7 @@ class VerifiedGaze(SchurFixation):
         bonus=discrepancy[qi,ki].copy()
         if (original[0],int(tracks[original[1]])) in self.transfer.checked:
             bonus[0]=0.
-        winner=int(np.argmax(4*p*(1-p)*var+bonus))
+        winner=self.last_slot(4*p*(1-p)*var,bonus)
         if winner:
             q,k=q.copy(),k.copy()
             q[-1],k[-1]=candidates[winner]
@@ -118,6 +118,9 @@ class VerifiedGaze(SchurFixation):
             self.selected_pairs=[(i,j,l) for i,j,l in self.selected_pairs if (i,j) in retained and (i,l) in retained]
             self.replaced+=1
         return q,k
+
+    def last_slot(self,risk,bonus):
+        return int(np.argmax(risk+bonus))
 
     def check_evidence(self,frame,tracks,q,k,margin,prediction,y):
         super().check_evidence(frame,tracks,q,k,margin,prediction,y)

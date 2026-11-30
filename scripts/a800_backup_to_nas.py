@@ -25,6 +25,7 @@ def sha256_file(path: Path) -> str:
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--tag', type=str, required=True)
+    p.add_argument('--compresslevel', type=int, choices=range(10), default=9, help='gzip level for this snapshot')
     p.add_argument('--extra', type=str, nargs='*', default=[])
     args = p.parse_args()
 
@@ -39,7 +40,7 @@ def main():
     git_status = subprocess.check_output(['git', '-C', str(ROOT), 'status', '--porcelain'], text=True)
 
     included = []
-    with tarfile.open(tar_path, 'w:gz') as tf:
+    with tarfile.open(tar_path, 'w:gz', compresslevel=args.compresslevel) as tf:
         for rel in (
             'flex_uda/active/foveated_closed_form_core.py',
             'flex_uda/active/foveated_closed_form_runtime.py',
@@ -96,6 +97,7 @@ def main():
 
     receipt = dict(
         tag=args.tag,
+        gzip_level=args.compresslevel,
         timestamp=ts,
         git_branch=git_branch,
         git_head=git_head,
