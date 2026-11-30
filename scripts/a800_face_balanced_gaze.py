@@ -52,7 +52,7 @@ def contract():
     print('PASS equal slots, known design weights, fresh-batch forecasts and exact output prefixes')
 
 
-def unit(case,policy,teacher,guard):
+def unit(case,policy,teacher,guard,*,fast_cpu=False):
     pair,v=case['pair'],case['evaluated_video']
     dest=OUT/policy/pair/v
     dest.mkdir(exist_ok=True,parents=True)
@@ -67,7 +67,11 @@ def unit(case,policy,teacher,guard):
     teacher.batches=[]
     states=[]
     def factory(*args):
-        r=BalancedGaze(*args,video=v,policy=policy)
+        if fast_cpu:
+            from flex_uda.active.fast_balanced_gaze import FastBalancedGaze
+            r=FastBalancedGaze(*args,video=v,policy=policy,device="cpu")
+        else:
+            r=BalancedGaze(*args,video=v,policy=policy)
         states.append(r)
         return r
     extra={}
@@ -101,7 +105,7 @@ def unit(case,policy,teacher,guard):
         hashes[fname]=file_sha(file)
     assert not guard
     atomic_json(dest/'sealed.json',dict(tasks=tasks,policy=policy,GT_open_attempts=0,sha256=hashes,
-        cost=cost,stats=stats,wall=wall,trust=r.trust,mix=softmax(-r.forecast_loss).tolist(),
+        cost=cost,stats=stats,wall=wall,ranker_backend="cpu_fast" if fast_cpu else "cuda_reference",trust=r.trust,mix=softmax(-r.forecast_loss).tolist(),
         weight_sha=EXPECTED_WEIGHT_SHA,queries=len(queries),asked_queries=len({x['q'] for x in r.journal}),
         distinct_query_track=len(r.verified_pairs)))
 
@@ -116,27 +120,34 @@ def validate(dest):
     return u
 
 
-def run(shard,workers):
+def run(shard,workers,scope="pilot",fast_cpu=False):
     configure_worker()
     guard=generation_guard()
-    jobs=[(c,p) for c in cohort() for p in POLICIES]
+    jobs=[(c,p) for c in (cohort() if scope=="pilot" else cases()) for p in POLICIES]
+    if scope=="full":
+        pilot=read(OUT/"all_sealed_before_GT.json")["units"]
+        jobs=[(c,p) for c,p in jobs if str(OUT/p/c["pair"]/c["evaluated_video"]) not in pilot]
     bins=[[] for _ in range(workers)]
     weights=np.zeros(workers)
     for c,p in sorted(jobs,key=lambda k:-k[0]['logical_budget']):
         j=int(np.argmin(weights))
         bins[j].append((c,p));weights[j]+=150+c['logical_budget']
     OUT.mkdir(exist_ok=True,parents=True)
-    teacher=CurrentFrameTeacher(OUT/f'worker_{shard}.sqlite')
+    teacher=CurrentFrameTeacher(OUT/f'{scope}_worker_{shard}.sqlite')
     for c,p in bins[shard]:
-        unit(c,p,teacher,guard)
+        unit(c,p,teacher,guard,fast_cpu=fast_cpu)
         print(c['pair'],c['evaluated_video'],p,flush=True)
     if teacher.client:
         teacher.client.close()
 
 
-def seal():
+def master_path(scope):
+    return OUT/("all_sealed_before_GT.json" if scope=="pilot" else "full_all_sealed_before_GT.json")
+
+
+def seal(scope="pilot"):
     all_sealed={}
-    for c in cohort():
+    for c in (cohort() if scope=="pilot" else cases()):
         pair,v=c['pair'],c['evaluated_video']
         slots=[]
         for p in POLICIES:
@@ -148,14 +159,14 @@ def seal():
             counts=np.bincount([x['q'] for x in rows],minlength=u['queries'])
             assert counts.max()-counts.min()<=1
         assert slots[0]==slots[1]
-    assert len(all_sealed)==24
-    atomic_json(OUT/'all_sealed_before_GT.json',dict(units=all_sealed,GT_open_attempts=0))
+    assert len(all_sealed)==(24 if scope=="pilot" else 296)
+    atomic_json(master_path(scope),dict(units=all_sealed,GT_open_attempts=0))
 
 
-def evaluate():
+def evaluate(scope="pilot"):
     from flex_uda.a100.fast_evaluation_reuse import evaluate_many
     from scripts.a800_face_stream25_report import official,hota
-    master=OUT/'all_sealed_before_GT.json'
+    master=master_path(scope)
     grouped=defaultdict(dict)
     tasks=[]
     for path,sha in read(master)['units'].items():
@@ -186,13 +197,17 @@ def evaluate():
         units[p+'/'+v]=dict(HOTA=scores,detail=detail,changed_tracks=different,
             previous_asked=len({json.loads(l)['query_id'] for l in (original/'answers.jsonl').read_text().splitlines()}))
     results={p:{m:float(hota(np.sum(v,axis=0))) for m,v in grouped.items()} for p,grouped in directions.items()}
-    atomic_json(PUBLIC/'face_balanced_gaze_pilot_20261201.json',dict(results=results,units=units,
-        source=str(master),sha256=file_sha(master),directions=6,physical_videos=6,DEV=True))
+    atomic_json(PUBLIC/f'face_balanced_gaze_{scope}_20261201.json',dict(results=results,units=units,
+        source=str(master),sha256=file_sha(master),directions=6,physical_videos=len({v for _,v in grouped}),DEV=True))
 
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('phase',choices=['contract','run','seal','evaluate'])
     p.add_argument('--shard',type=int,default=0);p.add_argument('--workers',type=int,default=1)
+    p.add_argument("--scope", choices=["pilot","full"],default="pilot")
+    p.add_argument("--fast-cpu",action="store_true")
     args=p.parse_args()
-    run(args.shard,args.workers) if args.phase=='run' else globals()[args.phase]()
+    if args.phase=='run': run(args.shard,args.workers,args.scope,args.fast_cpu)
+    elif args.phase=='contract': contract()
+    else: globals()[args.phase](args.scope)

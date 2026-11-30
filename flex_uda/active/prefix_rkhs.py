@@ -68,8 +68,11 @@ class PrefixRanker:
         self.loss = np.zeros(2)
         self.nq = len(texts)
 
+    def appearance_for_frame(self,frame,tracks,features,valid):
+        return self.appearance.update(frame,tracks,features,valid)[:,3076:]
+
     def descriptors_for_frame(self, frame, tracks, boxes, features, valid):
-        appearance = self.appearance.update(frame, tracks, features, valid)[:,3076:].astype(float)
+        appearance = self.appearance_for_frame(frame,tracks,features,valid).astype(float)
         appearance /= np.linalg.norm(appearance, axis=1, keepdims=True).clip(1e-8)
         motion = np.zeros((len(tracks), 8))
         motion[:,:4] = boxes
