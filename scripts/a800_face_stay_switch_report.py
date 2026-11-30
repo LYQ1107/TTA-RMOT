@@ -69,6 +69,25 @@ def report():
           '', '## 文献与设计','',
           'Hoogerbrugge 等的眼动实验发现，人类能随任务条件切换顺序搜索和并行搜索。这里两种动作争用当帧最后一次中央凹核验，其他名额都保留。Liu 等用顺序贝叶斯实验设计权衡高分辨率注视的收益与覆盖；我们的价值函数具体衡量一次提问反驳当前入选决定的可能性及同一关系核下的剩余方差。Liao 等把复杂定位拆成可检验的二元判断；这里进一步让下一笔不同身份的观测检验上一回答对入选决定的影响，反馈才能改变未来抽取概率。上述论文的任务与指标各异，RMOT 收益以本表为准。 [人类多目标视觉搜索](https://doi.org/10.1177/09567976261442169) · [顺序实验设计与主动视觉，2026 预印本](https://arxiv.org/abs/2605.01345) · [语义定位的二元校验，CVPR 2025](https://openaccess.thecvf.com/content/CVPR2025/html/Liao_Can_Large_Vision-Language_Models_Correct_Semantic_Grounding_Errors_By_Themselves_CVPR_2025_paper.html)',
           '', '[预先固定的规则](face_stay_switch_randomized_protocol_20261201.md) · [机器结果及原始观察的路径与摘要](face_stay_switch_results_20261201.json)']
+    soft=read(PUBLIC/'face_stay_switch_soft_probe_20261201.json')['groups']
+    out+=['','## 新身份的软预报是否能衡量一次注视的收益','',
+          '在等概率臂保持每个已付问题和答案完全一致。删去上一批末问后，在下一次实际看到的新身份上比较 RKHS 身份概率的 Brier 损失。正值为保留末问更好。最后一列按提问批次计算，表示事后看到的教师软收益与此前窗口全体输出净纠错之间的秩相关。','',
+          '|方向|新身份核验|硬决定翻转|软概率改变|教师 Brier 收益|GT Brier 收益|软收益同号率|教师与 GT 收益秩相关|教师收益与窗口净纠错秩相关|',
+          '|---|---:|---:|---:|---:|---:|---:|---:|---:|']
+    def fmt(x):
+        return '无定义' if x is None else f'{x:+.4f}'
+    for pair,sub in sorted(soft.items()):
+        z=sub['all']
+        if z['n']:
+            out.append(f"|{pair}|{z['n']}|{z['hard_changes']}|{z['soft_changes']}|"+'|'.join(fmt(z[k]) for k in
+                ('teacher_brier_gain','gt_brier_gain','direction_agreement','teacher_vs_GT_spearman','teacher_vs_window_spearman'))+'|')
+        else:
+            out.append(f'|{pair}|0|0|0|无定义|无定义|无定义|无定义|无定义|')
+    out+=['','机器表另分同表达与不同表达。核查者共享同一场景和部分模型偏差，候选的软损失与整段跟踪的错误量有不同的统计单位。',
+          '', '[软评分协议](face_stay_switch_soft_protocol_20261201.md) · [分组数据](face_stay_switch_soft_probe_20261201.json)']
+    out+=['','## 本轮取舍','',
+          'C4 的递归臂共发生 83 次下一新身份核验，其中 9 次入选决定翻转。单笔教师视觉信息有用，但在 C1、C3、C4、C6，硬反馈和只按价值排序选了完全相同的问题。连续反馈几乎每次都有变化；C4 教师与 GT 的候选级软收益秩相关 0.715，与整窗口净纠错却为 −0.159。不能据此把局部教师一致性当作整句人数的可靠更新信号。',
+          '', 'C4 有 190,589 条错误候选决定，其中有 186,242 条在取消或保留最近末问时都错。下一轮优先检验教师能否在一次付费里判断同句一小组人中是否至少有一人符合。若这个粗粒度观察本身不能区分组内有无目标，就没有理由把它用于组检验或受教师反馈的再注视。原策略继续作主参照。本轮未达到六方向与整体增益门槛。']
     REPORT.write_text('\n'.join(out)+'\n')
 
 
@@ -77,7 +96,8 @@ def backup():
     for kind in ('contract','full'):
         files={p.absolute():file_sha(p) for p in BASE_FILES}
         if kind=='full':
-            for path in (JSON,REPORT,ROOT/'all_sealed_before_GT.json',ROOT/'proximal_observations.json'):
+            for p,sha in read(ROOT/'soft_probe/sealed_before_GT.json')['files'].items():files[Path(p)]=sha
+            for path in (JSON,REPORT,PUBLIC/'face_stay_switch_soft_probe_20261201.json',ROOT/'soft_probe/sealed_before_GT.json',ROOT/'all_sealed_before_GT.json',ROOT/'proximal_observations.json'):
                 files[path.absolute()]=file_sha(path)
             for path,sha in read(ROOT/'all_sealed_before_GT.json')['files'].items():
                 folder=Path(path)
