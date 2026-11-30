@@ -85,7 +85,7 @@ def report():
             coverage[key][g]=st
             slices.append([key,g,*st.values()])
         cost_rows.append([key,s['fits']['match']['calls'],s['fits']['full']['calls'],s['fits']['full']['tokens'],
-                          s['full_teacher_seconds'],s['peak']/2**30,s['fits']['match']['fit']['fit']['steps'],s['fits']['full']['fit']['fit']['steps']])
+                          s['full_teacher_seconds'],s['peak']/2**30,s['fits']['match']['fit']['fit']['steps'],s['fits']['full']['fit']['fit']['steps'],s['fits']['match']['fit']['wall_seconds'],s['fits']['full']['fit']['wall_seconds']])
     for g,rs in all_rows.items():
         st=stats(rs)
         coverage.setdefault('pooled_questions',{})[g]=st
@@ -112,7 +112,7 @@ def report():
         '# 同输入普通蒸馏与逐人答案配对审计',
         '六方向先导覆盖三个预定物理视频，每个方向各一个；four/C2 独立按四个 KITTI 视频的官方结果聚合。每个输入先用同一种联合图文序列给均匀问题打分，普通与 pooled 对照共享软标签。25% 对照使用 100% 序列的预定嵌套子集。两种预算各自完成原 9,352 维、4,800 步拟合。HOTA 均由官方结果双路径复算。',
         table(['范围','旧 VISUAL','原动作+RSI','反馈动作+RSI','旧同费最强','联合同费 KD','联合同费 pooled','旧满费最强','联合满费 KD','联合满费 pooled','反馈减全部同费最强','反馈减全部满费最强'],rows),
-        table(['方向/视频','同费样本','满费样本','满费视觉 tokens','满费 forward 秒','收集峰值 GiB','同费优化步','满费优化步'],cost_rows),
+        table(['方向/视频','同费样本','满费样本','满费视觉 tokens','满费 forward 秒','收集峰值 GiB','同费优化步','满费优化步','同费拟合/预测秒','满费拟合/预测秒'],cost_rows),
         '以下为同一视频、帧、表达、轨迹与局部输入的逐条配对。wrong_person_in_present_frame 的帧是否存在目标由官方过滤后真实框决定，包含没有候选成功匹配 GT 的帧。corrected 与 broken 均按 0.5 的回答阈值计数；两套 Brier 均是越低越好。每个问题只计一次，合并行按问题数加权。',
         table(['范围','类别','N','原 Brier','联合 Brier','原 Yes 比例','联合 Yes 比例','改对','改错'],slices),
         '推理时打开 GT 记录为零；成员身份和帧存在真值仅在两组封存后读入。输入同时增加了全景和先行问题，无法把差值独立归因于其中之一。共享 GPU 的累计前向时间不用于同机独占加速声明。[预注册](face_shared_kd_protocol_20261201.md) · [接口审计预注册](face_shared_interface_protocol_20261201.md) · [完整指标与拟合收据](face_shared_matched_20261201.json)'])+'\n')

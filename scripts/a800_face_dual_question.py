@@ -133,32 +133,37 @@ def contract():
     print('causal budget, scene/local separation, delayed trust, newcomer and focal overrides passed')
 
 
-if __name__=='__main__':
+def execute(output, jobs, learner, readouts, contract_test, *, fixed_quota):
     parser=argparse.ArgumentParser();parser.add_argument('phase',choices=['contract','worker','seal','eval']);parser.add_argument('--shard',type=int);parser.add_argument('--workers',type=int)
     a=parser.parse_args()
-    if a.phase=='contract':contract()
+    if a.phase=='contract':contract_test()
     elif a.phase=='worker':
-        configure_worker();guard=generation_guard();OUT.mkdir(exist_ok=True,parents=True)
+        configure_worker();guard=generation_guard();output.mkdir(exist_ok=True,parents=True)
         bins=[[] for _ in range(a.workers)];loads=np.zeros(a.workers)
         for job in sorted(jobs(),key=lambda z:-z[1]['logical_budget']):
             i=loads.argmin();bins[i].append(job);loads[i]+=job[1]['logical_budget']+60
-        client=DualTeacher(OUT/f'worker_{a.shard}.sqlite')
+        client=DualTeacher(output/f'worker_{a.shard}.sqlite')
         for policy,c in bins[a.shard]:
-            print(policy,c['pair'],unit(policy,c,client,guard,learner_class=DualGaze,readouts=READOUTS,output=OUT),flush=True)
+            print(policy,c['pair'],unit(policy,c,client,guard,learner_class=learner,readouts=readouts,output=output),flush=True)
         client.close()
     elif a.phase=='seal':
         files={};tasks=[]
         for name,c in jobs():
-            d=OUT/name/c['pair']/c['evaluated_video'];s=read(d/'sealed.json')
+            d=output/name/c['pair']/c['evaluated_video'];s=read(d/'sealed.json')
             assert all(file_sha(d/k)==v for k,v in s['files'].items()) and not s['GT_open_attempts']
             assert s['coverage']['global_calls']+s['coverage']['focal_calls']==s['calls']
-            assert abs(s['coverage']['global_calls']-.25*s['calls'])<1
+            if fixed_quota:assert abs(s['coverage']['global_calls']-.25*s['calls'])<1
+            else:assert s['coverage']['global_calls']<=(s['calls']+3)//4
             for task in s['tasks']:verify_predictions(Path(task['folder']))
             files[str(d)]=file_sha(d/'sealed.json');tasks+=s['tasks']
-        assert len(tasks)==72
-        atomic_json(OUT/'before_GT.json',dict(units=files,tasks=tasks))
+        assert len(tasks)==len(jobs())*len(readouts)
+        atomic_json(output/'before_GT.json',dict(units=files,tasks=tasks))
     else:
         from flex_uda.a100.fast_evaluation_reuse import evaluate_many
-        s=read(OUT/'before_GT.json');assert all(file_sha(Path(d)/'sealed.json')==v for d,v in s['units'].items())
-        atomic_json(OUT/'official_eval.json',evaluate_many(s['tasks'],max_workers=8))
+        s=read(output/'before_GT.json');assert all(file_sha(Path(d)/'sealed.json')==v for d,v in s['units'].items())
+        atomic_json(output/'official_eval.json',evaluate_many(s['tasks'],max_workers=8))
 
+
+
+if __name__=='__main__':
+    execute(OUT,jobs,DualGaze,READOUTS,contract,fixed_quota=True)

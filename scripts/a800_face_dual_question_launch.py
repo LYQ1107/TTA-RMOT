@@ -11,8 +11,8 @@ from scripts.a800_face_dual_question import OUT
 from scripts.a800_face_shared_scene_launch import query
 
 
-def main():
-    logs = OUT / 'logs'
+def main(root=OUT, module='scripts.a800_face_dual_question'):
+    logs = root / 'logs'
     logs.mkdir(parents=True, exist_ok=True)
     counts = Counter(s.strip() for s in query('compute-apps', 'gpu_uuid'))
     admitted = []
@@ -29,7 +29,7 @@ def main():
 
     def run(shard):
         with (logs / f'{stamp}_{shard}.log').open('w') as out:
-            return subprocess.call([sys.executable, '-m', 'scripts.a800_face_dual_question', 'worker',
+            return subprocess.call([sys.executable, '-m', module, 'worker',
                                     '--shard', str(shard), '--workers', str(len(cards))],
                                    env=dict(os.environ, CUDA_VISIBLE_DEVICES=str(cards[shard])),
                                    stdout=out, stderr=subprocess.STDOUT)
@@ -39,7 +39,7 @@ def main():
     if any(codes):
         raise RuntimeError('Inspect the failed worker log before resuming its batches')
     for phase in ('seal', 'eval'):
-        subprocess.run([sys.executable, '-m', 'scripts.a800_face_dual_question', phase], check=True)
+        subprocess.run([sys.executable, '-m', module, phase], check=True)
 
 
 if __name__ == '__main__':
