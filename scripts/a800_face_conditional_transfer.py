@@ -84,10 +84,10 @@ def validate_unit(p):
     return unit
 
 
-def replay(case):
+def replay(case, *, directory=None, make_state=ConditionalTransfer.from_queries, readouts=('SELF','RELATION','VERIFIED')):
     guard=generation_guard()
     pair,v=case['pair'],case['evaluated_video']
-    dest=OUT/'replay'/pair/v
+    dest=(OUT/'replay' if directory is None else directory)/pair/v
     if (dest/'sealed.json').exists():
         validate_unit(dest)
         return
@@ -107,14 +107,14 @@ def replay(case):
     starts=np.array([e['start'] for e in metadata(target)['episodes'] if e['video_id']==v])
     first=observations[observations[:,0]==observations[:,0].min()]
     pcd=frame_one_pcd(target,model,v,queries,first)
-    state=ConditionalTransfer.from_queries([q['query_text'] for q in queries],pcd)
+    state=make_state([q['query_text'] for q in queries],pcd)
     events=defaultdict(list)
     with (src/'answers.jsonl').open() as f:
         for line in f:
             a=json.loads(line)
             assert a['target']==target and a['video_id']==v and max(a['causal_frames'])<=a['frame_id']
             events[a['frame_id']].append((qi[a['query_id']],a['track_id'],a['probability']))
-    masks={name:np.zeros(scores.shape,bool) for name in ('SELF','RELATION','VERIFIED')}
+    masks={name:np.zeros(scores.shape,bool) for name in readouts}
     tic=time.perf_counter()
     for t in np.unique(observations[:,0]):
         idx=np.flatnonzero(observations[:,0]==t)
@@ -128,25 +128,26 @@ def replay(case):
             state.observe(t,tracks,source,q,k,np.array([y for _,_,y in batch]))
         direct=scores[:,idx]
         rank=np.argsort(np.argsort(-direct,axis=1,kind='stable'),axis=1)
-        for name,n in state.counts(source,direct).items():
-            masks[name][:,idx]=rank<n[:,None]
+        counts=state.counts(source,direct)
+        for name in readouts:
+            masks[name][:,idx]=rank<counts[name][:,None]
     assert not events
     store_unit(dest,pair,v,md,masks,state,guard,dict(calls=old['stats']['actual_calls'],
         input_answers_sha=old['answers_sha'],input_scores_sha=old['scores_sha'],readout_seconds=time.perf_counter()-tic))
 
 
-def live(pair):
+def configure_worker():
     import torch
     from flex_uda.active.deterministic_observation_runtime import configure_before_cuda
-    from flex_uda.teacher.peripheral_foveal_views import EXPECTED_WEIGHT_SHA
     configure_before_cuda()
     torch.set_num_threads(1)
     torch.cuda.set_per_process_memory_fraction(.16)
-    guard=generation_guard()
+
+
+def live_case(case,path,teacher,guard):
+    from flex_uda.teacher.peripheral_foveal_views import EXPECTED_WEIGHT_SHA
+    pair,v=case['pair'],case['evaluated_video']
     model,target=PAIRS[pair]
-    v=VIDEO[target]
-    case,=[c for c in cases() if c['pair']==pair and c['evaluated_video']==v]
-    path=OUT/'pilot'/pair/v
     path.mkdir(parents=True,exist_ok=True)
     if (path/'sealed.json').exists():
         validate_unit(path)
@@ -154,7 +155,8 @@ def live(pair):
     assert file_sha(Path(case['temporal_queries']))==case['temporal_queries_sha256']
     fp=FEATURES/target/v
     assert file_sha(fp/'features.npy')==read(fp/'receipt.json')['fresh_sha']
-    teacher=CurrentFrameTeacher(path/'teacher.sqlite')
+    prior_cost=dict(teacher.client.stats) if teacher.client else {}
+    teacher.batches=[]
     holder=[]
     def factory(*args):
         r=VerifiedGaze(*args)
@@ -169,10 +171,9 @@ def live(pair):
     outputs.pop('diagnostic')
     masks={m:a>0 for m,a in dict(VERIFIED=main,**outputs).items()}
     assert all(np.isfinite(a).all() for a in [main,*outputs.values()])
-    cost=dict(teacher.client.stats)
+    cost={k:value-prior_cost.get(k,0) for k,value in teacher.client.stats.items()}
     assert cost['new_calls']==stats['actual_calls']==len(answers) and cost['cache_hits']==0
     assert [x['key'] for x in answers]==[k for b in teacher.batches for k in b['keys']]
-    teacher.client.close()
     assert stats['actual_calls']==read(KD/'units'/pair/v/'sealed.json')['calls']
     with (path/'answers.jsonl').open('w') as f:
         for a in answers:
@@ -183,11 +184,46 @@ def live(pair):
         answers_sha=file_sha(path/'answers.jsonl'),batches_sha=file_sha(path/'batches.json')))
 
 
+def live(pair):
+    configure_worker()
+    guard=generation_guard()
+    v=VIDEO[PAIRS[pair][1]]
+    case,=[c for c in cases() if c['pair']==pair and c['evaluated_video']==v]
+    path=OUT/'pilot'/pair/v
+    teacher=CurrentFrameTeacher(path/'teacher.sqlite')
+    live_case(case,path,teacher,guard)
+    if teacher.client:
+        teacher.client.close()
+
+
+def full(shard,workers):
+    configure_worker()
+    guard=generation_guard()
+    directory=OUT/'full'
+    directory.mkdir(parents=True,exist_ok=True)
+    teacher=CurrentFrameTeacher(directory/f'worker_{shard}.sqlite')
+    groups=[[] for _ in range(workers)]
+    budgets=np.zeros(workers)
+    for c in sorted(cases(),key=lambda item:-item['logical_budget']):
+        if c['evaluated_video']==VIDEO[c['target']]:
+            continue
+        slot=int(np.argmin(budgets))
+        groups[slot].append(c)
+        budgets[slot]+=100+c['logical_budget']
+    for c in groups[shard]:
+        path=directory/c['pair']/c['evaluated_video']
+        live_case(c,path,teacher,guard)
+        print(c['pair'],c['evaluated_video'],flush=True)
+    if teacher.client:
+        teacher.client.close()
+
+
 def all_units(mode):
     items=cases()
     if mode=='pilot':
         items=[c for c in items if c['evaluated_video']==VIDEO[c['target']]]
-    return [(OUT/mode/c['pair']/c['evaluated_video']) for c in items]
+    return [OUT/('pilot' if mode=='full' and c['evaluated_video']==VIDEO[c['target']] else mode)
+            /c['pair']/c['evaluated_video'] for c in items]
 
 
 def seal(mode):
@@ -232,6 +268,10 @@ def summarize(mode):
             compares+= [dict(t,method='ORIGINAL') for t in read(RAW/pair/v/'sealed.json')['tasks'] if t['method']=='DIRECT']
             for m in ('OWN_EVIDENCE','PAID_QUERY'):
                 compares.append(dict(method=m,pair=pair,video=v,folder=str(PREVALENCE/pair/v/m)))
+            if mode in ('pilot','full'):
+                for m in ('SELF','RELATION','VERIFIED'):
+                    folder=OUT/'replay'/pair/v/m
+                    compares.append(dict(method='OLD_GAZE_'+m,pair=pair,video=v,folder=str(folder)))
             kd=read(KD/'units'/pair/v/'sealed.json')
             assert kd['calls']==u['calls']
             compares+=[t for t in kd['tasks'] if t['method'] in {f'FIXED4800_{n}_MATCH25' for n in CONTROLS.values()}]
@@ -259,9 +299,11 @@ def summarize(mode):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('phase',choices=['contract','replay','pilot','seal','evaluate'])
-    p.add_argument('--mode',choices=['replay','pilot'],default='replay')
+    p.add_argument('phase',choices=['contract','replay','pilot','full','seal','evaluate'])
+    p.add_argument('--mode',choices=['replay','pilot','full'],default='replay')
     p.add_argument('--pair',choices=sorted(PAIRS))
+    p.add_argument('--shard',type=int,default=0)
+    p.add_argument('--workers',type=int,default=1)
     args=p.parse_args()
     if args.phase=='contract':
         contract()
@@ -270,6 +312,8 @@ if __name__=='__main__':
             list(proc.map(replay,cases()))
     elif args.phase=='pilot':
         live(args.pair)
+    elif args.phase=='full':
+        full(args.shard,args.workers)
     elif args.phase=='seal':
         seal(args.mode)
     else:
