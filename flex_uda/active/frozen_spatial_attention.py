@@ -55,6 +55,18 @@ class PhraseAttention:
                 seq=self.backend.processor.tokenizer.encode(phrase,add_special_tokens=False)
                 for start in range(vi[-1]+1,len(ids)-len(seq)+1):
                     if ids[start:start+len(seq)]==seq:hits.add((start,len(seq)))
+            if not hits:
+                # Some BPE tokens span both final punctuation in the query and the
+                # prompt question mark. Use character offsets from the actual text.
+                prefix='In this image, can you see '
+                prompt=prefix+query+'? Answer Yes or No.'
+                enc=self.backend.processor.tokenizer(prompt,add_special_tokens=False,return_offsets_mapping=True)
+                positions=[j for j,(a,b) in enumerate(enc['offset_mapping']) if a<len(prefix)+len(query) and b>len(prefix)]
+                first,last=positions[0],positions[-1]
+                left=max(0,first-2)
+                pattern=enc['input_ids'][left:last+4]
+                for j in range(vi[-1]+1,len(ids)-len(pattern)+1):
+                    if ids[j:j+len(pattern)]==pattern:hits.add((j+first-left,last-first+1))
             if len(hits)!=1:raise ValueError(f'non-unique expression span for {query!r}: {hits}')
             start,length=hits.pop()
             texts.append(list(range(start,start+length)));images.append(vi)

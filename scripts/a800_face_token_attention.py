@@ -141,10 +141,16 @@ def worker(shard,n):
         entries=[];forward=0
         for i in range(0,len(queries),4):
             group=queries[i:i+4]
-            probs,maps=responses(t,capture,[(im,s,f['boxes']) for s in group]);forward+=probs[0]['batch_forward_seconds']
-            for q,r,m in zip(group,probs,maps):
-                entries.append(dict(text=q,prob=r['yes_probability'],yes=r['yes_logit'],no=r['no_logit'],tokens=r['visual_tokens'],
-                    scores={k:m[h].mean(0).tolist() for k,h in c['groups'].items()}))
+            partial=OUT/'batches'/str(j)/f'{i}.json'
+            if not partial.exists():
+                probs,maps=responses(t,capture,[(im,s,f['boxes']) for s in group])
+                rows=[dict(text=q,prob=r['yes_probability'],yes=r['yes_logit'],no=r['no_logit'],tokens=r['visual_tokens'],
+                      scores={k:m[h].mean(0).tolist() for k,h in c['groups'].items()}) for q,r,m in zip(group,probs,maps,strict=True)]
+                partial.parent.mkdir(exist_ok=True,parents=True)
+                atomic_json(partial,dict(rows=rows,seconds=probs[0]['batch_forward_seconds'],image=f['image_sha'],weight=c['weight']))
+            receipt=read(partial)
+            assert receipt['image']==f['image_sha'] and receipt['weight']==c['weight'] and [r['text'] for r in receipt['rows']]==group
+            entries.extend(receipt['rows']);forward+=receipt['seconds']
         assert not guard
         atomic_json(path,dict(rows=entries,forward=forward,frame=j,image_sha=f['image_sha'],weight=c['weight'],GT_open_attempts=0))
     capture.close();t.close()
