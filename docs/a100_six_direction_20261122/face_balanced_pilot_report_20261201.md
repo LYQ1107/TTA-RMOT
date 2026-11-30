@@ -45,3 +45,13 @@ GT Brier 使用当前帧完整 MOT 候选与官方过滤后真值做 IoU≥0.5 �
 [论文与可证伪的设计推论](face_balanced_gaze_literature_20261201.md) · [先导预注册](face_balanced_gaze_protocol_20261201.md) · [扩大验证定义](face_balanced_validation_20261201.md)
 [逐视频结果及六个输出规则](face_balanced_gaze_pilot_20261201.json) · [成本和配对差值](face_balanced_pilot_summary_20261201.json)
 [双向数量匹配及三种 KD 对照](face_balanced_countmatch_20261201.json) · [前瞻概率和官方真/假阳性](face_balanced_attribution_20261201.json)
+
+## 提问机会给了谁
+
+C1 的 34 条视频–表达中有 3 条有官方目标。新策略把 25 次机会全部给了空表达，原策略有 15 次给了有目标的表达；整段少匹配 3,175 个 TP，空表达多出 4,299 个 FP。C6 新策略在同一批视频上同样没有直接问到这 3 条表达。C2 的车辆类 TP 下降 10,634，人类表达 TP 增加 21 但 FP 增加 4,665。C4 多恢复 20,444 个 TP 并增加 18,107 个 FP。这些是相对上轮递归方案的 IoU=0.5 官方匹配数，提问和人数输出均发生了变化。
+
+[分表达类别、是否有目标以及覆盖增减的逐项统计](face_balanced_pilot_expression_cost_20261201.json) · [独立的全量表达提名诊断](face_query_priority_shadow_report_20261201.md) · [NAS 回读校验](face_balanced_pilot_nas_20261201.json)
+
+## 固定视觉证据后，递归反馈改变了什么
+
+先导事后诊断将四个数量预测器的融合权重锁为相等；两臂按同一个顺序读取相同的真实问答、使用相同的身份排序。递归权重减等权的 HOTA 在 C1–C6 依次为 0.000、−0.492、+0.762、+3.054、−0.624、−0.333。Sports 两段的收益可由人数读出单独产生；KITTI 的后验同样能更准确预报教师，却未带来 HOTA 收益。提问策略在该回放中锁定，完整闭环和全量消融另作验收。[固定提问的官方结果](face_balanced_readout_check_20261201.json)

@@ -34,7 +34,7 @@ def main(scope):
         assert file_sha(path/'sealed.json')==sha
         p,v=path.parent.name,path.name
         prev=LAST/('pilot' if v==VIDEO[PAIRS[p][1]] else 'full')/p/v
-        queries={e['query_id']:e for e in read(catalog[p,v]['temporal_queries'])['queries']}
+        queries={e['query_id']:e for e in read(Path(catalog[p,v]['temporal_queries']))['queries']}
         stats=sequence_stats(path/'MIXED')
         old=sequence_stats(prev/'VERIFIED')
         assert set(stats)==set(old)
