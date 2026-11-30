@@ -47,6 +47,24 @@ class PairedTeacher:
         self.trace = []
         self.client = None
 
+    def render(self, client, req, frame, images, prompt, clip):
+        prior = min(clip['causal_frames'])
+        assert max(clip['causal_frames']) <= frame
+        eligible = clip['route'] == 'DORSAL_EGO_KINEMATIC' and prior < frame
+        if eligible:
+            assert len(images) == 2
+            current = images[1]
+            left = current
+            if self.arm == 'HISTORY':
+                video_key = req['target'], req['video_id']
+                obs = client.views.observations[video_key, prior, req['track_id']]
+                left = _draw_foveal_crop(client.views.frame(video_key, prior)[0], obs, client.views.upstream,
+                                         image_size=320, margin_ratio=.2, draw_inner_box=False)
+            images = [images[0], panel(left, current)]
+            prompt += NOTE
+
+        return images, prompt, eligible, dict(first_frame=prior)
+
     def ask(self, spec, requests):
         if self.client is None:
             self.client = PeripheralFovealTeacher(ROOT, [spec], self.folder/'teacher.sqlite', pf_mode='FACE_V6')
@@ -61,25 +79,13 @@ class PairedTeacher:
             key, images, prompt, info = client.prepare(req)
             before.append(key)
             clip = info['clip']
-            prior = min(clip['causal_frames'])
-            assert max(clip['causal_frames']) <= frame
-            eligible = clip['route'] == 'DORSAL_EGO_KINEMATIC' and prior < frame
+            images, prompt, eligible, details = self.render(client, req, frame, images, prompt, clip)
             if eligible:
-                assert len(images) == 2
-                current = images[1]
-                left = current
-                if self.arm == 'HISTORY':
-                    video_key = req['target'], req['video_id']
-                    obs = client.views.observations[video_key, prior, req['track_id']]
-                    left = _draw_foveal_crop(client.views.frame(video_key, prior)[0], obs, client.views.upstream,
-                                             image_size=320, margin_ratio=.2, draw_inner_box=False)
-                images = [images[0], panel(left, current)]
-                prompt += NOTE
                 key = request_key(dict(info['input'], visual=images_sha(images), prompt=prompt))
             after.append(key)
             input_images.append(images)
             prompts.append(prompt)
-            audit.append(dict(eligible=eligible, first_frame=prior, query=req['query_id'], track=req['track_id'],
+            audit.append(dict(eligible=eligible, **details, query=req['query_id'], track=req['track_id'],
                               visual_sha=images_sha(images), causal_frames=clip['causal_frames']))
         assert before == original_batch['keys']
         reused = before == after
@@ -100,14 +106,14 @@ class PairedTeacher:
                 for k, d, p in zip(after, audit, probs)]
 
 
-def generate(pair):
+def generate(pair, video=None, teacher_type=PairedTeacher, ranker_hook=None):
     import torch
     from flex_uda.active.deterministic_observation_runtime import configure_before_cuda
     configure_before_cuda()
     torch.set_num_threads(1)
     torch.cuda.set_per_process_memory_fraction(.14)
     guard = generation_guard()
-    video = dict(CASES)[pair]
+    video = video or dict(CASES)[pair]
     case = next(c for c in cases() if c['pair'] == pair and c['evaluated_video'] == video)
     src = FRESH/pair/video
     base = read(src/'sealed.json')
@@ -115,6 +121,8 @@ def generate(pair):
     assert not base['cost']['cache_hits'] and not base['GT_open_attempts']
     answers = [json.loads(line) for line in (src/'answers.jsonl').read_text().splitlines()]
     ranker = scheduled(answers, read(Path(case['temporal_queries']))['queries'])
+    if ranker_hook is not None:
+        ranker = ranker_hook(ranker, answers, case)
     kwargs = dict(ranker_class=ranker, external_budget=False)
     old_scores, _, _ = stream(case, None, src, journal=answers, **kwargs)
     assert np.array_equal(old_scores > 0, np.load(src/'scores.npy') > 0)
@@ -125,7 +133,7 @@ def generate(pair):
         if (folder/'sealed.json').exists():
             verify_predictions(folder)
             continue
-        teacher = PairedTeacher(folder, name, answers, read(src/'batches.json'))
+        teacher = teacher_type(folder, name, answers, read(src/'batches.json'))
         scores, result, stats = stream(case, teacher, folder, **kwargs)
         assert len(result) == len(answers) == stats['actual_calls']
         teacher.client.close()
@@ -138,7 +146,7 @@ def generate(pair):
         del teacher
 
 
-def evaluate():
+def evaluate(filename="face_temporal_evidence_20261201.json"):
     from flex_uda.a100.fast_evaluation_reuse import evaluate_many
     from scripts.a100_mechanism_offline import gt_root
     from scripts.analyze_pf_full_offline import load_eval_gt, matched_pairs, overlaps
@@ -190,9 +198,9 @@ def evaluate():
                     groups=group, evidence_sha=file_sha(folder/'batches.json'))
         assert labelled[0].keys() == labelled[1].keys()
         record['original']=read(FRESH/pair/video/'DIRECT'/'official_completion.json')['HOTA_unrounded']
-        record['delta']=record['arms']['HISTORY']['HOTA']-record['arms']['DUPLICATE']['HOTA']
+        record['delta']=record['arms'][ARMS[1]]['HOTA']-record['arms'][ARMS[0]]['HOTA']
         results[pair+'/'+video] = record
-    atomic_json(PUBLIC/'face_temporal_evidence_20261201.json',dict(results=results, GT_open_attempts=0))
+    atomic_json(PUBLIC/filename,dict(results=results, GT_open_attempts=0))
     print(results,flush=True)
 
 
