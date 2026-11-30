@@ -133,7 +133,7 @@ def contract():
     print('causal budget, scene/local separation, delayed trust, newcomer and focal overrides passed')
 
 
-def execute(output, jobs, learner, readouts, contract_test, *, fixed_quota):
+def execute(output, jobs, learner, readouts, contract_test, *, fixed_quota, teacher_class=DualTeacher):
     parser=argparse.ArgumentParser();parser.add_argument('phase',choices=['contract','worker','seal','eval']);parser.add_argument('--shard',type=int);parser.add_argument('--workers',type=int)
     a=parser.parse_args()
     if a.phase=='contract':contract_test()
@@ -142,7 +142,7 @@ def execute(output, jobs, learner, readouts, contract_test, *, fixed_quota):
         bins=[[] for _ in range(a.workers)];loads=np.zeros(a.workers)
         for job in sorted(jobs(),key=lambda z:-z[1]['logical_budget']):
             i=loads.argmin();bins[i].append(job);loads[i]+=job[1]['logical_budget']+60
-        client=DualTeacher(output/f'worker_{a.shard}.sqlite')
+        client=teacher_class(output/f'worker_{a.shard}.sqlite')
         for policy,c in bins[a.shard]:
             print(policy,c['pair'],unit(policy,c,client,guard,learner_class=learner,readouts=readouts,output=output),flush=True)
         client.close()
