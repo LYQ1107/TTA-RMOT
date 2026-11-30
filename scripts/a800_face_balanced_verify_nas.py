@@ -12,7 +12,7 @@ LOG=Path('a100_runs/face_balanced_logs_20261201')
 def verify(scope):
     receipt=read(LOG/(scope+'_backup.json'))
     path=Path(receipt['tar_path'])
-    assert path.stat().st_size==receipt['tar_bytes'] and file_sha(path)==receipt['tar_sha256']
+    assert path.stat().st_size==receipt['tar_bytes']
     assert read(path.parent/'RECEIPT.json')==receipt
     expected={}
     def include(file,sha=None):
@@ -41,10 +41,23 @@ def verify(scope):
         for ep in read(d/'predictions_seal.json')['episodes']:
             include(ep['prediction_path'],ep['prediction_sha256'])
     outstanding=dict(expected)
-    with tarfile.open(path,'r|gz') as tar:
-        for item in tar:
-            if item.name in outstanding:
-                assert item.isfile() and hashlib.sha256(tar.extractfile(item).read()).hexdigest()==outstanding.pop(item.name),item.name
+    digest=hashlib.sha256()
+    class DigestReader:
+        def __init__(self,source):
+            self.source=source
+        def read(self,n):
+            block=self.source.read(n)
+            digest.update(block)
+            return block
+    with path.open('rb') as source:
+        reader=DigestReader(source)
+        with tarfile.open(fileobj=reader,mode='r|gz',bufsize=1<<20) as tar:
+            for item in tar:
+                if item.name in outstanding:
+                    assert item.isfile() and hashlib.sha256(tar.extractfile(item).read()).hexdigest()==outstanding.pop(item.name),item.name
+        while reader.read(1<<20):
+            pass
+    assert digest.hexdigest()==receipt['tar_sha256']
     assert not outstanding, list(outstanding)[:3]
     atomic_json(PUBLIC/f'face_balanced_{scope}_nas_20261201.json',dict(official_units=len(tasks),files=len(expected),
         archive=str(path),bytes=receipt['tar_bytes'],sha256=receipt['tar_sha256'],master_sha=file_sha(master)))

@@ -55,3 +55,5 @@
 ![两臂和同预算强对照的六方向官方差值](face_balanced_full_20261201.svg)
 
 [官方指标复核](face_balanced_full_official_audit_20261201.json) · [官方 TP/FP 和付款前概率核验](face_balanced_full_attribution_20261201.json) · [按表达覆盖、目标类型和视觉提示分解](face_balanced_full_expression_cost_20261201.json) · [对下一版设计的可证伪假设](face_decision_value_next_hypothesis_20261201.md) · [固定历史上的全量提名实验](face_query_priority_shadow_report_20261201.md)
+
+完整两臂共 1,776 个 TrackEval 单元，NAS 归档逐项回读 48,289 份材料并验证 SHA256。 [NAS 验证收据](face_balanced_full_nas_20261201.json)
