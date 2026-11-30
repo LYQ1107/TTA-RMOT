@@ -192,7 +192,7 @@ def evaluate(scope="pilot"):
             stat=official([t])
             scores[name]=float(hota(stat))
             directions[p][name].append(stat)
-        streams=[[json.loads(line) for line in (OUT[tag]/p/v/'choices.jsonl').read_text().splitlines()] for tag in POLICIES]
+        streams=[[json.loads(line) for line in (OUT/tag/p/v/'choices.jsonl').read_text().splitlines()] for tag in POLICIES]
         different=sum(a['track']!=b['track'] for a,b in zip(*streams,strict=True))
         units[p+'/'+v]=dict(HOTA=scores,detail=detail,changed_tracks=different,
             previous_asked=len({json.loads(l)['query_id'] for l in (original/'answers.jsonl').read_text().splitlines()}))
