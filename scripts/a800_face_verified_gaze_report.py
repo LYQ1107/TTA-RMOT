@@ -28,9 +28,9 @@ def main(*,sports=False):
         old=metrics([task(COMPLETE/p/v,'VISUAL')])['HOTA']
         historic={}
         for tag,kind in CONTROLS.items():
-            for label,root,part in [('match',KD,'MATCH25'),('full',KD100,'FULL')]:
+            for label,control_root,part in [('match',KD,'MATCH25'),('full',KD100,'FULL')]:
                 name='FIXED4800_'+kind+'_'+part
-                historic[label+'/'+tag]=metrics([task(root/'units'/p/v,name)])['HOTA']
+                historic[label+'/'+tag]=metrics([task(control_root/'units'/p/v,name)])['HOTA']
         matched=max(x for k,x in historic.items() if k.startswith('match'))
         full=max(x for k,x in historic.items() if k.startswith('full'))
         per={k:metrics([task(d,k)]) for k in READOUTS}
