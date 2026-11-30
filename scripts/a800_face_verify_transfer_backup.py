@@ -9,7 +9,7 @@ from flex_tta.runtime.pf_receipts import atomic_json, file_sha
 from scripts.a800_face_conditional_transfer import OUT, PUBLIC, read
 
 
-GROUPS = {'replay':['replay','UNIFORM','SHUFFLE','pilot'], 'identity':['identity','dense_probe'], 'full':['full'], 'ranking':['projections','pair_laplacian']}
+GROUPS = {'replay':['replay','UNIFORM','SHUFFLE','pilot'], 'identity':['identity','dense_probe'], 'full':['full'], 'ranking':['projections','pair_laplacian'],'revisit':['revisit_pilot']}
 LOG = Path('a100_runs/face_conditional_logs_20261201')
 
 
@@ -37,8 +37,8 @@ def check(stage):
             unit = read(seal)
             expected[seal] = file_sha(seal)
             assert unit['GT_open_attempts']==0
-            for key, filename in [('answers_sha','answers.jsonl'),('forecasts_sha','forecasts.jsonl'),('batches_sha','batches.json')]:
-                if key in unit:
+            for key, filename in [('answers_sha','answers.jsonl'),('forecasts_sha','forecasts.jsonl'),('batches_sha','batches.json'),('journal_sha','answers.jsonl'),('checks_sha','confirmations.json')]:
+                if key in unit and (key!='journal_sha' or name=='revisit_pilot'):
                     expected[seal.parent/filename] = unit[key]
         if name=='dense_probe':
             seal = root/'all_sealed_before_comparison.json'
@@ -50,7 +50,7 @@ def check(stage):
             expected[seal]=file_sha(seal)
             for item in read(seal)['units']:
                 expected[Path(item['path'])]=item['sha']
-    assert units == {'replay':1060,'identity':740,'full':568,'ranking':888}[stage]
+    assert units == {'replay':1060,'identity':740,'full':568,'ranking':888,'revisit':12}[stage]
     remaining = {str(p.relative_to(project)):v for p,v in expected.items()}
     with tarfile.open(archive,'r|gz') as stream:
         for entry in stream:
@@ -64,7 +64,7 @@ def check(stage):
 
 def publish():
     rows = [read(LOG/(stage+'_verified.json')) for stage in GROUPS]
-    assert sum(r['official_units'] for r in rows)==3256
+    assert sum(r['official_units'] for r in rows)==3268
     atomic_json(PUBLIC/'face_conditional_transfer_nas_20261201.json',dict(
         archives=rows,official_units=sum(r['official_units'] for r in rows),
         verified_payloads=sum(r['verified_payloads'] for r in rows)))
