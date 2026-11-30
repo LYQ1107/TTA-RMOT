@@ -35,7 +35,8 @@ class PhraseAttention:
                                  a.register_forward_hook(self.after_layer,with_kwargs=True)])
         self.slots={}
 
-    def start(self,phrases,boxes):
+    def start(self,phrases,boxes,images_per_sample=None):
+        self.image_counts=images_per_sample or [1]*len(phrases)
         self.phrases=phrases
         self.boxes=boxes
         self.slots={}
@@ -45,11 +46,20 @@ class PhraseAttention:
         grids=kwargs['image_grid_thw'].detach().cpu().numpy()
         tokenized=codes.detach().cpu().tolist()
         images=[];texts=[];weights=[]
+        first_grids=np.cumsum([0,*self.image_counts[:-1]])
+        assert int(sum(self.image_counts))==len(grids)
         for i,(ids,query,bb) in enumerate(zip(tokenized,self.phrases,self.boxes,strict=True)):
             vi=[k for k,x in enumerate(ids) if x==self.image_token]
-            times,height,width=map(int,grids[i])
+            times,height,width=map(int,grids[first_grids[i]])
             h,w=height//self.merge,width//self.merge
-            assert times==1 and len(vi)==h*w
+            assert times==1 and len(vi)>=h*w
+            if self.image_counts[i]>1:
+                # The prefix expression ends before the first token of the next image.
+                ids=ids[:vi[h*w]]
+            else:
+                assert len(vi)==h*w
+            vi=vi[:h*w]
+            assert vi[-1]-vi[0]+1==h*w
             hits=set()
             for phrase in (query,' '+query):
                 seq=self.backend.processor.tokenizer.encode(phrase,add_special_tokens=False)
