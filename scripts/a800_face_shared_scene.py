@@ -29,10 +29,10 @@ def worklist():
 
 
 class JointTeacher:
-    def __init__(self,path):
+    def __init__(self,path,*,read_peripheral=True):
         self.client=PeripheralFovealTeacher(REPO,[],path,pf_mode='FACE_V6')
         self.backend=self.client.backend
-        self.reader=PhraseAttention(self.backend)
+        self.reader=PhraseAttention(self.backend) if read_peripheral else None
         calibration=read(CAL/'calibration.json')
         assert file_sha(CAL/'calibration.json')==read(CAL/'before_GT.json')['files'][str(CAL/'calibration.json')]
         assert self.backend.weight_sha==calibration['weight']==EXPECTED_WEIGHT_SHA
@@ -49,17 +49,18 @@ class JointTeacher:
             content.extend(dict(type='image',image=image) for image in local)
             content.append(dict(type='text',text='For the final answer, the following image numbers refer to the views after the overview. '+prompt))
             messages.append([dict(role='user',content=content)])
-        self.reader.start(expressions,boxes,[1+len(x) for x in local_images])
+        if self.reader is not None:
+            self.reader.start(expressions,boxes,[1+len(x) for x in local_images])
         backend.capture=[]
         backend.processor.tokenizer.padding_side='left'
         inputs=backend.processor.apply_chat_template(messages,tokenize=True,add_generation_prompt=True,return_dict=True,return_tensors='pt',padding=True).to(backend.device)
         backend.model(**inputs,logits_to_keep=1)
-        maps=self.reader.finish()
+        maps=self.reader.finish() if self.reader is not None else None
         torch.cuda.synchronize()
         secs=time.perf_counter()-start
         backend.check_versions()
-        assert len(backend.capture)==len(maps)==len(expressions)
-        return backend.capture,[m[self.heads].mean(0) for m in maps],secs
+        assert len(backend.capture)==len(expressions)
+        return backend.capture,([m[self.heads].mean(0) for m in maps] if maps is not None else None),secs
 
     def begin(self,folder):
         self.folder=folder;self.timings=[];self.physical_calls=0
@@ -97,7 +98,8 @@ class JointTeacher:
         return [dict(yes_probability=p,request_id=k,cache_hit=cached,clip=i['clip']) for p,k,i in zip(val['prob'],keys,info)]
 
     def close(self):
-        self.reader.close();self.client.close()
+        if self.reader is not None:self.reader.close()
+        self.client.close()
 
 
 class SharedGaze(OrderedPair):
@@ -131,9 +133,9 @@ class SharedGaze(OrderedPair):
         return self.readouts['RSI']
 
 
-def unit(policy,c,teacher,guard):
+def unit(policy,c,teacher,guard,*,learner_class=SharedGaze,readouts=READOUTS,output=OUT):
     p,v=c['pair'],c['evaluated_video']
-    d=OUT/policy/p/v;record=d/'sealed.json'
+    d=output/policy/p/v;record=d/'sealed.json'
     if record.exists():
         z=read(record)
         assert all(file_sha(d/f)==h for f,h in z['files'].items())
@@ -146,7 +148,7 @@ def unit(policy,c,teacher,guard):
     qids=[e['expression_id'] for e in md['episodes']]
     held=[]
     def build(*args):
-        learner=SharedGaze(*args,qids=qids,teacher=teacher,policy=policy,reader=Reader(c));held.append(learner);return learner
+        learner=learner_class(*args,qids=qids,teacher=teacher,policy=policy,reader=Reader(c));held.append(learner);return learner
     teacher.begin(d);extra={};start=time.perf_counter()
     scores,paid,stats=stream(c,teacher,d,external_budget=False,ranker_class=build,feature_root=FEATURES,extra_readouts=extra)
     wall=time.perf_counter()-start
@@ -161,7 +163,7 @@ def unit(policy,c,teacher,guard):
     for b in teacher.timings:
         f='batches/'+str(b['frame'])+'.json';files[f]=file_sha(d/f)
     tasks=[]
-    for name in READOUTS:
+    for name in readouts:
         path=d/name;path.mkdir(exist_ok=True)
         bits=extra[name]>0
         seal_mask(path,md,bits.ravel(),target=c['target'],model=PAIRS[p][0],method=name,GT_open_attempts=len(guard))

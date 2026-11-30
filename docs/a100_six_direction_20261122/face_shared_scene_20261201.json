@@ -1,0 +1,1359 @@
+{
+  "results": {
+    "core/C1": {
+      "PARENT": {
+        "metrics": {
+          "LOCAL": {
+            "HOTA": 43.43091354437066,
+            "DetA": 61.80858754407686,
+            "AssA": 30.536645157865312,
+            "IDF1": 48.946716232961585,
+            "IDSW": 25
+          },
+          "SCENE": {
+            "HOTA": 43.333826794966555,
+            "DetA": 61.129656428256816,
+            "AssA": 30.7467604698207,
+            "IDF1": 47.459727385377946,
+            "IDSW": 21
+          },
+          "HALF": {
+            "HOTA": 43.21936679114849,
+            "DetA": 61.96784788575055,
+            "AssA": 30.161705189360884,
+            "IDF1": 47.806691449814124,
+            "IDSW": 23
+          },
+          "RSI": {
+            "HOTA": 43.21936679114849,
+            "DetA": 61.96784788575055,
+            "AssA": 30.161705189360884,
+            "IDF1": 47.806691449814124,
+            "IDSW": 23
+          }
+        },
+        "cost": {
+          "calls": 14,
+          "new_calls": 14,
+          "replayed": 0,
+          "forward_seconds": 1.2559820200549439,
+          "seconds": 5.2688290670048445,
+          "images": 28,
+          "visual_tokens": 4928,
+          "temporal_verifications": 0,
+          "candidates": 74307,
+          "eligible": 13233,
+          "switchable_lists": 671,
+          "scene_changes": 974,
+          "adaptive_changes": 322
+        },
+        "feedback_Brier_gain": null
+      },
+      "BALANCED": {
+        "metrics": {
+          "LOCAL": {
+            "HOTA": 32.45643957416508,
+            "DetA": 43.84601052230829,
+            "AssA": 24.034671798902743,
+            "IDF1": 39.98299801643525,
+            "IDSW": 19
+          },
+          "SCENE": {
+            "HOTA": 33.129798633347654,
+            "DetA": 43.75120718915246,
+            "AssA": 25.096493389851126,
+            "IDF1": 42.844998583168035,
+            "IDSW": 19
+          },
+          "HALF": {
+            "HOTA": 32.77380944127744,
+            "DetA": 43.81719393653632,
+            "AssA": 24.52428822538202,
+            "IDF1": 42.07990932275432,
+            "IDSW": 19
+          },
+          "RSI": {
+            "HOTA": 32.77380944127744,
+            "DetA": 43.81719393653632,
+            "AssA": 24.52428822538202,
+            "IDF1": 42.07990932275432,
+            "IDSW": 19
+          }
+        },
+        "cost": {
+          "calls": 14,
+          "new_calls": 14,
+          "replayed": 0,
+          "forward_seconds": 2.6650264469208196,
+          "seconds": 6.854221009998582,
+          "images": 28,
+          "visual_tokens": 4928,
+          "temporal_verifications": 0,
+          "candidates": 74307,
+          "eligible": 21628,
+          "switchable_lists": 959,
+          "scene_changes": 370,
+          "adaptive_changes": 226
+        },
+        "feedback_Brier_gain": null
+      },
+      "FIXED": {
+        "metrics": {
+          "LOCAL": {
+            "HOTA": 25.955727064347666,
+            "DetA": 37.95861578124699,
+            "AssA": 17.75745681192828,
+            "IDF1": 28.785382656881833,
+            "IDSW": 22
+          },
+          "SCENE": {
+            "HOTA": 26.24118764604531,
+            "DetA": 37.863072967386216,
+            "AssA": 18.19494889787952,
+            "IDF1": 30.07338625131047,
+            "IDSW": 22
+          },
+          "HALF": {
+            "HOTA": 26.097355814017938,
+            "DetA": 37.94658653807592,
+            "AssA": 17.956860829394206,
+            "IDF1": 29.324546952224054,
+            "IDSW": 22
+          },
+          "RSI": {
+            "HOTA": 26.097355814017938,
+            "DetA": 37.94658653807592,
+            "AssA": 17.956860829394206,
+            "IDF1": 29.324546952224054,
+            "IDSW": 22
+          }
+        },
+        "cost": {
+          "calls": 14,
+          "new_calls": 14,
+          "replayed": 0,
+          "forward_seconds": 1.196665961004328,
+          "seconds": 5.133947296009865,
+          "images": 28,
+          "visual_tokens": 4928,
+          "temporal_verifications": 0,
+          "candidates": 74307,
+          "eligible": 21628,
+          "switchable_lists": 681,
+          "scene_changes": 182,
+          "adaptive_changes": 76
+        },
+        "feedback_Brier_gain": null
+      },
+      "FEEDBACK": {
+        "metrics": {
+          "LOCAL": {
+            "HOTA": 25.955727064347666,
+            "DetA": 37.95861578124699,
+            "AssA": 17.75745681192828,
+            "IDF1": 28.785382656881833,
+            "IDSW": 22
+          },
+          "SCENE": {
+            "HOTA": 26.24118764604531,
+            "DetA": 37.863072967386216,
+            "AssA": 18.19494889787952,
+            "IDF1": 30.07338625131047,
+            "IDSW": 22
+          },
+          "HALF": {
+            "HOTA": 26.097355814017938,
+            "DetA": 37.94658653807592,
+            "AssA": 17.956860829394206,
+            "IDF1": 29.324546952224054,
+            "IDSW": 22
+          },
+          "RSI": {
+            "HOTA": 26.097355814017938,
+            "DetA": 37.94658653807592,
+            "AssA": 17.956860829394206,
+            "IDF1": 29.324546952224054,
+            "IDSW": 22
+          }
+        },
+        "cost": {
+          "calls": 14,
+          "new_calls": 14,
+          "replayed": 0,
+          "forward_seconds": 2.810399811831303,
+          "seconds": 6.799261371954344,
+          "images": 28,
+          "visual_tokens": 4928,
+          "temporal_verifications": 0,
+          "candidates": 74307,
+          "eligible": 21628,
+          "switchable_lists": 681,
+          "scene_changes": 182,
+          "adaptive_changes": 76
+        },
+        "feedback_Brier_gain": null
+      }
+    },
+    "core/C2": {
+      "PARENT": {
+        "metrics": {
+          "LOCAL": {
+            "HOTA": 39.86648924125626,
+            "DetA": 26.894206230697755,
+            "AssA": 59.109391024857736,
+            "IDF1": 41.14492038667828,
+            "IDSW": 206
+          },
+          "SCENE": {
+            "HOTA": 38.421830741102184,
+            "DetA": 25.37653238830659,
+            "AssA": 58.1876879132764,
+            "IDF1": 39.431948190988,
+            "IDSW": 200
+          },
+          "HALF": {
+            "HOTA": 39.84581077176734,
+            "DetA": 26.728920845427318,
+            "AssA": 59.41339481914544,
+            "IDF1": 41.060951161399345,
+            "IDSW": 201
+          },
+          "RSI": {
+            "HOTA": 39.81605299072105,
+            "DetA": 26.692514063259498,
+            "AssA": 59.4054802154582,
+            "IDF1": 41.023165010023824,
+            "IDSW": 201
+          }
+        },
+        "cost": {
+          "calls": 473,
+          "new_calls": 473,
+          "replayed": 0,
+          "forward_seconds": 147.9873057944351,
+          "seconds": 164.8614727149834,
+          "images": 1419,
+          "visual_tokens": 179740,
+          "temporal_verifications": 37,
+          "candidates": 209608,
+          "eligible": 41000,
+          "switchable_lists": 6617,
+          "scene_changes": 8980,
+          "adaptive_changes": 3680
+        },
+        "feedback_Brier_gain": -0.008552779881087864
+      },
+      "BALANCED": {
+        "metrics": {
+          "LOCAL": {
+            "HOTA": 37.01582376141473,
+            "DetA": 23.69728163585682,
+            "AssA": 57.83646814684865,
+            "IDF1": 37.31108020398702,
+            "IDSW": 202
+          },
+          "SCENE": {
+            "HOTA": 35.96861608606219,
+            "DetA": 22.67225934423176,
+            "AssA": 57.08026491967686,
+            "IDF1": 36.07479524030289,
+            "IDSW": 194
+          },
+          "HALF": {
+            "HOTA": 36.824362129108444,
+            "DetA": 23.645371488639146,
+            "AssA": 57.36569871659179,
+            "IDF1": 37.261628805439656,
+            "IDSW": 200
+          },
+          "RSI": {
+            "HOTA": 36.76372012786048,
+            "DetA": 23.5705443621029,
+            "AssA": 57.358295807792345,
+            "IDF1": 37.17714933292124,
+            "IDSW": 199
+          }
+        },
+        "cost": {
+          "calls": 473,
+          "new_calls": 473,
+          "replayed": 0,
+          "forward_seconds": 116.36431005288614,
+          "seconds": 133.8175574010238,
+          "images": 1419,
+          "visual_tokens": 179740,
+          "temporal_verifications": 28,
+          "candidates": 209608,
+          "eligible": 54878,
+          "switchable_lists": 7364,
+          "scene_changes": 10288,
+          "adaptive_changes": 4754
+        },
+        "feedback_Brier_gain": 0.0020841870989118305
+      },
+      "FIXED": {
+        "metrics": {
+          "LOCAL": {
+            "HOTA": 40.039664170573296,
+            "DetA": 26.640851470761508,
+            "AssA": 60.20043812332507,
+            "IDF1": 40.6356737284878,
+            "IDSW": 213
+          },
+          "SCENE": {
+            "HOTA": 38.870619656675196,
+            "DetA": 25.327641080790954,
+            "AssA": 59.67733807705924,
+            "IDF1": 39.243078207198,
+            "IDSW": 200
+          },
+          "HALF": {
+            "HOTA": 39.80080784295379,
+            "DetA": 26.323866446859807,
+            "AssA": 60.199732908792924,
+            "IDF1": 40.374287502882936,
+            "IDSW": 209
+          },
+          "RSI": {
+            "HOTA": 39.79222551583128,
+            "DetA": 26.312754435865067,
+            "AssA": 60.19931651049767,
+            "IDF1": 40.36550141126597,
+            "IDSW": 208
+          }
+        },
+        "cost": {
+          "calls": 473,
+          "new_calls": 473,
+          "replayed": 0,
+          "forward_seconds": 125.18725966877537,
+          "seconds": 141.88988523400621,
+          "images": 1419,
+          "visual_tokens": 179740,
+          "temporal_verifications": 21,
+          "candidates": 209608,
+          "eligible": 50427,
+          "switchable_lists": 7161,
+          "scene_changes": 8096,
+          "adaptive_changes": 3702
+        },
+        "feedback_Brier_gain": -0.005656287783668155
+      },
+      "FEEDBACK": {
+        "metrics": {
+          "LOCAL": {
+            "HOTA": 40.039664170573296,
+            "DetA": 26.640851470761508,
+            "AssA": 60.20043812332507,
+            "IDF1": 40.6356737284878,
+            "IDSW": 213
+          },
+          "SCENE": {
+            "HOTA": 38.870619656675196,
+            "DetA": 25.327641080790954,
+            "AssA": 59.67733807705924,
+            "IDF1": 39.243078207198,
+            "IDSW": 200
+          },
+          "HALF": {
+            "HOTA": 39.80080784295379,
+            "DetA": 26.323866446859807,
+            "AssA": 60.199732908792924,
+            "IDF1": 40.374287502882936,
+            "IDSW": 209
+          },
+          "RSI": {
+            "HOTA": 39.79222551583128,
+            "DetA": 26.312754435865067,
+            "AssA": 60.19931651049767,
+            "IDF1": 40.36550141126597,
+            "IDSW": 208
+          }
+        },
+        "cost": {
+          "calls": 473,
+          "new_calls": 473,
+          "replayed": 0,
+          "forward_seconds": 118.93048007547623,
+          "seconds": 135.76185606699437,
+          "images": 1419,
+          "visual_tokens": 179740,
+          "temporal_verifications": 21,
+          "candidates": 209608,
+          "eligible": 50427,
+          "switchable_lists": 7161,
+          "scene_changes": 8096,
+          "adaptive_changes": 3702
+        },
+        "feedback_Brier_gain": -0.005656287783668155
+      }
+    },
+    "core/C3": {
+      "PARENT": {
+        "metrics": {
+          "LOCAL": {
+            "HOTA": 67.38652474027882,
+            "DetA": 70.76188807203103,
+            "AssA": 64.18143370328625,
+            "IDF1": 73.91708119937107,
+            "IDSW": 156
+          },
+          "SCENE": {
+            "HOTA": 66.37068526685232,
+            "DetA": 67.32931091768725,
+            "AssA": 65.43751989699645,
+            "IDF1": 71.98065411881534,
+            "IDSW": 134
+          },
+          "HALF": {
+            "HOTA": 68.01964612995862,
+            "DetA": 71.30002177358162,
+            "AssA": 64.89764975956003,
+            "IDF1": 74.54416727199168,
+            "IDSW": 139
+          },
+          "RSI": {
+            "HOTA": 68.21960034440869,
+            "DetA": 71.55537133707213,
+            "AssA": 65.0464640350441,
+            "IDF1": 74.73909725351012,
+            "IDSW": 129
+          }
+        },
+        "cost": {
+          "calls": 11,
+          "new_calls": 11,
+          "replayed": 0,
+          "forward_seconds": 1.151926307065878,
+          "seconds": 4.822511011036113,
+          "images": 23,
+          "visual_tokens": 4136,
+          "temporal_verifications": 1,
+          "candidates": 89344,
+          "eligible": 48272,
+          "switchable_lists": 5712,
+          "scene_changes": 9646,
+          "adaptive_changes": 3640
+        },
+        "feedback_Brier_gain": 0.0
+      },
+      "BALANCED": {
+        "metrics": {
+          "LOCAL": {
+            "HOTA": 66.59543518640972,
+            "DetA": 68.68378532117622,
+            "AssA": 64.58008539947177,
+            "IDF1": 73.17618079225504,
+            "IDSW": 135
+          },
+          "SCENE": {
+            "HOTA": 64.31274591839778,
+            "DetA": 63.575111090095085,
+            "AssA": 65.07553125080939,
+            "IDF1": 70.30428016307202,
+            "IDSW": 114
+          },
+          "HALF": {
+            "HOTA": 66.32787917803206,
+            "DetA": 68.4961819439707,
+            "AssA": 64.23888709708294,
+            "IDF1": 73.18190931744623,
+            "IDSW": 136
+          },
+          "RSI": {
+            "HOTA": 66.64486683714466,
+            "DetA": 68.92591023084563,
+            "AssA": 64.44918352243602,
+            "IDF1": 73.52180181212347,
+            "IDSW": 136
+          }
+        },
+        "cost": {
+          "calls": 11,
+          "new_calls": 11,
+          "replayed": 0,
+          "forward_seconds": 2.719572147994768,
+          "seconds": 6.596099429996684,
+          "images": 25,
+          "visual_tokens": 4664,
+          "temporal_verifications": 1,
+          "candidates": 89344,
+          "eligible": 53095,
+          "switchable_lists": 7037,
+          "scene_changes": 12724,
+          "adaptive_changes": 3804
+        },
+        "feedback_Brier_gain": 0.0
+      },
+      "FIXED": {
+        "metrics": {
+          "LOCAL": {
+            "HOTA": 69.22790386318884,
+            "DetA": 73.18599320996725,
+            "AssA": 65.49354214611913,
+            "IDF1": 75.57433660487095,
+            "IDSW": 165
+          },
+          "SCENE": {
+            "HOTA": 66.640154521222,
+            "DetA": 66.84055924122107,
+            "AssA": 66.45416696423425,
+            "IDF1": 71.70483460559797,
+            "IDSW": 123
+          },
+          "HALF": {
+            "HOTA": 68.89283948553043,
+            "DetA": 72.22065147743011,
+            "AssA": 65.72823782350498,
+            "IDF1": 74.9800072700836,
+            "IDSW": 140
+          },
+          "RSI": {
+            "HOTA": 68.45686615786785,
+            "DetA": 71.58546812961197,
+            "AssA": 65.47530014622765,
+            "IDF1": 74.50381679389314,
+            "IDSW": 144
+          }
+        },
+        "cost": {
+          "calls": 11,
+          "new_calls": 11,
+          "replayed": 0,
+          "forward_seconds": 1.0734449360752478,
+          "seconds": 4.927894723019563,
+          "images": 24,
+          "visual_tokens": 4400,
+          "temporal_verifications": 2,
+          "candidates": 89344,
+          "eligible": 53095,
+          "switchable_lists": 7078,
+          "scene_changes": 13566,
+          "adaptive_changes": 5198
+        },
+        "feedback_Brier_gain": 0.0
+      },
+      "FEEDBACK": {
+        "metrics": {
+          "LOCAL": {
+            "HOTA": 69.22790386318884,
+            "DetA": 73.18599320996725,
+            "AssA": 65.49354214611913,
+            "IDF1": 75.57433660487095,
+            "IDSW": 165
+          },
+          "SCENE": {
+            "HOTA": 66.640154521222,
+            "DetA": 66.84055924122107,
+            "AssA": 66.45416696423425,
+            "IDF1": 71.70483460559797,
+            "IDSW": 123
+          },
+          "HALF": {
+            "HOTA": 68.89283948553043,
+            "DetA": 72.22065147743011,
+            "AssA": 65.72823782350498,
+            "IDF1": 74.9800072700836,
+            "IDSW": 140
+          },
+          "RSI": {
+            "HOTA": 68.45686615786785,
+            "DetA": 71.58546812961197,
+            "AssA": 65.47530014622765,
+            "IDF1": 74.50381679389314,
+            "IDSW": 144
+          }
+        },
+        "cost": {
+          "calls": 11,
+          "new_calls": 11,
+          "replayed": 0,
+          "forward_seconds": 2.2796290119877085,
+          "seconds": 5.736589474021457,
+          "images": 24,
+          "visual_tokens": 4400,
+          "temporal_verifications": 2,
+          "candidates": 89344,
+          "eligible": 53095,
+          "switchable_lists": 7078,
+          "scene_changes": 13566,
+          "adaptive_changes": 5198
+        },
+        "feedback_Brier_gain": 0.0
+      }
+    },
+    "core/C4": {
+      "PARENT": {
+        "metrics": {
+          "LOCAL": {
+            "HOTA": 57.058218983145906,
+            "DetA": 53.046200228670905,
+            "AssA": 61.376169974886174,
+            "IDF1": 61.95924547616255,
+            "IDSW": 84
+          },
+          "SCENE": {
+            "HOTA": 57.8331318802084,
+            "DetA": 52.95399756653422,
+            "AssA": 63.164987802579596,
+            "IDF1": 62.31752700440388,
+            "IDSW": 93
+          },
+          "HALF": {
+            "HOTA": 57.94016181663928,
+            "DetA": 53.550217883448845,
+            "AssA": 62.69183083958977,
+            "IDF1": 62.52012667811177,
+            "IDSW": 95
+          },
+          "RSI": {
+            "HOTA": 57.93999113094345,
+            "DetA": 53.55013444694286,
+            "AssA": 62.69155840534911,
+            "IDF1": 62.52012667811177,
+            "IDSW": 95
+          }
+        },
+        "cost": {
+          "calls": 11,
+          "new_calls": 11,
+          "replayed": 0,
+          "forward_seconds": 1.0068474509753287,
+          "seconds": 4.463593520049471,
+          "images": 22,
+          "visual_tokens": 3872,
+          "temporal_verifications": 2,
+          "candidates": 89344,
+          "eligible": 32647,
+          "switchable_lists": 2532,
+          "scene_changes": 4332,
+          "adaptive_changes": 2734
+        },
+        "feedback_Brier_gain": 0.0
+      },
+      "BALANCED": {
+        "metrics": {
+          "LOCAL": {
+            "HOTA": 58.43335581861845,
+            "DetA": 56.87696088937727,
+            "AssA": 60.052554338230735,
+            "IDF1": 65.36958031550749,
+            "IDSW": 127
+          },
+          "SCENE": {
+            "HOTA": 58.52717791015466,
+            "DetA": 53.98559411341503,
+            "AssA": 63.477147755215455,
+            "IDF1": 64.09564440916758,
+            "IDSW": 125
+          },
+          "HALF": {
+            "HOTA": 58.43373727083545,
+            "DetA": 54.97664495958027,
+            "AssA": 62.13188798564564,
+            "IDF1": 64.42504216688164,
+            "IDSW": 141
+          },
+          "RSI": {
+            "HOTA": 58.40287692227676,
+            "DetA": 54.89400887198001,
+            "AssA": 62.15974915535756,
+            "IDF1": 64.36352812779046,
+            "IDSW": 140
+          }
+        },
+        "cost": {
+          "calls": 11,
+          "new_calls": 11,
+          "replayed": 0,
+          "forward_seconds": 2.4063296260428615,
+          "seconds": 5.856737780035473,
+          "images": 24,
+          "visual_tokens": 4400,
+          "temporal_verifications": 1,
+          "candidates": 89344,
+          "eligible": 51260,
+          "switchable_lists": 7906,
+          "scene_changes": 18556,
+          "adaptive_changes": 9562
+        },
+        "feedback_Brier_gain": 0.0
+      },
+      "FIXED": {
+        "metrics": {
+          "LOCAL": {
+            "HOTA": 60.380018272609725,
+            "DetA": 59.54831767607679,
+            "AssA": 61.232781252776604,
+            "IDF1": 68.11436771872478,
+            "IDSW": 111
+          },
+          "SCENE": {
+            "HOTA": 59.62442264329514,
+            "DetA": 55.51831614212147,
+            "AssA": 64.05359372920618,
+            "IDF1": 65.34387052410233,
+            "IDSW": 77
+          },
+          "HALF": {
+            "HOTA": 59.17932839800382,
+            "DetA": 56.68769496446227,
+            "AssA": 61.7961817216005,
+            "IDF1": 65.7086194353368,
+            "IDSW": 116
+          },
+          "RSI": {
+            "HOTA": 59.17932839800382,
+            "DetA": 56.68769496446227,
+            "AssA": 61.7961817216005,
+            "IDF1": 65.7086194353368,
+            "IDSW": 116
+          }
+        },
+        "cost": {
+          "calls": 11,
+          "new_calls": 11,
+          "replayed": 0,
+          "forward_seconds": 1.0645070730824955,
+          "seconds": 4.545522878004704,
+          "images": 24,
+          "visual_tokens": 4400,
+          "temporal_verifications": 0,
+          "candidates": 89344,
+          "eligible": 51260,
+          "switchable_lists": 8018,
+          "scene_changes": 17006,
+          "adaptive_changes": 9440
+        },
+        "feedback_Brier_gain": null
+      },
+      "FEEDBACK": {
+        "metrics": {
+          "LOCAL": {
+            "HOTA": 60.380018272609725,
+            "DetA": 59.54831767607679,
+            "AssA": 61.232781252776604,
+            "IDF1": 68.11436771872478,
+            "IDSW": 111
+          },
+          "SCENE": {
+            "HOTA": 59.62442264329514,
+            "DetA": 55.51831614212147,
+            "AssA": 64.05359372920618,
+            "IDF1": 65.34387052410233,
+            "IDSW": 77
+          },
+          "HALF": {
+            "HOTA": 59.17932839800382,
+            "DetA": 56.68769496446227,
+            "AssA": 61.7961817216005,
+            "IDF1": 65.7086194353368,
+            "IDSW": 116
+          },
+          "RSI": {
+            "HOTA": 59.17932839800382,
+            "DetA": 56.68769496446227,
+            "AssA": 61.7961817216005,
+            "IDF1": 65.7086194353368,
+            "IDSW": 116
+          }
+        },
+        "cost": {
+          "calls": 11,
+          "new_calls": 11,
+          "replayed": 0,
+          "forward_seconds": 2.4071344409603626,
+          "seconds": 5.856557263003197,
+          "images": 24,
+          "visual_tokens": 4400,
+          "temporal_verifications": 0,
+          "candidates": 89344,
+          "eligible": 51260,
+          "switchable_lists": 8018,
+          "scene_changes": 17006,
+          "adaptive_changes": 9440
+        },
+        "feedback_Brier_gain": null
+      }
+    },
+    "core/C5": {
+      "PARENT": {
+        "metrics": {
+          "LOCAL": {
+            "HOTA": 37.0934277506888,
+            "DetA": 24.924885062388803,
+            "AssA": 55.233625648859075,
+            "IDF1": 38.210816846806985,
+            "IDSW": 254
+          },
+          "SCENE": {
+            "HOTA": 36.09177952510281,
+            "DetA": 23.564971552068418,
+            "AssA": 55.307477480036525,
+            "IDF1": 36.72755620167288,
+            "IDSW": 238
+          },
+          "HALF": {
+            "HOTA": 36.73548651177832,
+            "DetA": 24.656437951749293,
+            "AssA": 54.76194499274749,
+            "IDF1": 37.976950466679305,
+            "IDSW": 248
+          },
+          "RSI": {
+            "HOTA": 36.73255108873023,
+            "DetA": 24.638648465420506,
+            "AssA": 54.79265612112398,
+            "IDF1": 37.953774519099085,
+            "IDSW": 248
+          }
+        },
+        "cost": {
+          "calls": 473,
+          "new_calls": 473,
+          "replayed": 0,
+          "forward_seconds": 63.87282005511224,
+          "seconds": 80.58609773899661,
+          "images": 1419,
+          "visual_tokens": 179740,
+          "temporal_verifications": 22,
+          "candidates": 209608,
+          "eligible": 48850,
+          "switchable_lists": 7556,
+          "scene_changes": 11056,
+          "adaptive_changes": 5032
+        },
+        "feedback_Brier_gain": -0.004071591177372017
+      },
+      "BALANCED": {
+        "metrics": {
+          "LOCAL": {
+            "HOTA": 35.608972919024374,
+            "DetA": 23.05726493123331,
+            "AssA": 55.01857036034416,
+            "IDF1": 36.28295753573087,
+            "IDSW": 243
+          },
+          "SCENE": {
+            "HOTA": 34.76737859817441,
+            "DetA": 22.323581801359012,
+            "AssA": 54.17524295782064,
+            "IDF1": 35.54408957226149,
+            "IDSW": 234
+          },
+          "HALF": {
+            "HOTA": 35.161565388178914,
+            "DetA": 22.938273678576273,
+            "AssA": 53.924470636601725,
+            "IDF1": 36.13023063825396,
+            "IDSW": 240
+          },
+          "RSI": {
+            "HOTA": 35.159617034234536,
+            "DetA": 22.936147221007563,
+            "AssA": 53.923442838184634,
+            "IDF1": 36.12816676126103,
+            "IDSW": 240
+          }
+        },
+        "cost": {
+          "calls": 473,
+          "new_calls": 473,
+          "replayed": 0,
+          "forward_seconds": 105.80530139582697,
+          "seconds": 122.2287413639715,
+          "images": 1419,
+          "visual_tokens": 179740,
+          "temporal_verifications": 10,
+          "candidates": 209608,
+          "eligible": 60108,
+          "switchable_lists": 7559,
+          "scene_changes": 10442,
+          "adaptive_changes": 5186
+        },
+        "feedback_Brier_gain": -0.007036590576171875
+      },
+      "FIXED": {
+        "metrics": {
+          "LOCAL": {
+            "HOTA": 38.24153908216064,
+            "DetA": 25.797067119346632,
+            "AssA": 56.71637016287053,
+            "IDF1": 39.44788957791558,
+            "IDSW": 256
+          },
+          "SCENE": {
+            "HOTA": 36.74136562917074,
+            "DetA": 24.308173249428865,
+            "AssA": 55.561740644638625,
+            "IDF1": 37.75702508922837,
+            "IDSW": 240
+          },
+          "HALF": {
+            "HOTA": 37.797824217837814,
+            "DetA": 25.61480754094017,
+            "AssA": 55.80345905127032,
+            "IDF1": 39.31944283593561,
+            "IDSW": 252
+          },
+          "RSI": {
+            "HOTA": 37.75715291428632,
+            "DetA": 25.58890709695445,
+            "AssA": 55.73955730900316,
+            "IDF1": 39.28575188721955,
+            "IDSW": 252
+          }
+        },
+        "cost": {
+          "calls": 473,
+          "new_calls": 473,
+          "replayed": 0,
+          "forward_seconds": 101.95217383984709,
+          "seconds": 117.9566712360247,
+          "images": 1419,
+          "visual_tokens": 179740,
+          "temporal_verifications": 15,
+          "candidates": 209608,
+          "eligible": 57195,
+          "switchable_lists": 7790,
+          "scene_changes": 11122,
+          "adaptive_changes": 5506
+        },
+        "feedback_Brier_gain": 0.004228719075520833
+      },
+      "FEEDBACK": {
+        "metrics": {
+          "LOCAL": {
+            "HOTA": 38.24153908216064,
+            "DetA": 25.797067119346632,
+            "AssA": 56.71637016287053,
+            "IDF1": 39.44788957791558,
+            "IDSW": 256
+          },
+          "SCENE": {
+            "HOTA": 36.74136562917074,
+            "DetA": 24.308173249428865,
+            "AssA": 55.561740644638625,
+            "IDF1": 37.75702508922837,
+            "IDSW": 240
+          },
+          "HALF": {
+            "HOTA": 37.797824217837814,
+            "DetA": 25.61480754094017,
+            "AssA": 55.80345905127032,
+            "IDF1": 39.31944283593561,
+            "IDSW": 252
+          },
+          "RSI": {
+            "HOTA": 37.75715291428632,
+            "DetA": 25.58890709695445,
+            "AssA": 55.73955730900316,
+            "IDF1": 39.28575188721955,
+            "IDSW": 252
+          }
+        },
+        "cost": {
+          "calls": 473,
+          "new_calls": 473,
+          "replayed": 0,
+          "forward_seconds": 140.21689863392385,
+          "seconds": 156.55355522502214,
+          "images": 1419,
+          "visual_tokens": 179740,
+          "temporal_verifications": 15,
+          "candidates": 209608,
+          "eligible": 57195,
+          "switchable_lists": 7790,
+          "scene_changes": 11122,
+          "adaptive_changes": 5506
+        },
+        "feedback_Brier_gain": 0.004228719075520833
+      }
+    },
+    "core/C6": {
+      "PARENT": {
+        "metrics": {
+          "LOCAL": {
+            "HOTA": 21.01883614720966,
+            "DetA": 19.725446920694896,
+            "AssA": 22.399588823322276,
+            "IDF1": 23.36238127876236,
+            "IDSW": 17
+          },
+          "SCENE": {
+            "HOTA": 21.761130025917836,
+            "DetA": 20.118644319354942,
+            "AssA": 23.542402176403556,
+            "IDF1": 24.145696661118183,
+            "IDSW": 14
+          },
+          "HALF": {
+            "HOTA": 20.26157996705843,
+            "DetA": 19.909913729778914,
+            "AssA": 20.622340020737802,
+            "IDF1": 22.265739743464213,
+            "IDSW": 16
+          },
+          "RSI": {
+            "HOTA": 20.26157996705843,
+            "DetA": 19.909913729778914,
+            "AssA": 20.622340020737802,
+            "IDF1": 22.265739743464213,
+            "IDSW": 16
+          }
+        },
+        "cost": {
+          "calls": 14,
+          "new_calls": 14,
+          "replayed": 0,
+          "forward_seconds": 1.2426827540039085,
+          "seconds": 5.151231725991238,
+          "images": 28,
+          "visual_tokens": 4928,
+          "temporal_verifications": 0,
+          "candidates": 74307,
+          "eligible": 19704,
+          "switchable_lists": 1622,
+          "scene_changes": 2054,
+          "adaptive_changes": 834
+        },
+        "feedback_Brier_gain": null
+      },
+      "BALANCED": {
+        "metrics": {
+          "LOCAL": {
+            "HOTA": 19.89162561953711,
+            "DetA": 18.822814953010123,
+            "AssA": 21.0243267472782,
+            "IDF1": 21.120250685468076,
+            "IDSW": 21
+          },
+          "SCENE": {
+            "HOTA": 19.297635216374147,
+            "DetA": 18.94721448772704,
+            "AssA": 19.660260544099362,
+            "IDF1": 19.0990990990991,
+            "IDSW": 20
+          },
+          "HALF": {
+            "HOTA": 19.31541466275099,
+            "DetA": 18.909980933199545,
+            "AssA": 19.735601857285154,
+            "IDF1": 18.80141010575793,
+            "IDSW": 21
+          },
+          "RSI": {
+            "HOTA": 19.31541466275099,
+            "DetA": 18.909980933199545,
+            "AssA": 19.735601857285154,
+            "IDF1": 18.80141010575793,
+            "IDSW": 21
+          }
+        },
+        "cost": {
+          "calls": 14,
+          "new_calls": 14,
+          "replayed": 0,
+          "forward_seconds": 2.7209633600432426,
+          "seconds": 6.824216777982656,
+          "images": 28,
+          "visual_tokens": 4928,
+          "temporal_verifications": 0,
+          "candidates": 74307,
+          "eligible": 25854,
+          "switchable_lists": 1482,
+          "scene_changes": 2296,
+          "adaptive_changes": 1286
+        },
+        "feedback_Brier_gain": null
+      },
+      "FIXED": {
+        "metrics": {
+          "LOCAL": {
+            "HOTA": 15.442020654953122,
+            "DetA": 9.130344437537026,
+            "AssA": 26.142085567407808,
+            "IDF1": 12.983965584669535,
+            "IDSW": 7
+          },
+          "SCENE": {
+            "HOTA": 12.56340409927074,
+            "DetA": 10.250400323596748,
+            "AssA": 15.405524415332414,
+            "IDF1": 11.862860122539434,
+            "IDSW": 7
+          },
+          "HALF": {
+            "HOTA": 12.793658139256092,
+            "DetA": 9.270823203185884,
+            "AssA": 17.694762702234073,
+            "IDF1": 12.82753226437231,
+            "IDSW": 11
+          },
+          "RSI": {
+            "HOTA": 12.793658139256092,
+            "DetA": 9.270823203185884,
+            "AssA": 17.694762702234073,
+            "IDF1": 12.82753226437231,
+            "IDSW": 11
+          }
+        },
+        "cost": {
+          "calls": 14,
+          "new_calls": 14,
+          "replayed": 0,
+          "forward_seconds": 1.1994445749442093,
+          "seconds": 5.063005590985995,
+          "images": 28,
+          "visual_tokens": 4928,
+          "temporal_verifications": 0,
+          "candidates": 74307,
+          "eligible": 24049,
+          "switchable_lists": 1290,
+          "scene_changes": 1894,
+          "adaptive_changes": 884
+        },
+        "feedback_Brier_gain": null
+      },
+      "FEEDBACK": {
+        "metrics": {
+          "LOCAL": {
+            "HOTA": 15.442020654953122,
+            "DetA": 9.130344437537026,
+            "AssA": 26.142085567407808,
+            "IDF1": 12.983965584669535,
+            "IDSW": 7
+          },
+          "SCENE": {
+            "HOTA": 12.56340409927074,
+            "DetA": 10.250400323596748,
+            "AssA": 15.405524415332414,
+            "IDF1": 11.862860122539434,
+            "IDSW": 7
+          },
+          "HALF": {
+            "HOTA": 12.793658139256092,
+            "DetA": 9.270823203185884,
+            "AssA": 17.694762702234073,
+            "IDF1": 12.82753226437231,
+            "IDSW": 11
+          },
+          "RSI": {
+            "HOTA": 12.793658139256092,
+            "DetA": 9.270823203185884,
+            "AssA": 17.694762702234073,
+            "IDF1": 12.82753226437231,
+            "IDSW": 11
+          }
+        },
+        "cost": {
+          "calls": 14,
+          "new_calls": 14,
+          "replayed": 0,
+          "forward_seconds": 2.669411504000891,
+          "seconds": 6.6185981939779595,
+          "images": 28,
+          "visual_tokens": 4928,
+          "temporal_verifications": 0,
+          "candidates": 74307,
+          "eligible": 24049,
+          "switchable_lists": 1290,
+          "scene_changes": 1894,
+          "adaptive_changes": 884
+        },
+        "feedback_Brier_gain": null
+      }
+    },
+    "four/C2": {
+      "PARENT": {
+        "metrics": {
+          "LOCAL": {
+            "HOTA": 29.131775119074838,
+            "DetA": 17.440770397713944,
+            "AssA": 48.80705172050161,
+            "IDF1": 29.14401448038848,
+            "IDSW": 2470
+          },
+          "SCENE": {
+            "HOTA": 29.196225391152453,
+            "DetA": 17.51470279904972,
+            "AssA": 48.811419722113655,
+            "IDF1": 29.31337761440384,
+            "IDSW": 2431
+          },
+          "HALF": {
+            "HOTA": 29.368226689934858,
+            "DetA": 17.733340068668237,
+            "AssA": 48.782190675510904,
+            "IDF1": 29.562478570460325,
+            "IDSW": 2486
+          },
+          "RSI": {
+            "HOTA": 29.364743813887817,
+            "DetA": 17.719734064347925,
+            "AssA": 48.80852940823935,
+            "IDF1": 29.547487859916593,
+            "IDSW": 2486
+          }
+        },
+        "cost": {
+          "calls": 5228,
+          "new_calls": 5228,
+          "replayed": 0,
+          "forward_seconds": 539.4495481361519,
+          "seconds": 798.2647219669889,
+          "images": 13952,
+          "visual_tokens": 1719912,
+          "temporal_verifications": 460,
+          "candidates": 2425382,
+          "eligible": 636731,
+          "switchable_lists": 102622,
+          "scene_changes": 205458,
+          "adaptive_changes": 84422
+        },
+        "feedback_Brier_gain": -0.0038984196306834154
+      },
+      "FEEDBACK": {
+        "metrics": {
+          "LOCAL": {
+            "HOTA": 28.377041564747902,
+            "DetA": 16.885954242831097,
+            "AssA": 47.85078507303743,
+            "IDF1": 28.28879479624951,
+            "IDSW": 2435
+          },
+          "SCENE": {
+            "HOTA": 28.54661380005185,
+            "DetA": 16.989126342205907,
+            "AssA": 48.1188539130492,
+            "IDF1": 28.463217745666853,
+            "IDSW": 2418
+          },
+          "HALF": {
+            "HOTA": 28.68201785379119,
+            "DetA": 17.22385309702361,
+            "AssA": 47.91987631298268,
+            "IDF1": 28.75895765990228,
+            "IDSW": 2481
+          },
+          "RSI": {
+            "HOTA": 28.69139585354043,
+            "DetA": 17.22300450144831,
+            "AssA": 47.951733375248104,
+            "IDF1": 28.75466466114725,
+            "IDSW": 2465
+          }
+        },
+        "cost": {
+          "calls": 5228,
+          "new_calls": 5228,
+          "replayed": 0,
+          "forward_seconds": 652.9013815883081,
+          "seconds": 914.4812970720232,
+          "images": 13754,
+          "visual_tokens": 1689420,
+          "temporal_verifications": 369,
+          "candidates": 2425382,
+          "eligible": 819141,
+          "switchable_lists": 124399,
+          "scene_changes": 243700,
+          "adaptive_changes": 99580
+        },
+        "feedback_Brier_gain": -0.004669142362957892
+      }
+    }
+  },
+  "controls": {
+    "core/C1": {
+      "original": 48.32568635307211,
+      "kd": {
+        "25SINGLE": 22.151062898724263,
+        "100SINGLE": 46.83381537968548,
+        "25FACE": 22.151062898724263,
+        "100FACE": 46.83381537968548,
+        "25POOLED": 22.051720022507553,
+        "100POOLED": 45.352972043410226
+      }
+    },
+    "core/C2": {
+      "original": 39.98806129743317,
+      "kd": {
+        "25SINGLE": 32.678032037477415,
+        "100SINGLE": 34.4683745443028,
+        "25FACE": 31.77570045018542,
+        "100FACE": 38.83469526300631,
+        "25POOLED": 37.43273035500509,
+        "100POOLED": 43.02703279921843
+      }
+    },
+    "core/C3": {
+      "original": 67.5074009683855,
+      "kd": {
+        "25SINGLE": 65.9542524567033,
+        "100SINGLE": 67.61376357694213,
+        "25FACE": 65.92544644277648,
+        "100FACE": 67.04993957795018,
+        "25POOLED": 66.0364375187956,
+        "100POOLED": 67.07527596295233
+      }
+    },
+    "core/C4": {
+      "original": 57.50183512259637,
+      "kd": {
+        "25SINGLE": 62.47169009457687,
+        "100SINGLE": 66.1047294847599,
+        "25FACE": 62.87264637348146,
+        "100FACE": 65.84597707005139,
+        "25POOLED": 63.12882811454216,
+        "100POOLED": 66.06747819857513
+      }
+    },
+    "core/C5": {
+      "original": 36.972821365386686,
+      "kd": {
+        "25SINGLE": 35.21177016328151,
+        "100SINGLE": 38.51486887470868,
+        "25FACE": 36.90639675696381,
+        "100FACE": 42.56884064670993,
+        "25POOLED": 40.61716334300303,
+        "100POOLED": 45.32596620992613
+      }
+    },
+    "core/C6": {
+      "original": 21.659232241250873,
+      "kd": {
+        "25SINGLE": 22.847113763617315,
+        "100SINGLE": 46.334302108363914,
+        "25FACE": 22.847113763617315,
+        "100FACE": 46.334302108363914,
+        "25POOLED": 23.42329115215078,
+        "100POOLED": 52.21662176450844
+      }
+    },
+    "four/C2": {
+      "original": 30.85765073779156,
+      "kd": {
+        "25SINGLE": 28.894412623341864,
+        "100SINGLE": 32.794963622886115,
+        "25FACE": 28.36338348716452,
+        "100FACE": 34.437475253395675,
+        "25POOLED": 32.5699088577668,
+        "100POOLED": 38.20055790874794
+      }
+    }
+  },
+  "calls": 13494,
+  "seal": "e8fe3c50050e86e9cd8ba18f45a8a43b6ea9f45416d3f484566c0fb470c2789e",
+  "evaluation": {
+    "status": "PASS_FAST_BATCH_OFFICIAL_EVALUATION",
+    "total_tasks": 120,
+    "evaluated_tasks": 120,
+    "unique_episodes": 6769,
+    "cache_hits": 111,
+    "unique_computed": 6658,
+    "eval_phase_seconds": 125.345,
+    "total_wall_seconds": 132.426,
+    "max_workers": 10
+  },
+  "root": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_shared_scene_20261201"
+}

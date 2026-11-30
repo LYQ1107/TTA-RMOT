@@ -103,16 +103,23 @@ class PrefixRanker:
         if batch and len(q):
             y = np.asarray(ask(q,k), dtype=float)
             assert y.shape == q.shape and np.isfinite(y).all() and ((y>=0)&(y<=1)).all()
-            answered_logits = logits[:,q,k]
-            self.check_evidence(frame, tracks, q, k, margin, prediction, y)
-            self.loss += (np.logaddexp(0, answered_logits)-answered_logits*y).sum(axis=1)
-            residual = logit(y.clip(expit(-6),expit(6))) - margin[q,k]
-            for s, x in zip(self.streams, descriptors):
-                s.append(q, tracks[k], x[k], residual)
-            self.count += len(q)
+            paid = len(q)
+            q, k, y = self.local_evidence(frame, tracks, q, k, y)
+            if len(q):
+                answered_logits = logits[:,q,k]
+                self.check_evidence(frame, tracks, q, k, margin, prediction, y)
+                self.loss += (np.logaddexp(0, answered_logits)-answered_logits*y).sum(axis=1)
+                residual = logit(y.clip(expit(-6),expit(6))) - margin[q,k]
+                for s, x in zip(self.streams, descriptors):
+                    s.append(q, tracks[k], x[k], residual)
+            self.count += paid
             probs = np.stack([expit(margin+s.residuals(s.track_cross(tracks,x))) for s,x in zip(self.streams,descriptors)])
             prediction = np.einsum('s,sqt->qt', softmax(-self.loss), probs)
         return self.emit(margin, prediction)
+
+    def local_evidence(self, frame, tracks, queries, persons, answers):
+        """The original observer asks one identity question for each paid sample."""
+        return queries, persons, answers
 
     def emit(self, margin, prediction):
         return logit(prediction.clip(1e-8,1-1e-8)).astype('float32')
