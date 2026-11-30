@@ -55,7 +55,7 @@ class OnlineTeacher:
         return answers
 
 
-def stream(case, teacher, folder, cutoff=None, journal=None, *, ranker_class=PrefixRanker, extra_readouts=None):
+def stream(case, teacher, folder, cutoff=None, journal=None, *, ranker_class=PrefixRanker, extra_readouts=None, external_budget=True):
     # Only the reader uses row counts/offsets. The learner receives one frame and an external call cap.
     model, target = PAIRS[case['pair']]
     video = case['evaluated_video']
@@ -78,7 +78,8 @@ def stream(case, teacher, folder, cutoff=None, journal=None, *, ranker_class=Pre
     seen_frames = sorted(groups)
     first = np.array(groups[seen_frames[0]])
     qpcd = frame_one_pcd(target,model,video,queries,observations[first])
-    ranker = ranker_class([q['query_text'] for q in queries],qpcd,max(1,round(.25*case['logical_budget'])))
+    cap = max(1,round(.25*case['logical_budget'])) if external_budget else None
+    ranker = ranker_class([q['query_text'] for q in queries],qpcd,cap)
     history = []
     spec = dict(target=target, video_id=video, image_root=bank['image_root'], observations=history,
                 image_offset=0, extension='.jpg' if target=='SportsMOT' else '.png',

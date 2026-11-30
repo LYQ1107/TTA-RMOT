@@ -88,7 +88,9 @@ class PrefixRanker:
         prediction = np.einsum('s,sqt->qt', mix, probs)
         if hasattr(self, 'record_before_questions'):
             self.record_before_questions(frame, tracks, margin, prediction)
-        available = min(self.cap, max(1, round(.075 * self.nq * len(self.positions))))
+        available = max(1, round(.075 * self.nq * len(self.positions)))
+        if self.cap is not None:
+            available = min(self.cap, available)
         batch = min(4, available-self.count, margin.size)
         if batch:
             q, k = self.choose(frame, tracks, margin, logits, probs, prediction, crosses, mix, batch, available, descriptors)

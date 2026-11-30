@@ -27,6 +27,14 @@ class CostedFixation(ContrastFixation):
         super().__init__(*args)
         self.action_stats = dict(single_only=0, distributed=0, boundary=0, identical=0)
 
+    @staticmethod
+    def proposal_gains(s, tracks, descriptors, cross, points, proposals, left, right, risk):
+        track_cov = s.track_kernel(tracks,descriptors,tracks,descriptors)
+        def against_paid(q,k):
+            return s.query_kernel[q[:,None],s.queries]*cross[k]
+        return np.array([conditional_gain(s.query_kernel,track_cov,against_paid,s.factor,
+            points,cells,left,right,risk,s.regularization) for cells in proposals])
+
     def choose(self, frame, tracks, margin, logits, probs, prediction, crosses, mix, batch, available, descriptors):
         self.selected_pairs = []
         args = (frame,tracks,margin,logits,probs,prediction,crosses,mix,batch,available,descriptors)
@@ -71,12 +79,7 @@ class CostedFixation(ContrastFixation):
         risk[n:] *= w*w
         gains = np.zeros(2)
         for s,K,x,weight in zip(self.streams,crosses,descriptors,mix):
-            track_cov = s.track_kernel(tracks,x,tracks,x)
-            def against_paid(q,k):
-                return s.query_kernel[q[:,None],s.queries]*K[k]
-            for arm,cells in enumerate((single,alt)):
-                gains[arm] += weight * conditional_gain(s.query_kernel,track_cov,against_paid,s.factor,
-                    points,cells,left,right,risk,s.regularization)
+            gains += weight*self.proposal_gains(s,tracks,x,K,points,(single,alt),left,right,risk)
         if gains[1]>gains[0]:
             self.action_stats['boundary'] += 1
             self.selected_pairs = chosen

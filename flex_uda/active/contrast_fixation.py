@@ -30,6 +30,12 @@ class ContrastFixation(PrefixRanker):
                          [('NATIVE_RANK',0.),('FIXED_RANK',.5),('EVIDENCE_RANK',softmax(-self.rank_loss)[1])]}
         return self.readouts['EVIDENCE_RANK']
 
+    @staticmethod
+    def relative_variance(stream, cross, q, i, j, prior):
+        delta = stream.query_kernel[q[:,None],stream.queries] * (cross[i]-cross[j])
+        projected = solve_triangular(stream.factor,delta.T,lower=True,check_finite=False)
+        return np.maximum(prior-(projected*projected).sum(axis=0),0)
+
     def best_pairs(self, tracks, margin, prediction, crosses, mix, descriptors, w, n):
         calibrated = logit(prediction.clip(1e-8,1-1e-8))
         score = margin + w*(calibrated-margin)
@@ -46,9 +52,7 @@ class ContrastFixation(PrefixRanker):
         for s,K,x,weight in zip(self.streams,crosses,descriptors,mix):
             # For distinct tracks the ID term is zero. k(i,i)=k(j,j)=1.
             prior = 2-np.exp(-.5*((x[i]-x[j])**2).sum(axis=1))
-            delta = s.query_kernel[q[:,None],s.queries] * (K[i]-K[j])
-            proj=solve_triangular(s.factor,delta.T,lower=True,check_finite=False)
-            variance += weight*np.maximum(prior-(proj*proj).sum(axis=0),0)
+            variance += weight*self.relative_variance(s,K,q,i,j,prior)
         value = ambiguity * ndtr(-gap / np.sqrt(np.maximum(variance,1e-12)))
         winners = np.argsort(-value,kind='stable')[:n]
         return [(int(qi),int(i[qi]),int(j[qi])) for qi in winners]
