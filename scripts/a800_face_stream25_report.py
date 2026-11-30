@@ -159,7 +159,9 @@ def report(complete):
     table+=['','相同请求键包含权重、提示、图像和候选框，旧键未记录同批样本。0019 有同一请求在原 4 样本批次得到 0.182617，在历史 5 样本批次得到 0.164062 的收据。两种软答案会改变后续自适应选题，原运行继续作为敏感性对照。新正式运行对每次真实前向保存有序键、logits 与当前帧号。GT 打开次数在生成阶段均为零，两个队列分别在自己的全部新输出封存后独立评测。','',
         f'[逐视频、预算、排序差及置信区间]({filename}) · [生成协议](face_stream25_protocol.md) · [尾迹与数学等价性](face_trail_solver_report_20261130.md)']
     appearance=PUBLIC/'face_frame_appearance_replay_20261130.json'
-    if appearance.is_file():
+    if (PUBLIC/'face_raw_report_20261201.md').is_file():
+        table+=['','本表保留已封存的混合组批外观特征口径。74 个物理视频按当前帧从原图重提外观后的主结果、同预算强对照与排序归因见[逐帧重提正式表](face_raw_report_20261201.md)。']
+    elif appearance.is_file():
         table+=['','## 逐帧重提前端的边界','',
             '同一个冻结 DINOv2 ViT-B/14 含 86,580,480 参数。归档时按候选数组批，可能跨帧；从原图重新按帧组批时，三个测速视频的付费问题仍全部一致。C2/0005 有 1 个输出行改变，另两个视频均为 0。主表表示以封存的逐观测输入为起点，完整生图至输出的严格逐帧等价性尚未在 74 个物理视频上证明。[原图重提与选择重放](face_frame_appearance_replay_20261130.json)']
     PAPER.write_text('\n'.join(table)+'\n')

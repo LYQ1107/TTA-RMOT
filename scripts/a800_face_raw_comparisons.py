@@ -40,11 +40,14 @@ def comparisons():
         vids = sorted(c['evaluated_video'] for c in cases() if c['pair']==pair)
         stats = defaultdict(list)
         diffs = []
+        fit_seconds = defaultdict(float)
         direct_tasks = []
         for v in vids:
             raw, old = RAW/pair/v, FRESH/pair/v
             a,b = read(raw/'sealed.json'),read(old/'sealed.json')
             cached = read(KD/'units'/pair/v/'sealed.json')
+            for view, path in zip(('single','face'),cached['fit_receipts']):
+                fit_seconds[view]+=read(Path(path))['fit']['wall_seconds']
             assert a['stats']['actual_calls']==b['stats']['actual_calls']==cached['calls']
             assert not a['GT_open_attempts'] and a['frame_appearance']
             scores,prior = (np.load(p/'scores.npy',mmap_mode='r') for p in (raw,old))
@@ -79,7 +82,7 @@ def comparisons():
             pairs.extend([('DIRECT',ref),('MAIN_AT_'+tag,ref),('DIRECT',tag+'_AT_MAIN')])
         results[pair]=dict(raw_metrics=direct,HOTA=summary,paired={a+' minus '+b:delta(a,b) for a,b in pairs},
                            changes={k:sum(row[k] for row in diffs) for k in diffs[0]},
-                           videos=dict(zip(vids,diffs)),cost=costs[pair])
+                           videos=dict(zip(vids,diffs)),cost=dict(costs[pair],kd_fit_seconds=fit_seconds))
     return results
 
 
@@ -121,6 +124,19 @@ def main():
         lines.append('|'+p+'|'+'|'.join(vals)+'|')
     lines+=['','HOTA 按官方各序列的 19 个阈值计数和关联 TP 聚合。各对照的 2000 次视频聚类重采样区间在机器文件中，KITTI 四个视频仅报点估计。本次复用整批回答和上游封存输入，独占原图端到端墙钟仍待实测。开发持续使用相同官方验证集。','',
             '[逐视频差异、调用及配对区间](face_raw_comparisons_20261201.json) · [原图提取收据](face_raw_frame_features_20261201.json) · [上游文件核验](face_stream25_upstream_integrity_20261201.json)']
+    lines+=['','## 实际运行时间和解释范围','',
+        '|方向|逐视频流墙钟之和，秒|其中适配及输出，秒|单框 4800 步拟合，秒|同视野 4800 步拟合，秒|',
+        '|---|---:|---:|---:|---:|']
+    for pair,d in data.items():
+        c=d['cost']
+        lines.append(f"|{pair}|{c['stream_wall_sum']:.1f}|{c['adapt_and_emit_sec']:.1f}|{c['kd_fit_seconds']['single']:.1f}|{c['kd_fit_seconds']['face']:.1f}|")
+    feature_hours=sum(v['seconds_from_model_load'] for v in features['videos'])/3600
+    lines+=['',f'74 个物理视频的当前帧 DINO 重提从模型加载开始，实测逐视频墙钟之和 {feature_hours:.3f} 小时，两个源方向共享其输出。主方法的逐视频墙钟包含生成期间发生的真实教师前向及整批缓存复用。两类 KD 时间来自原始拟合收据，均匀问答已经封存。共享卡上各作业的时间边界不同，不能据此计算零缓存生图端到端加速比。']
+    audit=PUBLIC/'face_raw_metric_audit_20261201.json'
+    if audit.is_file():
+        a=read(audit)
+        lines+=['',f"78 组预测的同公式重复聚合最大差 {a['max_same_formula_error']}；另用官方 HOTA.combine_sequences 从每条序列重新合并，最大绝对差 {a['max_vendor_error']:.3g} HOTA。[聚合核查](face_raw_metric_audit_20261201.json)"]
+    lines+=['','[视觉干预、反馈归因及后续设计](face_visual_feedback_report_20261201.md)']
     (PUBLIC/'face_raw_report_20261201.md').write_text('\n'.join(lines)+'\n')
 
 
