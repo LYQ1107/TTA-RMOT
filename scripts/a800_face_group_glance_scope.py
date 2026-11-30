@@ -62,18 +62,33 @@ def generate():
         teacher=EXPECTED_WEIGHT_SHA,cache_hits=0,GT_open_attempts=len(guard),calls=sum(map(len,results.values()))))
 
 
+def rank_summary(y,scores):
+    positive=scores[y]
+    negative=scores[~y]
+    wins=positive[:,None]-negative[None,:]
+    top=scores==scores.max()
+    return dict(auc=float(np.mean((wins>0)+.5*(wins==0))),top_fraction=float(y[top].mean()))
+
+
 def evaluate():
     data=read(OUT/'sealed.json')
     assert data['input_sha']==file_sha(BASE/'inputs.json') and data['answers_sha']==file_sha(OUT/'answers.json')
     a=read(OUT/'answers.json')
     old=read(PUBLIC/'face_group_glance_20261201.json')
     gt={(p,x['video'],x['frame'],x['q']):x['hits'] for p,ds in old['details'].items() for x in ds}
+    old_rows={(p,x['video'],x['frame'],x['q']):x for p,ds in old['details'].items() for x in ds}
     entries={}
     for i,x in enumerate(read(BASE/'inputs.json')):
         hit=gt[x['pair'],x['video'],x['frame'],x['q']]
         entry=dict(video=x['video'],frame=x['frame'],query=x['q'],hits=hit,
             score=[a[p][i]['y'] for p in PAIRS],
             truth=[any(hit['ABC'.index(c)] for c in p) for p in PAIRS])
+        prior=old_rows[x['pair'],x['video'],x['frame'],x['q']]['scores']
+        if 0<sum(hit)<3:
+            scores_by_id=-np.array(entry['score'])[::-1]
+            gold=np.array(hit,bool)
+            entry['rankings']=dict(exclusion=rank_summary(gold,scores_by_id),
+                individual=rank_summary(gold,np.array([prior[s] for s in 'ABC'])))
         entries.setdefault(x['pair'],[]).append(entry)
     groups={}
     for k,records in entries.items():
@@ -82,7 +97,13 @@ def evaluate():
             subsets[p]=measure([r['score'][j] for r in records],[r['truth'][j] for r in records])
         single=[r for r in records if sum(r['hits'])==1]
         ds=[np.mean(np.array(r['score'])[r['truth']])-np.mean(np.array(r['score'])[~np.array(r['truth'])]) for r in single]
-        groups[k]=dict(subsets=subsets,one_true=len(single),exact=sum(
+        rank={}
+        for count in (1,2):
+            mixed=[r['rankings'] for r in records if sum(r['hits'])==count]
+            if mixed:
+                rank[count]={mode:{metric:float(np.mean([m[mode][metric] for m in mixed]))
+                    for metric in ('auc','top_fraction')} for mode in ('exclusion','individual')}
+        groups[k]=dict(subsets=subsets,exploratory_id_rank=rank,one_true=len(single),exact=sum(
             np.array_equal(np.array(r['score'])>=.5,r['truth']) for r in single),any_bit_flip=sum(
             len(set(np.array(r['score'])>=.5))>1 for r in single),positive_minus_negative=ds,
             mean_positive_minus_negative=float(np.mean(ds)) if ds else None)
