@@ -110,7 +110,9 @@ def evaluate():
         score(r,'TWO_SINGLE',np.asarray(b['probabilities']['TEACHER_CROP'])[r['sel']]>.5,2)
         pool=softmax((centered(r['p'][0])+centered(r['p'][3]))/2)
         score(r,'TWO_JOINT',marginals(pool)>.5,2)
+    allocations=defaultdict(dict)
     for item in read(OUT/'decisions.json'):
+        allocations[item['pair'],item['id']][item['policy']]=item['paid']
         r=records[item['pair'],item['id']]
         for name,mask in zip(('IGNORE','LOCAL','TRANSFER'),item['decisions']):
             score(r,item['policy']+'_'+name,mask,item['paid'])
@@ -126,10 +128,13 @@ def evaluate():
     audit=defaultdict(list)
     for r in read(OUT/'audits.json'):audit[r['pair'],r['policy']].append(r)
     reliability=[[p,m,len(v),np.mean([i['forecast'] for i in v]),np.mean([i['tv'] for i in v])] for (p,m),v in sorted(audit.items())]
-    atomic_json(PUBLIC/'face_pair_bias_20261201.json',dict(results=out,forecasts=reliability,seal=file_sha(OUT/'before_GT.json'),source=s['source'],root=str(OUT)))
+    changes=Counter({p:0 for p,_ in allocations})
+    for (p,_),a in allocations.items():changes[p]+=int(a['FIXED']!=a['FEEDBACK'])
+    atomic_json(PUBLIC/'face_pair_bias_20261201.json',dict(results=out,forecasts=reliability,changed_feedback_allocations=changes,seal=file_sha(OUT/'before_GT.json'),source=s['source'],root=str(OUT)))
     (PUBLIC/'face_pair_bias_report_20261201.md').write_text('\n\n'.join(['# 一问预算下的双视图校正与递归分配',
         table(['方向','方法','列表','逻辑问数','两人均判对','加对','加错','名单F1增量','减单次原序','配对95% CI'],rows),
         table(['方向','选题','双问数','支付前预计总变差','实测总变差'],reliability),
+        '同一名单时刻中，反馈排程相对固定排程实际改变问数的列表数为 '+str(dict(sorted(changes.items())))+'。',
         'IGNORE、LOCAL、TRANSFER 共用同一排程。随机和固定与反馈策略的逻辑问题数精确匹配，读取原来实测的不同图片。GT 只在结果封存后打开。两个视图合并使用中心对数概率的均值。转移到以后单问的偏差估计只用当前视频已经结束的帧。[预注册](face_pair_bias_protocol_20261201.md) · [机器表](face_pair_bias_20261201.json)'])+'\n')
     print({p:out[p+'/FEEDBACK_TRANSFER']['vs_one'] for p in sorted({k[0] for k in scores})})
 
