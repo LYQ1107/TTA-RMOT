@@ -56,6 +56,8 @@ def generate(protocol):
 def evaluate(protocol):
     from scripts.a800_face_v6_verify_trackeval import pool
     from flex_uda.a100.fast_evaluation_reuse import evaluate_many
+    if protocol=='causal' and not (CAUSAL_KD/'all_sealed_before_GT.json').is_file():
+        raise RuntimeError('Await the complete ordinary KD cohort seal before evaluating its counts')
     tasks=read(OUT/protocol/'all_sealed_before_GT.json')['tasks']
     evaluate_many(tasks,max_workers=10)
     records={k:r['HOTA'] for k,r in pool(tasks).items()}

@@ -49,3 +49,9 @@ SportsMOT 的这个单视频在全部三项固定步数对照前落后。三视�
 ## 可复核文件
 
 [主表与双向数量对齐](a100_six_direction_20261122/foveated_route1_v6_a800_20261130_summary.json) · [逐序列独立复算](a100_six_direction_20261122/foveated_route1_v6_a800_20261130_independent_audit.json) · [早停补算](a100_six_direction_20261122/foveated_route1_v6_a800_20261130_single_view_es_matched.json) · [输入时间审计](a100_six_direction_20261122/foveated_route1_v6_a800_20261130_temporal_input_audit.json) · [前缀外观核验](a100_six_direction_20261122/foveated_route1_v6_a800_20261130_prefix_appearance.json) · [三视频固定步数结果](../a100_runs/visual_classical_20261121/six_direction_20261122/foveated_route1_v6_a800_20261130/fixed4800/pilot_official.json)
+
+## 逐帧替代方案与完整 KITTI 确认
+
+在外部预分配调用上限下，C2 四视频 862 表达无目标辅助事件、逐帧观察，主读出达 30.467；分别较同实际调用数的 4800 步整视频单框与同视野普通 KD 高 1.476、2.258，较同视野整视频 pooled KD 低 1.887。固定同一组 5227 次问题，仅替换为单框教师画面及提示时为 26.738。这个视觉对照在四个 KITTI 视频均有正差值。运动路由降低正例误差的同时提高了负例误差。独立均匀教师问题上的评分表明过去证据对 KITTI 有一定迁移性；SportsMOT 的所测视频缺少相同的排序证据。没有达到六方向第一档科研目标。
+
+三个测速视频完成 12 次 9352 维、固定 4800 步的真正逐帧均匀 KD 拟合，均以严格前缀取观察，使用按视频预注册的外部预算。C2/0005 的低预算主方法高于满预算同视野普通 KD（34.898 对 32.906），与满预算同视野 pooled KD 相比仍低 0.329；C3 的直接后验落后于同预算普通 KD。新增只看历史的轨迹均值在 Dance 和 SportsMOT 样本改善，在四个 KITTI 视频均下降。0011 的单帧提问数对外部上限敏感，相关预算边界、全部比较与成本见[本轮报告](a100_six_direction_20261122/face_kitti_confirmation_report_20261130.md)。

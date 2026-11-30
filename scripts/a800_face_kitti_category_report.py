@@ -1,10 +1,9 @@
 """Post-seal official HOTA for registered KITTI car/pedestrian and semantic slices."""
 import csv
 from pathlib import Path
-import re
 
 from flex_tta.runtime.pf_receipts import atomic_json,file_sha
-from scripts.a800_face_kitti_prefix_confirmation import OUT,PAIR,VIDEOS,PUBLIC,V6,read
+from scripts.a800_face_kitti_prefix_confirmation import OUT,PAIR,PUBLIC,V6,read
 from scripts.a800_face_kitti_kd_controls import DEST
 from scripts.a800_face_matched_visual_control import OUT as VISUAL
 from scripts.analyze_pf_video_uncertainty import HOTA,unpack

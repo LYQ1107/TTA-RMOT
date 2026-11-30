@@ -1,6 +1,5 @@
 """Publish the strict-prefix experiments with coverage, provenance and weak results intact."""
 from pathlib import Path
-import hashlib
 from flex_tta.runtime.pf_receipts import atomic_json,file_sha
 from scripts.a800_face_kitti_prefix_confirmation import PUBLIC,OUT,VIDEOS,read
 from scripts.a800_face_matched_visual_control import OUT as VISUAL
@@ -45,6 +44,7 @@ def document():
     lines+=['','|方向／路由|已问数／GT 正数|FACE Brier|单框 Brier|FACE 准确率|单框准确率|答案翻转|','|---|---:|---:|---:|---:|---:|---:|']
     for key,r in visual['routes'].items():
         lines.append(f"|{key}|{r['n']}／{r['pos']}|{r['brier_face']:.4f}|{r['brier_crop']:.4f}|{r['accuracy_face']:.4f}|{r['accuracy_crop']:.4f}|{r['changed_answers']}|")
+    lines+=['','C2 同预算同问题时，联合视觉接口比单框高 3.729 HOTA。固定单框数量时，改用 FACE 排序多 0.814 点；固定 FACE 数量时，FACE 排序多 1.514 点。481 条车辆、381 条行人表达各提高 6.417 和 2.377 点。运动路由在 461 个 GT 正例上改善了 Brier，却在 1650 个 GT 负例上变差，说明当前运动提示需要检验错误肯定的来源。Dance 的 14 次请求全走相同的单框输入；SportsMOT 的 11 次仅有 1 次改变输入。两个样本均不足以证明两幅图在这些域的一般贡献。']
     lines+=['','## KITTI 表达类别与同帧数量匹配','',
             '|表达类别|表达数|原生|分散|主方法|同一批提问单框重放|同视野 4800 步历史 KD|同视野 4800 步历史 pooled|','|---|---:|---:|---:|---:|---:|---:|---:|']
     for group in ('car','pedestrian','FRAME_BOX','CROP','CLIP'):
@@ -74,6 +74,7 @@ def document():
     for p,r in forecast.items():
         s=r['never_paid_pair_including_this_frame']
         lines.append('|'+p+'|'+str(s['n'])+'|'+'|'.join(f"{s[m][n]:.4f}" for m in ('soft_logloss','brier') for n in ('native','absolute','feedback'))+'|')
+    lines+=['','三个固定视频中，直接绝对后验对独立问题的泛化呈现域差异。C2 上首次验证的 1794 个物理轨迹–表达对，软对数损失由原生 2.424 降至 2.125；额外配对反馈为 2.321。C3 的相应 41 个样本从 4.064 升至 4.113。教师比原模型提供额外信息的程度及其校准均需按场景检验。纯前缀均值在 Dance、SportsMOT 样本上提高约 4.7、4.9 点，但在 KITTI 全集降低 0.847 点；在线权重在 KITTI 回到直接后验附近，在两条其它样本上略低于均值。']
     lines+=['','## 计算、数据隔离与适用范围','',
             '|KITTI 视频|实际／上限|分散适配及输出秒|同价适配及输出秒|分散流墙钟秒|同价流墙钟秒|','|---|---:|---:|---:|---:|---:|']
     for v,r in k['videos'].items():
@@ -83,6 +84,8 @@ def document():
             '对照所用数据均在 A800 项目目录，训练只发生在学生普通 KD 头。冻结教师加载时核对 SHA。新推理 GT 打开次数为零，逐臂先封存再进入独立 TrackEval。三视频 9352 维特征的截断重复可逐字节复现。完整原始实验的 C4/C5/C6 整视频参照仍沿用历史收据；本轮这三个方向没有新严格前缀成绩。全量消融与 2×–5× 同预算/等时速度结论仍待验收。','',
             '运行修复：单框替换运行曾在第二个视频重复执行 CUDA 初始化，在进程启动时统一初始化后保留首个收据并续跑。逐帧普通 KD 同进程多次加载教师时触及自身显存配额，失败项通过隔离进程恢复。已有预测、阈值与种子保留。','',
             '[逐视频主结果](face_kitti_prefix_confirmation_20261130.json) · [历史强对照](face_kitti_prefix_historical_KD_20261130.json) · [同问题视觉替换](face_matched_visual_interface_20261130.json) · [逐帧 KD 与耗时](face_causal_uniform_kd_20261130.json) · [数量匹配](face_causal_prefix_count_controls_20261130.json) · [输入与收据索引](face_kitti_confirmation_receipts_20261130.json)']
+    lines+=['','预算子组封存顺序：25% 的模型输出和双向数量对照全部各自封存后，独立进程于 23:19 开始该子组评测；C2 最后一份 100% 单框 KD 收据于 23:20 完成。12 次普通 KD 均达到 4800 步，100% 输出在其封存后评测，过程中没有根据 25% 评测反馈修改任何正在运行的模型。不得把首次 25% 评测写作全部 12 组共同封存之后。新实验的流墙钟包含读取封存特征，不包含从原图重新提取全套 FlexHook 和 DINO 的耗时。']
+    lines+=['','预算信息边界：主方法逐帧仅看已发生的框、图像和问答，但使用了运行前按每视频完整候选数登记的费用上限。在六个单元中去掉该外部上限，只按当前已出现轨迹释放费用，五个单元的每帧支出完全一样；0011 的第 318 帧会由 3 次变为 4 次，视频总额由 974 变为 975。现有成绩适用于“已给定每视频资源上限”的在线设置。若连上限也必须从前缀计算，须单独验证其预算释放策略。']
     (PUBLIC/'face_kitti_confirmation_report_20261130.md').write_text('\n'.join(lines)+'\n')
     seals=[x/'all_sealed_before_GT.json' for x in (OUT,VISUAL,CAUSAL,COUNTS/'historical',COUNTS/'causal',POOL,FIXED)]+[PROBE/'sealed_before_uniform.json']
     atomic_json(PUBLIC/'face_kitti_confirmation_receipts_20261130.json',dict(
