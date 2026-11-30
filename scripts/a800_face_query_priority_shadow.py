@@ -145,8 +145,26 @@ def evaluate():
         for p,v,rows in pool.map(eval_one,read(master)['units'].items(),chunksize=2):
             videos[p+'/'+v]=rows
             for name,r in rows.items(): totals[p][name].update(r)
+    comparisons={}
+    for pair in sorted(totals):
+        records=[row for k,row in sorted(videos.items()) if k.split('/')[0]==pair]
+        sample=np.random.RandomState(0).randint(len(records),size=(2000,len(records)))
+        def rates(arm,field,draw):
+            n=np.array([x[arm]['calls'] for x in records])
+            good=np.array([x[arm][field] for x in records])
+            return 100*good[draw].sum(-1)/n[draw].sum(-1)
+        out={}
+        for alternative in ('ROUND_ROBIN','INDEPENDENT','COMPETITIVE','EQUAL_MIX','ACTUAL'):
+            for field in ('frame_present','matched_person'):
+                delta=rates('VERIFIED_MIX',field,np.arange(len(records)))-rates(alternative,field,np.arange(len(records)))
+                stat={'percentage_points':float(delta)}
+                if pair not in ('C2','C5'):
+                    diff=rates('VERIFIED_MIX',field,sample)-rates(alternative,field,sample)
+                    stat['CI95']=np.quantile(diff,[.025,.975]).tolist()
+                out[alternative+'/'+field]=stat
+        comparisons[pair]=out
     atomic_json(PUBLIC/'face_query_priority_shadow_20261201.json',dict(
-        totals=totals,videos=videos,seal_sha=file_sha(master),offline_evaluation_uses_GT=True,
+        totals=totals,videos=videos,paired_video_bootstrap=comparisons,seal_sha=file_sha(master),offline_evaluation_uses_GT=True,
         training=False,extra_teacher_calls=0,mode='Fixed historical feedback; simulated choice quality only'))
 
 

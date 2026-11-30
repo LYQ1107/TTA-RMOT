@@ -3,7 +3,7 @@ import argparse
 from collections import Counter,defaultdict
 import csv,json
 from pathlib import Path
-from scripts.a800_face_balanced_gaze import OUT,LAST,PUBLIC,PAIRS,VIDEO,read,atomic_json,file_sha,master_path
+from scripts.a800_face_balanced_gaze import OUT,LAST,PUBLIC,PAIRS,VIDEO,cases,read,atomic_json,file_sha,master_path
 
 
 def sequence_stats(path):
@@ -24,6 +24,8 @@ def asked(path):
 
 def main(scope):
     groups=defaultdict(lambda:defaultdict(Counter))
+    from flex_uda.teacher.peripheral_foveal_views import classify_semantic_cortical_route
+    catalog={(c["pair"],c["evaluated_video"]):c for c in cases()}
     master=master_path(scope)
     for name,sha in read(master)['units'].items():
         path=Path(name)
@@ -32,6 +34,7 @@ def main(scope):
         assert file_sha(path/'sealed.json')==sha
         p,v=path.parent.name,path.name
         prev=LAST/('pilot' if v==VIDEO[PAIRS[p][1]] else 'full')/p/v
+        queries={e['query_id']:e for e in read(catalog[p,v]['temporal_queries'])['queries']}
         stats=sequence_stats(path/'MIXED')
         old=sequence_stats(prev/'VERIFIED')
         assert set(stats)==set(old)
@@ -48,7 +51,16 @@ def main(scope):
             result=dict(sequences=1,old_paid=past[q]['calls'],new_paid=paid[q]['calls'],
                 old_yes=b['yes'],new_yes=a['yes'],GT=gt,previous_TP=t,previous_FP=f,TP=tp,FP=fp,
                 delta_TP=tp-t,delta_FP=fp-f,delta_rows=rows-n)
-            for label in (population,change,population+'/'+change):
+            item=queries[q]
+            route,attr=classify_semantic_cortical_route(item['query_text'],item['view'])
+            strata=['route/'+route]
+            if p in ('C2','C5'):
+                entity={1:'vehicle',-1:'human',0:'unspecified'}[attr['ent']]
+                strata.append('entity/'+entity)
+                for flag in ('mot','hdir','side'):
+                    if attr[flag]:
+                        strata.append('cue/'+flag)
+            for label in (population,change,population+'/'+change,*strata):
                 groups[p][label].update(result)
     atomic_json(PUBLIC/f'face_balanced_{scope}_expression_cost_20261201.json',
         dict(results=groups,seal=file_sha(master),offline_GT=True,
