@@ -1,4 +1,6 @@
 """Verify paired live parent-gaze predictions, review histories and prequential shape diagnostics."""
+import hashlib
+import subprocess
 from pathlib import Path
 from scripts.a800_face_verify_witness_backup import check
 from scripts.a800_face_conditional_transfer import PUBLIC,read,file_sha,atomic_json
@@ -23,11 +25,12 @@ def run():
             for ep in read(p)['episodes']:add(ep['prediction_path'],ep['prediction_sha256'])
     add(SHAPE/'forecasts_before_GT.json')
     for k,h in read(SHAPE/'forecasts_before_GT.json').items():add(k,h)
-    for pat in ['face_parent_gaze*20261201.*','face_witness_synthesis*20261201.*','face_shape*20261201.*']:
-        for p in PUBLIC.glob(pat):
-            if '_nas_' not in p.name:add(p)
-    for tag in ('parent_gaze','witness_synthesis','shape_witness','verify_parent_gaze_backup'):
-        add('scripts/a800_face_'+tag+'.py')
+    receipt=read(LOG/'parent_gaze_backup.json')
+    for rel in receipt['included_files']:
+        if rel.startswith('docs/a100_six_direction_20261122/face_') or rel in {
+            f'scripts/a800_face_{k}.py' for k in ('parent_gaze','witness_synthesis','shape_witness','verify_parent_gaze_backup')}:
+            blob=subprocess.check_output(['git','show',receipt['git_head']+':'+rel])
+            add(rel,hashlib.sha256(blob).hexdigest())
     result=check(LOG/'parent_gaze_backup.json',files)
     atomic_json(PUBLIC/'face_parent_gaze_nas_20261201.json',result)
     print(result)

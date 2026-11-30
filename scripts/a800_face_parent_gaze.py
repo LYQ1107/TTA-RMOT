@@ -73,16 +73,19 @@ class VerifyingGaze(ChromaticGaze):
         return np.where(masks['LEARN'],1.,-1.)
 
 
-def one(c,active,teacher,guard):
+def one(c,active,teacher,guard,*,root=OUT,original_clock=False):
     p,v=c['pair'],c['evaluated_video'];mode='active' if active else 'reference'
-    folder=OUT/mode/p/v;folder.mkdir(parents=True,exist_ok=True)
+    folder=root/mode/p/v;folder.mkdir(parents=True,exist_ok=True)
     if (folder/'sealed.json').exists():
         s=read(folder/'sealed.json')
         for fn,h in s['files'].items():assert file_sha(folder/fn)==h
         for t in s['tasks']:verify_predictions(Path(t['folder']))
         return s['calls']
-    prev=COLOR/'live'/p/v;s=read(prev/'sealed.json')
-    assert s['weight']==EXPECTED_WEIGHT_SHA and file_sha(prev/'answers.jsonl')==s['files']['answers.jsonl']
+    prev=source(c) if original_clock else COLOR/'live'/p/v
+    s=read(prev/'sealed.json')
+    expected_weight=s['weight_sha'] if original_clock else s['weight']
+    expected_journal=s['answers_sha'] if original_clock else s['files']['answers.jsonl']
+    assert not s['GT_open_attempts'] and expected_weight==EXPECTED_WEIGHT_SHA and file_sha(prev/'answers.jsonl')==expected_journal
     rows=[json.loads(l) for l in (prev/'answers.jsonl').read_text().splitlines()]
     assert all(not a['cache_hit'] and max(a['causal_frames'])<=a['frame_id'] for a in rows)
     md=subset_metadata(c['target'],v);reader=Reader(c)
@@ -91,7 +94,7 @@ def one(c,active,teacher,guard):
         alg=VerifyingGaze(*args,batches=None,reader=reader,active=active);held.append(alg);return alg
     if teacher:teacher.batches=[]
     start=time.perf_counter()
-    z,answers,stats=stream(c,teacher,folder,journal=None if active else rows,ranker_class=build,
+    z,answers,stats=stream(c,teacher,folder,journal=None if teacher is not None else rows,ranker_class=build,
         feature_root=FEATURES,external_budget=False,extra_readouts=extra)
     elapsed=time.perf_counter()-start
     h,=held
@@ -99,7 +102,7 @@ def one(c,active,teacher,guard):
     assert sum(r['fresh'] and r['proposed'] for r in h.forecasts)==h.parents.cost['trials']
     extra.pop('diagnostic');extra['LEARN']=z
     files=['forecasts.jsonl']
-    if active:
+    if teacher is not None:
         assert len(answers)==len(rows) and all(not a['cache_hit'] and max(a['causal_frames'])<=a['frame_id'] for a in answers)
         assert [a['frame_id'] for a in answers]==[a['frame_id'] for a in rows]
         assert [a['key'] for a in answers]==[k for b in teacher.batches for k in b['keys']]
