@@ -19,22 +19,22 @@ from scripts.a800_face_stream25_kd import FRESH
 OUT=V6.parent/'face_source_trust_20261201'
 
 
-def pilot():
+def pilot(offset=0):
     selected=[]
     for pair in PAIRS:
         ordered=sorted([c for c in cases() if c['pair']==pair],key=lambda c:c['evaluated_video'])
-        selected.extend((ordered[0],ordered[-1]))
+        selected.extend((ordered[offset],ordered[-1-offset]))
     return selected
 
 
-def generate():
+def generate(ranker=SourceTrust, offset=0, expected=48):
     configure_before_cuda()
     torch.set_num_threads(1)
     torch.cuda.set_per_process_memory_fraction(.14)
     guard=generation_guard()
     tasks=[]
     trace={}
-    for c in pilot():
+    for c in pilot(offset):
         pair,v=c['pair'],c['evaluated_video']
         src=FRESH/pair/v
         root=OUT/pair/v
@@ -48,7 +48,7 @@ def generate():
         for r in rows:
             actions[r['frame_id']].append((index[r['query_id']],r['track_id']))
         extra={}
-        reference,_,stats=stream(c,None,root,journal=rows,ranker_class=partial(SourceTrust,actions=actions),
+        reference,_,stats=stream(c,None,root,journal=rows,ranker_class=partial(ranker,actions=actions),
                                  extra_readouts=extra,external_budget=False)
         old=np.load(src/'scores.npy',mmap_mode='r')
         assert np.array_equal(old>0,reference>0) and np.max(np.abs(old-reference))<1e-5 and stats['actual_calls']==len(rows)
@@ -63,11 +63,11 @@ def generate():
             p.mkdir(exist_ok=True)
             seal_mask(p,md,val.ravel()>0,target=c['target'],model=PAIRS[pair][0],method=name,GT_open_attempts=len(guard))
             tasks.append(dict(pair=pair,video=v,method=name,folder=str(p)))
-    assert not guard and len(tasks)==48
+    assert not guard and len(tasks)==expected
     atomic_json(OUT/'all_sealed_before_GT.json',dict(tasks=tasks,trace=trace,GT_open_attempts=0,new_calls=0))
 
 
-def evaluate():
+def evaluate(filename='face_source_trust_20261201.json'):
     from scripts.a800_face_v6_verify_trackeval import pool
     from flex_uda.a100.fast_evaluation_reuse import evaluate_many
     record=read(OUT/'all_sealed_before_GT.json')
@@ -77,7 +77,7 @@ def evaluate():
     for t in record['tasks']:
         d=record['trace'][t['pair']+'/'+t['video']]
         d.setdefault('HOTA',{})[t['method']]=read(Path(t['folder'])/'official_completion.json')['HOTA_unrounded']
-    atomic_json(PUBLIC/'face_source_trust_20261201.json',dict(pooled=result,videos=record['trace'],GT_open_attempts=0,new_calls=0))
+    atomic_json(PUBLIC/filename,dict(pooled=result,videos=record['trace'],GT_open_attempts=0,new_calls=0))
     print(result,flush=True)
 
 
