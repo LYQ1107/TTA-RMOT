@@ -11,7 +11,7 @@ from scripts.a800_face_dual_question import OUT
 from scripts.a800_face_shared_scene_launch import query
 
 
-def main(root=OUT, module='scripts.a800_face_dual_question'):
+def main(root=OUT, module='scripts.a800_face_dual_question',max_cards=4):
     logs = root / 'logs'
     logs.mkdir(parents=True, exist_ok=True)
     counts = Counter(s.strip() for s in query('compute-apps', 'gpu_uuid'))
@@ -23,7 +23,7 @@ def main(root=OUT, module='scripts.a800_face_dual_question'):
                 admitted.append((counts[uuid], int(utilization), -int(free), int(gpu)))
         if not admitted:
             time.sleep(10)
-    cards = [r[-1] for r in sorted(admitted)[:4]]
+    cards = [r[-1] for r in sorted(admitted)[:max_cards]]
     stamp = str(time.time_ns())
     atomic_json(logs / ('admission_' + stamp + '.json'), dict(candidates=admitted, cards=cards, fraction=.16))
 

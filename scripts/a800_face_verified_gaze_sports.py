@@ -15,7 +15,7 @@ def jobs():
 
 if __name__=='__main__':
     if sys.argv[1:]==['launch']:
-        main(OUT,'scripts.a800_face_verified_gaze_sports')
+        main(OUT,'scripts.a800_face_verified_gaze_sports',max_cards=2)
     else:
         execute(OUT,jobs,VerifiedGaze,READOUTS,contract,fixed_quota=False)
 

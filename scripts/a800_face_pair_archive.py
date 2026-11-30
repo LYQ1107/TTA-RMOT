@@ -13,7 +13,7 @@ from scripts.a800_face_conditional_transfer import read,atomic_json,file_sha,PUB
 
 
 def verify(mode):
-    new_modes={'shared':'face_shared_scene','dual_question':'face_dual_question','shared_kd':'face_shared_kd','scene_count':'face_scene_count','verified':'face_verified_gaze'}
+    new_modes={'shared':'face_shared_scene','dual_question':'face_dual_question','shared_kd':'face_shared_kd','scene_count':'face_scene_count','verified':'face_verified_gaze','verified_sports':'face_verified_gaze_sports'}
     roots={'pilot':PILOT,'full':FULL,'attention':ATT,'reach':REACH}
     roots.update({k:FULL.parent/(v+'_20261201') for k,v in new_modes.items()})
     root=roots[mode]
@@ -74,5 +74,5 @@ def verify(mode):
 
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('mode',choices=['pilot','full','attention','reach','shared','dual_question','shared_kd','scene_count','verified']);verify(parser.parse_args().mode)
+    parser=argparse.ArgumentParser();parser.add_argument('mode',choices=['pilot','full','attention','reach','shared','dual_question','shared_kd','scene_count','verified','verified_sports']);verify(parser.parse_args().mode)
 
