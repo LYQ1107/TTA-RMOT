@@ -6,12 +6,14 @@ import subprocess
 from scripts.a800_face_pair_decision import OUT as PILOT
 from scripts.a800_face_pair_visual_full import OUT as FULL
 from scripts.a800_face_token_attention import OUT as ATT
+from scripts.a800_face_fixation_reach import OUT as REACH
+from scripts.a800_face_query_coverage import OUT as PLANS
 from scripts.a800_face_verify_witness_backup import check
 from scripts.a800_face_conditional_transfer import read,atomic_json,file_sha,PUBLIC
 
 
 def verify(mode):
-    root={'pilot':PILOT,'full':FULL,'attention':ATT}[mode]
+    root={'pilot':PILOT,'full':FULL,'attention':ATT,'reach':REACH}[mode]
     receipt=Path('a100_runs')/f'face_pair_{mode}_backup_20261201.json'
     snap=read(receipt)
     need={}
@@ -21,7 +23,15 @@ def verify(mode):
         elif h:assert need[p]==h
     add(root/'before_GT.json')
     m=read(root/'before_GT.json')
-    if mode=='attention':
+    if mode=='reach':
+        for base in (REACH,PLANS):
+            add(base/'before_GT.json')
+            for folder,h in read(base/'before_GT.json')['files'].items():
+                path=Path(folder)
+                add(path/'sealed.json',h)
+                z=read(path/'sealed.json');add(path/'coverage.npz',z['archive'])
+                if 'actions' in z:add(path/'actions.json',z['actions'])
+    elif mode=='attention':
         for p,d in m['files'].items():add(p,d)
         for f in root.glob('worker_*.json'):add(f)
         for f in (root/'batches').rglob('*.json'):add(f)
@@ -50,5 +60,5 @@ def verify(mode):
 
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('mode',choices=['pilot','full','attention']);verify(parser.parse_args().mode)
+    parser=argparse.ArgumentParser();parser.add_argument('mode',choices=['pilot','full','attention','reach']);verify(parser.parse_args().mode)
 
