@@ -24,6 +24,11 @@ def verify(mode):
     if mode=='attention':
         for p,d in m['files'].items():add(p,d)
         for f in root.glob('worker_*.json'):add(f)
+        for f in (root/'batches').rglob('*.json'):add(f)
+        for f in Path('a100_runs/face_token_attention_logs_20261201').glob('*'):
+            if f.is_file():add(f)
+        decisions=root.parent/'face_attention_fixation_20261201'/'before_GT.json'
+        add(decisions);decision=read(decisions);add(decision['path'],decision['sha256'])
     else:
         add(root/'official_eval.json')
         for d,sha in m['units'].items():

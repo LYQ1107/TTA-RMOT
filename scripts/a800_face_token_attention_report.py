@@ -79,9 +79,12 @@ def summarize():
                 table3.append([p,l+' − '+r,*[x for j in range(2) for x in (dif[:,j].mean(),ci(interval[j] if interval else None))]])
         results[p]=dict(metrics=d,contrasts=delta,mixed=len(obs),videos=list(names),all_lists=nq[tgt])
     synthetic=read(OUT/'calibration.json')
+    recovery=read(Path('a100_runs/face_token_attention_logs_20261201/recovery.json'))
+    assert sum(r['complete_but_unsealed_examples'] for r in recovery)==0
+    recovery_note='四个 worker 首次遇到句末句点与问号合并为同一个 BPE token，在模型前置读取处中止。四批合计 16 个输入已预处理、未进入网络，未封存的成功前向数为零。保留 78 个已封存帧，按原提示的字符区间对齐并为后续批次增加收据，恢复余下 120 帧。'
     headrows=[[s,k,c['R1'],c['AUC']] for s,z in synthetic['stages'].items() for k,c in z['metrics'].items()]
     atomic_json(PUBLIC/'face_token_attention_20261201.json',dict(results=results,synthetic=synthetic['stages'],heads=synthetic['groups']['selected'],
-        real_cost=master,crop_equivalent_pairs=full_cost,all_lists=nq,mixed_lists=mixed,seal=file_sha(OUT/'before_GT.json'),root=str(OUT)))
+        real_cost=master,recovery=recovery,crop_equivalent_pairs=full_cost,all_lists=nq,mixed_lists=mixed,seal=file_sha(OUT/'before_GT.json'),root=str(OUT)))
     (PUBLIC/'face_token_attention_report_20261201.md').write_text('\n\n'.join([
         '# 同一次冻结教师周边观察能定位哪些候选',
         '合成有色物体用于选择注意力头，仅从原图和查询前向读取现有的 Q/K 张量。冻结 Qwen 无更新，插入读取路径前后的同批原始 Yes、No logits 逐项相等。确认集使用独立布局。真实场景的文本、候选和读出全部在官方 GT 评测前封存。',
@@ -92,6 +95,7 @@ def summarize():
         table(['方向',*KEYS],table2),
         table(['方向','比较','AUROC 差','95% CI','R@1 差','95% CI'],table3),
         'RAW 为合成选头的候选框平均密度。REL 对相同头在同一张图的中性句密度取对数比；ALL、RANDOM 对应全部头、等数量固定随机头；WRONG_QUERY 在同一帧按查询 ID 轮转文本。FUSION 为源模型与 REL 的等权百分位秩融合。CROP 为早先已封存的逐人教师问答。该试验测量同帧身份排序能力，单帧候选集合的输出人数和完整 HOTA 需要单独实验。',
+        recovery_note,
         f"实际调用：原始 {sum(nq.values())} 个列表 + 198 次中性文本 = {master['real_calls']} 次真实场景前向样本，另有合成与数值一致性检查 {master['synthetic_calls']} 次；真实场景视觉输入共 {master['real_tokens']:,} 个 token，含读图注意力的批 forward 累计 {master['real_forward']:.1f} 秒。对这些列表逐人问 CROP 的逻辑费用为 {full_cost:,} 次。真实数据的每次调用使用无标记全帧，两种输入的 token 数与覆盖范围不同。未把调用比当作端到端提速。[预注册与原始论文](face_token_attention_protocol_20261201.md) · [方向指标与封存位置](face_token_attention_20261201.json)"])+'\n')
 
 
