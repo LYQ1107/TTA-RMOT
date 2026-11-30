@@ -1,4 +1,5 @@
 """Post-seal contribution of paid choices, counts and prospective expert predictions."""
+import argparse
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 import csv
@@ -9,7 +10,7 @@ import numpy as np
 from scipy.special import softmax
 from scripts.a100_mechanism_offline import gt_root
 from scripts.analyze_pf_full_offline import load_eval_gt, matched_pairs, overlaps
-from scripts.a800_face_balanced_gaze import OUT, PUBLIC, read, file_sha, atomic_json, subset_metadata
+from scripts.a800_face_balanced_gaze import OUT, PUBLIC, read, file_sha, atomic_json, subset_metadata, master_path
 
 
 def official_counts(folder):
@@ -79,8 +80,8 @@ def unit(item):
     return path.parent.name, receipt['policy'], (counts,dict(brier))
 
 
-def main():
-    master = OUT/'all_sealed_before_GT.json'
+def main(scope):
+    master = master_path(scope)
     counts = defaultdict(lambda:defaultdict(Counter))
     brier = defaultdict(lambda:defaultdict(Counter))
     with ProcessPoolExecutor(6) as pool:
@@ -92,10 +93,13 @@ def main():
             values['GT_Brier'] = values['gt']/values['n']
             values['teacher_Brier'] = values['teacher']/values['n']
             values['within_band_weighted_GT_Brier'] = values['gt_weighted']/values['weight']
-    atomic_json(PUBLIC/'face_balanced_attribution_20261201.json',dict(
+    report='face_balanced_attribution_20261201.json' if scope=='pilot' else 'face_balanced_full_attribution_20261201.json'
+    atomic_json(PUBLIC/report,dict(
         official_counts=counts, prospective_first_pair=brier, offline_GT=True, master_sha=file_sha(master)))
 
 
 if __name__ == '__main__':
-    main()
+    args=argparse.ArgumentParser(description=__doc__)
+    args.add_argument('scope',choices=['pilot','full'],default='pilot',nargs='?')
+    main(args.parse_args().scope)
 
