@@ -68,8 +68,7 @@ class PrefixRanker:
         self.loss = np.zeros(2)
         self.nq = len(texts)
 
-    def step(self, frame, tracks, boxes, features, valid, margin, ask):
-        """Consume one frame, ask its questions and emit its final scores."""
+    def descriptors_for_frame(self, frame, tracks, boxes, features, valid):
         appearance = self.appearance.update(frame, tracks, features, valid)[:,3076:].astype(float)
         appearance /= np.linalg.norm(appearance, axis=1, keepdims=True).clip(1e-8)
         motion = np.zeros((len(tracks), 8))
@@ -79,7 +78,11 @@ class PrefixRanker:
                 before, xywh = self.positions[t]
                 motion[i,4:] = (boxes[i] - xywh) / (frame - before)
             self.positions[t] = frame, boxes[i].copy()
-        descriptors = (appearance, motion)
+        return appearance, motion
+
+    def step(self, frame, tracks, boxes, features, valid, margin, ask):
+        """Consume one frame, ask its questions and emit its final scores."""
+        descriptors = self.descriptors_for_frame(frame, tracks, boxes, features, valid)
         crosses = [s.track_cross(tracks, x) for s, x in zip(self.streams, descriptors)]
         # Both models have the same frozen source margin as their zero-evidence prior.
         logits = np.stack([margin + s.residuals(K) for s, K in zip(self.streams, crosses)])

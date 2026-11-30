@@ -55,7 +55,7 @@ class OnlineTeacher:
         return answers
 
 
-def stream(case, teacher, folder, cutoff=None, journal=None, *, ranker_class=PrefixRanker, extra_readouts=None, external_budget=True):
+def stream(case, teacher, folder, cutoff=None, journal=None, *, ranker_class=PrefixRanker, extra_readouts=None, external_budget=True, feature_root=None):
     # Only the reader uses row counts/offsets. The learner receives one frame and an external call cap.
     model, target = PAIRS[case['pair']]
     video = case['evaluated_video']
@@ -66,7 +66,7 @@ def stream(case, teacher, folder, cutoff=None, journal=None, *, ranker_class=Pre
     assert [q['query_id'] for q in queries]==[ep['expression_id'] for ep in episodes]
     episode_starts = np.array([ep['start'] for ep in episodes])
     observations = np.asarray(bank['observations'])
-    features_dir = FEATURES / target / video
+    features_dir = (FEATURES if feature_root is None else Path(feature_root)) / target / video
     assert np.array_equal(observations, np.load(features_dir/'observations.npy'))
     fs = np.load(features_dir/'features.npy',mmap_mode='r')
     valid = np.load(features_dir/'valid.npy',mmap_mode='r')
