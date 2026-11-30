@@ -57,7 +57,7 @@ def report():
                      h['RSI']-single,h['RSI']-matched,h['RSI']-full])
         for k in READOUTS:
             fp,tp=counts[k+'_FP_removed'],counts[k+'_TP_lost']
-            diag.append([p,k,counts['calls'],counts['verified'],counts['prequential_gain']/max(1,counts['verified']),fp,tp,fp/max(1,counts['baseline_fp']),tp/max(1,counts['baseline_tp'])])
+            diag.append([p,k,counts['calls'],counts['verified'],counts['prequential_gain']/counts['verified'] if counts['verified'] else '无复核',fp,tp,fp/max(1,counts['baseline_fp']),tp/max(1,counts['baseline_tp'])])
             detail.append([p,k,*[fields[k][f] for f in ('HOTA','DetA','AssA','IDF1','IDSW')]])
     means={k:float(np.mean([d['metrics'][k]['HOTA'] for d in results.values()])) for k in ('VISUAL',*READOUTS)}
     atomic_json(PUBLIC/'face_exclusive_witness_20261201.json',dict(results=results,means=means,root=str(OUT),seal=file_sha(OUT/'before_GT.json'),

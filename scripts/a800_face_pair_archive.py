@@ -71,6 +71,9 @@ def verify(mode):
                 add(folder/'results/pedestrian_detailed.csv',c['detailed_sha256'])
                 f=folder/'predictions_seal.json';add(f,c['prediction_seal_sha256'])
                 for a in read(f)['episodes']:add(a['prediction_path'],a['prediction_sha256'])
+    if mode=='exclusive_witness':
+        perf=read(PUBLIC/'face_independent_heads_20261201.json')
+        add(perf['source'],perf['source_sha256'])
     for rel in snap['included_files']:
         if rel.startswith(('scripts/a800_face_','flex_uda/active/exclusive_witness.py','flex_uda/active/attribute_fixation.py','flex_uda/active/reciprocal_calibration.py','flex_uda/active/attribute_policy.py','flex_uda/active/verified_gaze.py','flex_uda/active/scene_gate.py','flex_uda/active/shared_scene.py','flex_uda/active/prefix_rkhs.py','flex_uda/active/pair_decision.py','flex_uda/active/frozen_spatial_attention.py','docs/a100_six_direction_20261122/face_')) and Path(rel).is_file():
             blob=subprocess.check_output(['git','show',snap['git_head']+':'+rel])
