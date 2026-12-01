@@ -1,0 +1,310 @@
+{
+  "results": {
+    "C2": {
+      "LAST": {
+        "official": {
+          "HOTA": 31.09682612552065,
+          "DetA": 19.42184628452812,
+          "AssA": 49.92263301384754,
+          "IDF1": 32.33087925577079,
+          "IDSW": 2098
+        },
+        "subset": {
+          "\u8f66\u8f86": 33.43685027274905,
+          "\u884c\u4eba": 29.775796911424656
+        },
+        "changed": {}
+      },
+      "TYPE_FILTER": {
+        "official": {
+          "HOTA": 32.03323093995139,
+          "DetA": 20.569364681935998,
+          "AssA": 50.01390149968471,
+          "IDF1": 33.97460492554136,
+          "IDSW": 2047
+        },
+        "subset": {
+          "\u8f66\u8f86": 34.42944827918726,
+          "\u884c\u4eba": 31.034803735799827
+        },
+        "changed": {
+          "correction": 50793,
+          "error": 102,
+          "add": 0,
+          "remove": 50895
+        }
+      },
+      "TYPE_GENERIC": {
+        "official": {
+          "HOTA": 32.399554306392794,
+          "DetA": 20.798645893086253,
+          "AssA": 50.596445036465134,
+          "IDF1": 34.28100723517849,
+          "IDSW": 2086
+        },
+        "subset": {
+          "\u8f66\u8f86": 34.42944827918726,
+          "\u884c\u4eba": 31.83327472493294
+        },
+        "changed": {
+          "correction": 54044,
+          "error": 4848,
+          "add": 7997,
+          "remove": 50895
+        }
+      }
+    },
+    "C5": {
+      "LAST": {
+        "official": {
+          "HOTA": 30.71747770365481,
+          "DetA": 19.7254218680907,
+          "AssA": 47.98812009731532,
+          "IDF1": 32.751305017893316,
+          "IDSW": 2316
+        },
+        "subset": {
+          "\u8f66\u8f86": 33.06411995273328,
+          "\u884c\u4eba": 28.93978625512787
+        },
+        "changed": {}
+      },
+      "TYPE_FILTER": {
+        "official": {
+          "HOTA": 31.1388663403353,
+          "DetA": 20.223413670634777,
+          "AssA": 48.095394458936774,
+          "IDF1": 33.505542781900694,
+          "IDSW": 2163
+        },
+        "subset": {
+          "\u8f66\u8f86": 33.44702663703193,
+          "\u884c\u4eba": 29.532264505797805
+        },
+        "changed": {
+          "correction": 23474,
+          "error": 581,
+          "add": 0,
+          "remove": 24055
+        }
+      },
+      "TYPE_GENERIC": {
+        "official": {
+          "HOTA": 31.688999137028663,
+          "DetA": 20.586135108000857,
+          "AssA": 48.92438072716635,
+          "IDF1": 33.966593400470245,
+          "IDSW": 2213
+        },
+        "subset": {
+          "\u8f66\u8f86": 33.44702663703193,
+          "\u884c\u4eba": 30.735139969791536
+        },
+        "changed": {
+          "correction": 28440,
+          "error": 7262,
+          "add": 11647,
+          "remove": 24055
+        }
+      }
+    }
+  },
+  "macro": [
+    [
+      "C1",
+      32.27966299475546,
+      32.27966299475546,
+      0.0
+    ],
+    [
+      "C2",
+      31.09682612552065,
+      32.399554306392794,
+      1.302728180872144
+    ],
+    [
+      "C3",
+      62.821116208578296,
+      64.38927079491019,
+      1.568154586331893
+    ],
+    [
+      "C4",
+      60.47729627565705,
+      63.518876691773315,
+      3.0415804161162683
+    ],
+    [
+      "C5",
+      30.71747770365481,
+      31.688999137028663,
+      0.9715214333738516
+    ],
+    [
+      "C6",
+      28.106017364417003,
+      28.106017364417003,
+      0.0
+    ],
+    [
+      "\u516d\u65b9\u5411\u5e73\u5747",
+      40.91639944543055,
+      42.06373021487957,
+      1.1473307694490262
+    ]
+  ],
+  "budget": {
+    "C2": {
+      "paid": 5228,
+      "explicit": 3943,
+      "other_type": 657,
+      "other_type_yes": 133,
+      "other_type_match": 7,
+      "pure_same_type": 246
+    },
+    "C5": {
+      "paid": 5228,
+      "explicit": 3914,
+      "other_type": 537,
+      "other_type_yes": 102,
+      "other_type_match": 8,
+      "pure_same_type": 228
+    }
+  },
+  "seal": "22cb0e6302b2c87c018ee551bfe24468c4cc0160da5cf77f8a44b5dea80344c5",
+  "gt": 0,
+  "types": {
+    "C2": {
+      "0005": {
+        "car": 1064,
+        "foot": 0,
+        "car_ids": 32,
+        "foot_ids": 0,
+        "refs": [
+          {
+            "path": "/data2/user/FlexHook-TTA/vendor/FlexHook/tracker_outputs/Temp-NeuralSORT-kitti2/0005/car/predict.txt",
+            "sha256": "432eb81faec0b38dd23a0b70a0bb35381ec7a240470510991eda08ead01302ec"
+          },
+          {
+            "path": "/data2/user/FlexHook-TTA/vendor/FlexHook/tracker_outputs/Temp-NeuralSORT-kitti2/0005/pedestrian/predict.txt",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ]
+      },
+      "0011": {
+        "car": 2517,
+        "foot": 59,
+        "car_ids": 53,
+        "foot_ids": 4,
+        "refs": [
+          {
+            "path": "/data2/user/FlexHook-TTA/vendor/FlexHook/tracker_outputs/Temp-NeuralSORT-kitti2/0011/car/predict.txt",
+            "sha256": "1d0cc7faa4351d522b80c3f2c6bb3e878de325a39b1791eddcb0bd4fb1a4d026"
+          },
+          {
+            "path": "/data2/user/FlexHook-TTA/vendor/FlexHook/tracker_outputs/Temp-NeuralSORT-kitti2/0011/pedestrian/predict.txt",
+            "sha256": "0e79b9348d62bc0af39f0a562489423198b30937c956ed5d2687fcb6da09970c"
+          }
+        ]
+      },
+      "0013": {
+        "car": 41,
+        "foot": 977,
+        "car_ids": 4,
+        "foot_ids": 48,
+        "refs": [
+          {
+            "path": "/data2/user/FlexHook-TTA/vendor/FlexHook/tracker_outputs/Temp-NeuralSORT-kitti2/0013/car/predict.txt",
+            "sha256": "aa3fd9eef861ed60dc12fdb3b07d12f85f6007cca8958339e27337a8bb28ac3c"
+          },
+          {
+            "path": "/data2/user/FlexHook-TTA/vendor/FlexHook/tracker_outputs/Temp-NeuralSORT-kitti2/0013/pedestrian/predict.txt",
+            "sha256": "944bf08a9a622b4a1b83d2a471f980efbcf6cd86e2889df0f519a68d95664dc3"
+          }
+        ]
+      },
+      "0019": {
+        "car": 1188,
+        "foot": 4976,
+        "car_ids": 31,
+        "foot_ids": 142,
+        "refs": [
+          {
+            "path": "/data2/user/FlexHook-TTA/vendor/FlexHook/tracker_outputs/Temp-NeuralSORT-kitti2/0019/car/predict.txt",
+            "sha256": "81c20fa7ad62ce4afaec621ba5b5dccb2d5d363ea49ed8c9fe105031c0c31a10"
+          },
+          {
+            "path": "/data2/user/FlexHook-TTA/vendor/FlexHook/tracker_outputs/Temp-NeuralSORT-kitti2/0019/pedestrian/predict.txt",
+            "sha256": "6a6eae3beea86cbdeb16d9dd4252d32c9522bd9068b0b5a1ceedaeea37bd6af4"
+          }
+        ]
+      }
+    },
+    "C5": {
+      "0005": {
+        "car": 1064,
+        "foot": 0,
+        "car_ids": 32,
+        "foot_ids": 0,
+        "refs": [
+          {
+            "path": "/data2/user/FlexHook-TTA/vendor/FlexHook/tracker_outputs/Temp-NeuralSORT-kitti2/0005/car/predict.txt",
+            "sha256": "432eb81faec0b38dd23a0b70a0bb35381ec7a240470510991eda08ead01302ec"
+          },
+          {
+            "path": "/data2/user/FlexHook-TTA/vendor/FlexHook/tracker_outputs/Temp-NeuralSORT-kitti2/0005/pedestrian/predict.txt",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ]
+      },
+      "0011": {
+        "car": 2517,
+        "foot": 59,
+        "car_ids": 53,
+        "foot_ids": 4,
+        "refs": [
+          {
+            "path": "/data2/user/FlexHook-TTA/vendor/FlexHook/tracker_outputs/Temp-NeuralSORT-kitti2/0011/car/predict.txt",
+            "sha256": "1d0cc7faa4351d522b80c3f2c6bb3e878de325a39b1791eddcb0bd4fb1a4d026"
+          },
+          {
+            "path": "/data2/user/FlexHook-TTA/vendor/FlexHook/tracker_outputs/Temp-NeuralSORT-kitti2/0011/pedestrian/predict.txt",
+            "sha256": "0e79b9348d62bc0af39f0a562489423198b30937c956ed5d2687fcb6da09970c"
+          }
+        ]
+      },
+      "0013": {
+        "car": 41,
+        "foot": 977,
+        "car_ids": 4,
+        "foot_ids": 48,
+        "refs": [
+          {
+            "path": "/data2/user/FlexHook-TTA/vendor/FlexHook/tracker_outputs/Temp-NeuralSORT-kitti2/0013/car/predict.txt",
+            "sha256": "aa3fd9eef861ed60dc12fdb3b07d12f85f6007cca8958339e27337a8bb28ac3c"
+          },
+          {
+            "path": "/data2/user/FlexHook-TTA/vendor/FlexHook/tracker_outputs/Temp-NeuralSORT-kitti2/0013/pedestrian/predict.txt",
+            "sha256": "944bf08a9a622b4a1b83d2a471f980efbcf6cd86e2889df0f519a68d95664dc3"
+          }
+        ]
+      },
+      "0019": {
+        "car": 1188,
+        "foot": 4976,
+        "car_ids": 31,
+        "foot_ids": 142,
+        "refs": [
+          {
+            "path": "/data2/user/FlexHook-TTA/vendor/FlexHook/tracker_outputs/Temp-NeuralSORT-kitti2/0019/car/predict.txt",
+            "sha256": "81c20fa7ad62ce4afaec621ba5b5dccb2d5d363ea49ed8c9fe105031c0c31a10"
+          },
+          {
+            "path": "/data2/user/FlexHook-TTA/vendor/FlexHook/tracker_outputs/Temp-NeuralSORT-kitti2/0019/pedestrian/predict.txt",
+            "sha256": "6a6eae3beea86cbdeb16d9dd4252d32c9522bd9068b0b5a1ceedaeea37bd6af4"
+          }
+        ]
+      }
+    }
+  }
+}

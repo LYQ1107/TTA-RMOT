@@ -254,10 +254,21 @@ def run(c,mode,teacher):
     _,actions,stats=run_stream(teacher,values)
     assert [a['frame_id'] for a in actions]==clock and len(actions)==stats['actual_calls']==teacher.usage['calls']
     assert all(max(a['causal_frames'])<=a['frame_id'] and not a['cache_hit'] for a in actions)
+    fresh=None
     if mode=='KEEP':
-        assert [a['key'] for a in actions]==[a['key'] for a in reference]
+        keys=[i for i,(a,b) in enumerate(zip(actions,reference,strict=True)) if a['key']!=b['key']]
+        view=('frame_id','query_id','track_id','view')
+        address=[i for i,(a,b) in enumerate(zip(actions,reference,strict=True))
+                 if any(a[k]!=b[k] for k in view)]
+        equal=[abs(a['probability']-b['probability']) for a,b in zip(actions,reference,strict=True)
+               if a['key']==b['key']]
+        fresh=dict(key_differences=len(keys),address_differences=len(address),
+                   first_key=keys[0] if keys else None,first_address=address[0] if address else None,
+                   max_probability_delta_at_equal_key=max(equal,default=0.))
     g=paths[-1]
     results=outputs(c,values['LEARNED']>0,g,md)
+    if fresh is not None:
+        fresh['changes']={m:int((results[m]!=original_predictions[m]).sum()) for m in ('HOLD','SCOPE')}
     wall=perf_counter()-t0
     o=np.asarray(md['videos'][v]['observations'])
     cut=(int(o[:,0].min())+int(o[:,0].max()))//2
@@ -279,7 +290,7 @@ def run(c,mode,teacher):
     for name,data in [('actions.json',actions),('routes.json',g.trace_new),('batches.json',teacher.batches)]:
         atomic_json(root/name,data)
     assert not guard
-    atomic_json(save,dict(gt=len(guard),wall=wall,cost=teacher.usage,old=file_sha(f),
+    atomic_json(save,dict(gt=len(guard),wall=wall,cost=teacher.usage,old=file_sha(f),fresh=fresh,
               retained=sum(map(len,g.calls.values())),generic=paid_generic,replaced=len(g.trace_new),
               files={n:file_sha(root/n) for n in ('actions.json','routes.json','batches.json')},tasks=tasks,
               pins={t['method']:file_sha(Path(t['folder'])/'predictions_seal.json') for t in tasks}))

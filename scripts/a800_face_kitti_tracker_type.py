@@ -17,7 +17,7 @@ from scripts.a800_face_roster_choice import mask_from_seal
 from scripts.a800_face_scene_tracker_null import OUT as SPORTS, generic_metric
 from scripts.a800_face_shared_scene_report import metrics, task
 from scripts.a800_face_track_allocation import (
-    OUT as PRIOR, PAIRS, atomic_json, cohort, file_sha, generation_guard, read,
+    OUT as PRIOR, PAIRS, atomic_json, cohort, file_sha, generation_guard, input_data, read,
     seal_mask, subset_metadata, verify_predictions,
 )
 
@@ -142,6 +142,8 @@ def report():
     series=defaultdict(dict)
     gains=defaultdict(Counter)
     route=defaultdict(Counter)
+    budget=defaultdict(Counter)
+    cases={(c['pair'],c['evaluated_video']):c for c in cohort('full') if c['pair'] in ACTIVE}
     for directory,h in g['units'].items():
         p=Path(directory)
         u=read(p/'sealed.json')
@@ -151,6 +153,17 @@ def report():
         truth_rows=truth(where,TARGET,v)
         true_type,_=typed_candidates(where['videos'][v])
         left=np.array([a for a,b in u['scope']])
+        _,obs,_,paid,_=input_data(cases[d,v])
+        location={tuple(x):i for i,x in enumerate(obs)}
+        b=budget[d]
+        for (q,tr),events in paid.items():
+            a,pure=u['scope'][q]
+            for frame,answer in events:
+                at=location[frame,tr]
+                wrong=bool(a and a!=true_type[at])
+                b.update(paid=1,explicit=int(a!=0),other_type=int(wrong),
+                         other_type_yes=int(wrong and answer>.5),other_type_match=int(wrong and truth_rows[q,at]),
+                         pure_same_type=int(pure and not wrong))
         for a in (1,2):
             ids=left==a
             route[d,a].update(queries=int(ids.sum()),generic=sum(a==i and b for i,b in u['scope']),
@@ -196,7 +209,8 @@ def report():
             newer=old
         full.append([d,old,newer,newer-old])
     full.append(['六方向平均',*np.asarray([r[1:] for r in full]).mean(0).tolist()])
-    atomic_json(PUBLIC/(NAME+'.json'),dict(results=report,macro=full,seal=file_sha(src),gt=0,
+    assert all(v['paid']==5228 for v in budget.values())
+    atomic_json(PUBLIC/(NAME+'.json'),dict(results=report,macro=full,budget=budget,seal=file_sha(src),gt=0,
             types={d:{v:w['types'] for v,w in u.items()} for d,u in series.items()}))
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join((
         '# 原预测轨迹类别对 KITTI 的贡献',
@@ -207,6 +221,11 @@ def report():
         table(['方向','读出','改对','改错','加行','去行'],edits),
         table(['方向','类别','同类语句','精确泛称','固定候选的真匹配','真匹配来自异类预测'],cat_prior),
         '该表依据封存后标签诊断 tracker 类别错误。KITTI 只有四个视频，以上均为点估计。',
+        table(['方向','全部已付','明确类别问题','问到异类','异类答是','异类仍可匹配','同类精确泛称'],
+              [[d,*[v[k] for k in ('paid','explicit','other_type','other_type_yes','other_type_match','pure_same_type')]]
+               for d,v in sorted(budget.items())]),
+        '旧提问的位置不因报告而变，也没有减少模型调用。异类可匹配仍需离线 GT 才能知道，'
+        '不能把统计上的异类直接当作真实负例。',
         table(['方向','旧 HOLD','加入各自域内先验','差值'],full),
         '全量表在 KITTI 使用 TYPE_GENERIC，Sports 使用既有 MOT_PROTECT，Dance 沿用原输出。'
         '这是对公开 tracker 及任务先验的综合控制，不是通用闭环的正式精度结果。所有数据属于 DEV。',
