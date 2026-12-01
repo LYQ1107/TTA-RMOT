@@ -74,7 +74,7 @@ def main():
         '## 原图与时间',
         table(['单视频方向','学生刷新加速','原生 HOTA 变化'],source_rows),
         '三视频原图导出的完整学生 PCD 与封存值在 373,259 行全部相同，源 margin 的符号全部一致。稀疏刷新仍需读取短时历史图像，上表包含这部分真实工作。25% 全量策略从预计算输入开始的耗时与从原图开始的学生耗时分别实测。严格整链路速度仍需在同次运行中串接学生、教师和读出核验。完整名单实验的速度也不能转借给本次付费回访先导。全部目标验证视频已用于开发。',
-        '[148 单元及同预算、满预算对照](face_set_findings_20261201.md) · [先导全部读出](face_directed_revisit_20261201.md) · [原始图像刷新](face_student_refresh_20261201.md) · [数据与每视频计数](face_route1_evidence_20261201.json)']
+        '[148 单元及同预算、满预算对照](face_set_findings_20261201.md) · [先导全部读出](face_directed_revisit_20261201.md) · [全量精确率与召回切面](face_set_slices_20261201.md) · [原始图像刷新](face_student_refresh_20261201.md) · [数据与每视频计数](face_route1_evidence_20261201.json)']
     (PUBLIC/(name+'.md')).write_text('\n\n'.join(sections)+'\n')
     print(means,flush=True)
 
