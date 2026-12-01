@@ -35,7 +35,8 @@ def main(stage):
         for d in OUT.joinpath('logs').glob('*'):add(d)
     if stage=='cold':
         from scripts.a800_face_membership_axis import OUT as AXIS
-        for root in (COLD,AXIS):
+        from scripts.a800_face_membership_reference import OUT as REFERENCE
+        for root in (COLD,AXIS,REFERENCE):
             for d in root.rglob('*'):
                 if d.is_file() and not d.is_symlink():add(d)
     receipt=Path(f'a100_runs/face_membership_{stage}_backup_20261201.json')
