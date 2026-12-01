@@ -9,4 +9,4 @@
 
 ## 首次实测前固定的实现细节
 
-每个方向–视频独立开始。干净度 (c=1-max_{j\ne i} |b_i\cap b_j|/|b_i|)，仅用当前检测框。共享核预测为 (p_0)，几何预测为 (p_1=c p_0)。以 (w=0.5) 开始，融合概率为 (p_w=(1-w)p_0+wp_1)。COVER/FEEDBACK 的候选价值为 (p_w\sqrt{\mathrm{Var}_{RKHS}}/(1+n_q))，其中 (n_q) 是此前进入预测流的有效回答次数。同价值按句子索引、track ID 排序。FEEDBACK 的权重只接收共同拟合槽的软回答，以现有投影 Brier 公式顺序更新。统计没有进入学习的测试槽上 (p_0,p_1,p_w) 的 Brier。按同一旧 frame/slot 时钟，四臂对所有批都重新实问、以各臂自己的因果状态决策。名册用原 LAST 读出再接已验证的 AFFIRMATIVE 门控。若同时胜过 CLOCK 和 UNIFORM 且两个方向相对 CLOCK 的聚类区间下界均大于零，再与无预留审计的历史读出比较。六方向正式组合还要求两个 Dance 方向均严格超过其当前历史 HOTA。
+每个方向–视频独立开始。干净度 $c=1-max_{j\ne i} |b_i\cap b_j|/|b_i|$，仅用当前检测框。共享核预测为 $p_0$，几何预测为 $p_1=c p_0$。以 $w=0.5$ 开始，融合概率为 $p_w=(1-w)p_0+wp_1$。COVER/FEEDBACK 的候选价值为 $p_w\sqrt{\mathrm{Var}_{RKHS}}/(1+n_q)$，其中 $n_q$ 是此前进入预测流的有效回答次数。同价值按句子索引、track ID 排序。FEEDBACK 的权重只接收共同拟合槽的软回答，以现有投影 Brier 公式顺序更新。统计没有进入学习的测试槽上 $p_0,p_1,p_w$ 的 Brier。按同一旧 frame/slot 时钟，四臂对所有批都重新实问、以各臂自己的因果状态决策。名册用原 LAST 读出再接已验证的 AFFIRMATIVE 门控。若同时胜过 CLOCK 和 UNIFORM 且两个方向相对 CLOCK 的聚类区间下界均大于零，再与无预留审计的历史读出比较。六方向正式组合还要求两个 Dance 方向均严格超过其当前历史 HOTA。
