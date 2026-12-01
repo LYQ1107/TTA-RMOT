@@ -37,7 +37,7 @@ def interval(pair, clusters):
 def evaluate():
     seal = read(OUT/'before_GT.json')
     assert seal['gt'] == 0 and seal['feature_seal'] == file_sha(OUT/'feature_seal.json')
-    stats, clusters, usage = defaultdict(Counter), defaultdict(Counter), defaultdict(Counter)
+    stats, clusters, usage, boundary = (defaultdict(Counter) for _ in range(4))
     for name, sha in sorted(seal['files'].items()):
         path = Path(name)
         assert file_sha(path) == sha
@@ -54,11 +54,14 @@ def evaluate():
             count = int(parent.sum())
             usage[pair].update(questions=1, candidates=len(tracks), unseen=int(unseen.sum()),
                                strength=row['strength'], cross_support=int(np.any(np.array(row['method'][1])!=row['method'][3])))
-            for m, p in zip(METHODS, np.array(row['method']), strict=True):
+            scores = np.array(row['method'])
+            masks = {}
+            for m, p in zip(METHODS, scores, strict=True):
                 mask = np.zeros(len(tracks), bool)
                 mask[np.lexsort((tracks,-p))[:count]] = True
                 if m == 'STUDENT':
                     mask = parent
+                masks[m] = mask
                 for split, good in (('ALL', np.ones(len(tracks), bool)), ('UNSEEN', unseen)):
                     entry = dict(tp=int((y & mask & good).sum()), positive=int((y & good).sum()),
                                  selected=int((mask & good).sum()), subjects=int(good.sum()),
@@ -66,6 +69,30 @@ def evaluate():
                     stats[pair,split,m].update(entry)
                     if split == 'UNSEEN':
                         clusters[pair,identity,m].update(entry)
+            if 0 < count < len(tracks):
+                base = masks['SAME_ID']
+                rank = np.lexsort((tracks, -scores[1]))
+                included, excluded = rank[count-1:count+1]
+                for k, method in enumerate(METHODS[2:], start=2):
+                    change = scores[k]-scores[1]
+                    differential = change[excluded]-change[included]
+                    comparison = int(y[excluded])-int(y[included])
+                    boundary[pair,method].update(
+                        boundary_mixed=int(comparison != 0),
+                        boundary_fixable=int(comparison > 0),
+                        boundary_pos_good=int(differential > 0 and comparison > 0),
+                        boundary_pos_bad=int(differential > 0 and comparison < 0),
+                        boundary_ties=int(differential == 0 and comparison != 0),
+                    )
+                    altered = masks[method]
+                    changed = (base != altered)
+                    boundary[pair,method].update(
+                        competitive=1, changed_lists=int(changed.any()), changed_rows=int(changed.sum()),
+                        new_gt=int((y & altered & ~base).sum()), lost_gt=int((y & base & ~altered).sum()),
+                        remaining_oracle_gain=min(count, int(y.sum()))-int((base & y).sum()),
+                        mean_boundary_gap=float(scores[1,base].min() - scores[1,~base].max()),
+                        peak_score_shifts=float(np.abs(scores[k] - scores[1]).max()),
+                    )
     costs = defaultdict(Counter)
     for name, sha in read(OUT/'feature_seal.json')['files'].items():
         path = Path(name)
@@ -92,6 +119,7 @@ def evaluate():
                     for t in ('KITTI-V2','SportsMOT')}
     result = dict(gates=gates, target_gates=target_gates, passed=any(target_gates.values()), delta_ci=delta,
                   costs=dict(costs), usage=dict(usage), raw={'/'.join(k):dict(v) for k,v in stats.items()},
+                  opportunities={'/'.join(k):dict(v) for k,v in boundary.items()},
                   new_teacher_yes_no=0, gt_open_attempts=0, before_gt_sha256=file_sha(OUT/'before_GT.json'))
     n = sum(c['crops'] for c in costs.values())
     labels = sum(s['questions'] for s in usage.values())
@@ -104,6 +132,17 @@ def evaluate():
                 '点估计' if delta[p] is None else '[%+.4f,%+.4f]' % tuple(delta[p]),
                 gates[p],usage[p]['cross_support']] for p in PAIRS]),
         table(['方向','范围','方法','命中','选中','候选 GT 正例','命中率','Brier'],tables),
+        '## 事后排序边界检查',
+        table(['方向','读出','同时选入和排除的名单','改变名单','改变行','新命中','失去命中','剩余 GT 同人数上界增量','原边界平均间隙','最大调整量的平均'],
+              [[p,m,*[b[k] for k in ('competitive','changed_lists','changed_rows','new_gt','lost_gt','remaining_oracle_gain')],
+                b['mean_boundary_gap']/b['competitive'], b['peak_score_shifts']/b['competitive']]
+               for (p,m),b in sorted(boundary.items())]),
+        '事后上界只用 GT 解释现有固定人数下的排序空间。',
+        table(['方向','读出','边界两人标签不同','原边界选错','信号支持的正确交换','信号支持的错误交换','调整差为零'],
+              [[p,m,*[b[k] for k in ('boundary_mixed','boundary_fixable','boundary_pos_good',
+                'boundary_pos_bad','boundary_ties')]] for (p,m),b in sorted(boundary.items())]),
+        '上表只读已封存的概率修正量。方向测试比较原名单内最后一人和名单外第一人；'
+        '二者标签相反才有正确交换与错误交换。没有修改任何预测或增益强度。',
         table(['目标','固定帧','编码裁剪','视觉 token','特征路径秒','视觉调用秒','峰值 GiB'],
               [[t,c['frames'],c['crops'],c['tokens'],c['wall'],c['vision'],c['peak']/2**30] for t,c in costs.items()]),
         '方法对比包括固定名单、同身份历史、同图像 RGB 低分辨率、Qwen 视觉特征、同帧错配和递归权重。'
