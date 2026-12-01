@@ -146,22 +146,32 @@ def unit(c,teacher):
         umpire = MixedTeacher(teacher,batches,col)
         saved = root/(m+'_answers.json')
         receipt = root/(m+'_cost.json')
+        batches_file = root/(m+'_batches.json')
         if receipt.exists():
             z = read(receipt)
-            assert file_sha(saved) == z['answers_sha']
+            assert file_sha(saved) == z['answers_sha'] and file_sha(batches_file) == z['batches_sha']
             answers = read(saved)
         else:
+            # The first attempt could close a measured batch before writing its cost receipt.
+            if saved.exists() and batches_file.exists():
+                interrupted=root/'first_cost_receipt_failure'
+                interrupted.mkdir(exist_ok=True)
+                for path in (saved,batches_file):
+                    previous=interrupted/path.name
+                    assert not previous.exists()
+                    path.rename(previous)
             teacher.start()
             t0 = perf_counter()
             _,answers,_ = stream(c,umpire,dstdir,ranker_class=make,external_budget=False,feature_root=INPUT/'student'/d)
             assert [address(a) for a in answers] == [address(a) for a in schedule]
             assert all(max(a['causal_frames'])<=a['frame_id'] for a in answers) and not guard
             atomic_json(saved, answers)
-            atomic_json(root/(m+'_batches.json'),teacher.batches)
-            z = dict(**teacher.usage,logical=len(answers),replayed=umpire.old_replayed,
-                     answers_sha=file_sha(saved),wall=perf_counter()-t0)
+            atomic_json(batches_file,teacher.batches)
+            z = {k:teacher.usage[k] for k in ('calls','tokens','forward','batches','peak')}
+            z.update(logical=len(answers),replayed=umpire.old_replayed,teacher_wall=teacher.usage['wall'],
+                     answers_sha=file_sha(saved),batches_sha=file_sha(batches_file),wall=perf_counter()-t0)
             atomic_json(receipt,z)
-        files.extend((saved,receipt,root/(m+'_batches.json')))
+        files.extend((saved,receipt,batches_file))
         results[m] = answers
         measured[m] = z
     assert measured[ARMS[0]]['calls'] == measured[ARMS[2]]['calls']
@@ -325,7 +335,12 @@ def report():
         d=f.parent.name
         drift[d].update(shared_keys=receipt['same_keys'],changed=receipt['same_key_nonzero'])
         drift[d]['max_delta']=max(drift[d]['max_delta'],receipt['same_key_max_delta'])
-    atomic_json(PUBLIC/(NAME+'.json'),dict(values=data,slices=slices,drift=drift,passed=not failure,gt=0,seal=file_sha(p)))
+    incomplete={}
+    for name in g['units']:
+        root=Path(name)/'first_cost_receipt_failure'
+        for f in root.glob('*_batches.json'):
+            incomplete[str(f)]=sum(len(item['keys']) for item in read(f))
+    atomic_json(PUBLIC/(NAME+'.json'),dict(values=data,slices=slices,drift=drift,passed=not failure,gt=0,seal=file_sha(p),initial_incomplete_calls=incomplete))
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join((
         '# KITTI 原时钟下同类候选真实换问',
         '两个方向各为 KITTI 的四个完整视频。625 个替换槽保留同一表达及时间，保持实际视觉成本。'
@@ -337,6 +352,8 @@ def report():
         table(['方向','方法','逻辑槽','复用槽','实际新购','新购 token','前向秒','实测流秒','换问'],costs),
         table(['方向','同 key 配对','概率有变化','最大绝对变化'],
               [[d,x['shared_keys'],x['changed'],x['max_delta']] for d,x in drift.items()]),
+        f'首次运行的成本收据发生字段冲突和零调用键缺失。保留 {sum(incomplete.values()):,} 条无完整成本收据的首次真实调用，'
+        '随后只重试没有合格收据的臂。表中的新购量为可比的正式重测，首次开销另记。'
         'GT 只在全部新输出封存后进入独立的官方评测。实验使用原调度的实际问题，故后续旧地址可依赖旧回复。'
         '该条件对照核验观测身份影响，结果是四视频开发集点估计。',
         '[预注册](face_render_and_type_protocol_20261202.md)',
