@@ -51,13 +51,13 @@ class TeamGaze(RenderGaze):
         super().__init__(*args,mode='BUDGET_FIXED',**kw)
         self.sides,self.groups=semantics(args[0])
         self.arm=mode
-        self.trust=ProperMixture(*entry)
+        self.team_trust=ProperMixture(*entry)
         self.side=RelativeSide()
         self.team_batches=0
 
     def descriptors_for_frame(self,frame,tracks,boxes,*args):
         self.relative=self.side.observe(tracks,boxes[:,0])
-        self.frame_weight=self.trust.weight if self.arm==ARMS[2] else .5
+        self.frame_weight=self.team_trust.weight if self.arm==ARMS[2] else .5
         return super().descriptors_for_frame(frame,tracks,boxes,*args)
 
     def choose(self,frame,tracks,margin,logits,probs,prediction,crosses,mix,batch,available,descriptors):
@@ -109,7 +109,7 @@ class TeamGaze(RenderGaze):
         for slot,entry in self.team_records.items():
             answer=float(y[slot])
             if entry['audit'] and self.arm==ARMS[2]:
-                self.trust.observe(entry['p0'],entry['p1'],answer)
+                self.team_trust.observe(entry['p0'],entry['p1'],answer)
             self.trace_new.append(dict(entry,answer=answer))
         return super().local_evidence(frame,tracks,q,k,y)
 
