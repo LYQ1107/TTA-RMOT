@@ -41,7 +41,8 @@ def video(c):
 
 def main():
     seal=read(OUT/'before_GT.json')
-    assert len(seal['units'])==444 and (OUT/'official_eval.json').is_file()
+    assert len(seal['units'])==444 and len(seal['tasks'])==2220
+    assert all(file_sha(Path(d)/'sealed.json')==h for d,h in seal['units'].items())
     agg=defaultdict(Counter);units={}
     with ProcessPoolExecutor(8) as workers:
         for p,v,data in workers.map(video,cases()):
