@@ -8,7 +8,7 @@ import sys
 
 import numpy as np
 
-from scripts.a800_face_fixed_clock_matching import matching
+from scripts.a800_face_fixed_clock_matching import OUT as OLD_CLOCK, matching
 from scripts.a800_face_proxy_risk import OUT as FORECAST, truth
 from scripts.a800_face_track_allocation import (
     OUT as PRIOR, PAIRS, atomic_json, cohort, file_sha, input_data, read, seal_mask,
@@ -19,6 +19,7 @@ from scripts.a800_face_roster_choice import mask_from_seal
 
 OUT = PRIOR.parent / 'face_observable_clock_20261201'
 PLANS = ('UNIFORM', 'RANK_DISAGREE')
+TRACK_NOW = 'TRACK_NOW'
 MODES = ('PAID_REAL', 'PAID_NOW', 'MATCH_FREE', 'MATCH_NOW', *PLANS)
 
 
@@ -292,6 +293,52 @@ def demonstrate(case):
     return str(root), file_sha(root/'sealed.json'), tasks
 
 
+def whole_track_current(case):
+    """Post-hoc control: hold the actual current label across tracker gaps."""
+    d,t,v = (case[k] for k in ('pair','target','evaluated_video'))
+    md, obs, base, paid, tracks = input_data(case)
+    plan = OUT/'before_oracle.json'
+    registered = OUT/'proposals'/d/v/'sealed.json'
+    assert read(plan)['units'][d+'/'+v] == file_sha(registered)
+    assert read(registered)['gt'] == 0
+    _, _, count = addresses_from_stream(paid,obs)
+    runs = [tracks[k] for k in sorted(tracks)]
+    ident = np.empty(len(obs),dtype=int)
+    for i,ix in enumerate(runs):
+        ident[ix] = i
+    y = truth(md,t,v)
+    _, now, _ = truth_gains(base,y,runs)
+    addresses,gain = assignments(now,obs,runs,ident,count)
+    p = OLD_CLOCK/d/v
+    old = read(p/'sealed.json')
+    assert read(OLD_CLOCK/'sealed.json')['units'][str(p)] == file_sha(p/'sealed.json')
+    assert gain <= old['gain']
+    output, cov = hold(base,addresses,y[tuple(addresses.T)],runs,ident,obs)
+    assert int((base!=y).sum())-int((output!=y).sum()) == gain
+    where = OUT/'whole_track'/d/v
+    task = dict(pair=d,video=v,method=TRACK_NOW,folder=str(where))
+    seal_mask(where,md,output.ravel(),target=t,model=PAIRS[d][0],method=TRACK_NOW,
+              GT_open_attempts=len(md['episodes']),status='SEALED_ORACLE_AFTER_GT',
+              extra=dict(offline_oracle_uses_GT=True, plan_sha=file_sha(registered)))
+    atomic_json(where/'sealed.json',dict(paid=sum(count.values()), active=len(addresses), gain=gain,
+                free_gain=old['gain'], covered=int(cov.sum()), prediction=file_sha(where/'predictions_seal.json'),
+                anchor=file_sha(p/'sealed.json')))
+    return task, file_sha(where/'sealed.json')
+
+
+def whole_track():
+    with ProcessPoolExecutor(12) as pool:
+        outputs = list(pool.map(whole_track_current,cohort('full')))
+    manifest = OUT/'whole_track.json'
+    tasks = [t for t,_ in outputs]
+    assert len(tasks) == 148
+    atomic_json(manifest,dict(tasks=tasks,units={t['folder']:h for t,h in outputs},source=file_sha(OUT/'oracle_seal.json')))
+    with ProcessPoolExecutor(16) as pool:
+        metrics = dict(pool.map(evaluate_task,tasks,chunksize=1))
+    assert len(metrics) == 148
+    atomic_json(OUT/'whole_track_official.json',dict(units=metrics,source=file_sha(manifest)))
+
+
 def generate(stage):
     contract()
     items = cohort('full')
@@ -338,5 +385,7 @@ if __name__ == '__main__':
         contract()
     elif stage == 'evaluate':
         evaluate()
+    elif stage == 'whole-track':
+        whole_track()
     elif stage in ('plan','oracle'):
         generate(stage)

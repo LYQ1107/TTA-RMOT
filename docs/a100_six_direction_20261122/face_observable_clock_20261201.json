@@ -1,0 +1,695 @@
+{
+  "scores": {
+    "C1": {
+      "metrics": {
+        "PAID_REAL": {
+          "HOTA": 32.02975321924922,
+          "DetA": 31.38306652778695,
+          "AssA": 32.731663264020774,
+          "IDF1": 29.037159725175794,
+          "IDSW": 1728,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        },
+        "PAID_NOW": {
+          "HOTA": 33.51213936507314,
+          "DetA": 33.4591225613568,
+          "AssA": 33.6133361899828,
+          "IDF1": 30.684241502396223,
+          "IDSW": 1728,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        },
+        "MATCH_FREE": {
+          "HOTA": 39.49983838237554,
+          "DetA": 43.20951627748957,
+          "AssA": 36.172756638143184,
+          "IDF1": 38.28928779601071,
+          "IDSW": 1687,
+          "recompute_error": 7.105427357601002e-15,
+          "vendor_error": 0.0
+        },
+        "MATCH_NOW": {
+          "HOTA": 39.475515906825635,
+          "DetA": 43.12869187551938,
+          "AssA": 36.19640784644325,
+          "IDF1": 38.302788135341764,
+          "IDSW": 1687,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        },
+        "UNIFORM": {
+          "HOTA": 32.43057876419393,
+          "DetA": 31.97019443818016,
+          "AssA": 32.943201209455296,
+          "IDF1": 29.77432848346568,
+          "IDSW": 1749,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        },
+        "RANK_DISAGREE": {
+          "HOTA": 32.54213195550788,
+          "DetA": 32.100175534818966,
+          "AssA": 33.03493462574571,
+          "IDF1": 29.64671942967617,
+          "IDSW": 1742,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        }
+      },
+      "times": {
+        "units": 25,
+        "queries": 425,
+        "seconds": 1.894814632833004,
+        "slots": 883
+      },
+      "missed": {
+        "missed_before_slot": 15444,
+        "missed_possible_but_unpurchased": 40225,
+        "missed_after_address_purchased": 4828,
+        "first_no": 609,
+        "first_no_then_yes": 10,
+        "base_missed": 60497
+      },
+      "interval": {
+        "MATCH_FREE-MATCH_NOW": [
+          -0.01083506097781548,
+          0.09474951489306258
+        ],
+        "PAID_NOW-PAID_REAL": [
+          0.48945537543864753,
+          2.780764399194959
+        ],
+        "RANK_DISAGREE-UNIFORM": [
+          -0.2311907917770192,
+          0.3753264245699691
+        ],
+        "RANK_DISAGREE-PAID_NOW": [
+          -2.1693633324735573,
+          -0.17839783144145296
+        ],
+        "MATCH_NOW-PAID_NOW": [
+          4.134540977589557,
+          7.9474814519780415
+        ]
+      },
+      "old": {
+        "PARENT": 31.835395342493396,
+        "LAST": 32.27966299475546
+      },
+      "full_single": 27.501844096554578
+    },
+    "C2": {
+      "metrics": {
+        "PAID_REAL": {
+          "HOTA": 31.078490771181837,
+          "DetA": 19.431593385772864,
+          "AssA": 49.840515494707425,
+          "IDF1": 32.34101227573541,
+          "IDSW": 2110,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        },
+        "PAID_NOW": {
+          "HOTA": 32.47458841945103,
+          "DetA": 20.996983935279363,
+          "AssA": 50.34795786761946,
+          "IDF1": 34.579028938246495,
+          "IDSW": 2068,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        },
+        "MATCH_FREE": {
+          "HOTA": 44.54257552084147,
+          "DetA": 34.04251292346152,
+          "AssA": 58.40837409137117,
+          "IDF1": 51.03997388675784,
+          "IDSW": 2060,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        },
+        "MATCH_NOW": {
+          "HOTA": 44.37744547081784,
+          "DetA": 33.850929386505506,
+          "AssA": 58.304188578940916,
+          "IDF1": 50.84184588308684,
+          "IDSW": 2057,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        },
+        "UNIFORM": {
+          "HOTA": 32.80874700524986,
+          "DetA": 21.238608852426637,
+          "AssA": 50.811846878924094,
+          "IDF1": 34.90632312874503,
+          "IDSW": 2112,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        },
+        "RANK_DISAGREE": {
+          "HOTA": 32.29951005677938,
+          "DetA": 20.79419300303965,
+          "AssA": 50.30142869990166,
+          "IDF1": 34.16036075882427,
+          "IDSW": 2110,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        }
+      },
+      "times": {
+        "units": 4,
+        "queries": 862,
+        "seconds": 2.629577565123327,
+        "slots": 5228
+      },
+      "missed": {
+        "missed_before_slot": 491,
+        "missed_possible_but_unpurchased": 165627,
+        "missed_after_address_purchased": 12554,
+        "first_no": 4051,
+        "first_no_then_yes": 236,
+        "base_missed": 178672
+      },
+      "interval": {},
+      "old": {
+        "PARENT": 30.839562648555262,
+        "LAST": 31.09682612552065
+      },
+      "full_single": 32.794963622886115
+    },
+    "C3": {
+      "metrics": {
+        "PAID_REAL": {
+          "HOTA": 62.743010872726245,
+          "DetA": 62.38323456817593,
+          "AssA": 63.12379989003536,
+          "IDF1": 66.27418957663335,
+          "IDSW": 4233,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        },
+        "PAID_NOW": {
+          "HOTA": 63.12136136625616,
+          "DetA": 63.090529236723334,
+          "AssA": 63.17124010923211,
+          "IDF1": 66.73685776574865,
+          "IDSW": 4206,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        },
+        "MATCH_FREE": {
+          "HOTA": 67.93859198539947,
+          "DetA": 70.46227495744257,
+          "AssA": 65.52711677724969,
+          "IDF1": 71.85668087402284,
+          "IDSW": 3978,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        },
+        "MATCH_NOW": {
+          "HOTA": 67.93258470954822,
+          "DetA": 70.45397952470478,
+          "AssA": 65.52328490689825,
+          "IDF1": 71.84587583841524,
+          "IDSW": 3978,
+          "recompute_error": 1.4210854715202004e-14,
+          "vendor_error": 0.0
+        },
+        "UNIFORM": {
+          "HOTA": 63.38272365948324,
+          "DetA": 63.45478863418762,
+          "AssA": 63.330074726321875,
+          "IDF1": 66.98386098637533,
+          "IDSW": 4181,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        },
+        "RANK_DISAGREE": {
+          "HOTA": 63.23546375896677,
+          "DetA": 63.28662723221154,
+          "AssA": 63.203418206944875,
+          "IDF1": 66.88875826439596,
+          "IDSW": 4197,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        }
+      },
+      "times": {
+        "units": 45,
+        "queries": 466,
+        "seconds": 3.377861492219381,
+        "slots": 908
+      },
+      "missed": {
+        "missed_before_slot": 47120,
+        "missed_possible_but_unpurchased": 262776,
+        "missed_after_address_purchased": 9053,
+        "first_no": 333,
+        "first_no_then_yes": 18,
+        "base_missed": 318949
+      },
+      "interval": {
+        "MATCH_FREE-MATCH_NOW": [
+          -0.009381827162378897,
+          0.018834449770553967
+        ],
+        "PAID_NOW-PAID_REAL": [
+          0.25005858490386734,
+          0.5634642384753981
+        ],
+        "RANK_DISAGREE-UNIFORM": [
+          -0.393243503013743,
+          0.09886823596814871
+        ],
+        "RANK_DISAGREE-PAID_NOW": [
+          -0.20907267895653786,
+          0.3858974736537777
+        ],
+        "MATCH_NOW-PAID_NOW": [
+          4.058838252697736,
+          5.578501957016705
+        ]
+      },
+      "old": {
+        "PARENT": 62.514445005404,
+        "LAST": 62.821116208578296
+      },
+      "full_single": 64.85026415443782
+    },
+    "C4": {
+      "metrics": {
+        "PAID_REAL": {
+          "HOTA": 60.42303234002658,
+          "DetA": 58.95229695898987,
+          "AssA": 61.94651511663491,
+          "IDF1": 63.956381821855786,
+          "IDSW": 3681,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        },
+        "PAID_NOW": {
+          "HOTA": 60.78825913653599,
+          "DetA": 59.65501361267197,
+          "AssA": 61.95911609061928,
+          "IDF1": 64.44082222993856,
+          "IDSW": 3666,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        },
+        "MATCH_FREE": {
+          "HOTA": 66.71748662854169,
+          "DetA": 68.65214613798425,
+          "AssA": 64.85949862076782,
+          "IDF1": 71.06562092246622,
+          "IDSW": 3559,
+          "recompute_error": 1.4210854715202004e-14,
+          "vendor_error": 0.0
+        },
+        "MATCH_NOW": {
+          "HOTA": 66.71497932744761,
+          "DetA": 68.64755396191008,
+          "AssA": 64.85904407592331,
+          "IDF1": 71.06396611996014,
+          "IDSW": 3561,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        },
+        "UNIFORM": {
+          "HOTA": 61.33792656247966,
+          "DetA": 60.285886494550454,
+          "AssA": 62.4248501433874,
+          "IDF1": 65.03056200729723,
+          "IDSW": 3642,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        },
+        "RANK_DISAGREE": {
+          "HOTA": 61.14233469421975,
+          "DetA": 60.03051284378916,
+          "AssA": 62.291211704400965,
+          "IDF1": 64.7612805668181,
+          "IDSW": 3666,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        }
+      },
+      "times": {
+        "units": 45,
+        "queries": 466,
+        "seconds": 3.0599187479820102,
+        "slots": 908
+      },
+      "missed": {
+        "missed_before_slot": 59057,
+        "missed_possible_but_unpurchased": 360992,
+        "missed_after_address_purchased": 9740,
+        "first_no": 262,
+        "first_no_then_yes": 14,
+        "base_missed": 429789
+      },
+      "interval": {
+        "MATCH_FREE-MATCH_NOW": [
+          -0.0019894314319650165,
+          0.009424714516595486
+        ],
+        "PAID_NOW-PAID_REAL": [
+          0.22867731558877527,
+          0.5447641564926903
+        ],
+        "RANK_DISAGREE-UNIFORM": [
+          -0.6117641085746449,
+          0.07859090475544735
+        ],
+        "RANK_DISAGREE-PAID_NOW": [
+          -0.04214621524480275,
+          0.7801292208066078
+        ],
+        "MATCH_NOW-PAID_NOW": [
+          5.18913951623772,
+          6.904220474562265
+        ]
+      },
+      "old": {
+        "PARENT": 60.14487257380273,
+        "LAST": 60.47729627565705
+      },
+      "full_single": 64.08477229977905
+    },
+    "C5": {
+      "metrics": {
+        "PAID_REAL": {
+          "HOTA": 30.70728856581683,
+          "DetA": 19.7205582060999,
+          "AssA": 47.968682080538656,
+          "IDF1": 32.74366290206701,
+          "IDSW": 2337,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        },
+        "PAID_NOW": {
+          "HOTA": 32.07351799418766,
+          "DetA": 21.219467828608586,
+          "AssA": 48.62228014144588,
+          "IDF1": 34.921137567748616,
+          "IDSW": 2296,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        },
+        "MATCH_FREE": {
+          "HOTA": 44.94705796713692,
+          "DetA": 34.65492748855596,
+          "AssA": 58.43490996064457,
+          "IDF1": 51.91777400699092,
+          "IDSW": 2293,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        },
+        "MATCH_NOW": {
+          "HOTA": 44.79773114721235,
+          "DetA": 34.514112767716725,
+          "AssA": 58.28309330679381,
+          "IDF1": 51.768747861715326,
+          "IDSW": 2279,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        },
+        "UNIFORM": {
+          "HOTA": 32.577750222764415,
+          "DetA": 21.493221598362535,
+          "AssA": 49.53189914971305,
+          "IDF1": 35.2774186855629,
+          "IDSW": 2314,
+          "recompute_error": 7.105427357601002e-15,
+          "vendor_error": 0.0
+        },
+        "RANK_DISAGREE": {
+          "HOTA": 32.36114989388425,
+          "DetA": 21.40139022107063,
+          "AssA": 49.083628269037376,
+          "IDF1": 35.0711146520344,
+          "IDSW": 2345,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        }
+      },
+      "times": {
+        "units": 4,
+        "queries": 862,
+        "seconds": 2.3772821748862043,
+        "slots": 5228
+      },
+      "missed": {
+        "missed_before_slot": 225,
+        "missed_possible_but_unpurchased": 168960,
+        "missed_after_address_purchased": 15418,
+        "first_no": 4028,
+        "first_no_then_yes": 265,
+        "base_missed": 184603
+      },
+      "interval": {},
+      "old": {
+        "PARENT": 30.243201555993327,
+        "LAST": 30.71747770365481
+      },
+      "full_single": 35.534397187608356
+    },
+    "C6": {
+      "metrics": {
+        "PAID_REAL": {
+          "HOTA": 27.25998121083077,
+          "DetA": 23.19719165401444,
+          "AssA": 32.09342258666132,
+          "IDF1": 23.73168000691101,
+          "IDSW": 1817,
+          "recompute_error": 3.552713678800501e-15,
+          "vendor_error": 0.0
+        },
+        "PAID_NOW": {
+          "HOTA": 28.569099670036547,
+          "DetA": 24.692949984285033,
+          "AssA": 33.11746343990561,
+          "IDF1": 25.11870283568824,
+          "IDSW": 1817,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        },
+        "MATCH_FREE": {
+          "HOTA": 34.719496555757864,
+          "DetA": 34.023386138449204,
+          "AssA": 35.493191546855314,
+          "IDF1": 32.73422285025861,
+          "IDSW": 1734,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        },
+        "MATCH_NOW": {
+          "HOTA": 34.704964373652736,
+          "DetA": 34.01000619990623,
+          "AssA": 35.4774738292776,
+          "IDF1": 32.71375599298947,
+          "IDSW": 1734,
+          "recompute_error": 7.105427357601002e-15,
+          "vendor_error": 0.0
+        },
+        "UNIFORM": {
+          "HOTA": 27.695236681592277,
+          "DetA": 23.80261979008875,
+          "AssA": 32.2853512435439,
+          "IDF1": 24.248661862579834,
+          "IDSW": 1824,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        },
+        "RANK_DISAGREE": {
+          "HOTA": 28.500017537482712,
+          "DetA": 24.741865515798526,
+          "AssA": 32.89044765662941,
+          "IDF1": 25.221163060473092,
+          "IDSW": 1822,
+          "recompute_error": 0.0,
+          "vendor_error": 0.0
+        }
+      },
+      "times": {
+        "units": 25,
+        "queries": 425,
+        "seconds": 1.4788901644060388,
+        "slots": 883
+      },
+      "missed": {
+        "missed_before_slot": 22629,
+        "missed_possible_but_unpurchased": 48354,
+        "missed_after_address_purchased": 3885,
+        "first_no": 741,
+        "first_no_then_yes": 8,
+        "base_missed": 74868
+      },
+      "interval": {
+        "MATCH_FREE-MATCH_NOW": [
+          -0.00011328534812165003,
+          0.05300333168572342
+        ],
+        "PAID_NOW-PAID_REAL": [
+          0.5103328069606381,
+          2.453987638678586
+        ],
+        "RANK_DISAGREE-UNIFORM": [
+          0.11711232647403244,
+          1.8931471259251
+        ],
+        "RANK_DISAGREE-PAID_NOW": [
+          -0.6321094902500333,
+          0.4139692283436358
+        ],
+        "MATCH_NOW-PAID_NOW": [
+          4.8770945427809504,
+          7.697520812547129
+        ]
+      },
+      "old": {
+        "PARENT": 27.202505162412336,
+        "LAST": 28.106017364417003
+      },
+      "full_single": 27.974885300774975
+    }
+  },
+  "macro": {
+    "PARENT": 40.463330381443505,
+    "LAST": 40.91639944543055,
+    "PAID_REAL": 40.70692616330525,
+    "PAID_NOW": 41.75649432525675,
+    "MATCH_FREE": 49.727507840008826,
+    "MATCH_NOW": 49.66720348925073,
+    "UNIFORM": 41.70549381596056,
+    "RANK_DISAGREE": 41.680101316140124,
+    "FULL_SINGLE": 42.12352111034016
+  },
+  "passed": false,
+  "pairs": {
+    "C1": -0.9700074095652624,
+    "C2": -0.17507836267164834,
+    "C3": 0.11410239271061329,
+    "C4": 0.35407555768375687,
+    "C5": 0.2876318996965921,
+    "C6": -0.06908213255383444
+  },
+  "gt_generation": 0,
+  "new_teacher": 0,
+  "wall": {
+    "oracle_build": 15.036195278167725,
+    "official_evaluation": 214.83075332641602
+  },
+  "gap_decomposition": {
+    "scores": {
+      "C1": {
+        "metrics": {
+          "HOTA": 45.81335766331072,
+          "DetA": 55.43268739630432,
+          "AssA": 37.9548369632833,
+          "IDF1": 45.58708481436759,
+          "IDSW": 1712,
+          "vendor_error": 0.0
+        },
+        "cost": {
+          "active": 825,
+          "paid": 883,
+          "gain": 154383,
+          "free_gain": 155442
+        }
+      },
+      "C2": {
+        "metrics": {
+          "HOTA": 44.907822253059756,
+          "DetA": 34.51601926487417,
+          "AssA": 58.55830341503512,
+          "IDF1": 51.64935220765654,
+          "IDSW": 2012,
+          "vendor_error": 0.0
+        },
+        "cost": {
+          "active": 5217,
+          "paid": 5228,
+          "gain": 245184,
+          "free_gain": 245710
+        }
+      },
+      "C3": {
+        "metrics": {
+          "HOTA": 68.98243066234568,
+          "DetA": 71.85827327192496,
+          "AssA": 66.24364659420895,
+          "IDF1": 72.90977193401801,
+          "IDSW": 3931,
+          "vendor_error": 0.0
+        },
+        "cost": {
+          "active": 908,
+          "paid": 908,
+          "gain": 210013,
+          "free_gain": 210299
+        }
+      },
+      "C4": {
+        "metrics": {
+          "HOTA": 67.89776492782147,
+          "DetA": 70.2370826350276,
+          "AssA": 65.65819110320224,
+          "IDF1": 72.26424730664714,
+          "IDSW": 3572,
+          "vendor_error": 0.0
+        },
+        "cost": {
+          "active": 908,
+          "paid": 908,
+          "gain": 234070,
+          "free_gain": 234351
+        }
+      },
+      "C5": {
+        "metrics": {
+          "HOTA": 45.147016163404764,
+          "DetA": 34.978118699003375,
+          "AssA": 58.41020602726268,
+          "IDF1": 52.41575599985945,
+          "IDSW": 2234,
+          "vendor_error": 0.0
+        },
+        "cost": {
+          "active": 5228,
+          "paid": 5228,
+          "gain": 234200,
+          "free_gain": 234711
+        }
+      },
+      "C6": {
+        "metrics": {
+          "HOTA": 41.29092567104348,
+          "DetA": 46.5055608758748,
+          "AssA": 36.742846488537026,
+          "IDF1": 40.55217157097784,
+          "IDSW": 1783,
+          "vendor_error": 0.0
+        },
+        "cost": {
+          "active": 877,
+          "paid": 883,
+          "gain": 199689,
+          "free_gain": 200562
+        }
+      }
+    },
+    "mean": [
+      "\u7b49\u6743\u5b8f\u5e73\u5747",
+      49.727507840008826,
+      49.66720348925073,
+      52.43889868793897,
+      52.33988622349765,
+      2.672682734246912,
+      0.09901246444132639
+    ],
+    "source": "0d76b04627a1f99110f270ade2966a1d3aa6b6948bcd35ee9bb89b1acd04223a"
+  },
+  "official": "3252c56cc2ec245189a13ed3145d5780f4f565c08368a5b4137100ee415829bb",
+  "source": "19b042501aebe0df8e652a42ee2c78dc8541fff725621eac0dea664748f2ad00",
+  "unit_count": 148
+}
