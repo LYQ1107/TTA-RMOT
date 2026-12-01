@@ -39,7 +39,7 @@ def main():
     a.axhline(15,color='#777',ls='--',lw=1,label='First target')
     a.axhline(0,color='#aaa',lw=.7);a.set_ylabel('Upper bound minus full-budget KD (HOTA)')
     a.set_title('C   GT-only upper bounds',loc='left')
-    a.legend(frameon=False,fontsize=8,loc='lower left')
+    a.legend(frameon=False,fontsize=8,loc='center right',bbox_to_anchor=(1.,.65))
     for ax in axes:
         ax.set_xticks(x,pairs);ax.spines[['top','right']].set_visible(False);ax.grid(axis='y',alpha=.18);ax.set_axisbelow(True)
     name='face_count_identity_synthesis_20261201'
