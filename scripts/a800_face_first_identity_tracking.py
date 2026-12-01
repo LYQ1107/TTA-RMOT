@@ -227,7 +227,14 @@ def report():
     atomic_json(PUBLIC / (NAME + '.json'), dict(metrics=data, passed=passed, by_video=per_video,
               metric_names=columns, cost=cost_rows, receipt=str(pin), seal=file_sha(pin), GT_open_attempts=0,
               generation_seconds=master['generation_seconds'], official=official['official']))
-    paragraphs = ['# KITTI 首问身份回放的完整跟踪结果',
+    comparisons = []
+    for direction, arms in data.items():
+        original, history = arms['ORIGINAL'], arms['PREFIX']
+        h, recall = (history[k] - original[k] for k in ('HOTA', 'DetRe'))
+        tp, fp = (history[k] - original[k] for k in ('TP50', 'FP50'))
+        comparisons.append(f'{direction} 的 PREFIX 相对 ORIGINAL 为 {h:+.4f} HOTA、{recall:+.4f} DetRe，'
+                           f'TP50 变化 {tp:+,}、FP50 变化 {fp:+,}。')
+    paragraphs = ['# KITTI 首问身份回放的完整跟踪结果', ' '.join(comparisons),
         f'原时钟条件回放的晋级门槛{"通过" if passed else "未通过"}。C2、C5 各覆盖完整四个 KITTI 开发视频。'
         '全部预测封存后执行官方 TrackEval，HOTA 与另一条 TP 加权聚合路径一致。固定时钟可继承旧回答带来的调度影响。'
         '本轮回放没有新增教师前向或 GPU 算时。',
