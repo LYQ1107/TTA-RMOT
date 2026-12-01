@@ -17,7 +17,7 @@ import torch
 
 from flex_uda.active.foveated_closed_form_core import parse_v4_query_semantics
 from scripts import a800_face_shared_region as v
-from scripts.a800_face_causal_count_transport import load_unit
+from scripts.a800_face_causal_count_transport import load_unit, native_scores
 from scripts.a800_face_count_full_clock import OUT as CLOCK
 from scripts.a800_face_disagreement_gaze import typed_output
 from scripts.a800_face_first_identity_tracking import result
@@ -28,6 +28,7 @@ from scripts.a800_face_kitti_type_transfer import LockedType, address, intent, t
 from scripts.a800_face_measurement_tables import PUBLIC, table
 from scripts.a800_face_roster_choice import mask_from_seal
 from scripts.a800_face_spatial_count import adopted
+from scripts.a800_face_stream25_counts import project_framewise
 from scripts.a800_face_track_allocation import atomic_json, cohort, file_sha, generation_guard, read, seal_mask, verify_predictions
 
 NAME='face_kitti_scene_roi_stream_20261202'
@@ -36,6 +37,9 @@ TARGET='KITTI-V2'
 DIRECTIONS=('C2','C5')
 SENSORS=('PIXEL','ROI')
 MODES=('PARENT','ORIGINAL',*SENSORS)
+MATCH_NAME='face_kitti_roi_countmatched_20261202'
+MATCH=OUT/MATCH_NAME
+COUNT_CONTROLS={'ROI_AT_ORIGINAL':('ROI','ORIGINAL'), 'ORIGINAL_AT_ROI':('ORIGINAL','ROI')}
 
 
 def frames(actions):
@@ -285,9 +289,11 @@ def unit(item):
     tasks=[]
     costs={}
     for mode in MODES:
+        path=dest/mode
         if mode=='PARENT':
             matrix=base
         else:
+            path.mkdir(exist_ok=True)
             j=Path(item['journal']) if mode=='ORIGINAL' else dest/f'{mode}.json'
             expected=item['sha'] if mode=='ORIGINAL' else observed['journals'][mode]
             assert file_sha(j)==expected
@@ -295,11 +301,11 @@ def unit(item):
             def decode(at=None):
                 ref=[]
                 def create(*args):
-                    m=LockedType(*args,reader=Reader(c),dest=dest/mode,video=w,ids=ids,answers=journal,drop=set())
+                    m=LockedType(*args,reader=Reader(c),dest=path,video=w,ids=ids,answers=journal,drop=set())
                     ref.append(m)
                     return m
                 aux={}
-                _,_,stats=stream(c,None,dest/mode,journal=journal,cutoff=at,ranker_class=create,
+                _,_,stats=stream(c,None,path,journal=journal,cutoff=at,ranker_class=create,
                                  feature_root=INPUT/'student'/d,external_budget=False,extra_readouts=aux)
                 assert stats['actual_calls']==sum(at is None or f['frame_id']<=at for f in journal)
                 return typed_output(c,meta,obs,types,texts,ref[-1],aux['LEARNED'],at)
@@ -307,7 +313,6 @@ def unit(item):
             matrix=decode()
             costs[mode]=perf_counter()-start
             np.testing.assert_array_equal(matrix[:,obs[:,0]<=cut],decode(cut))
-        path=dest/mode
         seal_mask(path,meta,matrix.ravel(),target=TARGET,model=v.PAIRS[d][0],method=mode,GT_open_attempts=len(guard))
         verify_predictions(path)
         tasks.append(dict(pair=d,video=w,method=mode,folder=str(path)))
@@ -379,6 +384,7 @@ def offline(item):
     slots={(int(f),int(tr)):i for i,(f,tr) in enumerate(obs)}
     labels_rows=np.array([real[ids[x['query_id']],slots[x['frame_id'],x['track_id']]] for x in b])
     signals={}
+    yes={}
     contributions=[]
     for m in MODES:
         assert file_sha(dest/m/'predictions_seal.json')==saved['masks'][m]
@@ -392,8 +398,13 @@ def offline(item):
             src=b if m=='ORIGINAL' else read(dest/f'{m}.json')
             assert [address(e) for e in src]==[address(e) for e in b]
             p=np.array([x['probability'] for x in src])
+            yes[m]=p>.5
             signals[m]=dict(n=len(p),hits=int(((p>.5)&labels_rows).sum()),false=int(((p>.5)&~labels_rows).sum()),
                             sum_brier=float(np.square(p-labels_rows).sum()))
+    first_reply=np.array([first[ids[x['query_id']],x['track_id']]==x['frame_id'] for x in b])
+    flips=yes['PIXEL']!=yes['ROI']
+    signals['paired']=dict(first=int(first_reply.sum()),repeated=int((~first_reply).sum()),
+                           first_flip=int((first_reply&flips).sum()),repeated_flip=int((~first_reply&flips).sum()))
     return d,w,dict(counts),contributions,signals
 
 
@@ -412,9 +423,15 @@ def report():
     expenses=[]
     sides={}
     slot_quality=[]
+    paired=[]
     metrics=('HOTA','DetA','DetRe','AssA','IDF1','IDSW','TP50','FP50','FN50')
     for d in DIRECTIONS:
         output[d]={}
+        agreement=Counter()
+        for dd,_,_,_,s in diagnosis:
+            if dd==d:
+                agreement.update(s['paired'])
+        paired.append([d,*[agreement[k] for k in ('first','first_flip','repeated','repeated_flip')]])
         fields=('queries','images','encoder_tokens','visual_tokens','total_tokens','seconds')
         for m in MODES:
             ts=[t for t in g['tasks'] if t['pair']==d and t['method']==m]
@@ -446,7 +463,7 @@ def report():
     slices=[[*k,*x.tolist()] for k,x in sorted(grouped.items())]
     acquisition=OUT/'sensor_seal.json'
     report_data=dict(scores=output,effects=sides,passed=passed,paid_cost=expenses,paid_quality=slot_quality,
-                 missing=missing,slices=slices,by_video=per,gt=0,seal=file_sha(pin),
+                 missing=missing,slices=slices,by_video=per,paired_threshold_flips=paired,gt=0,seal=file_sha(pin),
                  proofs={str(p):file_sha(p) for p in (OUT/'plan.json',acquisition,pin,OUT/'official.json')},
                  predictions={str(Path(t['folder'])/'predictions_seal.json'):
                               file_sha(Path(t['folder'])/'predictions_seal.json') for t in g['tasks']},
@@ -462,8 +479,11 @@ def report():
               [[d,*x['delta'].values(),x['speed']] for d,x in sides.items()]),
         table(['方向','视频','办法','HOTA','DetA','AssA'],per),
         table(['方向','办法','样本','肯定真','肯定假','Brier'],slot_quality),
+        table(['方向','句–轨迹初问','初问答案变化','后续复核','复核答案变化'],paired),
         table(['方向','办法','新问','编码图数','视觉塔token','语言视觉token','语言非填充token','同步教师秒'],expenses),
         table(['方向','视频','PARENT 可匹配漏选','已问','之后才问','全程未问','该句名单从未选中过该轨迹'],missing),
+        '已问含当前帧在提交预测前取得的答案。可匹配漏选使用固定候选的一对一标签，'
+        '官方 TP50 则随输出重新匹配。之后才问、全程未问均为离线回溯。',
         table(['方向','办法','文本子组','表达','真命中','新增真选','损失真选','新增误选','去掉误选'],slices),
         'GT 仅在所有预测封存后用于官方评测和独立成员诊断。原跟踪框、物理 ID 与请求时序未改。'
         '两个新教师仅读当前帧，按同地址使用同样句子和最多四个请求。'
@@ -474,9 +494,95 @@ def report():
     print('KITTI official effects',sides,'pass',passed,flush=True)
 
 
+def match_unit(item):
+    guard=generation_guard()
+    case=item['case']
+    direction,video=case['pair'],case['evaluated_video']
+    source=OUT/direction/video
+    source_seal=source/'sealed.json'
+    master=read(OUT/'before_GT.json')
+    assert not master['gt'] and master['units'][str(source)]==file_sha(source_seal)
+    pin=read(source_seal)
+    model,_,meta,_,obs,_,_,_=load_unit(direction,video,item['parent'])
+    # The sealed binary lists determine the primary rank. Use the same frozen
+    # continuous margin only within the selected or unselected group.
+    native=native_scores(direction,video,meta)
+    assert np.isfinite(native).all()
+    tie_score=np.empty(native.shape,dtype=np.int32)
+    for frame in np.unique(obs[:,0]):
+        local=np.flatnonzero(obs[:,0]==frame)
+        order=np.argsort(-native[:,local],axis=1,kind='stable')
+        rank=np.empty_like(order)
+        np.put_along_axis(rank,order,-np.arange(len(local))[None,:],axis=1)
+        tie_score[:,local]=rank
+    ranks={}
+    masks={}
+    for arm in ('ORIGINAL','ROI'):
+        folder=source/arm
+        assert file_sha(folder/'predictions_seal.json')==pin['masks'][arm]
+        masks[arm]=mask_from_seal(folder,meta)
+        ranks[arm]=(len(obs)+1)*masks[arm]+tie_score
+        np.testing.assert_array_equal(project_framewise(ranks[arm],masks[arm],obs),masks[arm])
+    dest=MATCH/direction/video
+    cut=obs[:,0]<=pin['cutoff']
+    tasks=[]
+    for method,(rank,count) in COUNT_CONTROLS.items():
+        output=project_framewise(ranks[rank],masks[count],obs)
+        prefix=project_framewise(ranks[rank][:,cut],masks[count][:,cut],obs[cut])
+        np.testing.assert_array_equal(output[:,cut],prefix)
+        folder=dest/method
+        seal_mask(folder,meta,output.ravel(),target=TARGET,model=model,method=method,GT_open_attempts=len(guard))
+        verify_predictions(folder)
+        tasks.append(dict(pair=direction,video=video,method=method,folder=str(folder)))
+    assert not guard
+    receipt=dest/'sealed.json'
+    atomic_json(receipt,dict(gt=0,source=file_sha(source_seal),tasks=tasks))
+    return str(dest),file_sha(receipt),tasks
+
+
+def match():
+    begin=perf_counter()
+    with ProcessPoolExecutor(8) as pool:
+        rows=list(pool.map(match_unit,read(OUT/'plan.json')['cases']))
+    assert len(rows)==8
+    atomic_json(MATCH/'before_GT.json',dict(gt=0,units={p:h for p,h,_ in rows},
+                tasks=[t for _,_,ts in rows for t in ts],cpu_wall=perf_counter()-begin))
+
+
+def match_report():
+    manifest=MATCH/'before_GT.json'
+    prediction=read(manifest)
+    assert not prediction['gt'] and len(prediction['tasks'])==16
+    official=official_part(manifest,MATCH/'official.json')
+    assert official['seal']==file_sha(manifest)
+    rows=[]
+    metrics=('HOTA','DetA','DetRe','AssA','IDF1','IDSW','rows','TP50','FP50','FN50')
+    source=read(OUT/'before_GT.json')
+    for d in DIRECTIONS:
+        for method,(_,count) in COUNT_CONTROLS.items():
+            selected=[t for t in prediction['tasks'] if t['pair']==d and t['method']==method]
+            control=[t for t in source['tasks'] if t['pair']==d and t['method']==count]
+            first,second=result(selected),result(control)
+            assert len(selected)==len(control)==4 and first['rows']==second['rows']
+            rows.append([d,method,*[first[k] for k in metrics],first['HOTA']-second['HOTA'],first['TP50']-second['TP50']])
+    columns=['方向','模式',*metrics,'相对同人数参照 ΔHOTA','相对同人数参照 ΔTP50']
+    atomic_json(PUBLIC/(MATCH_NAME+'.json'),dict(columns=columns,rows=rows,receipt=str(manifest),
+                seal=file_sha(manifest),gt=0,teacher_calls=0,gpu_calls=0,wall=prediction['cpu_wall']))
+    (PUBLIC/(MATCH_NAME+'.md')).write_text('\n\n'.join([
+        '# 固定人数时全景名单能否恢复排序',
+        '四个 KITTI 开发视频在两个方向上的封存名单。名单内外分别按冻结源分数排序。两条自复现与独立前缀校验通过。'
+        '两种交叉后处理均逐帧逐句保持提供方原人数。这是事后名单诊断。',
+        table(columns,rows),
+        'ROI_AT_ORIGINAL 对照 ORIGINAL，ORIGINAL_AT_ROI 对照 ROI。新增教师和 GPU 调用均为 0，生成 GT 打开次数为 0。'
+        '所有 16 份交叉预测封存后由官方 TrackEval 评测。',
+        '[诊断登记](face_kitti_roi_countmatched_protocol_20261202.md) · [完整机器表](face_kitti_roi_countmatched_20261202.json)',
+    ])+'\n')
+    print('matched roster',rows,flush=True)
+
+
 if __name__=='__main__':
     p=ArgumentParser(description=__doc__)
-    p.add_argument('phase',choices=('contract','plan','worker','acquire','decode','report'))
+    p.add_argument('phase',choices=('contract','plan','worker','acquire','decode','report','match','match_report'))
     p.add_argument('shard',type=int,nargs='?')
     a=p.parse_args()
     worker(a.shard) if a.phase=='worker' else globals()[a.phase]()
