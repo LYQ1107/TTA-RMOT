@@ -261,6 +261,7 @@ def report():
     cases={(c['pair'],c['evaluated_video']):c for c in panel()}
     stats=defaultdict(lambda:defaultdict(dict))
     totals=defaultdict(Counter)
+    baseline_check=defaultdict(Counter)
     team_by_clip={}
     for name,h in z['units'].items():
         p=Path(name)
@@ -268,6 +269,13 @@ def report():
         s=read(p/'sealed.json')
         m,d,v=p.parts[-3:]
         stats[d][v].update({r['method']:r for r in s['tasks']})
+        if m==ARMS[0]:
+            for method in ('HOLD','SCOPE'):
+                a=read(p/method/'predictions_seal.json')['episodes']
+                b=read(PARENT/'BUDGET_FIXED'/d/v/method/'predictions_seal.json')['episodes']
+                baseline_check[d].update(files=len(a), changed=sum(
+                    (x['expression'],x['prediction_sha256'])!=(y['expression'],y['prediction_sha256'])
+                    for x,y in zip(a,b,strict=True)))
         totals[d,m].update(s['cost'])
         totals[d,m].update(seconds=s['wall'])
         events=[a for a in read(p/'routes.json') if a.get('kind')=='team']
@@ -303,7 +311,7 @@ def report():
         rec=results['RECURSIVE_TEAM_TEAM_FREE-STATIC_TEAM_TEAM_FREE']
         admit_values.append(primary['delta']>=.2 and primary['ci95'][0]>0 and primary['delta_team']>=1 and rec['delta']>0)
         summary[d]=dict(scores=obs,costs={m:dict(totals[d,m]) for m in ARMS},effects=results)
-    atomic_json(PUBLIC/(NAME+'.json'),dict(data=summary,passed=all(admit_values),seal=file_sha(f),gt=0))
+    atomic_json(PUBLIC/(NAME+'.json'),dict(data=summary,passed=all(admit_values),seal=file_sha(f),gt=0,baseline_check=baseline_check))
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join((
         '# 球队关系作为实际眼跳依据',
         '原录像首剪辑共 26 个。三臂从空答案缓存实际运行，逐帧单图和双图及实付视觉 token 匹配。'
@@ -312,6 +320,8 @@ def report():
         table(['方向','策略','读出','HOTA','DetA','AssA','IDF1','IDSW','球队 HOTA'],rows),
         table(['方向','方法','对照','全 HOTA 差','95%原录像聚类区间','球队HOTA差'],effects),
         table(['方向','策略','调用','视觉 token','球队调用','直接换问','审计','前向秒','全流秒'],spend),
+        table(['方向','基线输出文件','相对上一轮 SHA 有变'],
+              [[d,r['files'],r['changed']] for d,r in sorted(baseline_check.items())]),
         '教师冻结，生成无 GT，预测和状态先封存，过去到当前的截断反演一致。所有结果为开发数据。',
         '[本轮口径](face_team_gaze_protocol_20261202.md)',
     ))+'\n')
