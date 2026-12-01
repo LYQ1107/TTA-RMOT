@@ -69,7 +69,7 @@ def audit(item):
     return d,v,values,modes,reg['cost']
 
 
-def compare(tasks):
+def compare(tasks, modes=MODES, effects_list=EFFECTS):
     dirs=defaultdict(lambda:defaultdict(list))
     for unit in tasks:
         dirs[unit['pair']][unit['method']].append(unit)
@@ -88,11 +88,11 @@ def compare(tasks):
                 state=raw[origin].setdefault(mode,np.zeros((2,19)))
                 state+=official([t])
         n=len(raw)
-        packed={mode:np.array([r[mode] for r in raw.values()]) for mode in MODES}
+        packed={mode:np.array([r[mode] for r in raw.values()]) for mode in modes}
         for mode,r in packed.items():
             assert abs(float(hota(r.sum(0)))-summary[d][mode]['HOTA'])<1e-9
         choice=np.random.RandomState(0).randint(n,size=(2000,n)) if d not in ('C2','C5') else None
-        for a,b in EFFECTS:
+        for a,b in effects_list:
             l,r=packed[a],packed[b]
             boot=None if choice is None else np.quantile(hota(l[choice].sum(1))-hota(r[choice].sum(1)),[.025,.975]).tolist()
             effects[d][a+'-'+b]=dict(hota=summary[d][a]['HOTA']-summary[d][b]['HOTA'],
