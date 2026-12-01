@@ -1,5 +1,5 @@
 """Test exact image-prefix sharing on official candidate lists and source questions."""
-from collections import Counter, defaultdict
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import os
@@ -12,12 +12,14 @@ import numpy as np
 from PIL import Image
 import torch
 
-from flex_uda.teacher.visual_prefix import evaluate_view, synchronized, token_sha
+from flex_uda.teacher.visual_prefix import evaluate_view, synchronized
+from flex_uda.teacher.shared_visual_features import visual_answers
 from scripts.a800_face_group_glance import render, prompt
 from scripts.a800_face_point_glance import (ROOT as PREV, REPO, PUBLIC, EXPECTED_WEIGHT_SHA, PeripheralFovealTeacher,
     configure_worker, generation_guard, inputs, admit, atomic_json, file_sha, read)
 
-ROOT=PREV.parent/'face_visual_prefix_20261201'
+VISION_ONLY=os.environ.get('FACE_SHARE_VISION_ONLY')=='1'
+ROOT=PREV.parent/('face_shared_vision_20261201' if VISION_ONLY else 'face_visual_prefix_20261201')
 DOMAINS=('Dance','KITTI-V2','SportsMOT')
 
 
@@ -54,7 +56,10 @@ def measure(f, teacher, ordinal):
             else:
                 img=render(image,boxes,False)
                 prompts=[prompt(q['text'],'ABC'[j]) for j in range(len(group)) for q in qs]
-            rows,receipt=evaluate_view(teacher.backend,img,prompts,share)
+            if share and VISION_ONLY:
+                rows,receipt=visual_answers(teacher.backend,img,prompts)
+            else:
+                rows,receipt=evaluate_view(teacher.backend,img,prompts,share)
             costs.update(receipt)
             pixels=hashlib.sha256(img.tobytes()).hexdigest()
             for j,idx in enumerate(group):
