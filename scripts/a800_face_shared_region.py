@@ -291,10 +291,10 @@ def worker(shard):
     atomic_json(OUT/f'worker_{shard}.json',dict(proof=proof,admission=file_sha(admission),files=files,GT_open_attempts=0))
 
 
-def launch():
+def launch(destination=OUT, worker_module='scripts.a800_face_shared_region'):
     guard=generation_guard()
     p,prior,rows=inputs()
-    a=OUT/'admission.json'
+    a=destination/'admission.json'
     if not a.exists():
         cards,audit=admit()
         assert cards
@@ -305,25 +305,25 @@ def launch():
         atomic_json(a,dict(cards=cards,audit=audit,shards=pool,plan=file_sha(p),prior=file_sha(prior)))
     job=read(a)
     assert job['plan']==file_sha(p) and job['prior']==file_sha(prior)
-    needed=[(i,g) for i,g in enumerate(job['cards']) if not (OUT/f'worker_{i}.json').exists()]
+    needed=[(i,g) for i,g in enumerate(job['cards']) if not (destination/f'worker_{i}.json').exists()]
     if needed:
         current,_=admit()
         assert all(g in current for _,g in needed)
         def go(x):
             i,g=x
-            with (OUT/f'worker_{i}.log').open('a') as f:
-                subprocess.run([sys.executable,'-m','scripts.a800_face_shared_region','worker',str(i)],
+            with (destination/f'worker_{i}.log').open('a') as f:
+                subprocess.run([sys.executable,'-m',worker_module,'worker',str(i)],
                                env=dict(os.environ,CUDA_VISIBLE_DEVICES=g),stdout=f,stderr=subprocess.STDOUT,check=True)
         with ThreadPoolExecutor(len(needed)) as ex:
             list(ex.map(go,needed))
-    receipts=[OUT/f'worker_{i}.json' for i in range(len(job['cards']))]
+    receipts=[destination/f'worker_{i}.json' for i in range(len(job['cards']))]
     found={}
     for r in receipts:
         z=read(r)
         assert not z['GT_open_attempts'] and z['admission']==file_sha(a) and z['proof']['frozen_parameters_unchanged']
         found.update(z['files'])
     assert not guard and len(found)==len(rows)
-    atomic_json(OUT/'before_GT.json',dict(src=file_sha(prior),plan=file_sha(p),admission=file_sha(a),files=found,
+    atomic_json(destination/'before_GT.json',dict(src=file_sha(prior),plan=file_sha(p),admission=file_sha(a),files=found,
                 wall=max(x.stat().st_mtime for x in receipts)-a.stat().st_mtime,GT_open_attempts=0))
     print('sealed',len(found),'frames',flush=True)
 
