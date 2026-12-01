@@ -1,6 +1,6 @@
 """A context-limited all-track control for exact, unqualified SportsMOT player queries."""
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 import csv
 from pathlib import Path
@@ -149,6 +149,25 @@ def generic_metric(tasks):
     return float(100*np.sqrt(data[0]/np.maximum(1,data[1])).mean())
 
 
+def audit_generic(case,query_ids):
+    from scripts.a800_face_proxy_risk import truth
+    d,v=case['pair'],case['evaluated_video']
+    target=PAIRS[d][1]
+    md,obs,_,paid,_=input_data(case)
+    selected={i for i,e in enumerate(md['episodes']) if e['expression_id'] in query_ids}
+    gold=truth(md,target,v)
+    loc={tuple(row):j for j,row in enumerate(obs)}
+    count=Counter(all_queries=sum(map(len,paid.values())))
+    for (q,tr),events in paid.items():
+        if q not in selected:
+            continue
+        for f,p in events:
+            present=bool(gold[q,loc[f,tr]])
+            count.update(generic=1,truth_positive=int(present),teacher_negative=int(p<.5),
+                         negative_true_player=int(p<.5 and present))
+    return count
+
+
 def report():
     g=OUT/'before_GT.json'
     data=read(g)
@@ -163,6 +182,8 @@ def report():
             assert x['files'][t['method']]==file_sha(Path(t['folder'])/'predictions_seal.json')
         indexed[p.parent.name][p.name]=x
     records=[]
+    cost=[]
+    cases={(c['pair'],c['evaluated_video']):c for c in cohort('full') if c['pair'] in ACTIVE}
     stats={}
     for d,z in sorted(indexed.items()):
         modes=('LAST','UNION')+ARMS
@@ -174,6 +195,11 @@ def report():
             for m in modes:
                 rows[m]+=official([t[m]])
         shown={}
+        spent=Counter()
+        for v,info in z.items():
+            spent.update(audit_generic(cases[d,v],info['scope']))
+        cost.append([d,*[spent[k] for k in ('all_queries','generic','truth_positive',
+                                          'teacher_negative','negative_true_player')]])
         for m in modes:
             r=metrics([t[m] for t in maps.values()])
             generic=generic_metric([(t[m],z[v]['scope']) for v,t in maps.items()])
@@ -181,13 +207,16 @@ def report():
             shown[m]=dict(metrics=r,generic=generic,vs_union=delta)
             records.append([d,m,r['HOTA'],r['DetA'],r['AssA'],generic,delta['delta'],ci(delta['ci95']),
                            sum(len(n['scope']) for n in z.values())])
-        stats[d]=shown
+        stats[d]=dict(readouts=shown,spent=spent)
     atomic_json(PUBLIC/(NAME+'.json'),dict(stats=stats,seal=file_sha(g),new_teacher=0,GT_open_attempts=0))
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join((
         '# 全候选先验能解释多少场景泛称收益',
         '【域内任务协议对照】固定 SportsMOT tracker 候选，用原比赛项目和泛称规则对全部 90 个方向–视频评测。',
         '非泛称全部沿用同一别名并集。泛称与属性结果均是开发集。比较中没有新增老师，生成不读 GT。',
         table(['方向','读出','HOTA','DetA','AssA','泛称 HOTA','相对真实组并集','按录像聚类 95% CI','泛称序列'],records),
+        table(['方向','原问答','其中泛称','泛称实际有匹配','泛称教师答否','答否但实际有匹配'],cost),
+        '用封存记录事后确定泛称问答的占比。在新时钟重新分配这些观察会改变旧闭环的输入，'
+        '本次没有取消任何原教师调用，不能把这些地址直接计为已经节省的预算。',
         '粗粒度全候选先验使用 SportsMOT 公开的任务范围。它不能替代属性或身份识别，也不能推广到当前另外两套数据。',
         '[对照规则](face_scene_tracker_null_protocol_20261201.md) · [真实别名组](face_scene_alias_20261201.md)',
     ))+'\n')
