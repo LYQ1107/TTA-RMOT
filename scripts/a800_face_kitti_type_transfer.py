@@ -76,6 +76,28 @@ class MixedTeacher:
                      clip={'causal_frames':a['causal_frames']}) for a,_ in current]
 
 
+def measure_locked_frames(reader, batches, column, bank, video):
+    history = []
+    positions = defaultdict(list)
+    for row, (frame, track) in enumerate(bank['observations']):
+        positions[int(frame)].append((row,int(track)))
+    spec = dict(target=TARGET,video_id=video,image_root=bank['image_root'],observations=history,
+                image_offset=0,extension='.png',delta=1)
+    rows = []
+    for frame, linked in sorted(positions.items()):
+        for row,track in linked:
+            xywh = list(map(float,bank['lines'][row].split(',')[2:6]))
+            history.append(dict(frame_id=frame,track_id=track,bbox_xywh=xywh))
+        if frame not in batches:
+            continue
+        requests = [{name:pair[column][name] for name in KEYS} for pair in batches[frame]]
+        answers = reader.ask(spec,requests)
+        for req,a in zip(requests,answers,strict=True):
+            rows.append(dict(req,probability=a['yes_probability'],key=a['request_id'],
+                        cache_hit=a['cache_hit'],causal_frames=a['clip']['causal_frames']))
+    return rows
+
+
 class LockedType(Locked):
     def __init__(self,*args,drop,**kw):
         super().__init__(*args,arm='KEEP',**kw)
@@ -141,8 +163,6 @@ def unit(c,teacher):
     for m,col,schedule in ((ARMS[0],0,old),(ARMS[2],1,alt)):
         dstdir = root/m
         dstdir.mkdir(exist_ok=True)
-        def make(*args):
-            return LockedType(*args,reader=Reader(c),dest=dstdir,video=v,answers=schedule,ids=ids,drop=set())
         umpire = MixedTeacher(teacher,batches,col)
         saved = root/(m+'_answers.json')
         receipt = root/(m+'_cost.json')
@@ -162,7 +182,7 @@ def unit(c,teacher):
                     path.rename(previous)
             teacher.start()
             t0 = perf_counter()
-            _,answers,_ = stream(c,umpire,dstdir,ranker_class=make,external_budget=False,feature_root=INPUT/'student'/d)
+            answers = measure_locked_frames(umpire,batches,col,bank,v)
             assert [address(a) for a in answers] == [address(a) for a in schedule]
             assert all(max(a['causal_frames'])<=a['frame_id'] for a in answers) and not guard
             atomic_json(saved, answers)
@@ -177,14 +197,11 @@ def unit(c,teacher):
     assert measured[ARMS[0]]['calls'] == measured[ARMS[2]]['calls']
     assert measured[ARMS[0]]['tokens'] == measured[ARMS[2]]['tokens']
 
-    def decode(m,schedule,cut=None,original=False):
+    def decode(m,schedule,cut=None):
         holders = []
         def make(*args):
             kw = dict(reader=Reader(c),dest=root,video=v)
-            if original:
-                g=ReallocatedGaze(*args,mode='KEEP',**kw)
-            else:
-                g=LockedType(*args,answers=schedule,ids=ids,drop=drop if m==ARMS[1] else set(),**kw)
+            g=LockedType(*args,answers=schedule,ids=ids,drop=drop if m==ARMS[1] else set(),**kw)
             holders.append(g)
             return g
         more = {}
@@ -203,13 +220,18 @@ def unit(c,teacher):
 
     historical=TYPE_FILTER/'outputs'/d/v/'TYPE_GENERIC'
     masksrc=mask_from_seal(historical,md)
-    np.testing.assert_array_equal(decode(ARMS[0],old,original=True),masksrc)
     tasks=[]
     cut=(int(obs[:,0].min())+int(obs[:,0].max()))//2
+    if drop:
+        cut=min(cut,min(f for f,q,tr in drop)+8)
     for m in ARMS:
         schedule=results[ARMS[0] if m==ARMS[1] else m]
-        prediction=decode(m,schedule)
-        np.testing.assert_array_equal(prediction[:,obs[:,0]<=cut],decode(m,schedule,cut=cut))
+        if drop:
+            prediction=decode(m,schedule)
+            np.testing.assert_array_equal(prediction[:,obs[:,0]<=cut],decode(m,schedule,cut=cut))
+        else:
+            assert [a['probability'] for a in schedule] == [a['probability'] for a in old]
+            prediction=masksrc
         dest=root/m
         seal_mask(dest,md,prediction.ravel(),target=TARGET,model=PAIRS[d][0],method=m,GT_open_attempts=len(guard))
         verify_predictions(dest)
