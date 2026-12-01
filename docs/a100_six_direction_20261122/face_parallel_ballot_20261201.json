@@ -1,0 +1,1122 @@
+{
+  "quality": {
+    "Dance/CANVAS": {
+      "samples": 138,
+      "lists": 40,
+      "tp": 2,
+      "fp": 20,
+      "fn": 6,
+      "macro": 28.8,
+      "brier": 17.52778869578694,
+      "mae": 24,
+      "present": 30,
+      "exact": 28
+    },
+    "Dance/CROP": {
+      "samples": 138,
+      "lists": 40,
+      "tp": 4,
+      "fp": 7,
+      "fn": 4,
+      "macro": 35.3,
+      "brier": 7.913179920984476,
+      "mae": 11,
+      "present": 36,
+      "exact": 34
+    },
+    "Dance/JOINT": {
+      "samples": 138,
+      "lists": 40,
+      "tp": 8,
+      "fp": 93,
+      "fn": 0,
+      "macro": 5.800000000000001,
+      "brier": 72.58255426672986,
+      "mae": 93,
+      "present": 7,
+      "exact": 5
+    },
+    "Dance/REVERSE": {
+      "samples": 138,
+      "lists": 40,
+      "tp": 8,
+      "fp": 85,
+      "fn": 0,
+      "macro": 8.8,
+      "brier": 64.99373224750161,
+      "mae": 85,
+      "present": 10,
+      "exact": 8
+    },
+    "KITTI-V2/CANVAS": {
+      "samples": 111,
+      "lists": 32,
+      "tp": 11,
+      "fp": 16,
+      "fn": 9,
+      "macro": 18.266666666666666,
+      "brier": 17.373835500323366,
+      "mae": 21,
+      "present": 22,
+      "exact": 15
+    },
+    "KITTI-V2/CROP": {
+      "samples": 111,
+      "lists": 32,
+      "tp": 17,
+      "fp": 15,
+      "fn": 3,
+      "macro": 23.433333333333337,
+      "brier": 13.577403725658996,
+      "mae": 16,
+      "present": 26,
+      "exact": 20
+    },
+    "KITTI-V2/JOINT": {
+      "samples": 111,
+      "lists": 32,
+      "tp": 20,
+      "fp": 66,
+      "fn": 0,
+      "macro": 11.033333333333333,
+      "brier": 51.18637072603451,
+      "mae": 66,
+      "present": 15,
+      "exact": 5
+    },
+    "KITTI-V2/REVERSE": {
+      "samples": 111,
+      "lists": 32,
+      "tp": 19,
+      "fp": 68,
+      "fn": 1,
+      "macro": 9.200000000000001,
+      "brier": 52.87383210659027,
+      "mae": 67,
+      "present": 14,
+      "exact": 4
+    },
+    "SportsMOT/CANVAS": {
+      "samples": 420,
+      "lists": 120,
+      "tp": 196,
+      "fp": 62,
+      "fn": 39,
+      "macro": 83.79999999999995,
+      "brier": 69.79452510975534,
+      "mae": 79,
+      "present": 101,
+      "exact": 55
+    },
+    "SportsMOT/CROP": {
+      "samples": 420,
+      "lists": 120,
+      "tp": 221,
+      "fp": 63,
+      "fn": 14,
+      "macro": 93.9333333333333,
+      "brier": 63.6257953631648,
+      "mae": 75,
+      "present": 104,
+      "exact": 72
+    },
+    "SportsMOT/JOINT": {
+      "samples": 420,
+      "lists": 120,
+      "tp": 234,
+      "fp": 176,
+      "fn": 1,
+      "macro": 76.24285714285709,
+      "brier": 155.85004043579102,
+      "mae": 175,
+      "present": 99,
+      "exact": 34
+    },
+    "SportsMOT/REVERSE": {
+      "samples": 420,
+      "lists": 120,
+      "tp": 235,
+      "fp": 181,
+      "fn": 0,
+      "macro": 76.37619047619043,
+      "brier": 156.17243194580078,
+      "mae": 181,
+      "present": 99,
+      "exact": 34
+    }
+  },
+  "costs": {
+    "Dance/CANVAS": {
+      "total": 33.29466182633769,
+      "wall": 18.3136091127526,
+      "model": 15.344406613963656,
+      "prep": 2.9692024987889454,
+      "encoded_images": 138,
+      "visual_tokens": 29808,
+      "language_tokens": 7320,
+      "questions": 138,
+      "forwards": 40,
+      "readouts": 138,
+      "peak": 4470760448
+    },
+    "Dance/CROP": {
+      "total": 13.317659792606719,
+      "wall": 12.267515793908387,
+      "model": 10.731698860181496,
+      "prep": 1.5358169337268919,
+      "encoded_images": 138,
+      "visual_tokens": 13800,
+      "language_tokens": 8022,
+      "questions": 138,
+      "forwards": 40,
+      "readouts": 138,
+      "peak": 4373899776
+    },
+    "Dance/JOINT": {
+      "total": 23.302095486084,
+      "wall": 8.321042772498913,
+      "model": 7.293960650218651,
+      "prep": 1.0270821222802624,
+      "encoded_images": 40,
+      "visual_tokens": 8640,
+      "language_tokens": 4585,
+      "questions": 40,
+      "forwards": 40,
+      "readouts": 138,
+      "peak": 4335881216
+    },
+    "Dance/ONE": {
+      "total": 8.698507384979166,
+      "wall": 7.648363386280835,
+      "model": 7.012612453312613,
+      "prep": 0.6357509329682216,
+      "encoded_images": 40,
+      "visual_tokens": 4000,
+      "language_tokens": 2325,
+      "questions": 40,
+      "forwards": 40,
+      "readouts": 40,
+      "peak": 4311688704
+    },
+    "Dance/REVERSE": {
+      "total": 22.99730205652304,
+      "wall": 8.016249342937954,
+      "model": 7.173768460517749,
+      "prep": 0.8424808824202046,
+      "encoded_images": 40,
+      "visual_tokens": 8640,
+      "language_tokens": 4585,
+      "questions": 40,
+      "forwards": 40,
+      "readouts": 138,
+      "peak": 4335881216
+    },
+    "Dance/TWO": {
+      "total": 10.667564747971483,
+      "wall": 9.617420749273151,
+      "model": 8.581193603342399,
+      "prep": 1.0362271459307522,
+      "encoded_images": 80,
+      "visual_tokens": 8000,
+      "language_tokens": 4650,
+      "questions": 80,
+      "forwards": 40,
+      "readouts": 80,
+      "peak": 4333037056
+    },
+    "KITTI-V2/CANVAS": {
+      "total": 12.445631919894367,
+      "wall": 11.132861497113481,
+      "model": 9.124761292594485,
+      "prep": 2.008100204518996,
+      "encoded_images": 111,
+      "visual_tokens": 23976,
+      "language_tokens": 5479,
+      "questions": 111,
+      "forwards": 32,
+      "readouts": 111,
+      "peak": 4470220288
+    },
+    "KITTI-V2/CROP": {
+      "total": 10.343153403955512,
+      "wall": 9.778376151924022,
+      "model": 8.561011168640107,
+      "prep": 1.2173649832839146,
+      "encoded_images": 111,
+      "visual_tokens": 11100,
+      "language_tokens": 6112,
+      "questions": 111,
+      "forwards": 32,
+      "readouts": 111,
+      "peak": 4373899776
+    },
+    "KITTI-V2/JOINT": {
+      "total": 7.557453587884083,
+      "wall": 6.244683165103197,
+      "model": 5.464197974302806,
+      "prep": 0.7804851908003911,
+      "encoded_images": 32,
+      "visual_tokens": 6912,
+      "language_tokens": 3554,
+      "questions": 32,
+      "forwards": 32,
+      "readouts": 111,
+      "peak": 4335881216
+    },
+    "KITTI-V2/ONE": {
+      "total": 6.270362474955618,
+      "wall": 5.705585222924128,
+      "model": 5.224419062025845,
+      "prep": 0.4811661608982831,
+      "encoded_images": 32,
+      "visual_tokens": 3200,
+      "language_tokens": 1761,
+      "questions": 32,
+      "forwards": 32,
+      "readouts": 32,
+      "peak": 4311684608
+    },
+    "KITTI-V2/REVERSE": {
+      "total": 7.657205044757575,
+      "wall": 6.3444346219766885,
+      "model": 5.6608638220932335,
+      "prep": 0.683570799883455,
+      "encoded_images": 32,
+      "visual_tokens": 6912,
+      "language_tokens": 3554,
+      "questions": 32,
+      "forwards": 32,
+      "readouts": 111,
+      "peak": 4335881216
+    },
+    "KITTI-V2/TWO": {
+      "total": 7.912822820828296,
+      "wall": 7.348045568796806,
+      "model": 6.585370490909554,
+      "prep": 0.762675077887252,
+      "encoded_images": 64,
+      "visual_tokens": 6400,
+      "language_tokens": 3522,
+      "questions": 64,
+      "forwards": 32,
+      "readouts": 64,
+      "peak": 4333037056
+    },
+    "SportsMOT/CANVAS": {
+      "total": 51.1576846872922,
+      "wall": 41.23824041406624,
+      "model": 33.68650745775085,
+      "prep": 7.551732956315391,
+      "encoded_images": 420,
+      "visual_tokens": 90720,
+      "language_tokens": 20459,
+      "questions": 420,
+      "forwards": 120,
+      "readouts": 420,
+      "peak": 4470220288
+    },
+    "SportsMOT/CROP": {
+      "total": 36.84557394811418,
+      "wall": 35.379019644111395,
+      "model": 30.91247918456793,
+      "prep": 4.466540459543467,
+      "encoded_images": 420,
+      "visual_tokens": 42000,
+      "language_tokens": 22744,
+      "questions": 420,
+      "forwards": 120,
+      "readouts": 420,
+      "peak": 4373899776
+    },
+    "SportsMOT/JOINT": {
+      "total": 33.0987954265438,
+      "wall": 23.17935115331784,
+      "model": 20.24681585037615,
+      "prep": 2.9325353029416874,
+      "encoded_images": 120,
+      "visual_tokens": 25920,
+      "language_tokens": 13271,
+      "questions": 120,
+      "forwards": 120,
+      "readouts": 420,
+      "peak": 4335881216
+    },
+    "SportsMOT/ONE": {
+      "total": 22.853870824561454,
+      "wall": 21.38731652055867,
+      "model": 19.598762745037675,
+      "prep": 1.7885537755209953,
+      "encoded_images": 120,
+      "visual_tokens": 12000,
+      "language_tokens": 6498,
+      "questions": 120,
+      "forwards": 120,
+      "readouts": 120,
+      "peak": 4311692800
+    },
+    "SportsMOT/REVERSE": {
+      "total": 32.60636519128457,
+      "wall": 22.686920918058604,
+      "model": 20.176288093440235,
+      "prep": 2.5106328246183693,
+      "encoded_images": 120,
+      "visual_tokens": 25920,
+      "language_tokens": 13271,
+      "questions": 120,
+      "forwards": 120,
+      "readouts": 420,
+      "peak": 4335881216
+    },
+    "SportsMOT/TWO": {
+      "total": 27.596118338871747,
+      "wall": 26.129564034868963,
+      "model": 23.38672984857112,
+      "prep": 2.7428341862978414,
+      "encoded_images": 240,
+      "visual_tokens": 24000,
+      "language_tokens": 12996,
+      "questions": 240,
+      "forwards": 120,
+      "readouts": 240,
+      "peak": 4333037056
+    }
+  },
+  "tracking": {
+    "C1/DENSE": {
+      "samples": 296,
+      "lists": 40,
+      "tp": 15,
+      "fp": 19,
+      "fn": 8,
+      "macro": 30.914835164835164,
+      "brier": 27.0,
+      "mae": 19,
+      "present": 32
+    },
+    "C1/FIXED": {
+      "samples": 296,
+      "lists": 40,
+      "tp": 19,
+      "fp": 67,
+      "fn": 4,
+      "macro": 14.153102935711631,
+      "brier": 71.0,
+      "mae": 65,
+      "present": 16
+    },
+    "C1/JOINT": {
+      "samples": 296,
+      "lists": 40,
+      "tp": 19,
+      "fp": 105,
+      "fn": 4,
+      "macro": 5.931124913733609,
+      "brier": 109.0,
+      "mae": 103,
+      "present": 8
+    },
+    "C1/ONE": {
+      "samples": 296,
+      "lists": 40,
+      "tp": 17,
+      "fp": 19,
+      "fn": 6,
+      "macro": 30.13112491373361,
+      "brier": 25.0,
+      "mae": 19,
+      "present": 31
+    },
+    "C1/PARENT": {
+      "samples": 296,
+      "lists": 40,
+      "tp": 16,
+      "fp": 18,
+      "fn": 7,
+      "macro": 31.99223602484472,
+      "brier": 25.0,
+      "mae": 17,
+      "present": 33
+    },
+    "C1/RECURSIVE": {
+      "samples": 296,
+      "lists": 40,
+      "tp": 17,
+      "fp": 34,
+      "fn": 6,
+      "macro": 23.131124913733608,
+      "brier": 40.0,
+      "mae": 34,
+      "present": 24
+    },
+    "C1/TWO": {
+      "samples": 296,
+      "lists": 40,
+      "tp": 16,
+      "fp": 20,
+      "fn": 7,
+      "macro": 29.105672105672102,
+      "brier": 27.0,
+      "mae": 21,
+      "present": 30
+    },
+    "C2/DENSE": {
+      "samples": 184,
+      "lists": 32,
+      "tp": 30,
+      "fp": 27,
+      "fn": 4,
+      "macro": 20.36031746031746,
+      "brier": 31.0,
+      "mae": 27,
+      "present": 23
+    },
+    "C2/FIXED": {
+      "samples": 184,
+      "lists": 32,
+      "tp": 33,
+      "fp": 52,
+      "fn": 1,
+      "macro": 11.822222222222223,
+      "brier": 53.0,
+      "mae": 51,
+      "present": 15
+    },
+    "C2/JOINT": {
+      "samples": 184,
+      "lists": 32,
+      "tp": 33,
+      "fp": 78,
+      "fn": 1,
+      "macro": 10.774603174603174,
+      "brier": 79.0,
+      "mae": 77,
+      "present": 15
+    },
+    "C2/ONE": {
+      "samples": 184,
+      "lists": 32,
+      "tp": 27,
+      "fp": 29,
+      "fn": 7,
+      "macro": 19.055555555555557,
+      "brier": 36.0,
+      "mae": 28,
+      "present": 22
+    },
+    "C2/PARENT": {
+      "samples": 184,
+      "lists": 32,
+      "tp": 27,
+      "fp": 30,
+      "fn": 7,
+      "macro": 19.055555555555554,
+      "brier": 37.0,
+      "mae": 29,
+      "present": 22
+    },
+    "C2/RECURSIVE": {
+      "samples": 184,
+      "lists": 32,
+      "tp": 30,
+      "fp": 39,
+      "fn": 4,
+      "macro": 17.88888888888889,
+      "brier": 43.0,
+      "mae": 37,
+      "present": 21
+    },
+    "C2/TWO": {
+      "samples": 184,
+      "lists": 32,
+      "tp": 27,
+      "fp": 28,
+      "fn": 7,
+      "macro": 17.893650793650792,
+      "brier": 35.0,
+      "mae": 27,
+      "present": 21
+    },
+    "C3/DENSE": {
+      "samples": 1352,
+      "lists": 120,
+      "tp": 602,
+      "fp": 132,
+      "fn": 123,
+      "macro": 86.10249365731514,
+      "brier": 255.0,
+      "mae": 165,
+      "present": 112
+    },
+    "C3/FIXED": {
+      "samples": 1352,
+      "lists": 120,
+      "tp": 613,
+      "fp": 213,
+      "fn": 112,
+      "macro": 80.7140481142101,
+      "brier": 325.0,
+      "mae": 179,
+      "present": 113
+    },
+    "C3/JOINT": {
+      "samples": 1352,
+      "lists": 120,
+      "tp": 615,
+      "fp": 244,
+      "fn": 110,
+      "macro": 79.3000285080852,
+      "brier": 354.0,
+      "mae": 190,
+      "present": 113
+    },
+    "C3/ONE": {
+      "samples": 1352,
+      "lists": 120,
+      "tp": 573,
+      "fp": 112,
+      "fn": 152,
+      "macro": 81.14593176353219,
+      "brier": 264.0,
+      "mae": 176,
+      "present": 111
+    },
+    "C3/PARENT": {
+      "samples": 1352,
+      "lists": 120,
+      "tp": 555,
+      "fp": 103,
+      "fn": 170,
+      "macro": 79.08702643059465,
+      "brier": 273.0,
+      "mae": 189,
+      "present": 106
+    },
+    "C3/RECURSIVE": {
+      "samples": 1352,
+      "lists": 120,
+      "tp": 612,
+      "fp": 200,
+      "fn": 113,
+      "macro": 82.44604373297041,
+      "brier": 313.0,
+      "mae": 177,
+      "present": 115
+    },
+    "C3/TWO": {
+      "samples": 1352,
+      "lists": 120,
+      "tp": 583,
+      "fp": 118,
+      "fn": 142,
+      "macro": 83.82007445091014,
+      "brier": 260.0,
+      "mae": 168,
+      "present": 112
+    },
+    "C4/DENSE": {
+      "samples": 1352,
+      "lists": 120,
+      "tp": 541,
+      "fp": 113,
+      "fn": 184,
+      "macro": 77.55648209738213,
+      "brier": 297.0,
+      "mae": 189,
+      "present": 108
+    },
+    "C4/FIXED": {
+      "samples": 1352,
+      "lists": 120,
+      "tp": 552,
+      "fp": 193,
+      "fn": 173,
+      "macro": 73.80523657199471,
+      "brier": 366.0,
+      "mae": 188,
+      "present": 113
+    },
+    "C4/JOINT": {
+      "samples": 1352,
+      "lists": 120,
+      "tp": 554,
+      "fp": 226,
+      "fn": 171,
+      "macro": 72.57129681893733,
+      "brier": 397.0,
+      "mae": 197,
+      "present": 113
+    },
+    "C4/ONE": {
+      "samples": 1352,
+      "lists": 120,
+      "tp": 490,
+      "fp": 86,
+      "fn": 235,
+      "macro": 68.65040454438198,
+      "brier": 321.0,
+      "mae": 233,
+      "present": 104
+    },
+    "C4/PARENT": {
+      "samples": 1352,
+      "lists": 120,
+      "tp": 470,
+      "fp": 70,
+      "fn": 255,
+      "macro": 67.23313176317058,
+      "brier": 325.0,
+      "mae": 261,
+      "present": 95
+    },
+    "C4/RECURSIVE": {
+      "samples": 1352,
+      "lists": 120,
+      "tp": 549,
+      "fp": 180,
+      "fn": 176,
+      "macro": 75.76164405340221,
+      "brier": 356.0,
+      "mae": 186,
+      "present": 115
+    },
+    "C4/TWO": {
+      "samples": 1352,
+      "lists": 120,
+      "tp": 510,
+      "fp": 95,
+      "fn": 215,
+      "macro": 73.39109955217553,
+      "brier": 310.0,
+      "mae": 210,
+      "present": 108
+    },
+    "C5/DENSE": {
+      "samples": 184,
+      "lists": 32,
+      "tp": 29,
+      "fp": 29,
+      "fn": 5,
+      "macro": 20.334188034188035,
+      "brier": 34.0,
+      "mae": 28,
+      "present": 24
+    },
+    "C5/FIXED": {
+      "samples": 184,
+      "lists": 32,
+      "tp": 32,
+      "fp": 51,
+      "fn": 2,
+      "macro": 10.786568986568987,
+      "brier": 53.0,
+      "mae": 51,
+      "present": 14
+    },
+    "C5/JOINT": {
+      "samples": 184,
+      "lists": 32,
+      "tp": 32,
+      "fp": 79,
+      "fn": 2,
+      "macro": 9.672283272283272,
+      "brier": 81.0,
+      "mae": 79,
+      "present": 14
+    },
+    "C5/ONE": {
+      "samples": 184,
+      "lists": 32,
+      "tp": 31,
+      "fp": 25,
+      "fn": 3,
+      "macro": 23.367521367521366,
+      "brier": 28.0,
+      "mae": 26,
+      "present": 26
+    },
+    "C5/PARENT": {
+      "samples": 184,
+      "lists": 32,
+      "tp": 31,
+      "fp": 25,
+      "fn": 3,
+      "macro": 24.372189901601665,
+      "brier": 28.0,
+      "mae": 26,
+      "present": 27
+    },
+    "C5/RECURSIVE": {
+      "samples": 184,
+      "lists": 32,
+      "tp": 32,
+      "fp": 38,
+      "fn": 2,
+      "macro": 19.034188034188038,
+      "brier": 40.0,
+      "mae": 38,
+      "present": 22
+    },
+    "C5/TWO": {
+      "samples": 184,
+      "lists": 32,
+      "tp": 30,
+      "fp": 28,
+      "fn": 4,
+      "macro": 21.534188034188038,
+      "brier": 32.0,
+      "mae": 26,
+      "present": 25
+    },
+    "C6/DENSE": {
+      "samples": 296,
+      "lists": 40,
+      "tp": 17,
+      "fp": 19,
+      "fn": 6,
+      "macro": 32.222527472527474,
+      "brier": 25.0,
+      "mae": 21,
+      "present": 33
+    },
+    "C6/FIXED": {
+      "samples": 296,
+      "lists": 40,
+      "tp": 21,
+      "fp": 66,
+      "fn": 2,
+      "macro": 14.460795243403938,
+      "brier": 68.0,
+      "mae": 66,
+      "present": 16
+    },
+    "C6/JOINT": {
+      "samples": 296,
+      "lists": 40,
+      "tp": 21,
+      "fp": 105,
+      "fn": 2,
+      "macro": 6.216839199447895,
+      "brier": 107.0,
+      "mae": 105,
+      "present": 8
+    },
+    "C6/ONE": {
+      "samples": 296,
+      "lists": 40,
+      "tp": 19,
+      "fp": 21,
+      "fn": 4,
+      "macro": 29.460795243403943,
+      "brier": 25.0,
+      "mae": 23,
+      "present": 30
+    },
+    "C6/PARENT": {
+      "samples": 296,
+      "lists": 40,
+      "tp": 19,
+      "fp": 24,
+      "fn": 4,
+      "macro": 28.460795243403943,
+      "brier": 28.0,
+      "mae": 26,
+      "present": 29
+    },
+    "C6/RECURSIVE": {
+      "samples": 296,
+      "lists": 40,
+      "tp": 19,
+      "fp": 32,
+      "fn": 4,
+      "macro": 24.460795243403943,
+      "brier": 36.0,
+      "mae": 34,
+      "present": 25
+    },
+    "C6/TWO": {
+      "samples": 296,
+      "lists": 40,
+      "tp": 18,
+      "fp": 21,
+      "fn": 5,
+      "macro": 29.413364413364413,
+      "brier": 26.0,
+      "mae": 24,
+      "present": 30
+    }
+  },
+  "order": {
+    "Dance": {
+      "n": 138,
+      "disagreements": 32,
+      "l1": 24.49878692626953
+    },
+    "KITTI-V2": {
+      "n": 111,
+      "disagreements": 23,
+      "l1": 16.419593811035156
+    },
+    "SportsMOT": {
+      "n": 420,
+      "disagreements": 10,
+      "l1": 16.525390625
+    }
+  },
+  "slot": {
+    "Dance/1": {
+      "n": 40,
+      "candidate_pos": 2,
+      "predicted_pos": 15,
+      "correct": 27,
+      "brier": 11.481217943073716
+    },
+    "Dance/2": {
+      "n": 40,
+      "candidate_pos": 2,
+      "predicted_pos": 35,
+      "correct": 7,
+      "brier": 24.529019355773926
+    },
+    "Dance/3": {
+      "n": 40,
+      "candidate_pos": 2,
+      "predicted_pos": 35,
+      "correct": 7,
+      "brier": 25.552178227342665
+    },
+    "Dance/4": {
+      "n": 18,
+      "candidate_pos": 2,
+      "predicted_pos": 16,
+      "correct": 4,
+      "brier": 11.02013874053955
+    },
+    "KITTI-V2/1": {
+      "n": 32,
+      "candidate_pos": 4,
+      "predicted_pos": 18,
+      "correct": 18,
+      "brier": 11.66943776170956
+    },
+    "KITTI-V2/2": {
+      "n": 32,
+      "candidate_pos": 5,
+      "predicted_pos": 26,
+      "correct": 11,
+      "brier": 16.479092597961426
+    },
+    "KITTI-V2/3": {
+      "n": 32,
+      "candidate_pos": 8,
+      "predicted_pos": 28,
+      "correct": 12,
+      "brier": 15.299108743667603
+    },
+    "KITTI-V2/4": {
+      "n": 15,
+      "candidate_pos": 3,
+      "predicted_pos": 14,
+      "correct": 4,
+      "brier": 7.738731622695923
+    },
+    "SportsMOT/1": {
+      "n": 120,
+      "candidate_pos": 69,
+      "predicted_pos": 112,
+      "correct": 75,
+      "brier": 37.70405960083008
+    },
+    "SportsMOT/2": {
+      "n": 120,
+      "candidate_pos": 65,
+      "predicted_pos": 119,
+      "correct": 66,
+      "brier": 47.133056640625
+    },
+    "SportsMOT/3": {
+      "n": 120,
+      "candidate_pos": 63,
+      "predicted_pos": 119,
+      "correct": 64,
+      "brier": 51.37483215332031
+    },
+    "SportsMOT/4": {
+      "n": 60,
+      "candidate_pos": 38,
+      "predicted_pos": 60,
+      "correct": 38,
+      "brier": 19.638092041015625
+    }
+  },
+  "fixed_count": {
+    "C1": {
+      "rows": 34,
+      "parent_tp": 16,
+      "joint_tp": 16
+    },
+    "C6": {
+      "rows": 43,
+      "parent_tp": 19,
+      "joint_tp": 19
+    },
+    "C2": {
+      "rows": 57,
+      "parent_tp": 27,
+      "joint_tp": 27
+    },
+    "C5": {
+      "rows": 56,
+      "parent_tp": 31,
+      "joint_tp": 27
+    },
+    "C3": {
+      "rows": 658,
+      "parent_tp": 555,
+      "joint_tp": 543
+    },
+    "C4": {
+      "rows": 540,
+      "parent_tp": 470,
+      "joint_tp": 459
+    }
+  },
+  "gate": {
+    "Dance": {
+      "ratio": 2.9013612388197876,
+      "ratio_without_shared_preprocessing": 2.9998039503016205,
+      "higher_list_mean": false,
+      "micro_nonnegative": false,
+      "pass_gate": false
+    },
+    "KITTI-V2": {
+      "ratio": 1.6761450510299518,
+      "ratio_without_shared_preprocessing": 1.7475199907726782,
+      "higher_list_mean": false,
+      "micro_nonnegative": false,
+      "pass_gate": false
+    },
+    "SportsMOT": {
+      "ratio": 1.9744121719594752,
+      "ratio_without_shared_preprocessing": 2.027555671563077,
+      "higher_list_mean": false,
+      "micro_nonnegative": false,
+      "pass_gate": false
+    }
+  },
+  "passed": false,
+  "synthetic": {
+    "0": {
+      "ABCD": {
+        "A": 1.0,
+        "B": 0.859375,
+        "C": 0.98828125,
+        "D": 0.91015625
+      },
+      "DCBA": {
+        "D": 0.87890625,
+        "C": 0.99609375,
+        "B": 0.71875,
+        "A": 0.98828125
+      }
+    },
+    "1": {
+      "ABCD": {
+        "A": 1.0,
+        "B": 0.859375,
+        "C": 0.98828125,
+        "D": 0.91015625
+      },
+      "DCBA": {
+        "D": 0.87890625,
+        "C": 0.99609375,
+        "B": 0.71875,
+        "A": 0.98828125
+      }
+    },
+    "2": {
+      "ABCD": {
+        "A": 1.0,
+        "B": 0.859375,
+        "C": 0.98828125,
+        "D": 0.91015625
+      },
+      "DCBA": {
+        "D": 0.87890625,
+        "C": 0.99609375,
+        "B": 0.71875,
+        "A": 0.98828125
+      }
+    },
+    "3": {
+      "ABCD": {
+        "A": 1.0,
+        "B": 0.859375,
+        "C": 0.98828125,
+        "D": 0.91015625
+      },
+      "DCBA": {
+        "D": 0.87890625,
+        "C": 0.99609375,
+        "B": 0.71875,
+        "A": 0.98828125
+      }
+    },
+    "4": {
+      "ABCD": {
+        "A": 1.0,
+        "B": 0.859375,
+        "C": 0.98828125,
+        "D": 0.91015625
+      },
+      "DCBA": {
+        "D": 0.87890625,
+        "C": 0.99609375,
+        "B": 0.71875,
+        "A": 0.98828125
+      }
+    },
+    "5": {
+      "ABCD": {
+        "A": 1.0,
+        "B": 0.859375,
+        "C": 0.98828125,
+        "D": 0.91015625
+      },
+      "DCBA": {
+        "D": 0.87890625,
+        "C": 0.99609375,
+        "B": 0.71875,
+        "A": 0.98828125
+      }
+    }
+  },
+  "probe_calls": 12,
+  "prefix_checks": 6,
+  "calls": 2298,
+  "forwards": 1152,
+  "labels": 3252,
+  "paired": {
+    "C1": [
+      -0.13714285714285712,
+      -0.03629764065335753
+    ],
+    "C2": null,
+    "C3": [
+      -0.03254552557880464,
+      -0.011349547059813458
+    ],
+    "C4": [
+      -0.026046863167922856,
+      0.0014614686968157185
+    ],
+    "C5": null,
+    "C6": [
+      -0.08369659982563205,
+      -0.04235294117647059
+    ]
+  },
+  "frames": 96,
+  "lists": 192,
+  "gt_open_attempts": 0,
+  "source": "39c20f1216423b68ba20e8ab5453f7f9d8dde0f1129ce2f2072559124bec92ca"
+}
