@@ -1,0 +1,677 @@
+{
+  "results": {
+    "C3": {
+      "metrics": {
+        "BASE": {
+          "HOTA": 57.43114021248958,
+          "DetA": 53.56069920785155,
+          "AssA": 61.59738115581743,
+          "IDF1": 63.35610251057097,
+          "IDSW": 824
+        },
+        "OLD_HOLD": {
+          "HOTA": 63.74341119775904,
+          "DetA": 61.52518180644836,
+          "AssA": 66.05883676460827,
+          "IDF1": 68.88091130682572,
+          "IDSW": 798
+        },
+        "KD_SINGLE": {
+          "HOTA": 62.727022259275955,
+          "DetA": 55.059707311201535,
+          "AssA": 71.49239947182183,
+          "IDF1": 64.09795526163325,
+          "IDSW": 763
+        },
+        "KD_FACE": {
+          "HOTA": 63.439829507072645,
+          "DetA": 56.441176470742946,
+          "AssA": 71.33768020307151,
+          "IDF1": 64.91431932666495,
+          "IDSW": 791
+        },
+        "KD_POOLED": {
+          "HOTA": 64.54033823203717,
+          "DetA": 56.91133509872752,
+          "AssA": 73.2218204995718,
+          "IDF1": 65.60848531558491,
+          "IDSW": 603
+        },
+        "RAW_NOW": {
+          "HOTA": 57.43351452799082,
+          "DetA": 53.564108225535364,
+          "AssA": 61.598552754177405,
+          "IDF1": 63.358584982963805,
+          "IDSW": 825
+        },
+        "RAW_HOLD": {
+          "HOTA": 57.44219829097917,
+          "DetA": 53.57653952238369,
+          "AssA": 61.60289757689622,
+          "IDF1": 63.36429835927947,
+          "IDSW": 825
+        },
+        "HARD_NOW": {
+          "HOTA": 57.432016255666426,
+          "DetA": 53.564346453836734,
+          "AssA": 61.595073633888106,
+          "IDF1": 63.35839416058394,
+          "IDSW": 826
+        },
+        "HARD_HOLD": {
+          "HOTA": 57.42318802525338,
+          "DetA": 53.584988879631936,
+          "AssA": 61.552545247037685,
+          "IDF1": 63.37046033100651,
+          "IDSW": 826
+        },
+        "FEEDBACK_NOW": {
+          "HOTA": 57.43351452799082,
+          "DetA": 53.564108225535364,
+          "AssA": 61.598552754177405,
+          "IDF1": 63.358584982963805,
+          "IDSW": 825
+        },
+        "FEEDBACK_HOLD": {
+          "HOTA": 57.44219829097917,
+          "DetA": 53.57653952238369,
+          "AssA": 61.60289757689622,
+          "IDF1": 63.36429835927947,
+          "IDSW": 825
+        }
+      },
+      "bootstrap": {
+        "RAW_HOLD-BASE": {
+          "delta": 0.011058078489590173,
+          "ci95": [
+            -0.00020616221824099057,
+            0.028590047809055354
+          ]
+        },
+        "RAW_HOLD-OLD_HOLD": {
+          "delta": -6.301212906779881,
+          "ci95": [
+            -10.54447032150592,
+            -3.436578970862705
+          ]
+        },
+        "HARD_HOLD-BASE": {
+          "delta": -0.007952187236192287,
+          "ci95": [
+            -0.017327400718684948,
+            0.002251458098504599
+          ]
+        },
+        "HARD_HOLD-RAW_HOLD": {
+          "delta": -0.01901026572578246,
+          "ci95": [
+            -0.029860126488920002,
+            -0.009752288107046262
+          ]
+        },
+        "HARD_HOLD-OLD_HOLD": {
+          "delta": -6.3202231725056635,
+          "ci95": [
+            -10.564372508202355,
+            -3.4543786413068247
+          ]
+        },
+        "FEEDBACK_HOLD-BASE": {
+          "delta": 0.011058078489590173,
+          "ci95": [
+            -0.00020616221824099057,
+            0.028590047809055354
+          ]
+        },
+        "FEEDBACK_HOLD-RAW_HOLD": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "FEEDBACK_HOLD-OLD_HOLD": {
+          "delta": -6.301212906779881,
+          "ci95": [
+            -10.54447032150592,
+            -3.436578970862705
+          ]
+        }
+      },
+      "costs": {
+        "RAW": {
+          "wall": 37.77395768719725,
+          "forwards": 13.086575456080027,
+          "tokens": 13688,
+          "teacher_wall": 37.65989917924162,
+          "samples": 92,
+          "peak": 4865642496
+        },
+        "HARD": {
+          "wall": 42.59423972805962,
+          "forwards": 18.708810662967153,
+          "tokens": 19232,
+          "teacher_wall": 42.480176015524194,
+          "samples": 92,
+          "peak": 4874515456
+        },
+        "FEEDBACK": {
+          "wall": 42.87491102714557,
+          "forwards": 19.486319129238836,
+          "tokens": 13688,
+          "teacher_wall": 42.757694639847614,
+          "samples": 92,
+          "peak": 4865642496
+        }
+      },
+      "forecast": {
+        "RAW": {
+          "n": 18,
+          "reference": 3.8911669129156508,
+          "adaptive": 3.926614166036921,
+          "gt_reference": 4.5,
+          "gt_adaptive": 4.530133379830254
+        },
+        "HARD": {
+          "n": 18,
+          "reference": 3.8994576805853285,
+          "adaptive": 3.930480600134211,
+          "gt_reference": 4.5,
+          "gt_adaptive": 4.52698188357883
+        },
+        "FEEDBACK": {
+          "n": 18,
+          "reference": 3.8911669129156508,
+          "adaptive": 3.926614166036921,
+          "gt_reference": 4.5,
+          "gt_adaptive": 4.530133379830254
+        }
+      },
+      "members": {
+        "RAW": {
+          "0": {
+            "seen": 6,
+            "audit": 6,
+            "available": 1,
+            "added": 2,
+            "removed": 0,
+            "fixed": 1,
+            "damage": 1
+          },
+          "1": {
+            "seen": 1,
+            "audit": 0,
+            "available": 0,
+            "added": 0,
+            "removed": 0,
+            "fixed": 0,
+            "damage": 0
+          },
+          "2": {
+            "seen": 7,
+            "audit": 6,
+            "available": 4,
+            "added": 4,
+            "removed": 0,
+            "fixed": 4,
+            "damage": 0
+          },
+          "3": {
+            "seen": 78,
+            "audit": 6,
+            "available": 32,
+            "added": 0,
+            "removed": 18,
+            "fixed": 16,
+            "damage": 2
+          }
+        },
+        "HARD": {
+          "0": {
+            "seen": 55,
+            "audit": 6,
+            "available": 19,
+            "added": 37,
+            "removed": 0,
+            "fixed": 18,
+            "damage": 19
+          },
+          "1": {
+            "seen": 13,
+            "audit": 0,
+            "available": 2,
+            "added": 0,
+            "removed": 0,
+            "fixed": 0,
+            "damage": 0
+          },
+          "2": {
+            "seen": 6,
+            "audit": 6,
+            "available": 3,
+            "added": 3,
+            "removed": 0,
+            "fixed": 3,
+            "damage": 0
+          },
+          "3": {
+            "seen": 18,
+            "audit": 6,
+            "available": 8,
+            "added": 0,
+            "removed": 3,
+            "fixed": 3,
+            "damage": 0
+          }
+        },
+        "FEEDBACK": {
+          "0": {
+            "seen": 6,
+            "audit": 6,
+            "available": 1,
+            "added": 2,
+            "removed": 0,
+            "fixed": 1,
+            "damage": 1
+          },
+          "1": {
+            "seen": 2,
+            "audit": 0,
+            "available": 1,
+            "added": 0,
+            "removed": 0,
+            "fixed": 0,
+            "damage": 0
+          },
+          "2": {
+            "seen": 7,
+            "audit": 6,
+            "available": 4,
+            "added": 4,
+            "removed": 0,
+            "fixed": 4,
+            "damage": 0
+          },
+          "3": {
+            "seen": 77,
+            "audit": 6,
+            "available": 32,
+            "added": 0,
+            "removed": 18,
+            "fixed": 16,
+            "damage": 2
+          }
+        }
+      },
+      "videos": [
+        "v_00HRwkvvjtQ_c001",
+        "v_00HRwkvvjtQ_c003",
+        "v_00HRwkvvjtQ_c005",
+        "v_00HRwkvvjtQ_c007",
+        "v_00HRwkvvjtQ_c008",
+        "v_00HRwkvvjtQ_c011",
+        "v_0kUtTtmLaJA_c004",
+        "v_0kUtTtmLaJA_c005"
+      ]
+    },
+    "C4": {
+      "metrics": {
+        "BASE": {
+          "HOTA": 33.012495466194345,
+          "DetA": 19.46042359745769,
+          "AssA": 56.005263650795854,
+          "IDF1": 29.51568593153546,
+          "IDSW": 249
+        },
+        "OLD_HOLD": {
+          "HOTA": 59.22969471003417,
+          "DetA": 54.74378871138993,
+          "AssA": 64.09497000188026,
+          "IDF1": 63.9708495936548,
+          "IDSW": 608
+        },
+        "KD_SINGLE": {
+          "HOTA": 60.58149135020201,
+          "DetA": 51.18785514960364,
+          "AssA": 71.7117997833489,
+          "IDF1": 61.50941795930763,
+          "IDSW": 723
+        },
+        "KD_FACE": {
+          "HOTA": 60.681930956339,
+          "DetA": 51.21768718763307,
+          "AssA": 71.9068169812492,
+          "IDF1": 61.35423250326549,
+          "IDSW": 697
+        },
+        "KD_POOLED": {
+          "HOTA": 61.218579569979035,
+          "DetA": 50.96358622411646,
+          "AssA": 73.54766345656387,
+          "IDF1": 61.685913149076846,
+          "IDSW": 573
+        },
+        "RAW_NOW": {
+          "HOTA": 33.01642372513909,
+          "DetA": 19.467758799518585,
+          "AssA": 55.997486232419355,
+          "IDF1": 29.52504662079609,
+          "IDSW": 249
+        },
+        "RAW_HOLD": {
+          "HOTA": 33.0533924091548,
+          "DetA": 19.541265024273418,
+          "AssA": 55.91181569453354,
+          "IDF1": 29.626849750282105,
+          "IDSW": 249
+        },
+        "HARD_NOW": {
+          "HOTA": 33.014996818116835,
+          "DetA": 19.47270793554898,
+          "AssA": 55.97841127924346,
+          "IDF1": 29.533477532901422,
+          "IDSW": 250
+        },
+        "HARD_HOLD": {
+          "HOTA": 33.043428363744944,
+          "DetA": 19.60647692180532,
+          "AssA": 55.692204039249006,
+          "IDF1": 29.72863320288828,
+          "IDSW": 250
+        },
+        "FEEDBACK_NOW": {
+          "HOTA": 33.017133739657986,
+          "DetA": 19.46839457873615,
+          "AssA": 55.99806005275872,
+          "IDF1": 29.525923601447616,
+          "IDSW": 249
+        },
+        "FEEDBACK_HOLD": {
+          "HOTA": 33.05222423096741,
+          "DetA": 19.54328042993386,
+          "AssA": 55.902074768392396,
+          "IDF1": 29.630143711620565,
+          "IDSW": 249
+        }
+      },
+      "bootstrap": {
+        "RAW_HOLD-BASE": {
+          "delta": 0.040896942960458205,
+          "ci95": [
+            0.0199372288923243,
+            0.06616439257490771
+          ]
+        },
+        "RAW_HOLD-OLD_HOLD": {
+          "delta": -26.176302300879364,
+          "ci95": [
+            -32.48674335903436,
+            -21.244526896428475
+          ]
+        },
+        "HARD_HOLD-BASE": {
+          "delta": 0.030932897550599137,
+          "ci95": [
+            0.010866605291244369,
+            0.0601899072293719
+          ]
+        },
+        "HARD_HOLD-RAW_HOLD": {
+          "delta": -0.009964045409859068,
+          "ci95": [
+            -0.030687615080384846,
+            0.00795373468636777
+          ]
+        },
+        "HARD_HOLD-OLD_HOLD": {
+          "delta": -26.186266346289223,
+          "ci95": [
+            -32.485734460631804,
+            -21.262640457509445
+          ]
+        },
+        "FEEDBACK_HOLD-BASE": {
+          "delta": 0.03972876477307352,
+          "ci95": [
+            0.016327124831013506,
+            0.0693879818393766
+          ]
+        },
+        "FEEDBACK_HOLD-RAW_HOLD": {
+          "delta": -0.001168178187384683,
+          "ci95": [
+            -0.01458243284759959,
+            0.009927854049739435
+          ]
+        },
+        "FEEDBACK_HOLD-OLD_HOLD": {
+          "delta": -26.17747047906675,
+          "ci95": [
+            -32.492666074824044,
+            -21.242467460869875
+          ]
+        }
+      },
+      "costs": {
+        "RAW": {
+          "wall": 13.027195511036552,
+          "forwards": 11.26387013331987,
+          "tokens": 13160,
+          "teacher_wall": 12.912472456577234,
+          "samples": 92,
+          "peak": 4875867136
+        },
+        "HARD": {
+          "wall": 19.602886494016275,
+          "forwards": 17.551624056883156,
+          "tokens": 17912,
+          "teacher_wall": 19.488588390639052,
+          "samples": 92,
+          "peak": 4876665856
+        },
+        "FEEDBACK": {
+          "wall": 19.46711190813221,
+          "forwards": 17.74402051139623,
+          "tokens": 13424,
+          "teacher_wall": 19.351282486808486,
+          "samples": 92,
+          "peak": 4875867136
+        }
+      },
+      "forecast": {
+        "RAW": {
+          "n": 18,
+          "reference": 4.127314635552466,
+          "adaptive": 4.545317048206925,
+          "gt_reference": 4.5,
+          "gt_adaptive": 4.597834791677694
+        },
+        "HARD": {
+          "n": 18,
+          "reference": 4.124988617375493,
+          "adaptive": 4.5419577231837645,
+          "gt_reference": 4.5,
+          "gt_adaptive": 4.597383067218794
+        },
+        "FEEDBACK": {
+          "n": 18,
+          "reference": 4.127314635552466,
+          "adaptive": 4.545317048206925,
+          "gt_reference": 4.5,
+          "gt_adaptive": 4.597834791677694
+        }
+      },
+      "members": {
+        "RAW": {
+          "0": {
+            "seen": 32,
+            "audit": 10,
+            "available": 17,
+            "added": 19,
+            "removed": 0,
+            "fixed": 16,
+            "damage": 3
+          },
+          "1": {
+            "seen": 4,
+            "audit": 0,
+            "available": 0,
+            "added": 0,
+            "removed": 0,
+            "fixed": 0,
+            "damage": 0
+          },
+          "2": {
+            "seen": 18,
+            "audit": 6,
+            "available": 10,
+            "added": 10,
+            "removed": 0,
+            "fixed": 9,
+            "damage": 1
+          },
+          "3": {
+            "seen": 38,
+            "audit": 2,
+            "available": 12,
+            "added": 0,
+            "removed": 10,
+            "fixed": 9,
+            "damage": 1
+          }
+        },
+        "HARD": {
+          "0": {
+            "seen": 77,
+            "audit": 10,
+            "available": 43,
+            "added": 54,
+            "removed": 0,
+            "fixed": 41,
+            "damage": 13
+          },
+          "1": {
+            "seen": 7,
+            "audit": 0,
+            "available": 0,
+            "added": 0,
+            "removed": 0,
+            "fixed": 0,
+            "damage": 0
+          },
+          "2": {
+            "seen": 6,
+            "audit": 6,
+            "available": 3,
+            "added": 3,
+            "removed": 0,
+            "fixed": 3,
+            "damage": 0
+          },
+          "3": {
+            "seen": 2,
+            "audit": 2,
+            "available": 0,
+            "added": 0,
+            "removed": 0,
+            "fixed": 0,
+            "damage": 0
+          }
+        },
+        "FEEDBACK": {
+          "0": {
+            "seen": 32,
+            "audit": 10,
+            "available": 16,
+            "added": 18,
+            "removed": 0,
+            "fixed": 15,
+            "damage": 3
+          },
+          "1": {
+            "seen": 4,
+            "audit": 0,
+            "available": 0,
+            "added": 0,
+            "removed": 0,
+            "fixed": 0,
+            "damage": 0
+          },
+          "2": {
+            "seen": 20,
+            "audit": 6,
+            "available": 13,
+            "added": 14,
+            "removed": 0,
+            "fixed": 12,
+            "damage": 2
+          },
+          "3": {
+            "seen": 36,
+            "audit": 2,
+            "available": 12,
+            "added": 0,
+            "removed": 11,
+            "fixed": 10,
+            "damage": 1
+          }
+        }
+      },
+      "videos": [
+        "v_00HRwkvvjtQ_c001",
+        "v_00HRwkvvjtQ_c003",
+        "v_00HRwkvvjtQ_c005",
+        "v_00HRwkvvjtQ_c007",
+        "v_00HRwkvvjtQ_c008",
+        "v_00HRwkvvjtQ_c011",
+        "v_0kUtTtmLaJA_c004",
+        "v_0kUtTtmLaJA_c005"
+      ]
+    }
+  },
+  "gates": {
+    "HARD": {
+      "C3": {
+        "over_raw": false,
+        "over_base": false,
+        "over_old": false
+      },
+      "C4": {
+        "over_raw": false,
+        "over_base": true,
+        "over_old": false
+      }
+    },
+    "FEEDBACK": {
+      "C3": {
+        "over_raw": false,
+        "over_base": true,
+        "over_old": false
+      },
+      "C4": {
+        "over_raw": false,
+        "over_base": true,
+        "over_old": false
+      }
+    }
+  },
+  "approved": {
+    "HARD": false,
+    "FEEDBACK": false
+  },
+  "teachers": 552,
+  "gt_open_attempts": 0,
+  "official": {
+    "status": "PASS_FAST_BATCH_OFFICIAL_EVALUATION",
+    "total_tasks": 112,
+    "evaluated_tasks": 112,
+    "unique_episodes": 342,
+    "cache_hits": 51,
+    "unique_computed": 291,
+    "eval_phase_seconds": 6.451,
+    "total_wall_seconds": 10.144,
+    "max_workers": 18
+  },
+  "seal": "aecac34aacc324b7f2fefe2e037f79bb72a96a81c5721ce221ee9765881a71a6",
+  "plan": "01860f952176546fc9e3eb74f003cdcdcb845394bf8fab5e1279742d8fc5b21e"
+}
