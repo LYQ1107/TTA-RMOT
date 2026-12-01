@@ -104,7 +104,7 @@ def contract():
     print('PASS exact split-track case and conservative distractor discount')
 
 
-def one(case):
+def one(case, rank_data=None):
     pair,v=case['pair'],case['evaluated_video']
     target=PAIRS[pair][1]
     bank=metadata(target)['videos'][v]
@@ -122,12 +122,18 @@ def one(case):
         assert len(np.unique(ids[idx]))==len(idx)
     boxes=np.vstack([rows[:,2:6],np.zeros(4)])
     track=np.r_[ids,ids.max()+1]
-    src=RAW/pair/v
-    orig=read(src/'sealed.json')
-    direct=next(t for t in orig['tasks'] if t['method']=='DIRECT')
-    done=read(Path(direct['folder'])/'official_completion.json')
-    assert file_sha(src/'scores.npy')==orig['scores_sha']
-    scores=np.load(src/'scores.npy',mmap_mode='r')
+    if rank_data is None:
+        src=RAW/pair/v
+        orig=read(src/'sealed.json')
+        direct=next(t for t in orig['tasks'] if t['method']=='DIRECT')
+        done=read(Path(direct['folder'])/'official_completion.json')
+        assert file_sha(src/'scores.npy')==orig['scores_sha']
+        scores=np.load(src/'scores.npy',mmap_mode='r')
+    else:
+        score_file, expected_sha, official_receipt=rank_data
+        assert file_sha(score_file)==expected_sha
+        scores=np.load(score_file,mmap_mode='r')
+        done=read(official_receipt)
     assert scores.shape==(len(eps),len(fs))
     gtbase=gt_root(target)/'gt_template'/v
     curves=np.zeros((19,len(GRID)))
