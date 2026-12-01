@@ -91,10 +91,10 @@ def contract():
         np.testing.assert_array_equal(a[1],b[1])
 
 
-def unit(c):
+def unit(c, *, destination=OUT, phrase='SIDE_TEAM player', decoder=None, source_mode='KEEP'):
     guard=generation_guard()
     d,v=c['pair'],c['evaluated_video']
-    p=BASE/'KEEP'/d/v
+    p=BASE/source_mode/d/v
     prior=read(p/'sealed.json')
     h=file_sha(p/'sealed.json')
     assert not prior['gt'] and read(BASE/'before_GT.json')['units'][str(p)]==h
@@ -103,7 +103,7 @@ def unit(c):
     q=SIGNALS/v/'sealed.json'
     z=read(q)
     assert not z['gt'] and read(SIGNALS/'before_GT.json')['outputs'][str(q)]==file_sha(q)
-    team={int(i):(-1 if tag[0]=='left' else 1) for i,tag in z['queries'].items() if tag[2]=='SIDE_TEAM player'}
+    team={int(i):(-1 if tag[0]=='left' else 1) for i,tag in z['queries'].items() if tag[2]==phrase}
     qids=[e['expression_id'] for e in md['episodes']]
     pids={q:i for i,q in enumerate(qids)}
     signal=q.with_name('signals.npz')
@@ -122,11 +122,12 @@ def unit(c):
         if i in team:
             paid[x['frame_id']].append((i,x['track_id']))
     old=mask_from_seal(p/'SCOPE',md)
-    all_,usage=predict(old,obs,scores,coordinates,team,paid)
+    function=predict if decoder is None else decoder(c,obs)
+    all_,usage=function(old,obs,scores,coordinates,team,paid)
     cut=obs[:,0]<=(int(obs[:,0].min())+int(obs[:,0].max()))//2
-    short,_=predict(old[:,cut],obs[cut],scores[:,cut],coordinates[cut],team,paid)
-    root=OUT/d/v
-    baseline=next(t for t in prior['tasks'] if t['method']=='KEEP_SCOPE')
+    short,_=function(old[:,cut],obs[cut],scores[:,cut],coordinates[cut],team,paid)
+    root=destination/d/v
+    baseline=next(t for t in prior['tasks'] if t['method']==source_mode+'_SCOPE')
     tasks=[]
     subset=np.array(list(team),int)
     for m,pred in all_.items():
@@ -153,12 +154,14 @@ def generate():
     print(len(z),flush=True)
 
 
-def report():
+def report(*, destination=OUT, name=NAME, arms=ARMS, count=30, full_method='TWO_GROUP',
+           source_mode='KEEP', title='在裸球队查询中同时检验人数与排序',
+           context='30 个精确裸球队表达才应用新的双组位置证据。'):
     from scripts.a800_face_proxy_risk import truth
 
-    p=OUT/'before_GT.json'
+    p=destination/'before_GT.json'
     g=read(p)
-    assert not g['gt'] and read(OUT/'official.json')['seal']==file_sha(p)
+    assert not g['gt'] and read(destination/'official.json')['seal']==file_sha(p)
     tabs,effects,member_rows,detail=[],[],[],{}
     gold={}
     for d in ('C3','C4'):
@@ -183,14 +186,14 @@ def report():
                 md,y=gold[v]
                 ix=[j for j,q in enumerate(md['episodes']) if q['expression_id'] in selected[v]]
                 old=mask_from_seal(Path(r['base']['folder']),md)[ix]
-                chosen=mask_from_seal(root/'TWO_GROUP',md)[ix]
+                chosen=mask_from_seal(root/full_method,md)[ix]
                 y=y[ix]
                 members.update(added_true=int(np.count_nonzero(chosen&~old&y)),
                                added_false=int(np.count_nonzero(chosen&~old&~y)),
                                dropped_true=int(np.count_nonzero(old&~chosen&y)),
                                dropped_false=int(np.count_nonzero(old&~chosen&~y)))
-        assert sum(map(len,selected.values()))==30
-        methods=('KEEP_SCOPE',*ARMS)
+        assert sum(map(len,selected.values()))==count
+        methods=(source_mode+'_SCOPE',*arms)
         vv=defaultdict(lambda:{m:np.zeros((2,19)) for m in methods})
         for video,v in values.items():
             for m in methods:
@@ -202,21 +205,21 @@ def report():
             a['team_HOTA']=generic_metric([(t,selected[t['video']]) for t in items])
             scores[m]=a
             tabs.append([d,m,*[a[k] for k in ('HOTA','DetA','AssA','IDF1','IDSW','team_HOTA')]])
-            if m!='KEEP_SCOPE':
-                row=intervals(vv,m,'KEEP_SCOPE',False)
+            if m!=methods[0]:
+                row=intervals(vv,m,methods[0],False)
                 effects.append([d,m,row['delta'],ci(row['ci95'])])
         detail[d]=dict(metrics=scores,actions=costs,membership=members)
         member_rows.append([d,*[members[k] for k in ('added_true','added_false','dropped_true','dropped_false')]])
-    atomic_json(PUBLIC/(NAME+'.json'),dict(data=detail,bootstrap=effects,gt=0,seal=file_sha(p)))
-    (PUBLIC/(NAME+'.md')).write_text('\n\n'.join((
-        '# 在裸球队查询中同时检验人数与排序',
-        '两个 SportsMOT 方向各 45 个剪辑。30 个精确裸球队表达才应用新的双组位置证据。其他表达与已买的决定保留。新增 Qwen 调用为零。',
-        table(['方向','方法','HOTA','DetA','AssA','IDF1','IDSW','裸球队 HOTA'],tabs),
+    atomic_json(PUBLIC/(name+'.json'),dict(data=detail,bootstrap=effects,gt=0,seal=file_sha(p)))
+    (PUBLIC/(name+'.md')).write_text('\n\n'.join((
+        '# '+title,
+        '两个 SportsMOT 方向各 45 个剪辑。'+context+' 其他表达与已买的决定保留。新增 Qwen 调用为零。',
+        table(['方向','方法','HOTA','DetA','AssA','IDF1','IDSW','目标表达 HOTA'],tabs),
         table(['方向','方法','全 HOTA 差','95%原录像区间'],effects),
         table(['方向','可变候选','条件覆盖','增加','删去','原空帧问','新空帧问'],
               [[d,*[n['actions'][k] for k in ('free','covered','adds','drops','old_empty','new_empty')]] for d,n in detail.items()]),
         table(['方向','增对','增错','删对','删错'],member_rows),
-        '人数固定和排序固定均有对照。新人数来自本帧可见轨迹的因果相对位置。封存前生成 GT 打开数为零，全部为开发数据。',
+        '人数固定和排序固定均有对照。封存前生成 GT 打开数为零，全部为开发数据。',
         '[实验预登记](face_team_gaze_protocol_20261202.md)',
     ))+'\n')
     print(tabs,flush=True)
