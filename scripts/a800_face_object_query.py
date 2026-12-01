@@ -12,7 +12,7 @@ from scipy.special import expit
 from flex_uda.active.object_query_design import POLICIES, READOUTS, choose, contracts, posterior_weight, predict
 from scripts.a800_face_attribute_probe import OUT as PREVIOUS, PUBLIC, PAIRS, inputs, generation_guard, atomic_json, read, file_sha
 
-OUT = PREVIOUS.parent / 'face_object_query_20261201'
+OUT = PREVIOUS.parent / 'face_object_query_fixed_20261201'
 
 
 def seed(*parts):
@@ -122,7 +122,6 @@ def interval(groups, numerator, denominator, cluster):
 
 def evaluate():
     from collections import Counter
-    from scripts.a800_face_measurement_tables import table
     seal = read(OUT / 'before_GT.json')
     assert seal['GT_open_attempts'] == 0
     for name, digest in seal['files'].items():

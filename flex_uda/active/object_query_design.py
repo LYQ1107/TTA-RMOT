@@ -71,7 +71,9 @@ def predict(source, paid, answer, weight):
     query, _ = ridge(source, paid, answer, False)
     both, rotate = ridge(source, paid, answer, True)
     pred = np.stack([source, query, both, rotate, (1 - weight) * query + weight * both])
-    pred.reshape(len(READOUTS), -1)[:, paid] = answer
+    q, t = np.divmod(paid, source.shape[1])
+    pred[:, q, t] = answer
+    np.testing.assert_array_equal(pred[:, q, t], np.broadcast_to(answer, (len(READOUTS), len(paid))))
     return pred
 
 
@@ -99,3 +101,10 @@ def contracts():
     assert np.all(result[:, 0, 0] == 1.) and result[2, 1, 0] > result[2, 1, 1]
     assert np.all(result[1, 1] == result[1, 1, 0]) and posterior_weight([1, 0]) > .5
 
+    # A non-contiguous input can make reshaping a stacked array allocate a copy.
+    strided = np.asfortranarray(np.full((4, 7), .17))
+    purchased = np.array([2, 5, 16, 25])
+    answers = np.array([.4, .8, .7, .9])
+    got = predict(strided, purchased, answers, .5)
+    q, t = np.divmod(purchased, 7)
+    np.testing.assert_array_equal(got[:, q, t], np.broadcast_to(answers, (5, 4)))
