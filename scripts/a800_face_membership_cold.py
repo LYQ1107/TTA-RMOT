@@ -31,7 +31,7 @@ def devices():
     return dict(cards=query('gpu','index,uuid,memory.free,utilization.gpu'),apps=query('compute-apps','gpu_uuid,pid,used_memory'))
 
 
-def prepare():
+def prepare(destination=OUT):
     bank=read(INVENTORY)['units']
     for c in cases():
         p,v=c['pair'],c['evaluated_video']
@@ -43,11 +43,11 @@ def prepare():
             if coords is None:coords=ids
             else:assert ids==coords
         assert len(set(coords))==len(coords)==bank[p+'/'+v]['budget']
-        dest=OUT/'coordinates'/p;dest.mkdir(parents=True,exist_ok=True)
+        dest=destination/'coordinates'/p;dest.mkdir(parents=True,exist_ok=True)
         atomic_json(dest/(v+'.json'),coords)
 
 
-def one(p,arm,folder):
+def one(p,arm,folder,*,gaze_factory=None,reference=None,coordinates=OUT):
     from flex_uda.active.dual_transduct_runtime import FastVideoFeatureAccessor
     from flex_uda.active.fullscope_visual_runtime import Context, FreshBroker, TeacherDispatcher
     from flex_uda.active.unified_rsi_runtime import broker_rows_to_events
@@ -59,9 +59,10 @@ def one(p,arm,folder):
     cache=folder/'fresh.sqlite';assert not cache.exists()
     before=devices()
     start=time.perf_counter()
-    if arm=='VALUE':
+    if arm=='VALUE' or gaze_factory is not None:
         teacher=CurrentFrameTeacher(cache)
-        def build(*args):return Gaze(*args,reader=Reader(c),policy='VALUE')
+        def build(*args):
+            return gaze_factory(c,*args) if gaze_factory is not None else Gaze(*args,reader=Reader(c),policy='VALUE')
         scores,rows,stats=stream(c,teacher,folder,ranker_class=build,feature_root=FEATURES,external_budget=False)
         hits=sum(r['cache_hit'] for r in rows)
         forward=sum(b['batch_forward_sec'] for b in teacher.batches)
@@ -73,7 +74,7 @@ def one(p,arm,folder):
         shutil.copyfile(V6/'units'/p/v/'unlabeled_normalizer.npz',folder/'unlabeled_normalizer.npz')
         dispatcher=TeacherDispatcher(ROOT,cache) if arm=='SINGLE' else PeripheralFovealDispatcher(ROOT,cache,pf_mode='FACE_V6')
         context=Context(c,folder,dispatcher,0);accessor=FastVideoFeatureAccessor(context)
-        ids=read(OUT/'coordinates'/p/(v+'.json'))
+        ids=read(coordinates/'coordinates'/p/(v+'.json'))
         broker=FreshBroker(context,'uniform')
         rows=broker.request(ids,'train',0)
         receipt=broker.receipt(complete=True)
@@ -92,7 +93,13 @@ def one(p,arm,folder):
     assert hits==0 and max_batch<=4 and client.backend.weight_sha==EXPECTED_WEIGHT_SHA
     client.close()
     # Post-timing replay comparisons against prior sealed results use no evaluation labels.
-    if arm=='VALUE':
+    if gaze_factory is not None:
+        ref=reference/p/v/'MEMORY'
+        frozen_rows=read(ref.parent/'actions.json')
+        def contents(answer):
+            return {k:value for k,value in answer.items() if k!='cache_hit'}
+        assert [contents(x) for x in rows]==[contents(x) for x in frozen_rows]
+    elif arm=='VALUE':
         src=MAIN/'VALUE'/p/v;original=read(src/'actions.json')
         assert original==rows
         ref=src/'RSI'
@@ -102,7 +109,7 @@ def one(p,arm,folder):
     bits=(scores>0).ravel()
     sealed=mask_from_seal(ref,md).ravel()
     changes=int(np.count_nonzero(bits!=sealed))
-    if arm=='VALUE':assert changes==0
+    if arm=='VALUE' or gaze_factory is not None:assert changes==0
     np.save(folder/'prediction.npy',np.packbits(bits))
     assert not guard
     atomic_json(folder/'timing.json',dict(pair=p,video=v,arm=arm,calls=len(rows),hits=hits,steps=steps,fit_s=fit,
