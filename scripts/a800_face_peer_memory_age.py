@@ -16,6 +16,12 @@ def generate(c):
     md = subset_metadata(tgt,v)
     d = DEST/p/v
     d.mkdir(parents=True,exist_ok=True)
+    if (d/'sealed.json').exists():
+        s = read(d/'sealed.json')
+        assert not s['GT_open_attempts'] and s['source']==file_sha(OUT/p/v/'sealed.json')
+        for t in s['tasks']:
+            verify_predictions(Path(t['folder']))
+        return str(d),file_sha(d/'sealed.json')
     base = mask_from_seal(EDGE/'RSI'/p/v/'LEARNED',md)
     both = mask_from_seal(OUT/p/v/'LEARN',md)
     ev = EVIDENCE/p/v
@@ -29,7 +35,7 @@ def generate(c):
     late[q,ix] = base[q,ix]
     assert np.array_equal(current^late,base^both)
     assert not np.any((current!=base)&(late!=base))
-    count = read(OUT/p/v/'sealed.json')['counts']['same_changed']
+    count = read(OUT/p/v/'sealed.json')['counts'].get('same_changed',0)
     assert count==int((current!=base).sum())
     tasks = []
     for m,bits in [('NOW',current),('LATER',late)]:
