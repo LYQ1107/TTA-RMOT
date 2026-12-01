@@ -148,6 +148,7 @@ def report():
     (PUBLIC/(name+'.md')).write_text('\n\n'.join(['# 只改一类表达，最多能补回多少完整跟踪差距',
         '【ORACLE，仅诊断】148 个方向–视频、3,506 条表达。表中 C1–C6 与宏平均差值均为松弛上界减同方向满预算单框；最后两列为诊断方案的绝对 HOTA。只对开放类改变预测，其余保留父学生的精确官方统计。',
         table(['开放表达','C1','C2','C3','C4','C5','C6','宏平均上界差','宏平均完美匹配输出','宏平均松弛上界'],display),
+        f'只开放 COLOR 的六向宏平均上界差为 {allrows[8]["mean_upper_minus_single"]:+.3f}；其余四组全开放、保持 COLOR 固定时也只有 {allrows[23]["mean_upper_minus_single"]:+.3f}。在这 32 种覆盖中，同时允许六向超过 +15 的最少组数为 {min(1+r["groups"].count("+") for r in allrows if min(r["upper_minus_single"])>=15)}。全部表达开放时 Sports 两方向相对满费单框的上界分别为 {allrows[-1]["upper_minus_single"][2]:+.3f}、{allrows[-1]["upper_minus_single"][3]:+.3f}，从而排除固定当前框和 ID 下在这两个方向达到 +20。',
         table(['方向',*GROUPS],[[p,*[coverage[p][g] for g in GROUPS]] for p in PAIRS]),
         '同一个视频的两个源模型共享 GT 匹配输出，全部 74 个物理视频均经官方 TrackEval。对于固定 MOT 框与 ID，0.5 IoU 一对一的成员选择是可实现的离线诊断，19 个阈值分别放宽关联与假阳性约束得到相应上界。不能把这个上界当作教师或可部署方法的精度。按优先级分组，多条件句仅计入先命中的组。[32 个开放组合、满费双视野差值与充分统计]('+name+'.json) · [口径](face_predicate_ceiling_protocol_20261201.md)'])+'\n')
 
