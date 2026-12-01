@@ -46,7 +46,7 @@ def stack(case):
     return md,words,feat,obs,base,margin,blocks,paid,visual.sha
 
 
-def predict(inputs,limit=None):
+def predict(inputs,limit=None,observer=None):
     md,words,x,obs,base,margin,blocks,paid,_=inputs
     models=[Conjunction(words,x.shape[1],False),Conjunction(words,1),Conjunction(words,x.shape[1])]
     trust=Trust();last={}
@@ -59,6 +59,8 @@ def predict(inputs,limit=None):
         signed=np.where(before,abs(source),-abs(source));prob=expit(signed)
         corrections=[model.correction(local if j!=1 else np.ones((len(ix),1))) for j,model in enumerate(models)]
         mix=trust.weight
+        if observer is not None:
+            observer(f,ids,ix,last,source,base,corrections[2],mix)
         alt=expit(signed+corrections[2]);combined=prob+mix*(alt-prob)
         def decode(values,midpoint):
             return np.where(values==midpoint,before,values>midpoint)
