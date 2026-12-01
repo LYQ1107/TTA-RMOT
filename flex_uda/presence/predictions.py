@@ -5,7 +5,7 @@ import numpy as np
 from flex_tta.runtime.pf_receipts import atomic_json, file_sha
 
 
-def seal_mask(folder, meta, mask, *, target, model, method, GT_open_attempts, extra=None):
+def seal_mask(folder, meta, mask, *, target, model, method, GT_open_attempts, extra=None, status="SEALED_BEFORE_GT"):
     folder = Path(folder)
     entries = []
     for query in meta['episodes']:
@@ -21,7 +21,7 @@ def seal_mask(folder, meta, mask, *, target, model, method, GT_open_attempts, ex
             path.write_text(text)
         entries.append(dict(video=video, expression=expression, prediction_path=str(path),
                             prediction_sha256=file_sha(path), selected_rows=len(selected)))
-    receipt = dict(status='SEALED_BEFORE_GT', target=target, model=model, method=method,
+    receipt = dict(status=status, target=target, model=model, method=method,
         episodes=entries, episode_count=len(entries), prediction_rows=sum(r['selected_rows'] for r in entries),
         immutable_MOT=True, GT_open_attempts=GT_open_attempts, **(extra or {}))
     atomic_json(folder / 'predictions_seal.json', receipt)
