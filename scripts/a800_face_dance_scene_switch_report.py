@@ -18,6 +18,7 @@ from scripts.a800_face_stream25_report import official
 from scripts.a800_face_team_six_direction import NAME as SIX
 from scripts.a800_face_track_allocation import atomic_json, cohort, file_sha, read, verify_predictions
 from scripts.analyze_pf_full_offline import load_eval_gt
+from scripts.diag_pf_query_information import binary_summary
 
 ARMS = ('HISTORICAL', LOCAL, *DIAGNOSTICS)
 COMPARE = ('HISTORICAL', LOCAL, 'LOCAL_ONLY')
@@ -30,11 +31,16 @@ def label_presence(md,video):
 
 
 def evaluate():
-    p = OUT/'before_GT.json'
-    seal = read(p)
+    sealed_path = OUT/'before_GT.json'
+    seal = read(sealed_path)
     assert not seal['gt'] and seal['logical_calls']==3532 and len(seal['units'])==100
-    assert read(OUT/'official.json')['seal']==file_sha(p)
-    assert all(s['frozen_parameters_unchanged'] and s['optimizer_updates']==0 for s in seal['worker_proofs'] if s)
+    assert read(OUT/'official.json')['seal']==file_sha(sealed_path)
+    proof = [a for a in seal['worker_proofs'] if a]
+    assert proof and all(s['frozen_parameters_unchanged'] and s['optimizer_updates']==0 for s in proof)
+    plans = OUT/'gpu_plan.json'
+    assert file_sha(plans)==seal['plan']
+    cards = read(plans)['gpus']
+    token_check = read(OUT/'renderer_contract.json')
     cases = {(c['pair'],c['evaluated_video']):c for c in cohort('full') if c['pair'] in DIRECTIONS}
     bank, coverage, cost = defaultdict(dict), defaultdict(Counter), defaultdict(Counter)
     stats, attribution, same_time = {}, [], defaultdict(dict)
@@ -152,6 +158,7 @@ def evaluate():
         if r['stream']==SWITCH:
             whole[r['pair']].update({k:v for k,v in r.items() if k not in ('stream','pair','video')})
     shared = defaultdict(Counter)
+    paired_answers = defaultdict(list)
     for (d,v),m in same_time.items():
         before,after = m[LOCAL],m[SWITCH]
         for q in set(before)&set(after):
@@ -160,12 +167,19 @@ def evaluate():
             if t!=u or k!=j:
                 continue
             assert (c,h)==(match,two)
+            paired_answers[d].append((h,l,p))
             shared[d].update(n=1,truth_scene=int(h),truth_identity=int(c),
                              local_false_positive=int(not h and l>.5),
                              scene_false_positive=int(not h and p>.5),
                              local_true_positive=int(h and l>.5),
                              scene_true_positive=int(h and p>.5),
                              rescued_invisible_candidate=int(h and not c and l<=.5 and p>.5))
+    calibration = []
+    for d,stats in sorted(paired_answers.items()):
+        target,*channels = np.asarray(stats).T
+        for name,p in zip((LOCAL,SWITCH),channels,strict=True):
+            scores = binary_summary(p,target)
+            calibration.append([d,name,scores['n'],scores['positives'],scores['AUROC'],scores['AUPRC'],float(np.mean((p-target)**2))])
     reply = [
         '# 等视觉预算下的全图存在确认',
         'C1/C6 各完成 25 视频、425 个查询，两条流各 883 个真实新答。视觉 token、实际付费帧和逐批名额相等，地址由各自此前收到的真实证据决定。'
@@ -187,12 +201,17 @@ def evaluate():
               [[d,*[a[k] for k in ('n','truth_scene','truth_identity','local_true_positive','scene_true_positive',
                                    'local_false_positive','scene_false_positive','rescued_invisible_candidate')]]
                for d,a in sorted(shared.items())]),
+        table(['方向','信号','同址对','当帧有目标','AUROC','AP','Brier'],calibration),
         table(['方向','流','真实调用','全图调用','视觉 token','文字 token','批前向秒合计','在线秒合计','峰值 GiB'],
               [[d,a,*[c[k] for k in ('calls','scene','visual','language','forward','wall')],c['peak']/2**30]
                 for (d,a),c in sorted(cost.items())]),
         '运行过程复用已封存学生输入。在线秒为单元耗时合计，不含新输入提取和官方评测。'
         f"本次 GPU 启动至全部工作进程结束为 {seal['wall_this_launch']:.1f} 秒，包含两臂及前缀复算。"
+        '在线耗时包含各工作进程的首次模型加载。峰值为工作进程截至该单元的累计高水位。'
         '本表的时间不能作为冷启动端到端速度比。',
+        '显存准入通过物理 A800 '+', '.join(cards)+'。初次运行 7 个工作进程均在第一批全图输入的 token 断言处中止，'
+        '当时没有生成全图预测。CPU 预处理证实 280×280 为 81 token，320×320 为 100 token。'
+        '修正后恢复 3 个已封存 LOCAL 单元并补齐其它全部单元，失败批开销与正式两臂费用分开。',
         table(['方向','较历史至少 +.25','历史 CI 下界 >0','实时 LOCAL CI 下界 >0','真句损失 ≤2','场景贡献 ≥.25'],
               [[d,*r.values()] for d,r in sorted(declared.items())]),
         '通过全部门槛并合成六方向。' if totals else '未通过双向门槛，保留原六方向正式结果。',
@@ -200,8 +219,9 @@ def evaluate():
     if totals:
         reply.append(table(['方向','新 HOTA','比历史增加','比同预算最强','比满单框','比满预算最强'],totals))
     reply.append('[固定协议](face_dance_scene_switch_protocol_20261202.md)')
-    atomic_json(PUBLIC/(NAME+'.json'),dict(effects=effects,scenes=attribution,shared_first_slots=shared,criteria=declared,
-                cost=[[d,a,b] for (d,a),b in sorted(cost.items())],totals=totals,seal=file_sha(p),GT_open_attempts=0))
+    atomic_json(PUBLIC/(NAME+'.json'),dict(effects=effects,scenes=attribution,shared_first_slots=shared,paired_calibration=calibration,criteria=declared,
+                cost=[[d,a,b] for (d,a),b in sorted(cost.items())],totals=totals,seal=file_sha(sealed_path),
+                GT_open_attempts=0,gpus=cards,renderer_contract=token_check,discarded_first_batches=7,valid_local_units_resumed=3))
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join(reply)+'\n')
     print(rows,declared,totals,flush=True)
 
