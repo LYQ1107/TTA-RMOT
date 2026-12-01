@@ -69,8 +69,12 @@ class ReallocatedGaze(EdgeGaze):
     def alternative_addresses(self, source, available):
         return np.nonzero(available)
 
+    def project_addresses(self, frame, q, k, tracks, probs, prediction):
+        return q, k
+
     def choose(self,frame,tracks,margin,logits,probs,prediction,crosses,mix,batch,available,descriptors):
         q,k=super().choose(frame,tracks,margin,logits,probs,prediction,crosses,mix,batch,available,descriptors)
+        q,k=self.project_addresses(frame,q,k,tracks,probs,prediction)
         self.routes={}
         self.proposed_generic=[int(i) for i in np.flatnonzero(np.isin(q,list(self.generic)))]
         if not self.proposed_generic or self.mode not in ('FIXED','FEEDBACK'):
