@@ -285,6 +285,8 @@ def official():
 
     original=OUT/'tracking_before_GT.json'
     m=read(original)
+    if m.get('schedule_scope')!='slot_only':
+        raise RuntimeError('Retrospectively enrolled initial questions cannot enter official GT evaluation')
     # Evaluate each physical folder exactly once. All aliases have the same sealed TrackEval input.
     unique={a['folder']:a for a in reversed(m['tasks'])}
     source=OUT/'trackeval_inputs.json'
