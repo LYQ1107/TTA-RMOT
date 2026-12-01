@@ -2,7 +2,7 @@
 import argparse
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from functools import partial
+from functools import lru_cache, partial
 import os
 from pathlib import Path
 import subprocess
@@ -11,6 +11,7 @@ import sys
 import numpy as np
 from scipy.special import logit
 
+from flex_uda.teacher.peripheral_foveal_views import classify_semantic_cortical_route
 from scripts.a800_face_generic_reassign import (
     DIRECTIONS, OUT as BASE_OUT, MeteredTeacher, ReallocatedGaze, admit,
     atomic_json, cohort, configure_worker, file_sha, generation_guard, official_part, read, run,
@@ -171,6 +172,8 @@ def report():
     assert not work['gt'] and read(OUT/'official.json')['seal'] == file_sha(src)
     videos = defaultdict(lambda: defaultdict(dict))
     costs = defaultdict(Counter)
+    routes = defaultdict(Counter)
+    semantic_route = lru_cache(None)(classify_semantic_cortical_route)
     for f, h in work['units'].items():
         p = Path(f)
         assert file_sha(p/'sealed.json') == h
@@ -179,6 +182,8 @@ def report():
         videos[d][v].update({t['method']: t for t in z['tasks']})
         costs[d, mode].update(z['cost'])
         costs[d, mode].update(virtual=z['virtual'], redirected=z['replaced'], elapsed=z['wall'])
+        assert file_sha(p/'actions.json') == z['files']['actions.json']
+        routes[d, mode].update(semantic_route(a['query_text'], a['view'])[0] for a in read(p/'actions.json'))
     comparisons = [('REDIRECT', 'KEEP'), ('PRESERVE_FIXED', 'KEEP'),
                    ('PRESERVE_RECURSIVE', 'KEEP'), ('PRESERVE_RECURSIVE', 'REDIRECT'),
                    ('PRESERVE_RECURSIVE', 'PRESERVE_FIXED')]
@@ -191,8 +196,11 @@ def report():
         data[d] = dict(metrics={}, comparisons={}, cost={})
         per_game = {v: {m: official([t]) for m,t in r.items()} for v,r in values.items()}
         for m in ARMS:
-            data[d]['cost'][m] = dict(costs[d,m])
-            cost_rows.append([d,m,*[costs[d,m][k] for k in ('calls','tokens','forward','elapsed','redirected','virtual')]])
+            n = routes[d,m]
+            assert 100*n['FOVEAL_CLEAN']+364*n['DORSAL_SPATIAL'] == costs[d,m]['tokens']
+            data[d]['cost'][m] = dict(costs[d,m], semantic_routes=dict(n))
+            cost_rows.append([d,m,*[costs[d,m][k] for k in ('calls','tokens','forward','elapsed','redirected','virtual')],
+                              *[n[k] for k in ('FOVEAL_CLEAN','DORSAL_SPATIAL','DORSAL_EGO_KINEMATIC')]])
             for n in ('HOLD', 'SCOPE'):
                 k = m+'_'+n
                 agg = metrics([r[k] for r in values.values()])
@@ -212,13 +220,18 @@ def report():
     atomic_json(PUBLIC/(NAME+'.json'),dict(data=data, gates=passes,passed=result,gt=0,seal=file_sha(src)))
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join((
         '# 省掉泛称调用时保留独立的场景先验',
-        f'两向分别按原录像取第一个剪辑，共 {work["videos"]} 个方向–视频。泛称替换限于相同 CROP 看法，逐帧同提问数，各臂零答案缓存并在相同物理 GPU 上执行。保留原问题时仍可用原定的其他看法。每个视频固定先跑 KEEP，进程内权重可复用，不能用完整流秒计算冷启动加速。全为 DEV。',
+        f'两向分别按原录像取第一个剪辑，共 {work["videos"]} 个方向–视频。泛称替换限于同一个名义请求类型 CROP，逐帧同提问数，各臂零答案缓存并在相同物理 GPU 上执行。实际渲染仍由 FACE-v6 解析完整表达；同为 CROP 请求可能生成单图或双图。每个视频固定先跑 KEEP，进程内权重可复用，不能用完整流秒计算冷启动加速。全为 DEV。',
         f'全量扩展门槛 {"通过" if result else "未通过"}。',
         table(['方向','视频','策略','读出','HOTA','DetA','AssA','IDF1','IDSW'],summary),
         table(['方向','策略','参照','HOTA 差','95% 原录像区间'],effects),
-        table(['方向','策略','实问','视觉 token','前向秒','完整流秒','改问','先验观测'],cost_rows),
+        table(['方向','策略','实问','视觉 token','前向秒','完整流秒','改问','先验观测','单裁剪路由','双图空间路由','双图运动路由'],cost_rows),
         table(['方向','≥0.5','区间下界>0','高于只改问','高于固定','token≤1.05倍','token倍数'],passes),
-        '只有实际教师观测更新校准与已问记忆。先验只进入原关系核。每个视频的生成打开 GT 0 次，且因果前缀逐项重放。官方评测在封存后独立运行。',
+        '本面板中的每个配置，实际视觉 token 恰等于 100 × 单裁剪次数 + 364 × 双图空间次数。'
+        '递归版多出的 3,432/2,904 token 对应多出的 13/11 次双图空间路由。'
+        '下一次公平比较应按实际渲染路由核算预算，每多一次双图需要真实腾挪 264 个视觉 token。'
+        '这个开销关系仅在本面板核实。'
+        '只有实际教师观测更新校准与已问记忆。先验只进入原关系核。'
+        '每个视频的生成打开 GT 0 次，且因果前缀逐项重放。官方评测在封存后独立运行。',
         '[预注册与论文依据](face_generic_prior_protocol_20261202.md)',
     ))+'\n')
     print(passes,flush=True)
