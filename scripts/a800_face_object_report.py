@@ -10,7 +10,7 @@ from scripts.a800_face_object_query import PUBLIC,read
 def main():
     def load(name):return read(PUBLIC/f'face_{name}_20261201.json')
     dense=load('object_query');signed=load('object_interaction');stream=load('object_stream')
-    error=load('object_frame_audit');visual=load('grounded_reply')
+    error=load('object_frame_audit');visual=load('grounded_reply');rank=load('grounded_rank')['results']['ALL']
     directions=[f'C{i}' for i in range(1,7)]
     ar=dense['results'];br=signed['results'];sr=stream['results'];vr=visual['results']
     def a(p,m):return ar[p+'/ADAPT/'+m]
@@ -56,6 +56,7 @@ def main():
             for p in directions for x,z in [(v(p,'RAW'),v(p,'DIFFERENCE'))]]),
         '原图 501/580 正确（86.38%），均值图 283/580（48.79%），固定对比 316/580（54.48%）。视觉敏感度识别“教师答对”的 AUROC 在六方向都低于教师原始置信度。C4 确有一正一负时选人从 .80 提高到 .90，不能据此把对比分数当成所有候选的绝对存在概率。实验支持保留原始判断，原图和受控干预在不同决策上的作用要分别检验。',
         '跨方向共用视频；同一单元也复用两个人和两句话。这里的候选实例相关，表中为描述性点估计。KITTI 每方向只有四个视频。恒色负控改变了图像分布，分数的改变本身不足以证明模型使用了正确的服饰、角色或运动线索。[视觉干预与成本](face_grounded_reply_20261201.json)',
+        f"固定原图输出数量后，{rank['lists']} 组里 {rank['single']} 组正好选 1 人，换序实际改变 {rank['changed']} 组；改对 {rank['fixed']} 个候选、改错 {rank['harmed']} 个，两个候选内的平均 F1 为 {rank['native_f1']:.5f} → {rank['corrected_f1']:.5f}。这一事后对照中，条件选人准确率的变化没有带来总体名单收益。[逐方向等数量回放](face_grounded_rank_20261201.json)",
         '## 修复与影响范围',
         '第一次探针写回对非连续数组 reshape 时写进了副本。逐单元核对付费位置后，修为显式二维索引，加了非连续输入回归测试，重跑生成和封存。未问位置统计不受影响，列表 F1 以修复后目录为准，早期记录保留。',
         'KITTI 的全部 10,822 个物理观测在官方 MOT 行中的帧号比图像索引大 1。复查发现前一轮拥挤和图割的离线标签查询曾直接使用图像索引。改用原始 MOT 行以后，当前流 C2/C5 分别有 371/303 个付费行标签改变。Dance、SportsMOT 两种编号一致。稠密探针已使用官方帧号，历史官方 TrackEval 使用封存的 MOT 行。以下重新计算上一轮受影响的两个诊断。[逐项更正](face_object_frame_audit_20261201.json)',
