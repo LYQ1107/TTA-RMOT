@@ -161,8 +161,6 @@ def unit(c,teacher):
     assert len(alt)==len(old)
     with Image.open(Path(bank['image_root'])/f'{obs[:,0].min():06d}.png') as first:
         bank['width']=first.width
-    with Image.open(Path(bank['image_root'])/f'{obs[:,0].max():06d}.png') as last:
-        assert last.width==bank['width']
 
     def typed_output(learned, calls, cut=None):
         roster=outputs(c,learned,SimpleNamespace(calls=calls),md,limit=cut)
@@ -390,11 +388,14 @@ def report():
         f'两个方向同时优于 KEEP 与 DROP 的门槛{"未达" if failure else "达到"}。',
         table(['方向','方法','HOTA','DetA','AssA','IDF1','IDSW'],overall),
         table(['方向','方法','文本切面','表达','HOTA'],slices),
-        table(['方向','方法','逻辑槽','复用槽','实际新购','新购 token','前向秒','实测流秒','换问'],costs),
+        table(['方向','方法','逻辑槽','复用槽','实际新购','新购 token','前向秒','购答流秒','换问'],costs),
         table(['方向','同 key 配对','概率有变化','最大绝对变化'],
               [[d,x['shared_keys'],x['changed'],x['max_delta']] for d,x in drift.items()]),
         f'首次运行的成本收据发生字段冲突和零调用键缺失。保留 {sum(incomplete.values()):,} 条无完整成本收据的首次真实调用，'
         '随后只重试没有合格收据的臂。表中的新购量为可比的正式重测，首次开销另记。'
+        '购答流时间不含后续 CPU 预测拟合。恢复时独立读取首张图像的尺寸以恢复原空间读出。'
+        '第一次恢复曾核对每个录像最后一张 PNG 的图像头尺寸，未读取未来图像像素或将最后尺寸输入模型。'
+        '后续取消了这个多余的图像头检查。严格生成输入始终只使用本帧和历史像素。'
         'GT 只在全部新输出封存后进入独立的官方评测。实验使用原调度的实际问题，故后续旧地址可依赖旧回复。'
         '该条件对照核验观测身份影响，结果是四视频开发集点估计。',
         '[预注册](face_render_and_type_protocol_20261202.md)',

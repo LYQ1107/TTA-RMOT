@@ -238,9 +238,49 @@ def report():
     print(gates,flush=True)
 
 
+def query_slices():
+    from scripts.a800_face_generic_reassign import qualification
+    from scripts.a800_face_predicate_ceiling import predicate
+    from scripts.a800_face_scene_tracker_null import generic_metric
+
+    source=OUT/'before_GT.json'
+    g=read(source)
+    assert not g['gt'] and g['exact_render_budget'] and file_sha(source)==read(OUT/'official.json')['seal']
+    groups={}
+    for c in panel():
+        p=Path(c['temporal_queries'])
+        assert file_sha(p)==c['temporal_queries_sha256']
+        queries=read(p)['queries']
+        generic,_=qualification([x['query_text'] for x in queries])
+        grouped=defaultdict(set)
+        for i,a in enumerate(queries):
+            tag='赛场泛称' if i in generic else predicate(a['query_text'])
+            grouped[tag].add(a['query_id'])
+        groups[c['pair'],c['evaluated_video']]=grouped
+    tasks=defaultdict(dict)
+    for t in g['tasks']:
+        if t['method'].endswith('_SCOPE'):
+            tasks[t['pair'],t['method']][t['video']]=t
+    rows=[]
+    for d in ('C3','C4'):
+        vids=sorted(v for pair,v in groups if pair==d)
+        tags=sorted(set().union(*(groups[d,v].keys() for v in vids)))
+        for k in tags:
+            count=sum(len(groups[d,v][k]) for v in vids)
+            scores=[generic_metric([(tasks[d,m+'_SCOPE'][v],groups[d,v][k]) for v in vids]) for m in ARMS]
+            rows.append([d,k,count,*scores])
+    name='face_render_query_slices_20261202'
+    atomic_json(PUBLIC/(name+'.json'),dict(seal=file_sha(source),rows=rows,arms=ARMS))
+    (PUBLIC/(name+'.md')).write_text(
+        '# 同实际渲染费用下按表达结构拆分\n\n'
+        '从已封存官方 TrackEval 逐表达加权数据重算。文本类别复用已有规则，赛场泛称优先单列。侧向、颜色和角色可能共同出现，按旧规则只分到一个切面。该表为事后诊断，不用于扩大门槛。\n\n'
+        +table(['方向','切面','表达',*ARMS],rows)+'\n')
+    print(rows,flush=True)
+
+
 if __name__ == '__main__':
     parser = ArgumentParser()
-    parser.add_argument('mode',choices=('launch','worker','contract','official','report'))
+    parser.add_argument('mode',choices=('launch','worker','contract','official','report','query_slices'))
     parser.add_argument('--slot',type=int)
     args = parser.parse_args()
     if args.mode == 'worker':
