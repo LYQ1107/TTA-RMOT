@@ -13,12 +13,16 @@ from PIL import Image
 from scripts.a800_face_disagreement_gaze import typed_output
 from scripts.a800_face_generic_reassign import INPUT, Reader, outputs, stream
 from scripts.a800_face_kitti_type_transfer import LockedType, TARGET, typed_candidates
-from scripts.a800_face_reserve_live import MEASUREMENTS, OUT, old_inputs
+from scripts.a800_face_reserve_live import MEASUREMENTS, OUT as BUY_OUT, old_inputs
 from scripts.a800_face_track_allocation import (
     PAIRS, atomic_json, cohort, file_sha, generation_guard, read, seal_mask, verify_predictions,
 )
 
-ARMS=('KEEP','DROP','FIXED','FEEDBACK')
+OUT=BUY_OUT
+SLOT_OUT=BUY_OUT.parent/'face_reserve_slot_causal_20261202'
+SLOT_ARMS=('KEEP','DROP','FIXED')
+ARMS=(*SLOT_ARMS,'FEEDBACK')
+SLOT_ONLY=False
 CHOICES=MEASUREMENTS[:2]
 
 
@@ -37,9 +41,11 @@ def replace(answer,question):
                 causal_frames=frames,cache_hit=True)
 
 
-def causal_journal(video,original,plan,measurements,arm,cutoff=None):
-    doc={i:(k,z) for k,z in enumerate(plan) for i in (z['initial'],z['donor'])}
-    assert len(doc)==2*len(plan)==2*len(measurements)
+def causal_journal(video,original,plan,measurements,arm,cutoff=None,*,slot_only=False):
+    doc={i:(k,z) for k,z in enumerate(plan) for i in ((z['donor'],) if slot_only else (z['initial'],z['donor']))}
+    assert len(doc)==(1 if slot_only else 2)*len(plan) and len(plan)==len(measurements)
+    if slot_only:
+        assert arm in SLOT_ARMS
     chosen={}
     families=defaultdict(view_rates)
     actions=[]
@@ -106,6 +112,11 @@ def contract():
     raw[0].pop('INITIAL_LINKED' if serialized['trace'][0]['channel']=='INITIAL_CURRENT' else 'INITIAL_CURRENT')
     assert causal_journal('video',[question,donor],[appointment],raw,'FEEDBACK')==serialized
     assert not causal_journal('video',[question,donor],[appointment],raw,'FEEDBACK',18)['feedback']
+    for arm in SLOT_ARMS:
+        slot=causal_journal('video',[question,donor],[appointment],raw,arm,slot_only=True)
+        assert slot['actions'][0]==question and not slot['trace']
+        prefix=causal_journal('video',[question,donor],[appointment],raw,arm,18,slot_only=True)
+        assert prefix==causal_journal('video',[question,donor],[],[],arm,18,slot_only=True)
     print('causal journal contract: verify frames, single initial answer and delayed update',flush=True)
 
 
@@ -113,12 +124,12 @@ def build_journals(params):
     guard=generation_guard()
     c,pins=params
     d,v,t=(c[k] for k in ('pair','evaluated_video','target'))
-    folder=OUT/'answers'/d/v
+    folder=BUY_OUT/'answers'/d/v
     leaf=folder/'sealed.json'
     assert file_sha(leaf)==pins[str(folder)]
     receipt=read(leaf)
     assert not receipt['GT_open_attempts'] and not receipt['cache_hits']
-    design=OUT/'plan'/d/(v+'.json')
+    design=BUY_OUT/'plan'/d/(v+'.json')
     assert file_sha(design)==receipt['plan']
     book=folder/'answers.json'
     assert file_sha(book)==receipt['sha']
@@ -137,19 +148,29 @@ def build_journals(params):
     references={}
     details={}
     for arm in ARMS:
-        record=causal_journal(v,actions,items,measurements,arm)
+        record=causal_journal(v,actions,items,measurements,arm,slot_only=SLOT_ONLY)
         p=OUT/'journals'/d/v/(arm+'.json')
         assert len(record['actions'])==len(actions)
         assert [a['frame_id'] for a in record['actions']]==[a['frame_id'] for a in actions]
         assert len({(a['frame_id'],a['query_id'],a['track_id']) for a in record['actions']})==len(actions)
-        m=causal_journal(v,actions,items,measurements,arm,cut)
+        m=causal_journal(v,actions,items,measurements,arm,cut,slot_only=SLOT_ONLY)
         assert m['actions']==[a for a in record['actions'] if a['frame_id']<=cut]
         for k in ('trace','feedback'):
             assert m[k]==[a for a in record[k] if a['frame']<=cut]
         assert m['drop']==[a for a in record['drop'] if a[0]<=cut]
-        mask=[{i:a[i] for i in ('DONOR','VERIFY',item['channel'])}
-              for a,item in zip(measurements,sorted(record['trace'],key=lambda x:x['index']),strict=True)]
-        assert causal_journal(v,actions,items,mask,arm)==record
+        if SLOT_ONLY:
+            mask=[{k:a[k] for k in ('DONOR','VERIFY')} for a in measurements]
+            assert not record['trace'] and not record['feedback']
+            assert all(record['actions'][a['initial']]==actions[a['initial']] for a in items)
+            # Removing appointments that will not have arrived cannot change results at the cutoff.
+            done=[(a,b) for a,b in zip(items,mask,strict=True) if a['last_frame']<=cut]
+            prefix_plan=[i for i,_ in done]
+            prefix_measurements=[j for _,j in done]
+            assert causal_journal(v,actions,prefix_plan,prefix_measurements,arm,cut,slot_only=True)==m
+        else:
+            mask=[{i:a[i] for i in ('DONOR','VERIFY',item['channel'])}
+                  for a,item in zip(measurements,sorted(record['trace'],key=lambda x:x['index']),strict=True)]
+        assert causal_journal(v,actions,items,mask,arm,slot_only=SLOT_ONLY)==record
         atomic_json(p,record)
         cert[arm]=file_sha(p)
         fingerprint=sha256(str((record['actions'],record['drop'])).encode()).hexdigest()
@@ -165,9 +186,9 @@ def build_journals(params):
 def prepare():
     contract()
     guard=generation_guard()
-    source=OUT/'answers_before_GT.json'
+    source=BUY_OUT/'answers_before_GT.json'
     ledger=read(source)
-    assert ledger['registry']==file_sha(OUT/'registry.json') and not ledger['GT_open_attempts']
+    assert ledger['registry']==file_sha(BUY_OUT/'registry.json') and not ledger['GT_open_attempts']
     with ProcessPoolExecutor(8) as pool:
         records=list(pool.map(build_journals,[(c,ledger['units']) for c in cohort('full')]))
     assert not guard and len(records)==148
@@ -251,7 +272,7 @@ def tracking():
     guard=generation_guard()
     source=OUT/'journals_before_GT.json'
     state=read(source)
-    assert state['answers']==file_sha(OUT/'answers_before_GT.json') and not state['GT_open_attempts']
+    assert state['answers']==file_sha(BUY_OUT/'answers_before_GT.json') and not state['GT_open_attempts']
     jobs=[]
     requested=[]
     for c in cohort('full'):
@@ -272,11 +293,12 @@ def tracking():
     start=perf_counter()
     with ProcessPoolExecutor(24) as pool:
         results=dict(pool.map(predict_unit,jobs))
-    assert len(requested)==592 and not guard
+    assert len(requested)==148*len(ARMS) and not guard
     episode_count=sum(read(Path(x['folder']).parent/'sealed.json')['episodes'] for x in requested)
-    assert episode_count==3506*4
+    assert episode_count==3506*len(ARMS)
     atomic_json(OUT/'tracking_before_GT.json',dict(gt=0,units=results,tasks=requested,
-                                              registry=file_sha(source),wall=perf_counter()-start,episodes=episode_count))
+                                              registry=file_sha(source),wall=perf_counter()-start,episodes=episode_count,
+                                              schedule_scope='slot_only' if SLOT_ONLY else 'retrospective'))
     print('sealed',len(results),'physical masks for',len(requested),'condition-video tasks',flush=True)
 
 
@@ -297,4 +319,9 @@ def official():
 if __name__=='__main__':
     p=ArgumentParser(description=__doc__)
     p.add_argument('stage',choices=('contract','prepare','tracking','official'))
-    globals()[p.parse_args().stage]()
+    p.add_argument('--slot-only',action='store_true')
+    opts=p.parse_args()
+    SLOT_ONLY=opts.slot_only
+    if SLOT_ONLY:
+        OUT,ARMS=SLOT_OUT,SLOT_ARMS
+    globals()[opts.stage]()
