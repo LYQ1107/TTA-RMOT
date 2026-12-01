@@ -1,13 +1,15 @@
 """Check how much learning signal exists in the equal-render randomized audit slots."""
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
+from copy import deepcopy
+from itertools import groupby
 from pathlib import Path
 
 import numpy as np
 
 from flex_uda.active.survival_gaze import Contradiction
 from scripts.a800_face_measurement_tables import PUBLIC, ci, table
-from scripts.a800_face_render_budget import OUT as SOURCE, atomic_json, file_sha, generation_guard, read
+from scripts.a800_face_render_budget import OUT as SOURCE, BASE as UNCONSTRAINED, atomic_json, file_sha, generation_guard, read
 from scripts.a800_face_track_allocation import subset_metadata
 
 NAME = 'face_render_feedback_20261202'
@@ -16,52 +18,72 @@ MODE = 'BUDGET_RECURSIVE'
 FORECASTS = ('fixed','local','shared')
 
 
-def generate():
+def study(extended):
+    if extended:
+        return (UNCONSTRAINED,'FEEDBACK','FIXED','face_render_feedback_all_20261202')
+    return (SOURCE,MODE,'BUDGET_FIXED',NAME)
+
+
+def original_video(clip):
+    return clip.rsplit('_c',1)[0]
+
+
+def generate(extended=False):
     guard = generation_guard()
-    source=SOURCE/'before_GT.json'
+    input_dir,mode,_,name=study(extended)
+    output=OUT.parent/name
+    source=input_dir/'before_GT.json'
     manifest=read(source)
-    assert not manifest['gt'] and manifest['exact_render_budget']
+    assert not manifest['gt']
     covered=defaultdict(list)
     for p,h in sorted(manifest['units'].items()):
         root=Path(p)
         m,d,v=root.parts[-3:]
-        if m==MODE:
+        if m==mode:
             assert h==file_sha(root/'sealed.json')
             covered[d].append((v,root))
     packed={}
     for d,roots in sorted(covered.items()):
-        shared=Contradiction()
-        for v,p in roots:
-            local=Contradiction()
-            receipt=read(p/'sealed.json')
-            path=p/'routes.json'
-            assert receipt['files']['routes.json']==file_sha(path)
-            entries=defaultdict(list)
-            for x in read(path):
-                entries[x['frame']].append(x)
-            trace=[]
-            for f,shots in sorted(entries.items()):
-                for x in shots:
-                    base,risk=x['base'],x['risk']
-                    local_risk=float(local.chance(base,risk))
-                    assert local_risk==x['forecast']
-                    trace.append(dict(x,fixed=risk,local=local_risk,shared=float(shared.chance(base,risk)),
-                                      previous_shared_audits=int(shared.count.sum()),previous_local_audits=int(local.count.sum())))
-                for x in shots:
-                    if x['audit']:
-                        for state in (local,shared):
-                            state.observe(x['base'],x['risk'],x['answer'])
-            dst=OUT/d/(v+'.json')
-            atomic_json(dst,dict(gt=len(guard),trace=trace,origin=file_sha(path)))
-            packed[str(dst)]=file_sha(dst)
-    assert len(packed)==26 and not guard
-    atomic_json(OUT/'before_GT.json',dict(gt=0,source=file_sha(source),forecasts=packed))
+        pooled=Contradiction()
+        for recording,clips in groupby(roots,key=lambda x:original_video(x[0])):
+            new_audits=[]
+            for v,p in clips:
+                local=Contradiction()
+                shared=deepcopy(pooled)
+                receipt=read(p/'sealed.json')
+                path=p/'routes.json'
+                assert receipt['files']['routes.json']==file_sha(path)
+                entries=defaultdict(list)
+                for x in read(path):
+                    entries[x['frame']].append(x)
+                trace=[]
+                for f,shots in sorted(entries.items()):
+                    for x in shots:
+                        base,risk=x['base'],x['risk']
+                        local_risk=float(local.chance(base,risk))
+                        assert local_risk==x['forecast']
+                        trace.append(dict(x,fixed=risk,local=local_risk,shared=float(shared.chance(base,risk)),
+                                          previous_shared_audits=int(shared.count.sum()),previous_local_audits=int(local.count.sum())))
+                    for x in shots:
+                        if x['audit']:
+                            event=(x['base'],x['risk'],x['answer'])
+                            for state in (local,shared):
+                                state.observe(*event)
+                            new_audits.append(event)
+                dst=output/d/(v+'.json')
+                atomic_json(dst,dict(gt=len(guard),trace=trace,origin=file_sha(path)))
+                packed[str(dst)]=file_sha(dst)
+            for event in new_audits:
+                pooled.observe(*event)
+    assert len(packed)==(90 if extended else 26) and not guard
+    atomic_json(output/'before_GT.json',dict(gt=0,source=file_sha(source),forecasts=packed))
 
 
-def evaluate():
+def evaluate(extended=False):
     from scripts.a800_face_proxy_risk import truth
 
-    source=OUT/'before_GT.json'
+    input_dir,mode,fixed,name=study(extended)
+    source=(OUT.parent/name)/'before_GT.json'
     prior=read(source)
     assert not prior['gt']
     groups=defaultdict(dict)
@@ -85,9 +107,10 @@ def evaluate():
             data[0]+=losses
             if x['audit']:
                 data[1]+=losses
-        groups[d][v]=data
-        fix=SOURCE/'BUDGET_FIXED'/d/v/'actions.json'
-        rec=SOURCE/MODE/d/v/'actions.json'
+        group=groups[d].setdefault(original_video(v),np.zeros_like(data))
+        group+=data
+        fix=input_dir/fixed/d/v/'actions.json'
+        rec=input_dir/mode/d/v/'actions.json'
         address=lambda a:(a['frame_id'],a['query_id'],a['track_id'])
         main,compare=({address(a) for a in read(s)} for s in (fix,rec))
         divergence[d].update(questions=len(main),new_addresses=len(compare-main))
@@ -113,9 +136,10 @@ def evaluate():
         checks.append([d,proxy['ci95'][0]>0,target['delta']>=0])
         stats[d]=[r for r in rows if r[0]==d]
     success=all(r[1] and r[2] for r in checks)
-    atomic_json(PUBLIC/(NAME+'.json'),dict(seal=file_sha(source),passed=success,tests=checks,rows=stats,divergence=divergence))
-    (PUBLIC/(NAME+'.md')).write_text('\n\n'.join((
-        '# 等真实渲染费下递归校准的有效信息',
+    atomic_json(PUBLIC/(name+'.json'),dict(seal=file_sha(source),passed=success,tests=checks,rows=stats,divergence=divergence))
+    (PUBLIC/(name+'.md')).write_text('\n\n'.join((
+        '# 旧全量问答中的跨录像反馈复查' if extended else '# 等真实渲染费下递归校准的有效信息',
+        '旧全量的策略和实际视觉费用与等费先导不同。每个原录像的所有剪辑均不会收到同录像其它剪辑的反馈。' if extended else '同一视频所有前向均采用真实渲染等费方案。',
         '固定已封存问题和全部原教师回答。按录像 ID 重放，实际选择地址固定，新增模型前向零次。'
         '每一批在更新前用本地和跨视频历史各给出风险。只有预先指定的审计答案加到各自计数器。'
         'Brier 越低越好，最后两列对本地减共享给出点值与原录像聚类区间。',
@@ -132,4 +156,6 @@ def evaluate():
 if __name__=='__main__':
     p=ArgumentParser()
     p.add_argument('mode',choices=('generate','evaluate'))
-    globals()[p.parse_args().mode]()
+    p.add_argument('--extended',action='store_true')
+    a=p.parse_args()
+    globals()[a.mode](a.extended)
