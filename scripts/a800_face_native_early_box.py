@@ -226,6 +226,7 @@ def evaluate():
     cache={}
     stop=Counter()
     check=[]
+    identical_lists=0
     for z in rows:
         a=z['row']
         d,v,t=a['direction'],a['video'],a['target']
@@ -238,6 +239,7 @@ def evaluate():
             pair=read(r)['answers']
             f,e=[pair[b] for b in PAID]
             prefix=f['raw'].startswith(e['raw'])
+            identical_lists+=int(f['selected']==e['selected'])
             stop[d]+=int(e['stopped'])
             check.append([d,a['index'],e['stopped'],prefix,f['output_tokens'],e['output_tokens']])
             for m,res in pair.items():
@@ -268,11 +270,13 @@ def evaluate():
     passed=early>=.03 and early>=.8*full and all(diff[d][1]>0 for d in ('C2','C5')) and ratio>=2 and broken==0
     ledger=[[d,m,*[x[k] for k in ('calls','visual','out','secs','peak')]] for (d,m),x in sorted(costs.items())]
     atomic_json(PUBLIC/(NAME+'.json'),dict(rows=values,deltas=diff,mean=[full,early],cost=ledger,seconds=sums,
-        relative=ratio,prefix_disagreement=broken,stops=stop,check=check,passed=passed,seal=file_sha(p),GT_open_attempts=0,wall=seal['wall']))
+        relative=ratio,prefix_disagreement=broken,identical_lists=identical_lists,stops=stop,check=check,
+        passed=passed,seal=file_sha(p),GT_open_attempts=0,wall=seal['wall']))
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join([
         '# 检测到完整坐标就停止生成',
         f'对同一固定人数的 88 个列表评估。41 个非空测量地址上实测 {len(check)*2} 次，'
         f'{sum(stop.values())} 次提前停止，{broken} 次提前停止不符合完整文本前缀。晋升{"通过" if passed else "未通过"}。',
+        f'逐列表核对后，{len(check)} 个实测名单中 {identical_lists} 个完全一致，另 {len(check)-identical_lists} 个选人不同。',
         f'完整和提前停相对原计数名单的 F1 分别变化 {full:+.4f}、{early:+.4f}。'
         f'同卡配对的累计定位时间为 {sums["FULL"]:.2f}、{sums["EARLY"]:.2f} 秒，定位阶段提速 {ratio:.2f} 倍。'
         f'另有原计数 {sums["COUNT"]:.2f} 秒。把原计数与新定位相加仅用于预算比较。',
