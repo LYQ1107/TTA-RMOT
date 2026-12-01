@@ -40,7 +40,7 @@ class Gaze(OrderedPair):
         parent=(int(q[-1]),int(tracks[k[-1]]))
         excluded={(int(a),int(tracks[b])) for a,b in zip(q[:-1],k[:-1])}
         fixed,rsi=self.review.choose(excluded) if self.batch_no%2==0 else (None,None)
-        choice={'PARENT':None,'FIXED':fixed,'RSI':rsi}[self.arm] or parent
+        choice=self.select(parent,excluded,fixed,rsi)
         self.stats.update(eligible=int(fixed is not None),changed=int(choice!=parent),adaptive_disagrees=int(fixed!=rsi))
         if choice!=parent:
             q,k=q.copy(),k.copy();a,tr=choice;q[-1]=a;k[-1]=self.review.col[tr]
@@ -52,6 +52,9 @@ class Gaze(OrderedPair):
                 fresh=choice not in self.parents.checked,parent_mean=float(self.parents.num[a]/self.parents.den[a]))
         self.event=dict(frame=int(frame),parent=parent,fixed=fixed,rsi=rsi,selected=choice)
         return q,k
+
+    def select(self,parent,excluded,fixed,rsi):
+        return {'PARENT':None,'FIXED':fixed,'RSI':rsi}[self.arm] or parent
 
     def local_evidence(self,frame,tracks,q,k,y):
         keys=[(int(a),int(tracks[b])) for a,b in zip(q,k)]
