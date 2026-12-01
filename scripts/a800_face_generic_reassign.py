@@ -66,6 +66,9 @@ class ReallocatedGaze(EdgeGaze):
         self.trace_new=[]
         self.opps=0
 
+    def alternative_addresses(self, source, available):
+        return np.nonzero(available)
+
     def choose(self,frame,tracks,margin,logits,probs,prediction,crosses,mix,batch,available,descriptors):
         q,k=super().choose(frame,tracks,margin,logits,probs,prediction,crosses,mix,batch,available,descriptors)
         self.routes={}
@@ -81,7 +84,7 @@ class ReallocatedGaze(EdgeGaze):
         base,_=pre_visual(self,margin,prediction)
         chance=np.where(base,expit(-margin.astype(float)),expit(margin.astype(float)))
         for slot in self.proposed_generic:
-            rr,cc=np.nonzero(alternatives)
+            rr,cc=self.alternative_addresses(q[slot],alternatives)
             if not len(rr):
                 continue
             fresh=np.fromiter(((int(a),int(tracks[b])) not in self.seen_specific for a,b in zip(rr,cc,strict=True)),
@@ -212,10 +215,10 @@ def outputs(c,learned,gaze,md,limit=None):
     return dict(STRICT=base,HOLD=hold,SCOPE=scope)
 
 
-def run(c,mode,teacher):
+def run(c,mode,teacher,*,work_root=OUT,ranker=ReallocatedGaze):
     guard=generation_guard()
     d,v=c['pair'],c['evaluated_video']
-    root=OUT/mode/d/v
+    root=work_root/mode/d/v
     save=root/'sealed.json'
     if save.exists():
         old=read(save)
@@ -231,7 +234,7 @@ def run(c,mode,teacher):
     clock=[a['frame_id'] for a in reference]
     paths=[]
     def factory(*args):
-        g=ReallocatedGaze(*args,reader=Reader(c),dest=root,mode=mode,video=v)
+        g=ranker(*args,reader=Reader(c),dest=root,mode=mode,video=v)
         paths.append(g)
         return g
     def run_stream(active,extras,journal=None,cutoff=None):
@@ -292,6 +295,7 @@ def run(c,mode,teacher):
     assert not guard
     atomic_json(save,dict(gt=len(guard),wall=wall,cost=teacher.usage,old=file_sha(f),fresh=fresh,
               retained=sum(map(len,g.calls.values())),generic=paid_generic,replaced=len(g.trace_new),
+              virtual=getattr(g,'virtual_count',0),
               files={n:file_sha(root/n) for n in ('actions.json','routes.json','batches.json')},tasks=tasks,
               pins={t['method']:file_sha(Path(t['folder'])/'predictions_seal.json') for t in tasks}))
     print(mode,d,v,len(actions),paid_generic,len(g.trace_new),round(wall,3),flush=True)
