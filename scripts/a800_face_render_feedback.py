@@ -124,13 +124,13 @@ def evaluate(extended=False):
         detail={}
         for i,which in enumerate(('全部被改问槽','指定随机审计')):
             for outcome in (('teacher',1),('gt',4)):
-                name,start=outcome
+                target_name,start=outcome
                 effect=(draws[:,i,start+1]-draws[:,i,start+2])/draws[:,i,0]
                 ci95=np.quantile(effect,[.025,.975]).tolist()
                 a=vals[i,start-1:start+2]
                 delta=float(a[1]-a[2])
-                detail[which,name]=dict(delta=delta,ci95=ci95)
-                rows.append([d,which,name,int(sums[i,0]),*a.tolist(),delta,ci(ci95)])
+                detail[which,target_name]=dict(delta=delta,ci95=ci95)
+                rows.append([d,which,target_name,int(sums[i,0]),*a.tolist(),delta,ci(ci95)])
         proxy=detail['指定随机审计','teacher']
         target=detail['指定随机审计','gt']
         checks.append([d,proxy['ci95'][0]>0,target['delta']>=0])
