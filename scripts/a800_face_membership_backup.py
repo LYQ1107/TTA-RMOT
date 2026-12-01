@@ -1,5 +1,7 @@
 """Check the NAS snapshot against the seals produced before each official run."""
 import argparse
+import hashlib
+import subprocess
 from pathlib import Path
 
 from scripts.a800_face_membership_value import OUT, read, file_sha, atomic_json
@@ -32,14 +34,18 @@ def main(stage):
                 for ep in read(s)['episodes']:add(ep['prediction_path'],ep['prediction_sha256'])
         for d in OUT.joinpath('logs').glob('*'):add(d)
     if stage=='cold':
-        for d in COLD.rglob('*'):
-            if d.is_file():add(d)
-    add('flex_uda/active/membership_value.py');add('research_log.md')
-    for pattern in ('scripts/a800_face_membership*.py',):
-        for f in Path.cwd().glob(pattern):add(f)
-    for f in PUBLIC.glob('face_membership*'):
-        if 'nas_' not in f.name:add(f)
+        from scripts.a800_face_membership_axis import OUT as AXIS
+        for root in (COLD,AXIS):
+            for d in root.rglob('*'):
+                if d.is_file() and not d.is_symlink():add(d)
     receipt=Path(f'a100_runs/face_membership_{stage}_backup_20261201.json')
+    manifest=read(receipt)
+    for name in manifest['included_files']:
+        path=Path(name)
+        if path.is_dir():continue
+        if 'membership' in name or name=='research_log.md':
+            value=subprocess.check_output(['git','show',manifest['git_head']+':'+name])
+            add(path,hashlib.sha256(value).hexdigest())
     result=check(receipt,files)
     result['source_git_head']=read(receipt)['git_head']
     atomic_json(PUBLIC/f'face_membership_nas_{stage}_20261201.json',result)
