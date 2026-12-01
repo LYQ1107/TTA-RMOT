@@ -25,28 +25,38 @@ def text_kernel(queries):
     return matrix@matrix.T
 
 
-def forecast(memory,q,tr,src,real,wrong,sim,w):
+def evidence(memory,q,tr):
     keep = [(key,val) for key,val in sorted(memory.items()) if key[0]!=q and key[1]!=tr]
     if not keep:
-        return np.full(len(MODES),src),False
+        return None
     other = np.array([key for key,_ in keep])
     vals = np.array([val[0] for _,val in keep])
     imgs = np.stack([val[1] for _,val in keep])
-    def ranks(x):
-        order = np.argsort(-(imgs@x),kind='stable')
-        out = np.empty(len(order))
-        out[order] = 1/np.arange(1,len(out)+1)
-        return out
-    a,b = sim[q,other[:,0]],ranks(real)
+    return other,vals,imgs
+
+
+def ranks(imgs,x):
+    order = np.argsort(-(imgs@x),kind='stable')
+    out = np.empty(len(order))
+    out[order] = 1/np.arange(1,len(out)+1)
+    return out
+
+
+def forecast(memory,q,tr,src,real,wrong,sim,w):
+    available = evidence(memory,q,tr)
+    if available is None:
+        return np.full(len(MODES),src),False
+    other,vals,imgs = available
+    a,b = sim[q,other[:,0]],ranks(imgs,real)
     def apply(weights):
         return np.clip(src+(weights@vals)/(1+weights.sum()),0,1)
     joint = apply(a*b)
-    modes = [src,joint,apply(a),apply(b),apply(np.ones(len(b))),apply(a*ranks(wrong)),
+    modes = [src,joint,apply(a),apply(b),apply(np.ones(len(b))),apply(a*ranks(imgs,wrong)),
              apply(sim[(q+1)%len(sim),other[:,0]]*b),(src+joint)/2,src+w*(joint-src)]
     return modes,len(set(other[:,0]))>=2 and len(set(other[:,1]))>=2
 
 
-def generate(c):
+def generate(c, forecast_fn=forecast, dest=ROOT):
     guard = generation_guard()
     p,v,t = c['pair'],c['evaluated_video'],c['target']
     src = EDGE/'RSI'/p/v
@@ -80,31 +90,31 @@ def generate(c):
             q,tr = lookup[r['query_id']],r['track_id']
             j, = np.flatnonzero(ids==tr)
             prior = float(expit(float(bank_margin[eps[q]['start']+inds[j]])))
-            pred,support = forecast(mem,q,tr,prior,pixels[j],pixels[sham[j]],sim,np.clip(num/den,0,1))
+            pred,support = forecast_fn(mem,q,tr,prior,pixels[j],pixels[sham[j]],sim,np.clip(num/den,0,1))
             keys.append([frame,q,tr])
             flags.append([True,q not in seen_q and tr not in seen_ids,support])
             out.append(pred)
-            pending.append((r,q,tr,prior,pred[1]-prior,pixels[j]))
-        for r,q,tr,prior,d,px in pending:
+            pending.append((r,q,tr,prior,pred[0],pred[1]-pred[0],pixels[j]))
+        for r,q,tr,prior,base,d,px in pending:
             y = r['probability']
             answers.append(y)
-            num += d*(y-prior)
+            num += d*(y-base)
             den += d*d
             mem[q,tr] = (y-prior,px)
             seen_q.add(q)
             seen_ids.add(tr)
     assert not guard and len(paid)==len(out)
-    path = ROOT/p/(v+'.npz')
+    path = dest/p/(v+'.npz')
     path.parent.mkdir(exist_ok=True,parents=True)
     np.savez_compressed(path,keys=keys,flags=flags,scores=out,answers=answers)
     return p+'/'+v,dict(sha=file_sha(path),source=source_sha,GT_open_attempts=0,weight=np.clip(num/den,0,1))
 
 
-def score(c):
+def score(c,dest=ROOT):
     from scripts.a800_face_delayed_diagnose import Truth
     p,v,t = c['pair'],c['evaluated_video'],c['target']
-    path = ROOT/p/(v+'.npz')
-    assert file_sha(path)==read(ROOT/'sealed.json')[p+'/'+v]['sha']
+    path = dest/p/(v+'.npz')
+    assert file_sha(path)==read(dest/'sealed.json')[p+'/'+v]['sha']
     truth = Truth(t,v)
     with np.load(path) as data:
         keys,flags,scores,soft = [data[k] for k in ('keys','flags','scores','answers')]
