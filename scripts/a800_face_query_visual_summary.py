@@ -14,8 +14,8 @@ def data(name):
     return json.loads((ROOT/('face_'+name+'_20261201.json')).read_text())
 
 
-def main():
-    alloc = data('query_allocation_panel')['directions']
+def main(full=False):
+    alloc = data('query_allocation_full' if full else 'query_allocation_panel')['directions']
     transport = data('peer_memory_panel')['directions']
     sensor = data('foveal_bandwidth')['metrics']
     directions = sorted(alloc)
@@ -37,7 +37,7 @@ def main():
         return [source[d]['metrics'][a][field]-source[d]['metrics'][b][field] for d in directions]
     draw(axes[0],diff(alloc,'LEARN','FIXED','HOTA'),diff(alloc,'FIXED','NO_AUDIT','HOTA'),
          ['Online weights minus fixed','Reserve check minus keep original slot'],
-         'A   Randomized gaze allocation','HOTA difference · 16 units')
+         'A   Randomized gaze allocation','HOTA difference · 148 units' if full else 'HOTA difference · 16 units')
     draw(axes[1],[sensor[d]['LOW']['brier']-sensor[d]['RAW']['brier'] for d in directions],
          [sensor[d]['RAW']['brier']-sensor[d]['CONTRAST']['brier'] for d in directions],
          ['Intact instead of degraded fovea','Amplify detail instead of intact answer'],
@@ -48,9 +48,10 @@ def main():
     axes[0].set_yticks(pos,['C1   KITTI → Dance','C2   Dance → KITTI','C3   KITTI → Sports','C4   Dance → Sports','C5   LaMOT → KITTI','C6   LaMOT → Dance'])
     axes[0].invert_yaxis()
     fig.subplots_adjust(left=.13,right=.985,top=.88,bottom=.29,wspace=.22)
-    fig.savefig(ROOT/'face_query_visual_summary_20261201.png',dpi=170)
+    fig.savefig(ROOT/('face_query_visual_full_20261201.png' if full else 'face_query_visual_summary_20261201.png'),dpi=170)
     plt.close(fig)
 
 
 if __name__=='__main__':
-    main()
+    import sys
+    main('--full' in sys.argv)
