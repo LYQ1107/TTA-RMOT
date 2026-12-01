@@ -152,9 +152,11 @@ def evaluate():
         passing[tgt] = bool(q and all(q['PRIMARY'][0]>q[m][0] for m in ('WHOLE','SHAM','WHOLE_NEUTRAL')))
     advance = passing['Dance'] and any(passing[t] for t in TARGETS if t!='Dance')
     references = ['[固定协议]('+REPORT_REG+')','[原全图注意力报告](face_token_attention_report_20261201.md)']
+    dance_n = len(real['Dance']['videos'])
     msg = [
         '# 区域注意力能否校验有目标的查询',
-        '复用 198 个已封存时刻的 3,706 个列表。所有分数先核验并封存，再在独立进程读取官方 GT。各物理视频的指标等权。三个目标均为 DEV，Dance 只有 3 个视频。没有新教师调用、GPU 或生成期 GT 打开。',
+        '复用 198 个已封存时刻的 3,706 个列表。所有分数先核验并封存，再在独立进程读取官方 GT。各物理视频的指标等权。三个目标均为 DEV。'
+        f'Dance 共 {dance_n} 个视频。没有新教师调用、GPU 或生成期 GT 打开。',
         table(['真值','数据','原视频','有双类原视频','列表','有目标','分数','AUROC','AP'],a+b+c),
         '按固定同帧官方存在性门槛'+('满足源码证据下一阶段试验前置条件。' if advance else '未通过。')+
         '单类视频不出 AUROC 或 AP。仅一条表达导致乱序仍是原表达的列表数分别为 '+', '.join(f'{t} {sham_identity[t]}' for t in TARGETS)+'。',
