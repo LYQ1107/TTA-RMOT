@@ -327,6 +327,8 @@ def launch():
 
 
 def report():
+    from scripts.a800_face_proxy_risk import truth
+
     p=OUT/'before_GT.json'
     g=read(p)
     assert not g['gt'] and file_sha(p)==read(OUT/'official.json')['seal']
@@ -368,18 +370,37 @@ def report():
                 slices.append([d,m,label,len(sequences),subset])
     failure=any(x['metrics'][ARMS[2]]['HOTA']<=max(x['metrics'][m]['HOTA'] for m in ARMS[:2]) for x in data)
     drift=defaultdict(Counter)
+    answers=defaultdict(Counter)
     for filename in g['units']:
         f=Path(filename)
         receipt=read(f/'sealed.json')
         d=f.parent.name
         drift[d].update(shared_keys=receipt['same_keys'],changed=receipt['same_key_nonzero'])
         drift[d]['max_delta']=max(drift[d]['max_delta'],receipt['same_key_max_delta'])
+        md=subset_metadata(TARGET,f.name)
+        y=truth(md,TARGET,f.name)
+        rows={tuple(a):i for i,a in enumerate(md['videos'][f.name]['observations'])}
+        queries={x['expression_id']:i for i,x in enumerate(md['episodes'])}
+        j1=ARMS[0]+'_answers.json'
+        j2=ARMS[2]+'_answers.json'
+        assert all(file_sha(f/name)==receipt['files'][name] for name in (j1,j2))
+        for before,after in zip(read(f/j1),read(f/j2),strict=True):
+            if before['track_id']==after['track_id']:
+                continue
+            for name,a in (('old',before),('new',after)):
+                label=bool(y[queries[a['query_id']],rows[a['frame_id'],a['track_id']]])
+                yes=a['probability']>.5
+                answers[d,name].update(total=1,positive=int(label),yes=int(yes),
+                                     true_yes=int(yes and label),false_yes=int(yes and not label))
     incomplete={}
     for name in g['units']:
         root=Path(name)/'first_cost_receipt_failure'
         for f in root.glob('*_batches.json'):
             incomplete[str(f)]=sum(len(item['keys']) for item in read(f))
-    atomic_json(PUBLIC/(NAME+'.json'),dict(values=data,slices=slices,drift=drift,passed=not failure,gt=0,seal=file_sha(p),initial_incomplete_calls=incomplete))
+    teacher_rows=[[d,name,*[x[k] for k in ('total','positive','yes','true_yes','false_yes')]]
+                 for (d,name),x in sorted(answers.items())]
+    atomic_json(PUBLIC/(NAME+'.json'),dict(values=data,slices=slices,drift=drift,passed=not failure,gt=0,
+                                         seal=file_sha(p),initial_incomplete_calls=incomplete,teacher_rows=teacher_rows))
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join((
         '# KITTI 原时钟下同类候选真实换问',
         '两个方向各为 KITTI 的四个完整视频。625 个替换槽保留同一表达及时间，保持实际视觉成本。'
@@ -391,6 +412,7 @@ def report():
         table(['方向','方法','逻辑槽','复用槽','实际新购','新购 token','前向秒','购答流秒','换问'],costs),
         table(['方向','同 key 配对','概率有变化','最大绝对变化'],
               [[d,x['shared_keys'],x['changed'],x['max_delta']] for d,x in drift.items()]),
+        table(['方向','候选位置','换问槽','有真实匹配','教师答是','答对是','错误答是'],teacher_rows),
         f'首次运行的成本收据发生字段冲突和零调用键缺失。保留 {sum(incomplete.values()):,} 条无完整成本收据的首次真实调用，'
         '随后只重试没有合格收据的臂。表中的新购量为可比的正式重测，首次开销另记。'
         '购答流时间不含后续 CPU 预测拟合。恢复时独立读取首张图像的尺寸以恢复原空间读出。'
