@@ -8,7 +8,7 @@ import numpy as np
 from scipy.special import expit
 from flex_uda.a100.mechanism import metadata, margin_bank
 from scripts.a800_face_rank_stream import journal
-from scripts.a800_face_focal_crowding import OUT as CROWD, label
+from scripts.a800_face_focal_crowding import OUT as CROWD
 from scripts.a800_face_pair_decision import cases, generation_guard, read, file_sha, atomic_json, PAIRS, PUBLIC
 from scripts.a800_face_object_interaction import signature, posterior_weight
 from scripts.a800_face_object_query import interval
@@ -91,10 +91,45 @@ def generate():
                 seconds=time.monotonic()-started,new_GPU_calls=0))
 
 
+def official_labels(target, video, requests):
+    """Use tracker file frame numbers for TrackEval and image indices for generation."""
+    from scripts.a100_mechanism_offline import gt_root
+    from scripts.analyze_pf_full_offline import load_eval_gt, overlaps, matched_pairs
+    bank=metadata(target)['videos'][video]
+    frames=defaultdict(list)
+    for (image_time, track),line in zip(bank['observations'],bank['lines'],strict=True):
+        values=line.split(',')
+        assert track==int(float(values[1]))
+        frames[image_time].append((int(float(values[0])),int(track),list(map(float,values[2:6]))))
+    cache, matches = {}, {}
+    result=[]
+    for time,query,track in requests:
+        if (time,query) not in matches:
+            observations=frames[time]
+            f=observations[0][0]
+            assert all(t==f for t,_,_ in observations)
+            if query not in cache:cache[query]=load_eval_gt(gt_root(target),video,query)
+            ids=[i for _,i,_ in observations]
+            boxes=np.array([b for _,_,b in observations]);boxes[:,2:]+=boxes[:,:2]
+            def matched(frame):
+                gt=[b for _,b in cache[query].get(frame,[])]
+                return {ids[j] for j in matched_pairs(overlaps(boxes,gt),list(range(len(ids))))}
+            correct=matched(f)
+            matches[time,query]=(correct,correct if f==time else matched(time),f-time)
+        correct,legacy,offset=matches[time,query]
+        result.append((int(track in correct),int(track in legacy),offset))
+    return result
+
+
 def offline(args):
     name,h,prior,prior_sha=args
     assert file_sha(Path(name))==h and file_sha(Path(prior))==prior_sha
-    d=read(Path(name));p,v,truth=label((prior,prior_sha))
+    d=read(Path(name));old=read(Path(prior));p,v=d['pair'],d['video'];truth=old['rows']
+    labels=official_labels(old['target'],v,[(r['frame'],r['query'],r['track']) for r in truth])
+    for r,(y,legacy,offset) in zip(truth,labels,strict=True):
+        r['y']=y
+        d['cost']['labels_changed_from_image_index']=d['cost'].get('labels_changed_from_image_index',0)+int(y!=legacy)
+        d['cost']['offset_nonzero_calls']=d['cost'].get('offset_nonzero_calls',0)+int(offset!=0)
     assert (d['pair'],d['video'])==(p,v) and len(d['rows'])==len(truth)
     assert read(Path(prior))['source_sha']==d['source_sha']
     acc=defaultdict(Counter)
