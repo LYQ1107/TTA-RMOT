@@ -75,7 +75,8 @@ def render(image,boxes,rotated):
     top=ImageOps.contain(im,(672,224))
     canvas.paste(top,((672-top.width)//2,(224-top.height)//2))
     pen=ImageDraw.Draw(canvas)
-    for col,i in enumerate((1,2,0) if rotated else (0,1,2)):
+    order=list(range(len(crops)))
+    for col,i in enumerate(order[1:]+order[:1] if rotated else order):
         left=224*col
         crop=crops[i]
         canvas.paste(crop,(left+(224-crop.width)//2,247+(198-crop.height)//2))
