@@ -21,6 +21,9 @@ def check_events(folder, truth):
         assert all(e[k]==v for k,v in ticket.items())
         stats.update(trials=1,edge=int(e['edge']),different=int((e['draw']<.5)!=e['edge']))
         stats[e['status']] += 1
+        action = 'edge' if e['edge'] else 'parent'
+        stats[action+'_trials'] += 1
+        stats[action+'_assigned_ipw'] += 1/e['propensity']
         if e['status']!='observed':
             continue
         locked = read(folder/'forecasts'/f"{e['audit_frame']}.json")
@@ -30,6 +33,9 @@ def check_events(folder, truth):
         gt_gain = (e['before']-label)**2 - (e['after']-label)**2
         gain = (e['before']-e['answer'])**2 - (e['after']-e['answer'])**2
         assert abs(gain-e['gain'])<1e-12
+        scale = 100/e['tokens_per_question']
+        stats[action+'_teacher_ipw'] += e['reward']/e['propensity']
+        stats[action+'_oracle_ipw'] += float(np.clip(gt_gain*scale,-1,1))/e['propensity']
         stats.update(teacher=gain,oracle=gt_gain,informative=int(gain*gt_gain!=0),agree=int(gain*gt_gain>0),
                      physical=int(e['distinct']),displaced=int(e['displaced']),reward=e['reward'])
     return stats
@@ -42,7 +48,7 @@ def report(scope):
     receipt = official_part(seal,OUT/(scope+'_official.json'))
     data = study() if scope=='panel' else cases()
     arms = ARMS if scope=='panel' else ARMS[:2]
-    main,cost,diagnostic,cirows,official_rows = [],[],[],[],[]
+    main,cost,diagnostic,cirows,official_rows,trial_values = [],[],[],[],[],[]
     results = {}
     for p in PAIRS:
         vids = sorted(c['evaluated_video'] for c in data if c['pair']==p)
@@ -69,6 +75,9 @@ def report(scope):
                 z.update({k:s[k] for k in ('calls','fit','wall','episodes')})
                 z.update(check_events(folder,truth[v]))
             counts[a] = dict(z)
+            if a!='NO_AUDIT':
+                trial_values.append([p,a,z['trials'],z['edge_trials'],z['parent_trials'],
+                    *[(z['edge_'+k+'_ipw']-z['parent_'+k+'_ipw'])/max(1,z['trials']) for k in ('teacher','oracle')]])
             cost.append([p,a,*[z[k] for k in ('episodes','calls','tokens','borrowed_full_batch','restored','new_physical','forward_s','fit','wall')]])
             n = z['observed']
             diagnostic.append([p,a,z['trials'],z['edge'],n,z['physical'],z['displaced'],z['departed'],z['end'],z['different'],
@@ -103,6 +112,8 @@ def report(scope):
            '## 视觉校验与真实正确性',
            table(['方向','策略','发起','购买换句','完成校验','其它身份','挤占原槽','提前离场','片尾','学权改变硬币选择','教师 Brier 改善','真值 Brier 改善','同号','可辨'],diagnostic),
            '改善是同一后继画面上，购买该批前冻结的核学生相对实际购买后学生的损失降低。预测在查询答案前写盘。不同策略沿各自实际历史演进；学权与固定各自的 HOTA 差衡量完整策略效果。NO_AUDIT 允许原学生继续使用该名额。',
+           '## 随机购买的下一步效果',table(['方向','策略','可随机决策','换句批','原问题批','教师净奖励差','GT 净奖励差'],trial_values),
+           '以每次真实选择概率的倒数加权，再除以所有已发起的随机决策数。未等到复核收益记零。两列独立用后继教师与 GT 给同一批预报打分，单位为每 100 个视觉 token 对应的限幅 Brier 改善。这是有限样本、条件于策略所产生历史的一步代理。',
            '## 不确定性',table(['方向','独立原视频数','比较','2.5%','97.5%'],cirows),
            'KITTI 只有四个视频，只给点估计。先导 Sports 两段来自同一原视频，也只给点估计。Dance 先导只有两个视频，区间仅描述这两个视频的重采样。',
            '## 预算和运行成本',table(['方向','策略','查询','实问','视觉 token','整批复用','断点恢复问数','新推理问数','记录前向秒','适配输出秒','各视频墙秒之和'],cost),
