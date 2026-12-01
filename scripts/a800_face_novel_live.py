@@ -123,10 +123,10 @@ def worker(index):
 def launch():
     guard=generation_guard()
     src,plan=pins()
-    devices,_=admit()
-    assert devices
     location=OUT/'gpu.json'
     if not location.exists():
+        devices,_=admit()
+        assert devices
         size={p:sum(len(a) for a in read(Path(p))['plan'].values()) for p in plan}
         ordered=sorted(plan.items(),key=lambda x:-size[x[0]])
         groups=[[] for _ in devices]
@@ -139,24 +139,28 @@ def launch():
     layout=read(location)
     assert layout['input']==file_sha(src)
     todo=[(i,g) for i,g in enumerate(layout['devices']) if not (OUT/f'worker_{i}'/'sealed.json').exists()]
-    assert all(g in devices for _,g in todo)
+    if todo:
+        devices,_=admit()
+        assert all(g in devices for _,g in todo)
 
     def run(item):
         i,g=item
         with (OUT/f'worker_{i}.log').open('a') as f:
             subprocess.run([sys.executable,'-m','scripts.a800_face_novel_live','worker','--index',str(i)],
                 env=dict(os.environ,CUDA_VISIBLE_DEVICES=g),stdout=f,stderr=subprocess.STDOUT,check=True)
-    clock=perf_counter()
     if todo:
         with ThreadPoolExecutor(len(todo)) as pool:
             list(pool.map(run,todo))
-    workers=[read(OUT/f'worker_{i}'/'sealed.json') for i in range(len(layout['devices']))]
+    worker_seals=[OUT/f'worker_{i}'/'sealed.json' for i in range(len(layout['devices']))]
+    workers=[read(path) for path in worker_seals]
+    wall=max(path.stat().st_mtime for path in worker_seals)-location.stat().st_mtime
+    assert wall>=0
     leaf={f:h for z in workers for f,h in z['units'].items()}
     assert all(x['frozen'] is None or x['frozen']['frozen_parameters_unchanged'] for x in workers)
     assert len(leaf)==148 and not guard
-    assert sum(c['calls'] for path in leaf for c in read(Path(path)/'sealed.json')['cost'].values())==2335
+    assert sum(c.get('calls',0) for path in leaf for c in read(Path(path)/'sealed.json')['cost'].values())==2335
     atomic_json(OUT/'answers_before_GT.json',dict(units=leaf,schedule=file_sha(src),
-                                        wall=perf_counter()-clock,GT_open_attempts=0))
+                                        wall=wall,wall_basis='GPU layout seal to final worker seal',GT_open_attempts=0))
     print('sealed 2,335 true novel samples',flush=True)
 
 
