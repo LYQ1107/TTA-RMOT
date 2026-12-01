@@ -23,8 +23,12 @@ def diagnose(d,truth):
         counts['recursive_changes']+=int(b['fixed']!=b['learned'])
         counts['retargets']+=int(b['original']!=chosen)
         last=b['predictions'][-1]
+        matches=truth.matches(last['q'],b['frame'])
+        error=len(matches)-b['before_count']
+        counts['wrong_count']+=int(error!=0)
+        counts['outside_count_hypotheses']+=int(abs(error)>1)
         if b['original']!=chosen:
-            matches=truth.matches(last['q'],b['frame'])
+            counts['old_could_fix']+=int(b['original_member']!=(b['original'] in matches))
             counts['old_GT_member']+=int(b['original'] in matches)
             counts['new_GT_member']+=int(chosen in matches)
             counts['new_could_fix']+=int(last['member']!=(chosen in matches))
@@ -43,7 +47,7 @@ def make(full):
     seal=OUT/(scope+'_before_GT.json')
     data=read(seal)
     assert (OUT/(scope+'_eval.json')).exists() and all(file_sha(Path(d)/'sealed.json')==h for d,h in data['units'].items())
-    results={};rows=[];kdrows=[];cost=[];detail=[];comparisons={}
+    results={};rows=[];kdrows=[];cost=[];detail=[];opportunity=[];comparisons={}
     for pair in PAIRS:
         sample=cohort(pair,full)
         vids=[c['evaluated_video'] for c in sample]
@@ -66,6 +70,7 @@ def make(full):
             for a in ARMS:diag[a].update(diagnose(OUT/a/pair/v,truth))
         for a,z in diag.items():
             assert z['verified']>0
+            opportunity.append([pair,a,z['batches'],z['wrong_count'],z['outside_count_hypotheses'],z['retargets'],z['old_could_fix'],z['new_could_fix']])
             cost.append([pair,a,z['calls'],z['recoveries'],z['retargets'],z['recursive_changes'],
                          z['forward'],z['wall'],z['fit']])
             detail.append([pair,a,z['verified'],z['fixed_sse']/z['verified'],z['learned_sse']/z['verified'],
@@ -100,6 +105,8 @@ def make(full):
         '前向耗时为批次实测和，墙钟包含特征读取、教师前处理与输出生成。严格同硬件零缓存冷启动的两倍提速目标需单独验证。',
         '## 哪些预测通过了真实回答的校验',
         table(['方向','臂','首次保留验证','固定均方误差','递归均方误差','换前GT正','换后GT正','换后原成员判断错','换后教师判断对'],detail),
+        table(['方向','臂','付费批','该句付费前人数错','差距大于一人','换注视','原位置成员错','新位置成员错'],opportunity),
+        '人数以当帧 IoU≥0.5 一对一可匹配的真实候选数计算。这项事后分析检验三个人数假设是否覆盖了真正错误，末两列使用相同历史、同帧和同句。逐视频墙钟是最后一次成功执行的时间，断点读回的批次仍按原始实测前向计入累计成本。',
         '均方误差以预报与冻结教师软回答之差计算，使用每个保留批内此前从未问过的对。末四列只在真实替换位置、预测封存后读取官方 GT；“可纠错”指付费前名单中该人的成员判断与 GT 不同。双视野与教师全程固定，所有验证使用官方 Val 开发数据。',
         '[预注册与文献](face_count_gaze_protocol_20261201.md) · [上一轮 148 单元](face_delayed_findings_20261201.md)']
     stem.with_suffix('.md').write_text('\n\n'.join(sections)+'\n')

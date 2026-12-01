@@ -29,7 +29,7 @@ class CountGaze(OrderedPair):
         self.feedback = Feedback()
         self.count_gaze_batches = 0
         self.paid_identities = set()
-        self.audit = []
+        self.count_forecasts = []
 
     def choose(self, frame, tracks, margin, logits, probs, prediction, crosses, mix,
                batch, available, descriptors):
@@ -72,6 +72,7 @@ class CountGaze(OrderedPair):
                 proposed=bool(self.parents.prev.get(track,np.zeros(self.nq,bool))[row]),
                 fresh=(row,track) not in self.parents.checked,parent_mean=float(self.parents.num[row]/self.parents.den[row]))
         self.batch_record = dict(frame=int(frame),reserved=reserved,
+            before_count=int(inside[row].sum()), candidates=len(tracks), original_member=bool(inside[row,original]),
             original=int(tracks[original]),chosen=int(tracks[chosen]),fixed=int(tracks[fixed]),
             learned=int(tracks[learned]),weights=weights.tolist(),predictions=[])
         for i,j in zip(q,k):
@@ -94,7 +95,7 @@ class CountGaze(OrderedPair):
             if self.batch_record['reserved'] and r['first']:
                 self.feedback.observe(r['member'],r['source'],r['forecast'],float(y))
             self.paid_identities.add(key)
-        self.audit.append(self.batch_record)
+        self.count_forecasts.append(self.batch_record)
         return q,k,answers
 
     def emit(self,margin,pred):
@@ -132,12 +133,12 @@ def unit(c, arm, teacher, guard):
     pred.mkdir(exist_ok=True)
     seal_mask(pred,md,(scores>0).ravel(),target=target,model=PAIRS[pair][0],method='VISUAL',GT_open_attempts=len(guard))
     files={}
-    for name,data in [('actions.json',paid),('forecasts.json',held[0].audit)]:
+    for name,data in [('actions.json',paid),('forecasts.json',held[0].count_forecasts)]:
         atomic_json(d/name,data)
         files[name]=file_sha(d/name)
     for path,_ in teacher.logs:
         files[str(path.relative_to(d))]=file_sha(path)
-    assert not guard and sum(len(b['predictions']) for b in held[0].audit)==len(clock)
+    assert not guard and sum(len(b['predictions']) for b in held[0].count_forecasts)==len(clock)
     atomic_json(d/'sealed.json',dict(files=files,tasks=[dict(pair=pair,video=video,method='VISUAL',folder=str(pred))],
         stats=stats,actual_calls=len(clock),recovered_calls=sum(a['cache_hit'] for a in paid),wall=elapsed,
         gpu_forward_seconds=sum(float(b['seconds']) for _,b in teacher.logs),
