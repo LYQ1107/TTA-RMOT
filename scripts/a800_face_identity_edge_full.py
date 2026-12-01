@@ -1,5 +1,6 @@
 """Full confirmation of the unchanged active policy and reciprocal count matching."""
 import argparse
+import fcntl
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -86,13 +87,24 @@ def generate():
     atomic_json(MATCH/'before_eval.json',dict(units=units,tasks=tasks,original=file_sha(OUT/'full_before_eval.json')))
 
 
-def report():
+def official_part(source,receipt):
     from flex_uda.a100.fast_evaluation_reuse import evaluate_many
-    master=read(OUT/'full_before_eval.json')
-    projection=read(MATCH/'before_eval.json')
-    for blob in (master,projection):
-        assert all(file_sha(Path(d)/'sealed.json')==h for d,h in blob['units'].items())
-    evaluations=evaluate_many(master['tasks']+projection['tasks'],max_workers=18)
+    master=read(source)
+    assert all(file_sha(Path(d)/'sealed.json')==h for d,h in master['units'].items())
+    with receipt.with_suffix('.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        if receipt.exists():
+            result=read(receipt)
+            assert result['seal']==file_sha(source)
+        else:
+            result=dict(seal=file_sha(source),official=evaluate_many(master['tasks'],max_workers=18))
+            atomic_json(receipt,result)
+        return result
+
+
+def report():
+    evaluations=dict(primary=official_part(OUT/'full_before_eval.json',OUT/'full_official.json'),
+                     projections=official_part(MATCH/'before_eval.json',MATCH/'projections_official.json'))
     atomic_json(MATCH/'official.json',evaluations)
     original={(c['pair'],c['evaluated_video']) for c in panel()}
     rows=[]
@@ -181,6 +193,11 @@ def report():
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
-    parser.add_argument('mode',choices=['project','report'])
+    parser.add_argument('mode',choices=['project','report','primary'])
     args=parser.parse_args()
-    generate() if args.mode=='project' else report()
+    if args.mode=='primary':
+        official_part(OUT/'full_before_eval.json',OUT/'full_official.json')
+    elif args.mode=='project':
+        generate()
+    else:
+        report()
