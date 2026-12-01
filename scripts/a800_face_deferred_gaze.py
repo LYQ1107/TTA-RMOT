@@ -12,8 +12,10 @@ from scipy.special import expit
 from scripts.a800_face_causal_count_transport import load_unit, native_scores
 from scripts.a800_face_chromatic import FPS
 from scripts.a800_face_count_full_clock import OUT as CLOCK
-from scripts.a800_face_measurement_tables import PUBLIC, table
-from scripts.a800_face_shared_scene_report import metrics as official_metrics
+from scripts.a800_face_identity_witness_report import aggregates
+from scripts.a800_face_local_evidence_report import intervals
+from scripts.a800_face_measurement_tables import PUBLIC, ci, table
+from scripts.a800_face_raw_comparisons import full_metrics
 from scripts.a800_face_track_allocation import (
     PAIRS, atomic_json, cohort, file_sha, generation_guard, read, seal_mask,
 )
@@ -153,6 +155,9 @@ def contract():
     prefix, _ = plan_stream(obs[:4], boxes[:4], margin[:, :4], credits, 10, True)
     assert not prefix
     np.testing.assert_allclose(box_overlap([[0,0,4,4],[0,0,2,2]]), [.25,1.])
+    occluded = np.array([[f,t] for f in range(9) for t in (11,22)])
+    expired,_ = plan_stream(occluded,np.ones((len(occluded),4)),np.zeros((1,len(occluded))),{0:1},10,True)
+    assert len(expired)==1 and expired[0][0]==7 and expired[0][3]==0
     obs = np.array([[0, 1], [1, 1], [3, 1], [4, 1]])
     base = np.zeros((1,4), dtype=bool)
     selected, _ = intervention(base, obs, [[0,0,1],[3,0,1]], [True,True], 1)
@@ -287,21 +292,30 @@ def oracle():
 
 
 def result(tasks):
-    summary = official_metrics(tasks)
+    summary = full_metrics(tasks)
+    error = abs(summary['HOTA']-aggregates(tasks))
+    assert error < 1e-9
     tp,fp,fn = np.zeros((3,19))
     rows=0
+    by_video={}
     for task in tasks:
         path=Path(task['folder'])
         receipt=read(path/'predictions_seal.json')
         rows+=receipt['prediction_rows']
+        weighted=np.zeros((2,19))
         with (path/'results/pedestrian_detailed.csv').open() as handle:
             for row in csv.DictReader(handle):
                 if row['seq']!='COMBINED':
-                    tp += [float(row[f'HOTA_TP___{threshold}']) for threshold in range(5,100,5)]
-                    fp += [float(row[f'HOTA_FP___{threshold}']) for threshold in range(5,100,5)]
-                    fn += [float(row[f'HOTA_FN___{threshold}']) for threshold in range(5,100,5)]
-    return dict(summary, DetRe=float(100*np.mean(tp/np.maximum(tp+fn,1))), rows=rows,
-                TP50=int(tp[9]), FP50=int(fp[9]), FN50=int(fn[9]))
+                    a,b,c,assoc=(np.array([float(row[f'{key}___{threshold}']) for threshold in range(5,100,5)])
+                                 for key in ('HOTA_TP','HOTA_FP','HOTA_FN','AssA'))
+                    tp+=a
+                    fp+=b
+                    fn+=c
+                    weighted[0]+=a*assoc
+                    weighted[1]+=a+b+c
+        by_video[task['video']]=weighted
+    return (dict(summary, DetRe=float(100*np.mean(tp/np.maximum(tp+fn,1))), rows=rows,
+                 TP50=int(tp[9]), FP50=int(fp[9]), FN50=int(fn[9])), by_video, error)
 
 
 def report():
@@ -311,32 +325,50 @@ def report():
     seal = read(pin)
     assert seal['plan']==file_sha(OUT/'registered.json') and len(seal['tasks'])==444
     assert all(file_sha(Path(p)/'sealed.json')==h for p,h in seal['units'].items())
-    start=perf_counter()
-    with ProcessPoolExecutor(14) as pool:
-        completed=list(pool.map(oracle_evaluate,seal['tasks']))
-    official=dict(tasks=len(completed),wall=perf_counter()-start,seal=file_sha(pin),oracle_uses_GT=True,
-                  receipts={path:file_sha(Path(path)/'official_completion.json') for path in completed})
-    atomic_json(OUT/'official.json',official)
+    official_path=OUT/'official.json'
+    if official_path.exists():
+        official=read(official_path)
+        assert official['seal']==file_sha(pin) and official['tasks']==444 and official['oracle_uses_GT']
+        assert all(file_sha(Path(p)/'official_completion.json')==h for p,h in official['receipts'].items())
+    else:
+        start=perf_counter()
+        with ProcessPoolExecutor(14) as pool:
+            completed=list(pool.map(oracle_evaluate,seal['tasks']))
+        official=dict(tasks=len(completed),wall=perf_counter()-start,seal=file_sha(pin),oracle_uses_GT=True,
+                      receipts={path:file_sha(Path(path)/'official_completion.json') for path in completed})
+        atomic_json(official_path,official)
     scores = {}
     all_cost = []
     rows = []
+    scores_bootstrap={}
+    errors=[]
     metrics = ('HOTA','DetA','AssA','DetRe','IDF1','IDSW','rows','TP50','FP50','FN50')
     cost_names=('calls','true_answers','unique_queries','distinct_addresses','delayed','delay_frames','overlap_mass',
                 'visually_clear','effective_rows','recovered','lost','false_added','false_removed')
     for d in PAIRS:
         unit=[read(Path(p)/'sealed.json') for p in seal['units'] if Path(p).parent.name==d]
-        scores[d]={'BASE':result([p['original'] for p in unit])}
+        base,_,delta=result([p['original'] for p in unit])
+        errors.append(delta)
+        scores[d]={'BASE':base}
         rows.append([d,'BASE',*[scores[d]['BASE'][m] for m in metrics]])
+        groups=defaultdict(lambda: defaultdict(lambda: np.zeros((2,19))))
+        target=PAIRS[d][1]
         for arm in METHODS:
             tasks=[t for t in seal['tasks'] if t['pair']==d and t['method']==arm+'_PERFECT']
             assert len(tasks)==len(unit)
-            stats=result(tasks)
+            stats,by_video,delta=result(tasks)
+            errors.append(delta)
+            for video,weighted in by_video.items():
+                cluster=video.rsplit('_c',1)[0] if target=='SportsMOT' else video
+                groups[cluster][arm]+=weighted
             scores[d][arm]=stats
             rows.append([d,arm,*[stats[m] for m in metrics]])
             observed=Counter()
             for p in unit:
                 observed.update(p['details'][arm])
             all_cost.append([d,arm,*[observed[n] for n in cost_names]])
+        scores_bootstrap[d]={b:intervals(groups,'RESERVE',b,target=='KITTI-V2') for b in ('ORIGINAL','EAGER')}
+        scores_bootstrap[d]['clusters']=len(groups)
     effects=[]
     for d,s in scores.items():
         r,e,o=(s[m]['HOTA'] for m in ('RESERVE','EAGER','ORIGINAL'))
@@ -344,6 +376,7 @@ def report():
     mean=np.mean([r[1:] for r in effects],axis=0).tolist()
     gate=mean[-1]>=.3 and sum(row[2]>0 for row in effects)>=4
     out=dict(scores=scores,effects=effects,mean=mean,advance=bool(gate),cost=all_cost,
+             bootstrap=scores_bootstrap,trackeval_max_reproduction_error=max(errors),
              names=cost_names,plans=file_sha(OUT/'registered.json'),seal=file_sha(pin),
              timing=dict(plan=read(OUT/'registered.json')['wall'],oracle=seal['wall'],official=official['wall']),
              no_GT_generation=True,oracle_uses_GT=True,teacher_calls=0)
@@ -355,6 +388,8 @@ def report():
         f'晋级条件{"通过" if gate else "未通过"}。',
         table(['方向','方案',*metrics],rows),
         table(['方向','立即 − 原地址','延期 − 原地址','延期 − 立即'],effects+[['六向等权',*mean]]),
+        table(['方向','原录像数','延期 − 原地址 95% CI','延期 − 立即 95% CI'],
+              [[d,m['clusters'],ci(m['ORIGINAL']['ci95']),ci(m['EAGER']['ci95'])] for d,m in scores_bootstrap.items()]),
         table(['方向','方案',*cost_names],all_cost),
         '指标由官方 TrackEval 与独立 TP 加权复算。这些条件反事实使用已有开发样本，仍缺真实教师回答、部署预算到账器与递归校准。',
         '[预登记](face_deferred_gaze_protocol_20261202.md) · [机器表](face_deferred_gaze_20261202.json)',
