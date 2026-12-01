@@ -26,6 +26,9 @@ from scripts.a800_face_track_allocation import (
 
 NAME = 'face_earlier_witness_20261202'
 OUT = BASE.parent / NAME
+BOX_NAME = 'face_earlier_witness_box_20261202'
+BOX_OUT = OUT.parent / BOX_NAME
+ID_ARMS = ('ID_TRUE', 'ID_WRONG')
 ARMS = ('TRUE', 'WRONG', 'BLIND')
 TITLES = dict(TRUE='Earlier identity marker: {true}', WRONG='Earlier identity marker: {wrong}',
               BLIND='Earlier identity marker: unknown')
@@ -35,6 +38,14 @@ PROMPT = ('Image 1 shows the scene now above, and the earlier scene below. The r
           'possible objects. The note specifies a proposed correspondence to the current candidate if available. '
           'Use the visual evidence to check the description for the current candidate. '
           'Does the current candidate match "{expression}"? Answer Yes or No.')
+
+BOX_PROMPT = ('Image 1 shows the scene now above, and the earlier scene below. The red box above marks the current '
+              'candidate. Image 2 is a close-up of the current candidate. A red box in the lower panel, if present, '
+              'marks a proposed earlier appearance. Use the visual evidence to check the description for the '
+              'current candidate. Does the current candidate match "{expression}"? Answer Yes or No.')
+ID_PROMPT = ('The upper scene is now and the lower scene is 0.6 seconds earlier. Image 2 is a close-up of the '
+             'object in the upper red box. Do the upper and the lower red boxes indicate the same physical '
+             'object at two times? Answer Yes or No.')
 
 
 def select_cases():
@@ -157,7 +168,7 @@ def register(case):
     return str(path),file_sha(path),len(schedule)
 
 
-def render_base(current, previous, item):
+def render_base(current, previous, item, selection='labels'):
     canvas=Image.new('RGB',(672,448),(18,23,29))
     font=ImageFont.truetype(FONT,17)
     small=ImageFont.truetype(FONT,14)
@@ -179,7 +190,11 @@ def render_base(current, previous, item):
                 ctx.text((xx+1,yy),label,font=small,fill=color)
 
     panel(current,662,231,23,[item['now_box']],[''])
-    panel(previous,662,134,277,item['history_boxes'],['A','B'])
+    if selection == 'labels':
+        panel(previous,662,134,277,item['history_boxes'],['A','B'])
+    else:
+        marked=[] if selection == 'none' else [item['history_boxes']['AB'.index(selection)]]
+        panel(previous,662,134,277,marked,['']*len(marked))
     text=ImageDraw.Draw(canvas)
     text.text((12,3),'NOW',font=small,fill='white')
     text.text((12,257),'0.6 s BEFORE NOW',font=small,fill='white')
@@ -204,6 +219,12 @@ def contract():
     for i in range(1,len(images)):
         np.testing.assert_array_equal(images[0][:417],images[i][:417])
         assert np.any(images[0][417:]!=images[i][417:])
+    a,b,c=[np.asarray(render_base(x,x,item,k)[0]) for k in ('A','B','none')]
+    for z in (a,b):
+        np.testing.assert_array_equal(z[:277],c[:277])
+        np.testing.assert_array_equal(z[411:],c[411:])
+        assert np.any(z[277:411]!=c[277:411])
+    assert np.any(a!=b)
     config=dict(query_id='q',query_text='people wearing red')
     obs=np.array([[4,1],[4,2],[7,1],[10,1],[10,2],[10,3]])
     boxes=np.array([[2,2,20,20],[35,45,20,19],[2,2,20,20],[2,2,20,20],
@@ -229,7 +250,26 @@ def prepare():
     print(counts,flush=True)
 
 
-def collect(path,weight,worker_dir):
+def prepare_box():
+    guard=generation_guard()
+    contract()
+    src=OUT/'registry.json'
+    prior=read(src)
+    assert not prior['GT_open_attempts']
+    assert read(OUT/'before_GT.json')['registry']==file_sha(src)
+    units={}
+    for p,seal in prior['units'].items():
+        source=Path(p)
+        assert file_sha(source)==seal
+        dest=BOX_OUT/'schedule'/source.parent.name/source.name
+        atomic_json(dest,read(source))
+        assert file_sha(dest)==seal
+        units[str(dest)]=seal
+    assert not guard
+    atomic_json(BOX_OUT/'registry.json',dict(prior,units=units,parent=file_sha(src)))
+
+
+def collect(path,weight,worker_dir,direct=False):
     guard=generation_guard()
     docket=read(path)
     d,v,tgt=(docket[k] for k in ('direction','video','target'))
@@ -255,7 +295,8 @@ def collect(path,weight,worker_dir):
         weight.set_videos([spec])
     key=(tgt,v)
     rows=[]
-    cost={k:Counter() for k in ARMS}
+    arms=ARMS+ID_ARMS if direct else ARMS
+    cost={k:Counter() for k in arms}
     start=perf_counter()
     for i,a in enumerate(docket['schedule']):
         t,past=a['frame'],a['earlier']
@@ -263,22 +304,34 @@ def collect(path,weight,worker_dir):
         current=weight.views.frame(key,t)[0]
         prior=weight.views.frame(key,past)[0]
         patch=weight.views.patch(key,weight.views.observations[key,t,a['track']])
-        canvas,font=render_base(current,prior,a)
-        prompt=PROMPT.format(expression=a['text'])
+        if direct:
+            choices=dict(TRUE=a['true'],WRONG='B' if a['true']=='A' else 'A',BLIND='none')
+            frames={m:render_base(current,prior,a,k)[0] for m,k in choices.items()}
+            prompts={m:BOX_PROMPT.format(expression=a['text']) for m in ARMS}
+            for m in ID_ARMS:
+                frames[m]=frames[m[3:]]
+                prompts[m]=ID_PROMPT
+        else:
+            canvas,font=render_base(current,prior,a)
+            frames={m:render_caption(canvas,font,m,a['true']) for m in ARMS}
+            prompts={m:PROMPT.format(expression=a['text']) for m in ARMS}
         received={}
-        for m in ARMS[i%3:]+ARMS[:i%3]:
-            images=[render_caption(canvas,font,m,a['true']),patch]
-            (result,)=weight.backend.forward([images],[prompt])
+        for m in arms[i%len(arms):]+arms[:i%len(arms)]:
+            images=[frames[m],patch]
+            (result,)=weight.backend.forward([images],[prompts[m]])
             assert result['frozen_weight_sha256']==EXPECTED_WEIGHT_SHA and result['batch_size']==1
             assert result['images']==2
-            received[m]=dict(result,visual_sha=images_sha(images))
+            received[m]=dict(result,visual_sha=images_sha(images),
+                             prompt_sha=sha256(prompts[m].encode()).hexdigest())
             cost[m].update(calls=1,tokens=result['visual_tokens'],seconds=result['batch_forward_seconds'])
             cost[m]['peak']=max(cost[m]['peak'],result['allocated_peak_bytes'])
         assert len({x['visual_tokens'] for x in received.values()})==1
         assert len({x['visual_sha'] for x in received.values()})==3
+        if direct:
+            assert all(received[m]['visual_sha']==received[m[3:]]['visual_sha'] for m in ID_ARMS)
         rows.append(dict(frame=t,earlier=past,track=a['track'],q=a['q'],family=a['family'],
                          clip_sha=images_sha([current,prior]),fovea_sha=images_sha([patch]),
-                         prompt_sha=sha256(prompt.encode()).hexdigest(),responses=received))
+                         prompt_sha=received['TRUE']['prompt_sha'],responses=received))
     assert not guard
     atomic_json(work/'answers.json',rows)
     atomic_json(pin,dict(plan=file_sha(path),answers=file_sha(work/'answers.json'),count=len(rows), costs=cost,
@@ -287,7 +340,7 @@ def collect(path,weight,worker_dir):
     return str(work),file_sha(pin),weight
 
 
-def worker(index):
+def worker(index,direct=False):
     configure_worker()
     guard=generation_guard()
     registry=OUT/'registry.json'
@@ -299,7 +352,7 @@ def worker(index):
     receipts={}
     for p,h in shards['groups'][index]:
         assert file_sha(Path(p))==h
-        path,seal,weight=collect(Path(p),weight,root)
+        path,seal,weight=collect(Path(p),weight,root,direct)
         receipts[path]=seal
     freeze=weight.backend.seal_frozen() if weight else None
     if weight:
@@ -309,7 +362,7 @@ def worker(index):
                        weights=freeze,GT_open_attempts=0))
 
 
-def launch():
+def launch(direct=False):
     guard=generation_guard()
     registry=OUT/'registry.json'
     pins=read(registry)
@@ -327,8 +380,10 @@ def launch():
     def execute(item):
         i,g=item
         with (OUT/f'worker_{i}.log').open('a') as f:
-            subprocess.run([sys.executable,'-m','scripts.a800_face_earlier_witness','worker','--index',str(i)],
-                env=dict(os.environ,CUDA_VISIBLE_DEVICES=g),stdout=f,stderr=subprocess.STDOUT,check=True)
+            cmd=[sys.executable,'-m','scripts.a800_face_earlier_witness','worker','--index',str(i)]
+            if direct:
+                cmd.append('--direct')
+            subprocess.run(cmd,env=dict(os.environ,CUDA_VISIBLE_DEVICES=g),stdout=f,stderr=subprocess.STDOUT,check=True)
     start=perf_counter()
     if active:
         with ThreadPoolExecutor(len(active)) as pool:
@@ -344,7 +399,15 @@ def launch():
 
 if __name__=='__main__':
     parser=ArgumentParser(description=__doc__)
-    parser.add_argument('phase',choices=('contract','prepare','launch','worker'))
+    parser.add_argument('phase',choices=('contract','prepare','prepare_box','launch','worker'))
     parser.add_argument('--index',type=int)
+    parser.add_argument('--direct',action='store_true')
     a=parser.parse_args()
-    worker(a.index) if a.phase=='worker' else globals()[a.phase]()
+    if a.direct:
+        OUT=BOX_OUT
+    if a.phase=='worker':
+        worker(a.index,a.direct)
+    elif a.phase=='launch':
+        launch(a.direct)
+    else:
+        globals()[a.phase]()
