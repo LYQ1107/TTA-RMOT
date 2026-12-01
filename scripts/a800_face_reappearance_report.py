@@ -11,7 +11,7 @@ from scripts.a800_face_identity_witness_report import aggregates
 from scripts.a800_face_measurement_tables import PUBLIC, table, ci
 from scripts.a800_face_proxy_risk import truth
 from scripts.a800_face_raw_comparisons import full_metrics
-from scripts.a800_face_reappearance import EXPERTS, MODES, OUT, PAIRS, atomic_json, file_sha, read
+from scripts.a800_face_reappearance import MODES, OUT, PAIRS, atomic_json, file_sha, read
 
 NAME = 'face_reappearance_20261201'
 
@@ -90,6 +90,35 @@ def intervals(by, pair):
         scores[name] = hota(stats[samples].sum(1))
     return {f'{a}-{b}':np.percentile(scores[a]-scores[b],[2.5,97.5]).tolist()
             for a in MODES[2:] for b in ('HOLD','DROP')}
+
+
+def oracle_reset(stats):
+    manifest_path = OUT/'oracle_reset.json'
+    receipt_path = OUT/'oracle_reset_official.json'
+    if not receipt_path.is_file():
+        return None, []
+    manifest, rc = read(manifest_path), read(receipt_path)
+    assert manifest['source']==file_sha(OUT/'before_GT.json') and rc['source']==file_sha(manifest_path)
+    data, rows = {}, []
+    for d in PAIRS:
+        tasks = [r for r in manifest['tasks'] if r['pair']==d]
+        a = Counter()
+        for task in tasks:
+            path = Path(task['folder'])
+            assert file_sha(path/'sealed.json')==manifest['units'][str(path)]
+            assert file_sha(path/'official_completion.json')==rc['units'][str(path)]
+            entry = read(path/'sealed.json')
+            assert entry['prediction']==file_sha(path/'predictions_seal.json')
+            assert entry['reset_file']==file_sha(path/'resets.json')
+            a.update({k:entry[k] for k in ('gain','resets','rows')})
+        m = full_metrics(tasks)
+        assert abs(m['HOTA']-aggregates(tasks))<1e-10
+        old, current = stats[d]['HOLD']['HOTA'],m['HOTA']
+        rows.append([d,old,current,current-old,a['resets'],a['gain']])
+        data[d] = dict(metrics=m,hold=old,delta=current-old,changes=a)
+    rows.append(['等权',*np.mean([x[1:4] for x in rows],axis=0).tolist(),
+                 sum(x[4] for x in rows),sum(x[5] for x in rows)])
+    return dict(directions=data,macro=rows[-1][1:4],sha=file_sha(receipt_path),seconds=rc['seconds']),rows
 
 
 def main():
@@ -198,10 +227,19 @@ def main():
         '测量和回放各有独立账目，旧真实 teacher 预算与新面板不混用。',
         '[预注册](face_reappearance_protocol_20261201.md) · [机器结果](face_reappearance_20261201.json)',
     ]
+    oracle, oracle_rows = oracle_reset(stats)
+    if oracle_rows:
+        output.extend([
+            '## 事后诊断，固定旧回答时择优回退',
+            table(['方向','全保留','GT 择优回退','HOTA 差','触发回退次数','净减成员错误'],oracle_rows),
+            '离线方法对每个原回答到下一次同句同 ID 回答的时期，仅可在真正断帧边界选择一次回退到父名单。'
+            '保持实际老师和旧问答时钟，用 GT 选择能最大幅度减少成员错误的回退位置。表中 HOTA 为官方实评；'
+            '可访问 GT 的回退仅用于诊断。'
+        ])
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join(output)+'\n')
     atomic_json(PUBLIC/(NAME+'.json'),dict(macro=macro,stats=stats,interval=paired,pass_gate=pass_gate,
           costs=costs,replay=replay_cost,edge=edge_by,repeats=repeat_by,panel=probe,frames_compared=compared,
-          seconds=manifest['seconds'],before_GT=file_sha(before),official=file_sha(OUT/'official.json')))
+          seconds=manifest['seconds'],oracle=oracle,before_GT=file_sha(before),official=file_sha(OUT/'official.json')))
     print(macro,pass_gate,flush=True)
 
 
