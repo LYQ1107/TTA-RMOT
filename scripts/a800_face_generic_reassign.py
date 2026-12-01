@@ -219,7 +219,7 @@ def outputs(c,learned,gaze,md,limit=None):
     return dict(STRICT=base,HOLD=hold,SCOPE=scope)
 
 
-def run(c,mode,teacher,*,work_root=OUT,ranker=ReallocatedGaze):
+def run(c,mode,teacher,*,work_root=OUT,ranker=ReallocatedGaze,readout=None):
     guard=generation_guard()
     d,v=c['pair'],c['evaluated_video']
     root=work_root/mode/d/v
@@ -273,7 +273,7 @@ def run(c,mode,teacher,*,work_root=OUT,ranker=ReallocatedGaze):
                    first_key=keys[0] if keys else None,first_address=address[0] if address else None,
                    max_probability_delta_at_equal_key=max(equal,default=0.))
     g=paths[-1]
-    results=outputs(c,values['LEARNED']>0,g,md)
+    results=outputs(c,values['LEARNED']>0,g,md) if readout is None else readout(c,values,g,md)
     if fresh is not None:
         fresh['changes']={m:int((results[m]!=original_predictions[m]).sum()) for m in ('HOLD','SCOPE')}
     wall=perf_counter()-t0
@@ -281,12 +281,15 @@ def run(c,mode,teacher,*,work_root=OUT,ranker=ReallocatedGaze):
     cut=(int(o[:,0].min())+int(o[:,0].max()))//2
     short={}
     run_stream(None,short,journal=actions,cutoff=cut)
-    shortened=outputs(c,short['LEARNED']>0,paths[-1],md,limit=cut)
+    shortened=(outputs(c,short['LEARNED']>0,paths[-1],md,limit=cut) if readout is None else
+               readout(c,short,paths[-1],md,limit=cut))
     for bit in results:
         np.testing.assert_array_equal(results[bit][:,o[:,0]<=cut],shortened[bit])
     assert paths[-1].trace_new==[r for r in g.trace_new if r['frame']<=cut]
     tasks=[]
-    for name in ('HOLD','SCOPE'):
+    for name in results:
+        if name=='STRICT':
+            continue
         dst=root/name
         m=mode+'_'+name
         seal_mask(dst,md,results[name].ravel(),target=c['target'],model=PAIRS[d][0],method=m,GT_open_attempts=len(guard))
