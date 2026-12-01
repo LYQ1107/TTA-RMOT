@@ -3,7 +3,7 @@ from collections import Counter,defaultdict
 from pathlib import Path
 
 import numpy as np
-from sklearn.metrics import roc_auc_score
+from scripts.analyze_pf_full_offline import auroc
 
 from scripts.a800_face_foveal_bandwidth import OUT,MODES,PAIRS,PUBLIC,read,file_sha,verify,atomic_json,table
 from scripts.a800_face_delayed_diagnose import Truth
@@ -16,7 +16,7 @@ def scores(rows):
         prob = np.array([r['scores'][name] for r in rows])
         pred = prob>=.5
         out[name] = dict(brier=float(np.mean((prob-labels)**2)),
-                         AUC=float(roc_auc_score(labels,prob)) if len(set(labels))==2 else None,
+                         AUC=float(auroc(prob,labels)) if len(set(labels))==2 else None,
                          sensitivity=float(pred[labels].mean()) if labels.any() else None,
                          specificity=float((~pred[~labels]).mean()) if (~labels).any() else None,
                          yes=int(pred.sum()))
@@ -76,9 +76,10 @@ def report():
         def dist(label):
             group = [r for r in rs if r['gt']==label]
             return float(np.mean([r['scores']['RAW']-r['scores']['LOW'] for r in group])) if group else '—'
-        effects.append([key,len(rs),dist(1),dist(0),by_group[key]['RAW']['brier']-by_group[key]['LOW']['brier'],
+        effects.append([key,len(rs),dist(1),dist(0),by_group[key]['LOW']['brier']-by_group[key]['RAW']['brier'],
                         by_group[key]['RAW']['brier']-by_group[key]['CONTRAST']['brier'],
                         by_group[key]['HALF']['brier']-by_group[key]['FEEDBACK']['brier']])
+    assert sum(by_group[p]['RAW']['brier']<by_group[p]['LOW']['brier'] for p in PAIRS)==sum(row[4]>0 for row in effects if row[0] in PAIRS)
     ci = {}
     for p in PAIRS:
         n = costs[p]
