@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 from flex_tta.runtime.pf_receipts import atomic_json, file_sha
 
 
-def export_video(model, tokenizer, transform, device, meta, video, target, name, output, reference, smoke, *, source=False):
+def export_video(model, tokenizer, transform, device, meta, video, target, name, output, reference, smoke, *, source=False, frame_ids=None):
     import torch
     from flex_uda.presence.features import margins_and_features, sentence_vector
     from flex_uda.presence.runtime import episode_from_bank, cache_for
@@ -39,7 +39,13 @@ def export_video(model, tokenizer, transform, device, meta, video, target, name,
     check_frames = frames if source else episode.frames
     checks = sorted({check_frames[0], check_frames[len(check_frames)//2], check_frames[-1]})
     reference_checks = set(checks) if video == sorted(meta['videos'])[0] else set()
-    selected_frames = checks if smoke else frames
+    if frame_ids is None:
+        selected_frames = checks if smoke else frames
+    else:
+        if smoke or source:
+            raise ValueError('Explicit frame IDs require a target evaluation export')
+        selected_frames = list(frame_ids)
+        assert selected_frames == sorted(set(selected_frames)) and set(selected_frames) <= set(frames)
     selected_set = set(selected_frames)
     observations = [(t, i) for t, i in bank['observations'] if t in selected_set]
     positions = {tuple(obs): j for j, obs in enumerate(observations)}

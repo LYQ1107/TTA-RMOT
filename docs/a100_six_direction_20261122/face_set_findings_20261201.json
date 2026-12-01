@@ -1,0 +1,116 @@
+{
+  "raw_costs": {
+    "C1": {
+      "pair": "C1",
+      "target": "Dance",
+      "video": "dancetrack0004",
+      "rows": 74307,
+      "pcd_exact_rows": 74307,
+      "pcd_max_abs": 0.0,
+      "official_margin_sign_changes": 0,
+      "official_margin_max_abs": 0.0009241104125976562,
+      "feature_seal": "2f7dbbef27a67aab2b75b3c1fbec82e0d1a36465280cf77e306742aa6ea0ddc2",
+      "GT_open_attempts": 0,
+      "load_seconds": 9.25038347998634,
+      "export_seconds": 142.11898907704744,
+      "wall_seconds": 151.36937255703378,
+      "gpu": "5",
+      "peak_bytes": 4428237312,
+      "student": {
+        "checkpoint": "/data3/user/FlexHook-TTA-A800/assets/official_checkpoints/refer-kitti-v2-best.pth",
+        "checkpoint_sha256": "71dbd691e7633a3d20facb1ebc405908863aff786e5af30899d4cb666250d613",
+        "strict_load": "<All keys matched successfully>",
+        "source_model": "V2-best",
+        "target": "Dance",
+        "model_load_seconds": 8.161767028970644,
+        "precision": "FP32",
+        "checkpoint_hash_verified_in_this_load": true,
+        "fused_window_process": false,
+        "fused_layernorm": false
+      }
+    },
+    "C2": {
+      "pair": "C2",
+      "target": "KITTI-V2",
+      "video": "0005",
+      "rows": 209608,
+      "pcd_exact_rows": 209608,
+      "pcd_max_abs": 0.0,
+      "official_margin_sign_changes": 0,
+      "official_margin_max_abs": 0.00012063980102539062,
+      "feature_seal": "7129ef0f7952e5c0550194945180181d5e38590acf3551bf129f43ff5c8d934a",
+      "GT_open_attempts": 0,
+      "load_seconds": 11.329204207053408,
+      "export_seconds": 465.83546526596183,
+      "wall_seconds": 477.16466947301524,
+      "gpu": "2",
+      "peak_bytes": 4671304192,
+      "student": {
+        "checkpoint": "/data3/user/FlexHook-TTA-A800/assets/official_checkpoints/refer-dance-best.pth",
+        "checkpoint_sha256": "fbb5df7339a1201f34300c105df81e893a5edbb8ef939b7f6eaf8780348eac6c",
+        "strict_load": "<All keys matched successfully>",
+        "source_model": "Dance-best",
+        "target": "KITTI-V2",
+        "model_load_seconds": 10.287077863002196,
+        "precision": "FP32",
+        "checkpoint_hash_verified_in_this_load": true,
+        "fused_window_process": false,
+        "fused_layernorm": false
+      }
+    },
+    "C3": {
+      "pair": "C3",
+      "target": "SportsMOT",
+      "video": "v_00HRwkvvjtQ_c001",
+      "rows": 89344,
+      "pcd_exact_rows": 89344,
+      "pcd_max_abs": 0.0,
+      "official_margin_sign_changes": 0,
+      "official_margin_max_abs": 0.0,
+      "feature_seal": "7f5d409a5821709818bd0a07e7f42810fdf54345ac6a9b555746d08c7fc42347",
+      "GT_open_attempts": 0,
+      "load_seconds": 9.285198261030018,
+      "export_seconds": 166.21180133899907,
+      "wall_seconds": 175.49699960002908,
+      "gpu": "6",
+      "peak_bytes": 4561553408,
+      "student": {
+        "checkpoint": "/data3/user/FlexHook-TTA-A800/assets/official_checkpoints/refer-kitti-v2-best.pth",
+        "checkpoint_sha256": "71dbd691e7633a3d20facb1ebc405908863aff786e5af30899d4cb666250d613",
+        "strict_load": "<All keys matched successfully>",
+        "source_model": "V2-best",
+        "target": "SportsMOT",
+        "model_load_seconds": 8.31927960604662,
+        "precision": "FP32",
+        "checkpoint_hash_verified_in_this_load": true,
+        "fused_window_process": false,
+        "fused_layernorm": false
+      }
+    }
+  },
+  "mean": {
+    "\u539f\u89c6\u89c9": 39.72292914332922,
+    "\u56fa\u5b9a\u6ce8\u89c6+\u8bb0\u5fc6": 39.340224851932966,
+    "\u9012\u5f52\u6ce8\u89c6+\u8bb0\u5fc6": 39.17334806476974,
+    "\u8f83\u539f\u89c6\u89c9": -0.5495810785594829,
+    "\u8f83\u6700\u5f3a\u540c\u8d39": 0.5922224684627763,
+    "\u8f83\u6700\u5f3a\u6ee1\u8d39": -5.751546987775746,
+    "\u8f83\u6ee1\u8d39\u5355\u6846": -2.9501730455704114
+  },
+  "wins": [
+    1,
+    3,
+    1,
+    1
+  ],
+  "all_count_matched_positive": [
+    false,
+    false,
+    true,
+    false,
+    false,
+    false
+  ],
+  "timing_root": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_set_checks_20261201",
+  "raw_root": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_set_raw_inputs_20261201"
+}
