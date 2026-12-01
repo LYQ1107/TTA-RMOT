@@ -1,5 +1,7 @@
 """Replay one paid foveation per probe list with known inclusion probabilities."""
 import argparse
+import os
+import sys
 from itertools import groupby
 from pathlib import Path
 
@@ -7,7 +9,7 @@ import numpy as np
 from scipy.special import expit
 
 from scripts.a800_face_count_witness import FULL, PAIRS, PUBLIC, atomic_json, file_sha, read
-from flex_uda.a100.mechanism import generation_guard
+from flex_uda.a100.mechanism import generation_guard as runtime_guard
 from scripts.search_feasibility_common import checked, json_rows, sub_seed
 from scripts.a800_face_measurement_tables import table
 
@@ -16,6 +18,18 @@ INVENTORY = Path('results/search_feasibility/input_output_paths.json')
 POLICIES = ('UNIFORM','FIXED','RECURSIVE')
 READS = ('DIRECT','PERIPHERAL','DIFFERENCE','LOCAL')
 SEEDS = 16
+
+
+def generation_guard():
+    attempts = runtime_guard()
+    def forbid_probe_truth(event, args):
+        if event == 'open' and isinstance(args[0], (str, bytes, os.PathLike)):
+            path = Path(os.fsdecode(args[0]))
+            if path.name in ('labels.jsonl.gz','labels_seal.json') or 'offline' in path.parts:
+                attempts.append(str(path))
+                raise PermissionError('Probe evaluation data is inaccessible during acquisition')
+    sys.addaudithook(forbid_probe_truth)
+    return attempts
 
 
 def inputs():
