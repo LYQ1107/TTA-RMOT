@@ -203,17 +203,22 @@ def one(c,arm,teacher,guard):
                 files={n:file_sha(d/n) for n in names},fresh_files={f.name:file_sha(f) for f,_ in teacher.logs}))
 
 
-def launch(smoke):
+def launch(mode):
+    smoke = mode=='smoke'
+    reference = mode=='reference'
     contract()
     guard = generation_guard()
-    data = panel()
+    data = cases() if reference else panel()
     if smoke:
         data = [next(c for c in sample() if c['pair']=='C3')]
     cards,snapshot = admit()
     assert cards
     folder = OUT/'logs'
     folder.mkdir(parents=True,exist_ok=True)
-    for stage,arms in [('baseline',['PARENT']),('active',['EDGE','RSI'])]:
+    stages = [('baseline',['PARENT'])]
+    if not reference:
+        stages.append(('active',['EDGE','RSI']))
+    for stage,arms in stages:
         tasks = [(c,a) for c in data for a in arms if not (OUT/a/c['pair']/c['evaluated_video']/'sealed.json').exists()]
         load = Counter()
         assign = {g:[] for g in cards}
@@ -221,7 +226,7 @@ def launch(smoke):
             g = min(cards,key=lambda card:load[card])
             load[g] += c['logical_budget']
             assign[g].append([c,a])
-        file = folder/(('smoke' if smoke else 'panel')+'_'+stage+'.json')
+        file = folder/(mode+'_'+stage+'.json')
         atomic_json(file,dict(allocation=assign,devices=snapshot,cap=.16))
         def run(g):
             with (folder/(file.stem+'_'+g+'.log')).open('a') as log:
@@ -231,17 +236,18 @@ def launch(smoke):
             list(pool.map(run,[g for g in cards if assign[g]]))
     tasks,units = [],{}
     for c in data:
-        for a in ('PARENT','EDGE','RSI'):
+        for a in (('PARENT',) if reference else ('PARENT','EDGE','RSI')):
             d = OUT/a/c['pair']/c['evaluated_video']
             tasks.extend(verify(d)['tasks'])
             units[str(d)] = file_sha(d/'sealed.json')
     assert not guard
-    atomic_json(OUT/('smoke_seal.json' if smoke else 'before_eval.json'),dict(tasks=tasks,units=units))
+    name = {'smoke':'smoke_seal','panel':'before_eval','reference':'parent_before_eval'}[mode]
+    atomic_json(OUT/(name+'.json'),dict(tasks=tasks,units=units))
 
 
 if __name__=='__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('mode',choices=['smoke','panel','worker'])
+    parser.add_argument('mode',choices=['smoke','panel','reference','worker'])
     parser.add_argument('--gpu')
     parser.add_argument('--plan',type=Path)
     args = parser.parse_args()
@@ -254,4 +260,4 @@ if __name__=='__main__':
         if teacher.client:
             teacher.client.close()
     else:
-        launch(args.mode=='smoke')
+        launch(args.mode)
