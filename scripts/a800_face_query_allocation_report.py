@@ -91,8 +91,18 @@ def report(scope):
             def draws(arm):
                 sufficient = np.stack([sum(official([t]) for t in tasks[arm] if t['video'].rsplit('_c',1)[0]==g) for g in groups])
                 return hota(sufficient[idx].sum(1))
-            for left,right in [('LEARN','FIXED'),('LEARN','ORIGINAL'),('LEARN','LAST')]+([('FIXED','NO_AUDIT')] if 'NO_AUDIT' in arms else []):
-                interval = np.percentile(draws(left)-draws(right),[2.5,97.5]).tolist()
+            comparisons = [('LEARN','FIXED'),('LEARN','ORIGINAL'),('LEARN','LAST')]
+            if 'NO_AUDIT' in arms:
+                comparisons.append(('FIXED','NO_AUDIT'))
+            if scope == 'full':
+                comparisons.extend([('LEARN','NO_AUDIT'),('NO_AUDIT','ORIGINAL'),('NO_AUDIT','LAST'),
+                                    ('LEARN','100_SINGLE'),('LEARN','100_FACE')])
+            samples = {}
+            for left,right in comparisons:
+                for key in (left,right):
+                    if key not in samples:
+                        samples[key] = draws(key)
+                interval = np.percentile(samples[left]-samples[right],[2.5,97.5]).tolist()
                 paired[left+'-'+right] = interval
                 cirows.append([p,len(groups),left+' − '+right,*interval])
         results[p] = dict(metrics=values,counts=counts,paired=paired,source_groups=len(groups))
@@ -105,8 +115,11 @@ def report(scope):
                official_receipt=file_sha(OUT/(scope+'_official.json')),official=receipt['official'])
     atomic_json(PUBLIC/(name+'.json'),obj)
     main.append(['六向均值',len(data),*mean])
+    comparison_label = '预定扩展条件' if scope != 'full' else '全量同时超过固定策略与原学生的条件'
+    uncertainty = ('KITTI 只有四个视频，只给点估计。先导 Sports 两段来自同一原视频，也只给点估计。Dance 先导只有两个视频，区间仅描述这两个视频的重采样。'
+                   if scope != 'full' else 'KITTI 只有四个视频，只给点估计。Dance 与 Sports 按原视频配对重采样 2,000 次，相同原视频的 Sports 片段一起抽取。')
     doc = ['# 一次换句能否由下一次实际观察校正',
-           f"{len(data)} 个方向–视频，每臂 {nums[0]:,} 个付费问题。递归分配较固定半概率 {mean[-5]:+.3f} HOTA，较原学生 {mean[-4]:+.3f}。预定扩展条件{'满足' if gate else '未达到'}。",
+           f"{len(data)} 个方向–视频，每臂 {nums[0]:,} 个付费问题。递归分配较固定半概率 {mean[-5]:+.3f} HOTA，较原学生 {mean[-4]:+.3f}。{comparison_label}{'满足' if gate else '未达到'}。",
            table(['方向','视频','原学生','上轮身份比较',*arms,'学权−固定','学权−原','较最强同费','较满单框','较满双视野'],main),
            '## 独立官方评测',table(['方向','策略','HOTA','DetA','AssA','IDF1','IDSW'],official_rows),
            '## 视觉校验与真实正确性',
@@ -115,7 +128,7 @@ def report(scope):
            '## 随机购买的下一步效果',table(['方向','策略','可随机决策','换句批','原问题批','教师净奖励差','GT 净奖励差'],trial_values),
            '以每次真实选择概率的倒数加权，再除以所有已发起的随机决策数。未等到复核收益记零。两列独立用后继教师与 GT 给同一批预报打分，单位为每 100 个视觉 token 对应的限幅 Brier 改善。这是有限样本、条件于策略所产生历史的一步代理。',
            '## 不确定性',table(['方向','独立原视频数','比较','2.5%','97.5%'],cirows),
-           'KITTI 只有四个视频，只给点估计。先导 Sports 两段来自同一原视频，也只给点估计。Dance 先导只有两个视频，区间仅描述这两个视频的重采样。',
+           uncertainty,
            '## 预算和运行成本',table(['方向','策略','查询','实问','视觉 token','整批复用','断点恢复问数','新推理问数','记录前向秒','适配输出秒','各视频墙秒之和'],cost),
            '冻结教师、付费帧、候选与输出口径沿用上轮。生成 GT 打开为零，独立评测在所有预测封存后执行。所有结果来自开发域。复用过原批和输入特征，墙钟不代表原图冷启动时延。',
            '首次 smoke 发现真实运行使用 FP64 SchurStream；改为直接快照该实现的对偶系数，并用同实现的 CPU 单元验证快照预测。这次失败发生在首次购买之前。',
