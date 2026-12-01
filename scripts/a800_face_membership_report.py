@@ -120,6 +120,7 @@ def main():
         f'两种策略的完整付款时刻和每帧问数相同。每列墙钟均为各视频对应循环累计；新臂合计 {sec:.1f} 秒。循环包括读取封存特征、教师提问及更新，不含离线 TrackEval。原策略复用已封存的真实付款。共享 A800 上的本轮时间不能直接用来验收零缓存同机 2–5 倍。主队列从准入到官方评测终止的实际墙钟为 {span} 秒。',
         f'生成 GT 打开数为零。主预测 888 项，人数交换 888 项，各自先封存全部预测。TrackEval 汇总与独立 TP 加权复算的最大 HOTA 数值差 {repro:.3g}。机器表含同预算、满预算的全部逐方向结果、按视频重采样的 2,000 组配对区间及 Sports 比赛分组敏感性。KITTI 只有四个视频，另列点估计。[全部数据](face_membership_value_20261201.json) · [设计与论文](face_membership_value_protocol_20261201.md) · [交换规则](face_membership_countmatch_protocol_20261201.md)'
     ]
+    clauses.append('设计依据、论文及失败归因见[三种创新如何连接](face_membership_design_20261201.md)。另有[每次付费实际问到了什么](face_membership_coverage_20261201.md)。')
     (PUBLIC/'face_membership_value_report_20261201.md').write_text('\n\n'.join(clauses)+'\n')
     print(rows,flush=True)
 
