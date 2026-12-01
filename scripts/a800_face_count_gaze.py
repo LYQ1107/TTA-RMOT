@@ -27,16 +27,16 @@ class CountGaze(OrderedPair):
         super().__init__(*args, reader=reader, paired=False, batches=None)
         self.arm = arm
         self.feedback = Feedback()
-        self.batches = 0
-        self.observed = set()
+        self.count_gaze_batches = 0
+        self.paid_identities = set()
         self.audit = []
 
     def choose(self, frame, tracks, margin, logits, probs, prediction, crosses, mix,
                batch, available, descriptors):
         q, k = super().choose(frame, tracks, margin, logits, probs, prediction, crosses,
                               mix, batch, available, descriptors)
-        self.batches += 1
-        reserved = self.batches % 2 == 1
+        self.count_gaze_batches += 1
+        reserved = self.count_gaze_batches % 2 == 1
         inside = self.initial_mask(margin, prediction)
         if len(tracks) > 1:
             alt = self.visual(margin, prediction)
@@ -49,7 +49,7 @@ class CountGaze(OrderedPair):
         row, original = int(q[-1]), int(k[-1])
         blocked = set(zip(q[:-1], k[:-1]))
         options = sorted((j for j,t in enumerate(tracks) if (row,j) not in blocked and
-                          (row,int(t)) not in self.observed), key=lambda j: int(tracks[j]))
+                          (row,int(t)) not in self.paid_identities), key=lambda j: int(tracks[j]))
         source, hypotheses = model[row]
         def preferred(weights):
             if reserved or not options:
@@ -81,7 +81,7 @@ class CountGaze(OrderedPair):
             forecast = float(.2+.6*h[:,j].mean())
             track = int(tracks[j])
             self.batch_record['predictions'].append(dict(q=int(i),track=track,member=member,
-                first=(int(i),track) not in self.observed,source=x,forecast=forecast,
+                first=(int(i),track) not in self.paid_identities,source=x,forecast=forecast,
                 fixed=(x+forecast)/2,learned=x+weights[int(member)]*(forecast-x)))
         return q,k
 
@@ -93,7 +93,7 @@ class CountGaze(OrderedPair):
             r['answer'] = float(y)
             if self.batch_record['reserved'] and r['first']:
                 self.feedback.observe(r['member'],r['source'],r['forecast'],float(y))
-            self.observed.add(key)
+            self.paid_identities.add(key)
         self.audit.append(self.batch_record)
         return q,k,answers
 
