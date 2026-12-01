@@ -169,6 +169,10 @@ def unit(c,teacher):
         batches_file = root/(m+'_batches.json')
         if receipt.exists():
             z = read(receipt)
+            if 'batches_sha' not in z:
+                assert z['logical'] == z['replayed'] and not read(batches_file)
+                z.update(calls=0,tokens=0,forward=0,batches=0,peak=0,teacher_wall=0,batches_sha=file_sha(batches_file))
+                atomic_json(receipt,z)
             assert file_sha(saved) == z['answers_sha'] and file_sha(batches_file) == z['batches_sha']
             answers = read(saved)
         else:
