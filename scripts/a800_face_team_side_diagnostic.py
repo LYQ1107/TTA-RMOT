@@ -5,7 +5,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from sklearn.metrics import roc_auc_score
+from scipy.stats import rankdata
 
 from scripts.a800_face_measurement_tables import PUBLIC,table
 from scripts.a800_face_spatial_factor import parse
@@ -14,6 +14,11 @@ from scripts.a800_face_track_allocation import OUT as ROOT, atomic_json, cohort,
 NAME='face_team_side_diagnostic_20261202'
 OUT=ROOT.parent/NAME
 READS=('SCREEN','RELATIVE','PREFIX')
+
+
+def binary_auc(labels, scores):
+    n=int(np.count_nonzero(labels))
+    return (rankdata(scores)[labels].sum()-n*(n+1)/2)/(n*(len(labels)-n))
 
 
 def evidence(c):
@@ -93,7 +98,7 @@ def evaluate():
                      mixed=int(sum(mixed)),majority_errors=int(np.minimum(matched,total-matched).sum()))
             if 0<label.sum()<len(label):
                 for n,ordering in zip(READS,score,strict=True):
-                    auroc[kind][n].append(roc_auc_score(label,ordering))
+                    auroc[kind][n].append(binary_auc(label,ordering))
         for (side,kind,key),left in class_order.items():
             if side=='left' and ('right',kind,key) in class_order:
                 right=class_order['right',kind,key]

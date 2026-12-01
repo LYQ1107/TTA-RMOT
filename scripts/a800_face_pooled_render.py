@@ -140,6 +140,8 @@ def report():
     assert not z['gt'] and file_sha(p)==read(OUT/'official.json')['seal']
     books=defaultdict(lambda:defaultdict(dict))
     costs=defaultdict(Counter)
+    occupancy=defaultdict(dict)
+    replay=defaultdict(Counter)
     for d,h in z['units'].items():
         f=Path(d)
         assert file_sha(f/'sealed.json')==h
@@ -148,6 +150,21 @@ def report():
         books[k][v].update({t['method']:t for t in s['tasks']})
         costs[k,m].update(s['cost'])
         costs[k,m].update(stream=s['wall'])
+        actions=read(f/'actions.json')
+        occupancy[k,v][m]={(a['frame_id'],a['query_id'],a['track_id']) for a in actions}
+        previous=dict(REPEAT_FIXED='BUDGET_FIXED',REPEAT_LOCAL='BUDGET_RECURSIVE').get(m)
+        if previous:
+            a=PARENT/previous/k/v
+            for readout in ('HOLD','SCOPE'):
+                old=read(a/readout/'predictions_seal.json')
+                new=read(f/readout/'predictions_seal.json')
+                digests=lambda g:[(e['expression'],e['prediction_sha256']) for e in g['episodes']]
+                replay[k,m]['files']+=len(old['episodes'])
+                replay[k,m]['unequal']+=sum(a!=b for a,b in zip(digests(old),digests(new),strict=True))
+    switches=defaultdict(Counter)
+    for (d,v),parts in occupancy.items():
+        for base in ARMS[:2]:
+            switches[d][base]+=len(parts[ARMS[-1]]-parts[base])
     values,tabs,effects,spend,tags={},[],[],[],[]
     for d,pairs in sorted(books.items()):
         scores={v:{m:official([t]) for m,t in rows.items()} for v,rows in pairs.items()}
@@ -166,7 +183,8 @@ def report():
             tags.append(q['delta']>=.5 and q['ci95'][0]>0)
             comp[m]=q
         values[d]=dict(metrics=data,comparisons=comp,costs={m:dict(costs[d,m]) for m in ARMS})
-    atomic_json(PUBLIC/(NAME+'.json'),dict(results=values,gt=0,passed=all(tags),seal=file_sha(p),calls=z['calls']))
+    atomic_json(PUBLIC/(NAME+'.json'),dict(results=values,gt=0,passed=all(tags),seal=file_sha(p),calls=z['calls'],new_addresses=switches,
+                                               repeat_files={d:{m:replay[d,m] for m in ARMS[:2]} for d in books}))
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join((
         '# 同实际渲染开销下的跨录像递归',
         f'原录像首剪辑两向共 26 个，三臂从空答案缓存实问 {z["calls"]} 次。逐剪辑和逐帧实际渲染份额完全配平。固定录像顺序，跨录像状态只从此前实际审计反馈中更新。',
@@ -174,6 +192,8 @@ def report():
         table(['方向','策略','读出','HOTA','DetA','AssA','IDF1','IDSW'],tabs),
         table(['方向','跨录像所比对照','HOTA 差','95%原录像区间'],effects),
         table(['方向','策略','调用','视觉 token','前向秒','完整流秒'],spend),
+        table(['方向','对照','相对对照新增地址','该对照复测文件','与上轮不同文件'],
+              [[d,m,switches[d][m],replay[d,m]['files'],replay[d,m]['unequal']] for d in sorted(books) for m in ARMS[:2]]),
         '冻结教师，因果前缀复放，生成 GT 0，官方评分仅于封存后执行。全部为开发数据。',
         '[预注册](face_render_and_type_protocol_20261202.md)',
     ))+'\n')
