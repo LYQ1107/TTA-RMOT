@@ -1,0 +1,985 @@
+{
+  "frames": 36,
+  "lists": 104,
+  "questions": 1236,
+  "gt_open_attempts": 0,
+  "cards": [
+    "0",
+    "4",
+    "5",
+    "1",
+    "6",
+    "2"
+  ],
+  "before_gt_sha256": "bbf60157e5adc28c37676dfb6f0626da938e5265b63fec9d47b7b1353d9bef5e",
+  "gate": {
+    "KITTI-V2": {
+      "delta_F1": 0.011650485436893232,
+      "delta_F1_swap": -0.004040404040404011,
+      "ratio": 1.3824046483363432,
+      "no_rank_loss": true,
+      "required_delta": 0.05,
+      "passed": false
+    },
+    "SportsMOT": {
+      "delta_F1": -0.08781362007168458,
+      "delta_F1_swap": -0.0228452751817238,
+      "ratio": 2.303461810332156,
+      "no_rank_loss": true,
+      "required_delta": 0.02,
+      "passed": false
+    }
+  },
+  "passed": false,
+  "quality": {
+    "KITTI-V2/ALL/CROP": {
+      "samples": 252,
+      "lists": 64,
+      "tp": 20,
+      "fp": 49,
+      "fn": 14,
+      "macro": 32.62380952380953,
+      "brier": 45.30579922523907,
+      "mae": 55,
+      "present": 39
+    },
+    "KITTI-V2/ALL/MEASURED": {
+      "samples": 252,
+      "lists": 64,
+      "tp": 19,
+      "fp": 42,
+      "fn": 15,
+      "macro": 36.090476190476195,
+      "brier": 44.39732938243651,
+      "mae": 49,
+      "present": 43
+    },
+    "KITTI-V2/ALL/SWAP": {
+      "samples": 252,
+      "lists": 64,
+      "tp": 20,
+      "fp": 45,
+      "fn": 14,
+      "macro": 35.25714285714286,
+      "brier": 44.735397331398644,
+      "mae": 51,
+      "present": 42
+    },
+    "KITTI-V2/MOTION/CROP": {
+      "samples": 126,
+      "lists": 32,
+      "tp": 11,
+      "fp": 20,
+      "fn": 7,
+      "macro": 18.623809523809527,
+      "brier": 18.60455624841711,
+      "mae": 21,
+      "present": 22
+    },
+    "KITTI-V2/MOTION/MEASURED": {
+      "samples": 126,
+      "lists": 32,
+      "tp": 10,
+      "fp": 19,
+      "fn": 8,
+      "macro": 19.023809523809526,
+      "brier": 20.55503124120696,
+      "mae": 25,
+      "present": 22
+    },
+    "KITTI-V2/MOTION/SWAP": {
+      "samples": 126,
+      "lists": 32,
+      "tp": 10,
+      "fp": 20,
+      "fn": 8,
+      "macro": 19.023809523809526,
+      "brier": 20.790262563587248,
+      "mae": 26,
+      "present": 22
+    },
+    "KITTI-V2/SIDE/CROP": {
+      "samples": 126,
+      "lists": 32,
+      "tp": 9,
+      "fp": 29,
+      "fn": 7,
+      "macro": 14.0,
+      "brier": 26.70124297682196,
+      "mae": 34,
+      "present": 17
+    },
+    "KITTI-V2/SIDE/MEASURED": {
+      "samples": 126,
+      "lists": 32,
+      "tp": 9,
+      "fp": 23,
+      "fn": 7,
+      "macro": 17.06666666666667,
+      "brier": 23.84229814122955,
+      "mae": 24,
+      "present": 21
+    },
+    "KITTI-V2/SIDE/SWAP": {
+      "samples": 126,
+      "lists": 32,
+      "tp": 10,
+      "fp": 25,
+      "fn": 6,
+      "macro": 16.233333333333334,
+      "brier": 23.945134767811396,
+      "mae": 25,
+      "present": 20
+    },
+    "SportsMOT/ALL/CROP": {
+      "samples": 160,
+      "lists": 40,
+      "tp": 33,
+      "fp": 52,
+      "fn": 6,
+      "macro": 18.552380952380958,
+      "brier": 47.51684057923558,
+      "mae": 58,
+      "present": 23
+    },
+    "SportsMOT/ALL/MEASURED": {
+      "samples": 160,
+      "lists": 40,
+      "tp": 24,
+      "fp": 45,
+      "fn": 15,
+      "macro": 16.828571428571433,
+      "brier": 37.67285596120564,
+      "mae": 58,
+      "present": 22
+    },
+    "SportsMOT/ALL/SWAP": {
+      "samples": 160,
+      "lists": 40,
+      "tp": 25,
+      "fp": 43,
+      "fn": 14,
+      "macro": 17.22857142857143,
+      "brier": 36.84037758604609,
+      "mae": 57,
+      "present": 22
+    },
+    "SportsMOT/SIDE/CROP": {
+      "samples": 160,
+      "lists": 40,
+      "tp": 33,
+      "fp": 52,
+      "fn": 6,
+      "macro": 18.552380952380958,
+      "brier": 47.51684057923558,
+      "mae": 58,
+      "present": 23
+    },
+    "SportsMOT/SIDE/MEASURED": {
+      "samples": 160,
+      "lists": 40,
+      "tp": 24,
+      "fp": 45,
+      "fn": 15,
+      "macro": 16.828571428571433,
+      "brier": 37.67285596120564,
+      "mae": 58,
+      "present": 22
+    },
+    "SportsMOT/SIDE/SWAP": {
+      "samples": 160,
+      "lists": 40,
+      "tp": 25,
+      "fp": 43,
+      "fn": 14,
+      "macro": 17.22857142857143,
+      "brier": 36.84037758604609,
+      "mae": 57,
+      "present": 22
+    }
+  },
+  "cost": {
+    "KITTI-V2/CROP": {
+      "total": 15.69278246012982,
+      "geometry": 0.0,
+      "wall": 15.069404492387548,
+      "model": 10.155275439028628,
+      "prep": 4.91412905335892,
+      "visual_tokens": 25200,
+      "questions": 252,
+      "peak": 4373900800
+    },
+    "KITTI-V2/MEASURED": {
+      "total": 21.6937754182145,
+      "geometry": 0.6848563835956156,
+      "wall": 20.38388181407936,
+      "model": 10.548180193058215,
+      "prep": 9.835701621021144,
+      "visual_tokens": 25200,
+      "questions": 252,
+      "peak": 4375279616
+    },
+    "KITTI-V2/SWAP": {
+      "total": 8.634936179616489,
+      "geometry": 0.6848563835956156,
+      "wall": 7.32504959742073,
+      "model": 6.007353787426837,
+      "prep": 1.317695809993893,
+      "visual_tokens": 25200,
+      "questions": 252,
+      "peak": 4374478336
+    },
+    "SportsMOT/CROP": {
+      "total": 5.117157210945152,
+      "geometry": 0.0,
+      "wall": 4.7155864152591676,
+      "model": 3.958681325893849,
+      "prep": 0.7569050893653184,
+      "visual_tokens": 16000,
+      "questions": 160,
+      "peak": 4373900800
+    },
+    "SportsMOT/MEASURED": {
+      "total": 11.787176212877966,
+      "geometry": 6.205815362976864,
+      "wall": 5.178907792898826,
+      "model": 4.436736951000057,
+      "prep": 0.7421708418987691,
+      "visual_tokens": 16000,
+      "questions": 160,
+      "peak": 4374362624
+    },
+    "SportsMOT/SWAP": {
+      "total": 11.290475503192283,
+      "geometry": 6.205815362976864,
+      "wall": 4.68220313731581,
+      "model": 3.874754333985038,
+      "prep": 0.8074488033307716,
+      "visual_tokens": 16000,
+      "questions": 160,
+      "peak": 4374362624
+    }
+  },
+  "ranking": {
+    "C2/CROP": {
+      "lists": 64,
+      "count": 39,
+      "tp": 13
+    },
+    "C2/MEASURED": {
+      "lists": 64,
+      "count": 39,
+      "tp": 17
+    },
+    "C2/PARENT": {
+      "lists": 64,
+      "count": 39,
+      "tp": 13
+    },
+    "C2/SWAP": {
+      "lists": 64,
+      "count": 39,
+      "tp": 16
+    },
+    "C3/CROP": {
+      "lists": 40,
+      "count": 42,
+      "tp": 9
+    },
+    "C3/MEASURED": {
+      "lists": 40,
+      "count": 42,
+      "tp": 11
+    },
+    "C3/PARENT": {
+      "lists": 40,
+      "count": 42,
+      "tp": 13
+    },
+    "C3/SWAP": {
+      "lists": 40,
+      "count": 42,
+      "tp": 11
+    },
+    "C4/CROP": {
+      "lists": 40,
+      "count": 12,
+      "tp": 5
+    },
+    "C4/MEASURED": {
+      "lists": 40,
+      "count": 12,
+      "tp": 7
+    },
+    "C4/PARENT": {
+      "lists": 40,
+      "count": 12,
+      "tp": 6
+    },
+    "C4/SWAP": {
+      "lists": 40,
+      "count": 12,
+      "tp": 8
+    },
+    "C5/CROP": {
+      "lists": 64,
+      "count": 47,
+      "tp": 14
+    },
+    "C5/MEASURED": {
+      "lists": 64,
+      "count": 47,
+      "tp": 18
+    },
+    "C5/PARENT": {
+      "lists": 64,
+      "count": 47,
+      "tp": 17
+    },
+    "C5/SWAP": {
+      "lists": 64,
+      "count": 47,
+      "tp": 16
+    }
+  },
+  "by_video": {
+    "KITTI-V2/0005/MOTION/CROP": {
+      "samples": 30,
+      "lists": 8,
+      "tp": 2,
+      "fp": 5,
+      "fn": 2,
+      "macro": 4.8,
+      "brier": 5.131799757480621,
+      "mae": 7,
+      "present": 5
+    },
+    "KITTI-V2/0005/MOTION/MEASURED": {
+      "samples": 30,
+      "lists": 8,
+      "tp": 0,
+      "fp": 3,
+      "fn": 4,
+      "macro": 4.0,
+      "brier": 4.548350194469094,
+      "mae": 7,
+      "present": 4
+    },
+    "KITTI-V2/0005/MOTION/SWAP": {
+      "samples": 30,
+      "lists": 8,
+      "tp": 0,
+      "fp": 4,
+      "fn": 4,
+      "macro": 4.0,
+      "brier": 4.72981647081906,
+      "mae": 8,
+      "present": 4
+    },
+    "KITTI-V2/0005/SIDE/CROP": {
+      "samples": 30,
+      "lists": 8,
+      "tp": 2,
+      "fp": 4,
+      "fn": 1,
+      "macro": 4.666666666666667,
+      "brier": 3.783945143222809,
+      "mae": 5,
+      "present": 5
+    },
+    "KITTI-V2/0005/SIDE/MEASURED": {
+      "samples": 30,
+      "lists": 8,
+      "tp": 3,
+      "fp": 5,
+      "fn": 0,
+      "macro": 4.666666666666667,
+      "brier": 3.8851541597396135,
+      "mae": 5,
+      "present": 5
+    },
+    "KITTI-V2/0005/SIDE/SWAP": {
+      "samples": 30,
+      "lists": 8,
+      "tp": 3,
+      "fp": 6,
+      "fn": 0,
+      "macro": 4.333333333333333,
+      "brier": 3.783229188993573,
+      "mae": 6,
+      "present": 5
+    },
+    "KITTI-V2/0011/MOTION/CROP": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 0,
+      "fp": 8,
+      "fn": 4,
+      "macro": 2.0,
+      "brier": 7.218755670716973,
+      "mae": 6,
+      "present": 4
+    },
+    "KITTI-V2/0011/MOTION/MEASURED": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 1,
+      "fp": 7,
+      "fn": 3,
+      "macro": 2.5,
+      "brier": 7.577884373296911,
+      "mae": 8,
+      "present": 4
+    },
+    "KITTI-V2/0011/MOTION/SWAP": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 1,
+      "fp": 7,
+      "fn": 3,
+      "macro": 2.5,
+      "brier": 7.589114294980618,
+      "mae": 8,
+      "present": 4
+    },
+    "KITTI-V2/0011/SIDE/CROP": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 4,
+      "fp": 7,
+      "fn": 1,
+      "macro": 5.166666666666667,
+      "brier": 6.576579496264458,
+      "mae": 6,
+      "present": 7
+    },
+    "KITTI-V2/0011/SIDE/MEASURED": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 3,
+      "fp": 6,
+      "fn": 2,
+      "macro": 5.9,
+      "brier": 5.921635612845421,
+      "mae": 4,
+      "present": 8
+    },
+    "KITTI-V2/0011/SIDE/SWAP": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 3,
+      "fp": 7,
+      "fn": 2,
+      "macro": 4.9,
+      "brier": 6.014372393488884,
+      "mae": 5,
+      "present": 7
+    },
+    "KITTI-V2/0013/MOTION/CROP": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 5,
+      "fp": 5,
+      "fn": 1,
+      "macro": 4.966666666666667,
+      "brier": 4.517172454856336,
+      "mae": 6,
+      "present": 6
+    },
+    "KITTI-V2/0013/MOTION/MEASURED": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 5,
+      "fp": 8,
+      "fn": 1,
+      "macro": 4.666666666666666,
+      "brier": 6.876914302469231,
+      "mae": 9,
+      "present": 6
+    },
+    "KITTI-V2/0013/MOTION/SWAP": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 5,
+      "fp": 8,
+      "fn": 1,
+      "macro": 4.666666666666666,
+      "brier": 6.912048112251796,
+      "mae": 9,
+      "present": 6
+    },
+    "KITTI-V2/0013/SIDE/CROP": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 0,
+      "fp": 5,
+      "fn": 5,
+      "macro": 2.0,
+      "brier": 6.464832299388945,
+      "mae": 10,
+      "present": 2
+    },
+    "KITTI-V2/0013/SIDE/MEASURED": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 0,
+      "fp": 3,
+      "fn": 5,
+      "macro": 3.0,
+      "brier": 5.204876976567903,
+      "mae": 6,
+      "present": 4
+    },
+    "KITTI-V2/0013/SIDE/SWAP": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 1,
+      "fp": 3,
+      "fn": 4,
+      "macro": 3.5,
+      "brier": 5.302423077184358,
+      "mae": 5,
+      "present": 4
+    },
+    "KITTI-V2/0019/MOTION/CROP": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 4,
+      "fp": 2,
+      "fn": 0,
+      "macro": 6.857142857142858,
+      "brier": 1.7368283653631806,
+      "mae": 2,
+      "present": 7
+    },
+    "KITTI-V2/0019/MOTION/MEASURED": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 4,
+      "fp": 1,
+      "fn": 0,
+      "macro": 7.857142857142858,
+      "brier": 1.5518823709717253,
+      "mae": 1,
+      "present": 8
+    },
+    "KITTI-V2/0019/MOTION/SWAP": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 4,
+      "fp": 1,
+      "fn": 0,
+      "macro": 7.857142857142858,
+      "brier": 1.5592836855357746,
+      "mae": 1,
+      "present": 8
+    },
+    "KITTI-V2/0019/SIDE/CROP": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 3,
+      "fp": 13,
+      "fn": 0,
+      "macro": 2.1666666666666665,
+      "brier": 9.875886037945747,
+      "mae": 13,
+      "present": 3
+    },
+    "KITTI-V2/0019/SIDE/MEASURED": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 3,
+      "fp": 9,
+      "fn": 0,
+      "macro": 3.5,
+      "brier": 8.830631392076612,
+      "mae": 9,
+      "present": 4
+    },
+    "KITTI-V2/0019/SIDE/SWAP": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 3,
+      "fp": 9,
+      "fn": 0,
+      "macro": 3.5,
+      "brier": 8.845110108144581,
+      "mae": 9,
+      "present": 4
+    },
+    "SportsMOT/v_0kUtTtmLaJA_c004/SIDE/CROP": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 6,
+      "fp": 11,
+      "fn": 1,
+      "macro": 3.257142857142857,
+      "brier": 8.418402433977462,
+      "mae": 12,
+      "present": 4
+    },
+    "SportsMOT/v_0kUtTtmLaJA_c004/SIDE/MEASURED": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 4,
+      "fp": 10,
+      "fn": 3,
+      "macro": 2.257142857142857,
+      "brier": 6.881111527680332,
+      "mae": 13,
+      "present": 3
+    },
+    "SportsMOT/v_0kUtTtmLaJA_c004/SIDE/SWAP": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 4,
+      "fp": 10,
+      "fn": 3,
+      "macro": 2.257142857142857,
+      "brier": 7.094914092584077,
+      "mae": 13,
+      "present": 3
+    },
+    "SportsMOT/v_0kUtTtmLaJA_c007/SIDE/CROP": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 2,
+      "fp": 3,
+      "fn": 3,
+      "macro": 4.4,
+      "brier": 6.93526135297725,
+      "mae": 6,
+      "present": 5
+    },
+    "SportsMOT/v_0kUtTtmLaJA_c007/SIDE/MEASURED": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 1,
+      "fp": 3,
+      "fn": 4,
+      "macro": 3.4,
+      "brier": 5.185049171854189,
+      "mae": 7,
+      "present": 4
+    },
+    "SportsMOT/v_0kUtTtmLaJA_c007/SIDE/SWAP": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 1,
+      "fp": 3,
+      "fn": 4,
+      "macro": 3.4,
+      "brier": 5.071398514617613,
+      "mae": 7,
+      "present": 4
+    },
+    "SportsMOT/v_9MHDmAMxO5I_c003/SIDE/CROP": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 11,
+      "fp": 12,
+      "fn": 0,
+      "macro": 4.114285714285715,
+      "brier": 9.483861923217773,
+      "mae": 12,
+      "present": 5
+    },
+    "SportsMOT/v_9MHDmAMxO5I_c003/SIDE/MEASURED": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 6,
+      "fp": 10,
+      "fn": 5,
+      "macro": 4.057142857142857,
+      "brier": 8.142666891217232,
+      "mae": 13,
+      "present": 6
+    },
+    "SportsMOT/v_9MHDmAMxO5I_c003/SIDE/SWAP": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 7,
+      "fp": 8,
+      "fn": 4,
+      "macro": 4.457142857142857,
+      "brier": 7.682212665677071,
+      "mae": 12,
+      "present": 6
+    },
+    "SportsMOT/v_9MHDmAMxO5I_c009/SIDE/CROP": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 7,
+      "fp": 15,
+      "fn": 1,
+      "macro": 2.1904761904761902,
+      "brier": 12.141972437500954,
+      "mae": 16,
+      "present": 3
+    },
+    "SportsMOT/v_9MHDmAMxO5I_c009/SIDE/MEASURED": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 7,
+      "fp": 12,
+      "fn": 1,
+      "macro": 3.1904761904761902,
+      "brier": 9.61865144316107,
+      "mae": 13,
+      "present": 4
+    },
+    "SportsMOT/v_9MHDmAMxO5I_c009/SIDE/SWAP": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 7,
+      "fp": 12,
+      "fn": 1,
+      "macro": 3.1904761904761902,
+      "brier": 9.467068914324045,
+      "mae": 13,
+      "present": 4
+    },
+    "SportsMOT/v_cC2mHWqMcjk_c007/SIDE/CROP": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 7,
+      "fp": 11,
+      "fn": 1,
+      "macro": 4.59047619047619,
+      "brier": 10.537342431562138,
+      "mae": 12,
+      "present": 6
+    },
+    "SportsMOT/v_cC2mHWqMcjk_c007/SIDE/MEASURED": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 6,
+      "fp": 10,
+      "fn": 2,
+      "macro": 3.9238095238095236,
+      "brier": 7.845376927292818,
+      "mae": 12,
+      "present": 5
+    },
+    "SportsMOT/v_cC2mHWqMcjk_c007/SIDE/SWAP": {
+      "samples": 32,
+      "lists": 8,
+      "tp": 6,
+      "fp": 10,
+      "fn": 2,
+      "macro": 3.9238095238095236,
+      "brier": 7.524783398843283,
+      "mae": 12,
+      "present": 5
+    }
+  },
+  "motion": {
+    "KITTI-V2": {
+      "total": 126,
+      "prior_frame": 121,
+      "raw_only": 0,
+      "corrected": 121
+    }
+  },
+  "pairing": {
+    "KITTI-V2/MOTION/MEASURED": {
+      "improved": 5,
+      "regressed": 5
+    },
+    "KITTI-V2/MOTION/SWAP": {
+      "improved": 4,
+      "regressed": 5
+    },
+    "KITTI-V2/SIDE/MEASURED": {
+      "improved": 9,
+      "regressed": 3
+    },
+    "KITTI-V2/SIDE/SWAP": {
+      "improved": 9,
+      "regressed": 4
+    },
+    "SportsMOT/SIDE/MEASURED": {
+      "improved": 7,
+      "regressed": 9
+    },
+    "SportsMOT/SIDE/SWAP": {
+      "improved": 9,
+      "regressed": 8
+    }
+  },
+  "subtypes": {
+    "KITTI-V2/MOTION/CROP": {
+      "samples": 126,
+      "lists": 32,
+      "tp": 11,
+      "fp": 20,
+      "fn": 7,
+      "macro": 18.623809523809527,
+      "brier": 18.60455624841711,
+      "mae": 21,
+      "present": 22
+    },
+    "KITTI-V2/MOTION/MEASURED": {
+      "samples": 126,
+      "lists": 32,
+      "tp": 10,
+      "fp": 19,
+      "fn": 8,
+      "macro": 19.023809523809526,
+      "brier": 20.55503124120696,
+      "mae": 25,
+      "present": 22
+    },
+    "KITTI-V2/MOTION/SWAP": {
+      "samples": 126,
+      "lists": 32,
+      "tp": 10,
+      "fp": 20,
+      "fn": 8,
+      "macro": 19.023809523809526,
+      "brier": 20.790262563587248,
+      "mae": 26,
+      "present": 22
+    },
+    "KITTI-V2/location/CROP": {
+      "samples": 126,
+      "lists": 32,
+      "tp": 9,
+      "fp": 29,
+      "fn": 7,
+      "macro": 14.0,
+      "brier": 26.70124297682196,
+      "mae": 34,
+      "present": 17
+    },
+    "KITTI-V2/location/MEASURED": {
+      "samples": 126,
+      "lists": 32,
+      "tp": 9,
+      "fp": 23,
+      "fn": 7,
+      "macro": 17.06666666666667,
+      "brier": 23.84229814122955,
+      "mae": 24,
+      "present": 21
+    },
+    "KITTI-V2/location/SWAP": {
+      "samples": 126,
+      "lists": 32,
+      "tp": 10,
+      "fp": 25,
+      "fn": 6,
+      "macro": 16.233333333333334,
+      "brier": 23.945134767811396,
+      "mae": 25,
+      "present": 20
+    },
+    "SportsMOT/team/CROP": {
+      "samples": 160,
+      "lists": 40,
+      "tp": 33,
+      "fp": 52,
+      "fn": 6,
+      "macro": 18.552380952380958,
+      "brier": 47.51684057923558,
+      "mae": 58,
+      "present": 23
+    },
+    "SportsMOT/team/MEASURED": {
+      "samples": 160,
+      "lists": 40,
+      "tp": 24,
+      "fp": 45,
+      "fn": 15,
+      "macro": 16.828571428571433,
+      "brier": 37.67285596120564,
+      "mae": 58,
+      "present": 22
+    },
+    "SportsMOT/team/SWAP": {
+      "samples": 160,
+      "lists": 40,
+      "tp": 25,
+      "fp": 43,
+      "fn": 14,
+      "macro": 17.22857142857143,
+      "brier": 36.84037758604609,
+      "mae": 57,
+      "present": 22
+    }
+  },
+  "subgroup_ranking": {
+    "C2/MOTION/CROP": {
+      "count": 22,
+      "tp": 8
+    },
+    "C2/MOTION/MEASURED": {
+      "count": 22,
+      "tp": 10
+    },
+    "C2/MOTION/SWAP": {
+      "count": 22,
+      "tp": 9
+    },
+    "C2/location/CROP": {
+      "count": 17,
+      "tp": 5
+    },
+    "C2/location/MEASURED": {
+      "count": 17,
+      "tp": 7
+    },
+    "C2/location/SWAP": {
+      "count": 17,
+      "tp": 7
+    },
+    "C3/team/CROP": {
+      "count": 42,
+      "tp": 9
+    },
+    "C3/team/MEASURED": {
+      "count": 42,
+      "tp": 11
+    },
+    "C3/team/SWAP": {
+      "count": 42,
+      "tp": 11
+    },
+    "C4/team/CROP": {
+      "count": 12,
+      "tp": 5
+    },
+    "C4/team/MEASURED": {
+      "count": 12,
+      "tp": 7
+    },
+    "C4/team/SWAP": {
+      "count": 12,
+      "tp": 8
+    },
+    "C5/MOTION/CROP": {
+      "count": 25,
+      "tp": 9
+    },
+    "C5/MOTION/MEASURED": {
+      "count": 25,
+      "tp": 12
+    },
+    "C5/MOTION/SWAP": {
+      "count": 25,
+      "tp": 10
+    },
+    "C5/location/CROP": {
+      "count": 22,
+      "tp": 5
+    },
+    "C5/location/MEASURED": {
+      "count": 22,
+      "tp": 6
+    },
+    "C5/location/SWAP": {
+      "count": 22,
+      "tp": 6
+    }
+  }
+}

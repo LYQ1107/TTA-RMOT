@@ -9,6 +9,7 @@ from scripts.a800_face_shared_candidate_prefix_report import f1, load, outcome
 
 from scripts.a800_face_measurement_tables import PUBLIC, table
 from scripts.a800_face_roster_choice import PAIRS
+from scripts.a800_face_spatial_factor import parse
 
 TARGETS = ('Dance', 'KITTI-V2', 'SportsMOT')
 
@@ -19,7 +20,7 @@ def score():
     assert ledger['gt'] == 0 and ledger['plan'] == file_sha(OUT / 'plan.json')
     assert len(ledger['files']) == plan['frames']
     quality, costs, ranking = (defaultdict(Counter) for _ in range(3))
-    by_video, motion, pairing = (defaultdict(Counter) for _ in range(3))
+    by_video, motion, pairing, subtypes, subgroup_rank = (defaultdict(Counter) for _ in range(5))
     ids = set()
     for name, sha in sorted(ledger['files'].items()):
         path = Path(name)
@@ -38,7 +39,9 @@ def score():
             columns = [index[frame, track] for track in tracks]
             p = {arm: np.array([r['p'] for r in packet['arms'][arm]['rows']]) for arm in ARMS}
             assert all(row.shape == y.shape for row in p.values())
+            subtype = parse(item['text'])[1] if group == 'SIDE' else group
             for arm, probs in p.items():
+                outcome(subtypes[target, subtype, arm], y, probs)
                 outcome(quality[target, 'ALL', arm], y, probs)
                 outcome(quality[target, group, arm], y, probs)
                 outcome(by_video[target, video, group, arm], y, probs)
@@ -58,7 +61,9 @@ def score():
                 ranking[direction, 'PARENT'].update(lists=1, count=count, tp=int((baseline & y).sum()))
                 for arm, probs in p.items():
                     order = np.lexsort((tracks, -probs))[:count]
-                    ranking[direction, arm].update(lists=1, count=count, tp=int(y[order].sum()))
+                    correct = int(y[order].sum())
+                    ranking[direction, arm].update(lists=1, count=count, tp=correct)
+                    subgroup_rank[direction, subtype, arm].update(count=count, tp=correct)
             if group == 'MOTION':
                 for track in tracks:
                     row = packet['measurement'][str(track)]
@@ -70,7 +75,8 @@ def score():
                         assert earlier < frame and 0. < row['elapsed'] <= .3
     assert len(ids) == plan['lists']
     seal = file_sha(OUT / 'before_GT.json')
-    receipt = report(plan, seal, TARGETS, quality, costs, ranking, by_video, motion, pairing)
+    detail = dict(subtypes=records(subtypes), subgroup_ranking=records(subgroup_rank))
+    receipt = report(plan, seal, TARGETS, quality, costs, ranking, by_video, motion, pairing, detail)
     atomic_json(OUT / 'post_seal_metrics.json', receipt)
 
 
@@ -78,7 +84,7 @@ def records(groups):
     return {'/'.join(k): dict(v) for k, v in sorted(groups.items())}
 
 
-def report(plan, seal, targets, quality, costs, ranking, by_video, motion, pairing):
+def report(plan, seal, targets, quality, costs, ranking, by_video, motion, pairing, detail):
     arms = ('CROP', 'MEASURED', 'SWAP')
     gate = {}
     tables = {'quality': [], 'ordering': [], 'cost': [], 'coverage': []}
@@ -124,6 +130,11 @@ def report(plan, seal, targets, quality, costs, ranking, by_video, motion, pairi
                 g['ratio'], g['no_rank_loss'], g['passed']] for t, g in gate.items()]),
         '## 逐类别精度',
         table(['目标', '类别', '臂', '列表', '候选', 'TP', 'FP', 'FN', '微平均 F1', 'Brier'], tables['quality']),
+        '## 事后拆分方位类型',
+        table(['目标／语义类型／臂', '候选', 'TP', 'FP', 'FN', '微平均 F1'],
+              [[key, s['samples'], s['tp'], s['fp'], s['fn'], f1(s)]
+               for key, s in detail['subtypes'].items()]),
+        '这项拆分仅解释结果，门槛仍使用登记的汇总范围。',
         '## 同人数排序',
         table(['方向', '目标', '固定人数合计', '原名单命中', 'CROP 命中', 'MEASURED 命中', 'SWAP 命中'],
               tables['ordering']),
@@ -134,7 +145,8 @@ def report(plan, seal, targets, quality, costs, ranking, by_video, motion, pairi
         '在相同实际框像素、当前位置和原问题上，MEASURED 提供本车或本人的真实测量，'
         'SWAP 提供同帧下一位 ID 的测量。运动输入来自至多 0.30 秒前的可见观测。'
         '同人数指标固定每一个方向的原名单人数，仅比较相同候选池内的教师排名。'
-        'GPU 时间为各名单中相应臂工作量之和，包含 CPU 测量、实际词元处理和冻结模型前向。'
+        '表中时间合计包含读取、CPU 测量、词元处理和冻结模型前向。各臂同卡交错运行，设备共享，模型加载与前端跟踪另计。'
+        '因此这些计时只适用于本次探针。Sports 的额外成本主要来自当前完整 MOT 元数据的重复读取。'
         '这里的指标属于开发集候选探针。长视频在线闭环、全量 HOTA、同机冷启动提速和组件独立贡献仍需各自实验。'
         '[预注册](face_measured_crop_protocol_20261201.md)',
     ]
@@ -143,7 +155,7 @@ def report(plan, seal, targets, quality, costs, ranking, by_video, motion, pairi
     (PUBLIC/'face_measured_crop_20261201.md').write_text('\n\n'.join(lines)+'\n')
     receipt = dict(frames=plan['frames'], lists=plan['lists'], questions=n, gt_open_attempts=0, cards=plan['cards'],
                    before_gt_sha256=seal, gate=gate, passed=passed, quality=records(quality), cost=records(costs),
-                   ranking=records(ranking), by_video=records(by_video), motion=dict(motion), pairing=records(pairing))
+                   ranking=records(ranking), by_video=records(by_video), motion=dict(motion), pairing=records(pairing), **detail)
     atomic_json(PUBLIC/'face_measured_crop_20261201.json', receipt)
     return receipt
 
