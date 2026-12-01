@@ -3,6 +3,7 @@ from argparse import ArgumentParser
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+from time import perf_counter
 import numpy as np
 
 from scripts.a800_face_generic_reassign import OUT as BASE, PAIRS, cohort, metadata, margin_bank, subset_metadata
@@ -123,7 +124,9 @@ def unit(c, *, destination=OUT, phrase='SIDE_TEAM player', decoder=None, source_
             paid[x['frame_id']].append((i,x['track_id']))
     old=mask_from_seal(p/'SCOPE',md)
     function=predict if decoder is None else decoder(c,obs)
+    started=perf_counter()
     all_,usage=function(old,obs,scores,coordinates,team,paid)
+    elapsed=perf_counter()-started
     cut=obs[:,0]<=(int(obs[:,0].min())+int(obs[:,0].max()))//2
     short,_=function(old[:,cut],obs[cut],scores[:,cut],coordinates[cut],team,paid)
     root=destination/d/v
@@ -140,7 +143,7 @@ def unit(c, *, destination=OUT, phrase='SIDE_TEAM player', decoder=None, source_
     assert not guard
     fp=root/'sealed.json'
     atomic_json(fp,dict(gt=0,source=h,signals=file_sha(signal),team=[qids[i] for i in team],base=baseline,
-                        tasks=tasks,usage=usage))
+                        tasks=tasks,usage=usage,postprocess_seconds=elapsed))
     return str(root),file_sha(fp),tasks
 
 
