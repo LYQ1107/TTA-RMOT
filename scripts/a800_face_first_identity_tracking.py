@@ -114,6 +114,8 @@ def unit(case):
     assert all(max(row['causal_frames']) <= row['frame_id'] for row in records)
     logs, counts, changed = journals(records, read(plan)['schedule'], read(book / 'answers.json'))
 
+    feature_seal = INPUT / 'student' / direction / TARGET / video / 'sealed.json'
+    assert feature_seal.is_file()
     student_features(case)
     md = subset_metadata(TARGET, video)
     bank = md['videos'][video]
@@ -189,7 +191,7 @@ def result(tasks):
                     tp += [float(row[f'HOTA_TP___{k}']) for k in range(5, 100, 5)]
                     fp += [float(row[f'HOTA_FP___{k}']) for k in range(5, 100, 5)]
                     fn += [float(row[f'HOTA_FN___{k}']) for k in range(5, 100, 5)]
-        count += sum(len(p.read_bytes().splitlines()) for p in (folder / 'predictions').glob('*.txt'))
+        count += verify_predictions(folder)['prediction_rows']
     return dict(out, DetRe=float(100 * np.mean(tp / np.maximum(tp+fn, 1))), rows=count,
                 TP50=int(tp[9]), FP50=int(fp[9]), FN50=int(fn[9]))
 
