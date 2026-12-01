@@ -1,0 +1,357 @@
+"""Measure a real same-clock KITTI identity intervention with the frozen visual teacher."""
+from argparse import ArgumentParser
+from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import os
+import subprocess
+import sys
+from time import perf_counter
+
+import numpy as np
+
+from flex_uda.active.foveated_closed_form_core import parse_v4_query_semantics
+from scripts.a800_face_generic_locked import Locked
+from scripts.a800_face_generic_reassign import (
+    EDGE, INPUT, MeteredTeacher, Reader, ReallocatedGaze, admit, atomic_json, configure_worker,
+    file_sha, generation_guard, official_part, outputs, prune, read, stream, student_features,
+    subset_metadata, verify_predictions,
+)
+from scripts.a800_face_kitti_tracker_type import ACTIVE, OUT as TYPE_FILTER, TARGET, apply, intent, typed_candidates
+from scripts.a800_face_kitti_type_capacity import OUT as CAPACITY
+from scripts.a800_face_measurement_tables import PUBLIC, table
+from scripts.a800_face_roster_choice import mask_from_seal
+from scripts.a800_face_scene_tracker_null import generic_metric
+from scripts.a800_face_shared_scene_report import metrics
+from scripts.a800_face_track_allocation import PAIRS, cohort, live_masks, seal_mask
+
+NAME = 'face_kitti_type_transfer_20261202'
+OUT = CAPACITY.parent / NAME
+ARMS = ('TYPED_KEEP','TYPED_DROP','TYPED_TRANSFER')
+KEYS = ('target','video_id','query_id','query_text','frame_id','track_id','view')
+
+
+def address(a):
+    return tuple(a[k] for k in KEYS)
+
+
+def replace_at_current_frame(actions, plan, obs, types, query_index):
+    row_by_key = {tuple(o): i for i,o in enumerate(obs)}
+    alternatives = {(d['query'],d['original']):d['boundary'] for d in plan if d['boundary'] is not None}
+    groups = defaultdict(list)
+    dropped = set()
+    for a in actions:
+        f,tr = a['frame_id'], a['track_id']
+        q = query_index[a['query_id']]
+        pos = row_by_key[f,tr]
+        after = alternatives.get((q,pos))
+        group = (dict(a),dict(a))
+        if after is not None:
+            new_f,new_tr = map(int,obs[after])
+            assert new_f == f and types[after] != types[pos]
+            group[1]['track_id'] = new_tr
+            dropped.add((f,q,tr))
+        groups[f].append(group)
+    assert len(dropped) == len(alternatives)
+    for group in groups.values():
+        for idx in (0,1):
+            assert len({address(x[idx]) for x in group}) == len(group)
+    return groups,dropped
+
+
+class MixedTeacher:
+    def __init__(self, teacher, groups, column):
+        self.teacher = teacher
+        self.groups = groups
+        self.column = column
+        self.old_replayed = 0
+
+    def ask(self, spec, requests):
+        current = self.groups[requests[0]['frame_id']]
+        assert [address(a) for a in requests] == [address(g[self.column]) for g in current]
+        if any(address(a)!=address(b) for a,b in current):
+            return self.teacher.ask(spec,requests)
+        self.old_replayed += len(requests)
+        return [dict(yes_probability=a['probability'], request_id=a['key'], cache_hit=True,
+                     clip={'causal_frames':a['causal_frames']}) for a,_ in current]
+
+
+class LockedType(Locked):
+    def __init__(self,*args,drop,**kw):
+        super().__init__(*args,arm='KEEP',**kw)
+        self.drop = drop
+
+    def local_evidence(self,frame,tracks,q,k,y):
+        if self.drop:
+            keep = np.array([i for i,(a,b) in enumerate(zip(q,k,strict=True))
+                             if (frame,int(a),int(tracks[b])) not in self.drop],dtype=int)
+            prune(self,keep,q[keep],k[keep])
+            self.pending = [self.pending[i] for i in keep]
+            q,k,y = q[keep],k[keep],y[keep]
+        return ReallocatedGaze.local_evidence(self,frame,tracks,q,k,y)
+
+
+def contract():
+    obs = np.array([[1,1],[1,2],[2,1],[2,2]])
+    types = np.array([1,2,1,2])
+    base = dict(target=TARGET,video_id='example',query_id='q',query_text='dark person',view='CROP')
+    a = [dict(base,frame_id=1,track_id=1),dict(base,frame_id=2,track_id=1)]
+    plan = [dict(query=0,original=0,boundary=1)]
+    groups,drop = replace_at_current_frame(a,plan,obs,types,{'q':0})
+    assert groups[1][0][1]['track_id'] == 2 and groups[2][0][1] == a[1]
+    assert drop == {(1,0,1)}
+    print('typed transfer contract: addressed frame, same query and unique comparison batch',flush=True)
+
+
+def unit(c,teacher):
+    guard = generation_guard()
+    start = perf_counter()
+    d,v = c['pair'],c['evaluated_video']
+    root = OUT/d/v
+    final = root/'sealed.json'
+    if final.exists():
+        z = read(final)
+        assert not z['gt'] and all(file_sha(root/f) == h for f,h in z['files'].items())
+        for t in z['tasks']:
+            verify_predictions(Path(t['folder']))
+        return str(root),file_sha(final)
+    root.mkdir(parents=True,exist_ok=True)
+    student_features(c)
+    md = subset_metadata(TARGET,v)
+    bank = md['videos'][v]
+    obs = np.asarray(bank['observations'])
+    types, type_receipt = typed_candidates(bank)
+    p = Path(c['temporal_queries'])
+    assert file_sha(p)==c['temporal_queries_sha256']
+    texts = [r['query_text'] for r in read(p)['queries']]
+    ids = [r['expression_id'] for r in md['episodes']]
+    intent_tags = [intent(t) for t in texts]
+    path = EDGE/'RSI'/d/v/'actions.json'
+    old = read(path)
+    source = CAPACITY/d/v/'sealed.json'
+    assert file_sha(source) == read(CAPACITY/'before_GT.json')['outputs'][str(source)]
+    registered = read(source)
+    assert registered['gt']==0 and registered['actions'] == file_sha(path)
+    batches,drop = replace_at_current_frame(old,registered['data'],obs,types,{s:i for i,s in enumerate(ids)})
+    alt = [g[1] for a in batches.values() for g in a]
+    assert len(alt)==len(old)
+    files = []
+    results = {}
+    measured = {}
+    for m,col,schedule in ((ARMS[0],0,old),(ARMS[2],1,alt)):
+        dstdir = root/m
+        dstdir.mkdir(exist_ok=True)
+        def make(*args):
+            return LockedType(*args,reader=Reader(c),dest=dstdir,video=v,answers=schedule,ids=ids,drop=set())
+        umpire = MixedTeacher(teacher,batches,col)
+        saved = root/(m+'_answers.json')
+        receipt = root/(m+'_cost.json')
+        if receipt.exists():
+            z = read(receipt)
+            assert file_sha(saved) == z['answers_sha']
+            answers = read(saved)
+        else:
+            teacher.start()
+            t0 = perf_counter()
+            _,answers,_ = stream(c,umpire,dstdir,ranker_class=make,external_budget=False,feature_root=INPUT/'student'/d)
+            assert [address(a) for a in answers] == [address(a) for a in schedule]
+            assert all(max(a['causal_frames'])<=a['frame_id'] for a in answers) and not guard
+            atomic_json(saved, answers)
+            atomic_json(root/(m+'_batches.json'),teacher.batches)
+            z = dict(**teacher.usage,logical=len(answers),replayed=umpire.old_replayed,
+                     answers_sha=file_sha(saved),wall=perf_counter()-t0)
+            atomic_json(receipt,z)
+        files.extend((saved,receipt,root/(m+'_batches.json')))
+        results[m] = answers
+        measured[m] = z
+    assert measured[ARMS[0]]['calls'] == measured[ARMS[2]]['calls']
+    assert measured[ARMS[0]]['tokens'] == measured[ARMS[2]]['tokens']
+
+    def decode(m,schedule,cut=None,original=False):
+        holders = []
+        def make(*args):
+            kw = dict(reader=Reader(c),dest=root,video=v)
+            if original:
+                g=ReallocatedGaze(*args,mode='KEEP',**kw)
+            else:
+                g=LockedType(*args,answers=schedule,ids=ids,drop=drop if m==ARMS[1] else set(),**kw)
+            holders.append(g)
+            return g
+        more = {}
+        stream(c,None,root,journal=schedule,cutoff=cut,ranker_class=make,external_budget=False,
+               feature_root=INPUT/'student'/d,extra_readouts=more)
+        g=holders[-1]
+        roster=outputs(c,more['LEARNED']>0,g,md,limit=cut)
+        active=np.ones(len(obs),bool) if cut is None else obs[:,0]<=cut
+        local=obs[active]
+        columns={}
+        for tr in np.unique(local[:,1]):
+            ix=np.flatnonzero(local[:,1]==tr)
+            columns[tr]=ix[np.argsort(local[ix,0])]
+        _,cover=live_masks(roster['STRICT'],local,g.calls,columns)
+        return apply(roster['HOLD'],cover,types[active],intent_tags)['TYPE_GENERIC']
+
+    historical=TYPE_FILTER/'outputs'/d/v/'TYPE_GENERIC'
+    masksrc=mask_from_seal(historical,md)
+    np.testing.assert_array_equal(decode(ARMS[0],old,original=True),masksrc)
+    tasks=[]
+    cut=(int(obs[:,0].min())+int(obs[:,0].max()))//2
+    for m in ARMS:
+        schedule=results[ARMS[0] if m==ARMS[1] else m]
+        prediction=decode(m,schedule)
+        np.testing.assert_array_equal(prediction[:,obs[:,0]<=cut],decode(m,schedule,cut=cut))
+        dest=root/m
+        seal_mask(dest,md,prediction.ravel(),target=TARGET,model=PAIRS[d][0],method=m,GT_open_attempts=len(guard))
+        verify_predictions(dest)
+        tasks.append(dict(pair=d,video=v,method=m,folder=str(dest)))
+    compare=[abs(a['probability']-b['probability']) for a,b in zip(results[ARMS[0]],results[ARMS[2]],strict=True)
+             if not a['cache_hit'] and a['key']==b['key']]
+    assert not guard
+    atomic_json(final,dict(gt=0,files={f.name:file_sha(f) for f in files},tasks=tasks,swapped=len(drop),cost=measured,
+                original_sha=file_sha(path),capacity=file_sha(source),types=type_receipt,
+                wall=perf_counter()-start,
+                same_keys=len(compare), same_key_nonzero=sum(x!=0 for x in compare),
+                same_key_max_delta=max(compare,default=0),
+                seals={x['method']:file_sha(Path(x['folder'])/'predictions_seal.json') for x in tasks}))
+    print(d,v,len(drop),measured[ARMS[0]]['calls'],round(perf_counter()-start,1),flush=True)
+    return str(root),file_sha(final)
+
+
+def worker(i):
+    import torch
+
+    configure_worker()
+    torch.cuda.set_per_process_memory_fraction(.16)
+    teacher=MeteredTeacher(OUT/f'teacher_{i}.sqlite')
+    checked=dict(unit(c,teacher) for c in read(OUT/'plan.json')['shards'][i])
+    frozen=teacher.client.backend.seal_frozen() if teacher.client else None
+    if teacher.client:
+        assert frozen['frozen_parameters_unchanged']
+        teacher.client.close()
+    atomic_json(OUT/f'worker_{i}.json',dict(units=checked,teacher=frozen))
+
+
+def launch():
+    contract()
+    guard=generation_guard()
+    entries=[c for c in cohort('full') if c['pair'] in ACTIVE]
+    OUT.mkdir(parents=True,exist_ok=True)
+    plan=OUT/'plan.json'
+    if not plan.exists():
+        cards,snapshot=admit()
+        assert cards and len(entries)==8
+        shards=[[] for _ in cards]
+        work=np.zeros(len(cards))
+        for c in sorted(entries,key=lambda c:-c['logical_budget']):
+            i=int(work.argmin())
+            shards[i].append(c)
+            work[i]+=c['logical_budget']
+        atomic_json(plan,dict(gpus=cards,shards=shards,admission=snapshot))
+    x=read(plan)
+    slots=[i for i,s in enumerate(x['shards']) if s]
+
+    def start(i):
+        if (OUT/f'worker_{i}.json').exists():
+            return
+        with (OUT/f'worker_{i}.log').open('a') as log:
+            subprocess.run([sys.executable,'-m','scripts.a800_face_kitti_type_transfer','worker','--slot',str(i)],
+                env=dict(os.environ,CUDA_VISIBLE_DEVICES=x['gpus'][i]),stdout=log,stderr=subprocess.STDOUT,check=True)
+
+    with ThreadPoolExecutor(len(slots)) as pool:
+        list(pool.map(start,slots))
+    units={p:h for i in slots for p,h in read(OUT/f'worker_{i}.json')['units'].items()}
+    assert not guard and len(units)==8
+    tasks=[]
+    totals=Counter()
+    for name,h in units.items():
+        p=Path(name)
+        assert file_sha(p/'sealed.json')==h
+        s=read(p/'sealed.json')
+        assert not s['gt']
+        for t in s['tasks']:
+            assert file_sha(Path(t['folder'])/'predictions_seal.json')==s['seals'][t['method']]
+        totals[p.parent.name]+=s['swapped']
+        tasks.extend(s['tasks'])
+    assert totals=={'C2':359,'C5':266}
+    atomic_json(OUT/'before_GT.json',dict(gt=0,units=units,tasks=tasks,swaps=totals))
+    print(len(units),len(tasks),flush=True)
+
+
+def report():
+    p=OUT/'before_GT.json'
+    g=read(p)
+    assert not g['gt'] and file_sha(p)==read(OUT/'official.json')['seal']
+    data,overall,slices,costs=[],[],[],[]
+    for d in ACTIVE:
+        cases={c['evaluated_video']:c for c in cohort('full') if c['pair']==d}
+        data.append(dict(direction=d,metrics={},cost={}))
+        pack=data[-1]
+        for m in ARMS:
+            units=[Path(f) for f,h in g['units'].items() if Path(f).parent.name==d]
+            tasks=[]
+            pred_categories=defaultdict(list)
+            n=Counter()
+            for root in units:
+                assert file_sha(root/'sealed.json')==g['units'][str(root)]
+                s=read(root/'sealed.json')
+                task=next(t for t in s['tasks'] if t['method']==m)
+                tasks.append(task)
+                meta=read(Path(cases[root.name]['temporal_queries']))['queries']
+                for q,a in zip(meta,parse_v4_query_semantics([q['query_text'] for q in meta]),strict=True):
+                    cls,_=intent(q['query_text'])
+                    for yes,label in ((cls==1,'车'),(cls==2,'行人'),(a['side']!=0,'明确方位'),
+                                      (a['mot']!=0 or a['hdir']!=0,'明确动静/朝向')):
+                        if yes:
+                            pred_categories[label].append((root.name,q['query_id']))
+                src=ARMS[0] if m==ARMS[1] else m
+                n.update({k:s['cost'][src][k] for k in ('logical','replayed','calls','tokens','forward','wall')})
+                n.update(swapped=s['swapped'] if m==ARMS[2] else 0)
+            score=metrics(tasks)
+            pack['metrics'][m]=score
+            pack['cost'][m]={k:n[k] for k in ('logical','replayed','calls','tokens','forward','wall','swapped')}
+            overall.append([d,m,*[score[k] for k in ('HOTA','DetA','AssA','IDF1','IDSW')]])
+            costs.append([d,m,*pack['cost'][m].values()])
+            for label,sequences in pred_categories.items():
+                r=defaultdict(set)
+                for video,q in sequences:
+                    r[video].add(q)
+                subset=generic_metric([(task,r[task['video']]) for task in tasks])
+                slices.append([d,m,label,len(sequences),subset])
+    failure=any(x['metrics'][ARMS[2]]['HOTA']<=max(x['metrics'][m]['HOTA'] for m in ARMS[:2]) for x in data)
+    drift=defaultdict(Counter)
+    for filename in g['units']:
+        f=Path(filename)
+        receipt=read(f/'sealed.json')
+        d=f.parent.name
+        drift[d].update(shared_keys=receipt['same_keys'],changed=receipt['same_key_nonzero'])
+        drift[d]['max_delta']=max(drift[d]['max_delta'],receipt['same_key_max_delta'])
+    atomic_json(PUBLIC/(NAME+'.json'),dict(values=data,slices=slices,drift=drift,passed=not failure,gt=0,seal=file_sha(p)))
+    (PUBLIC/(NAME+'.md')).write_text('\n\n'.join((
+        '# KITTI 原时钟下同类候选真实换问',
+        '两个方向各为 KITTI 的四个完整视频。625 个替换槽保留同一表达及时间，保持实际视觉成本。'
+        '无替换的批沿用封存答案，替换发生时把两份整批都重新实测。同一个视频的两个采购臂在同卡完成。'
+        'DROP 使用 KEEP 的实测，屏蔽原地址的答案，附带成本列为继承账面成本。',
+        f'两个方向同时优于 KEEP 与 DROP 的门槛{"未达" if failure else "达到"}。',
+        table(['方向','方法','HOTA','DetA','AssA','IDF1','IDSW'],overall),
+        table(['方向','方法','文本切面','表达','HOTA'],slices),
+        table(['方向','方法','逻辑槽','复用槽','实际新购','新购 token','前向秒','实测流秒','换问'],costs),
+        table(['方向','同 key 配对','概率有变化','最大绝对变化'],
+              [[d,x['shared_keys'],x['changed'],x['max_delta']] for d,x in drift.items()]),
+        'GT 只在全部新输出封存后进入独立的官方评测。实验使用原调度的实际问题，故后续旧地址可依赖旧回复。'
+        '该条件对照核验观测身份影响，结果是四视频开发集点估计。',
+        '[预注册](face_render_and_type_protocol_20261202.md)',
+    ))+'\n')
+    print(overall,flush=True)
+
+
+if __name__=='__main__':
+    p=ArgumentParser()
+    p.add_argument('mode',choices=('launch','worker','contract','official','report'))
+    p.add_argument('--slot',type=int)
+    a=p.parse_args()
+    if a.mode=='worker':
+        worker(a.slot)
+    elif a.mode=='official':
+        official_part(OUT/'before_GT.json',OUT/'official.json')
+    else:
+        globals()[a.mode]()
