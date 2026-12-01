@@ -1,10 +1,11 @@
 """HOTA upper limits with membership frozen outside actually measured identity pairs."""
 from concurrent.futures import ProcessPoolExecutor
+import sys
 from pathlib import Path
 import numpy as np
 
 from scripts.a100_mechanism_offline import gt_root
-from scripts.a800_face_identity_edge import OUT, PAIRS, panel, sample, study, sports_cases, read, atomic_json, file_sha, subset_metadata
+from scripts.a800_face_identity_edge import OUT, PAIRS, cases as all_cases, panel, sample, study, sports_cases, read, atomic_json, file_sha, subset_metadata
 from scripts.a800_face_set_online import mask_from_seal
 from scripts.a800_face_shared_scene_report import PUBLIC
 from scripts.a800_face_measurement_tables import table
@@ -129,25 +130,37 @@ def one(c):
 
 def main():
     contract()
-    master=read(OUT/'before_eval.json')
+    full='--full' in sys.argv
+    master_name='full_before_eval' if full else 'before_eval'
+    master=read(OUT/(master_name+'.json'))
     assert all(file_sha(Path(path)/'sealed.json')==h for path,h in master['units'].items())
-    results=read(PUBLIC/'face_identity_edge_20261201.json')['results']
+    if full:
+        results={('全量/'+k):dict(metrics=v['official']) for k,v in read(PUBLIC/'face_identity_edge_full_20261201.json')['results'].items()}
+        old=read(PUBLIC/(NAME+'.json'))['units']
+        data=[c for c in all_cases() if c['pair']+'/'+c['evaluated_video'] not in old]
+        scopes=[('全量',all_cases(),PAIRS)]
+    else:
+        results=read(PUBLIC/'face_identity_edge_20261201.json')['results']
+        old={}
+        data=panel()
+        scopes=[('先导',sample(),PAIRS),('KITTI全四视频',study(),('C2','C5')),('Sports原视频首段',sports_cases(),('C3','C4'))]
     with ProcessPoolExecutor(10) as pool:
-        units=dict(pool.map(one,panel()))
+        units=dict(old,**dict(pool.map(one,data)))
     rows=[]
-    for name,cases,dirs in [('先导',sample(),PAIRS),('KITTI全四视频',study(),('C2','C5')),('Sports原视频首段',sports_cases(),('C3','C4'))]:
+    for name,cases,dirs in scopes:
         for p in dirs:
             vals=[units[p+'/'+c['evaluated_video']] for c in cases if c['pair']==p]
             upper=bounds(np.sum([x['stats'] for x in vals],axis=0))
             z=results[name+'/'+p]['metrics']
             limit=upper[1]-z['100_SINGLE']['HOTA']
             rows.append([name,p,100*sum(x['editable'] for x in vals)/sum(x['opportunities'] for x in vals),
-                         z['RSI/BASE']['HOTA'],z['RSI/LEARNED']['HOTA'],*upper,limit])
-    atomic_json(PUBLIC/(NAME+'.json'),dict(archive=str(OUT),seal=file_sha(OUT/'before_eval.json'),units=units,rows=rows))
-    (PUBLIC/(NAME+'.md')).write_text('\n\n'.join(['# 固定实际选题后，局部身份修正能达到的精度上界',
+                         z['BASE' if full else 'RSI/BASE']['HOTA'],z['LEARNED' if full else 'RSI/LEARNED']['HOTA'],*upper,limit])
+    name='face_identity_edge_full_bound_20261201' if full else NAME
+    atomic_json(PUBLIC/(name+'.json'),dict(archive=str(OUT),seal=file_sha(OUT/(master_name+'.json')),units=units,rows=rows))
+    (PUBLIC/(name+'.md')).write_text('\n\n'.join(['# 固定实际选题后，局部身份修正能达到的精度上界',
         table(['范围','方向','可改行 %','同流原读出','实际学权','全固定上界','只放开已测对上界','全放开上界','局部上界较满费单框'],rows),
         '这是离线 ORACLE 不等式。若局部上界较满费单框小于 15，即使完美地解释已买到的证据，同一真实选题流仅靠修改这些人的输出也达不到第一档。上界富余时，能否找到足够准确的 GT-free 判定仍须实测。全固定读出亦留有松弛，其上界与实际 HOTA 的落差给出量级。所有方向和单元的官方实际值均经逐项验证落在相应上界内。',
-        '[计算约定与证明要素](face_identity_edge_bound_protocol_20261201.md) · [逐单元分子分母与 SHA](face_identity_edge_bound_20261201.json)'])+'\n')
+        f'[计算约定与证明要素](face_identity_edge_bound_protocol_20261201.md) · [逐单元分子分母与 SHA]({name}.json)'])+'\n')
 
 
 if __name__=='__main__':
