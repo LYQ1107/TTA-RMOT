@@ -1,0 +1,709 @@
+{
+  "seal": "ae78c10256372ed7a5ec3ec4dcaa11fa13facfcb4b45e1808163f880ee8ef4e8",
+  "scope": "pilot",
+  "results": {
+    "C1": {
+      "metrics": {
+        "ORIGINAL": {
+          "HOTA": 36.07469117537172,
+          "DetA": 40.2469530309886,
+          "AssA": 32.33802708732656,
+          "IDF1": 34.311102618001144,
+          "IDSW": 39
+        },
+        "FIXED": {
+          "HOTA": 36.23130867167169,
+          "DetA": 40.87549427524391,
+          "AssA": 32.12841856143325,
+          "IDF1": 33.3521232619316,
+          "IDSW": 46
+        },
+        "RECURSIVE": {
+          "HOTA": 36.23130867167169,
+          "DetA": 40.87549427524391,
+          "AssA": 32.12841856143325,
+          "IDF1": 33.3521232619316,
+          "IDSW": 46
+        },
+        "25/SINGLE": {
+          "HOTA": 19.614412397232368,
+          "DetA": 12.364885028981835,
+          "AssA": 31.12634130103182,
+          "IDF1": 12.933333333333334,
+          "IDSW": 38
+        },
+        "100/SINGLE": {
+          "HOTA": 28.094172875715586,
+          "DetA": 24.83911156311788,
+          "AssA": 31.776397351195374,
+          "IDF1": 21.866433786963587,
+          "IDSW": 53
+        },
+        "25/FACE": {
+          "HOTA": 19.614412397232368,
+          "DetA": 12.364885028981835,
+          "AssA": 31.12634130103182,
+          "IDF1": 12.933333333333334,
+          "IDSW": 38
+        },
+        "100/FACE": {
+          "HOTA": 28.094172875715586,
+          "DetA": 24.83911156311788,
+          "AssA": 31.776397351195374,
+          "IDF1": 21.866433786963587,
+          "IDSW": 53
+        },
+        "25/POOLED": {
+          "HOTA": 19.65196208084369,
+          "DetA": 12.693932179733963,
+          "AssA": 30.436363567781648,
+          "IDF1": 12.876514859451214,
+          "IDSW": 39
+        },
+        "100/POOLED": {
+          "HOTA": 27.70341930421591,
+          "DetA": 24.202936704057567,
+          "AssA": 31.710783290835003,
+          "IDF1": 21.27599310784337,
+          "IDSW": 53
+        }
+      },
+      "diagnostics": {
+        "FIXED": {
+          "calls": 25,
+          "recoveries": 14,
+          "wall": 8.547427226963919,
+          "forward": 1.890158622059971,
+          "fit": 6.623380846576765,
+          "batches": 16,
+          "recursive_changes": 0,
+          "retargets": 3,
+          "wrong_count": 8,
+          "outside_count_hypotheses": 3,
+          "verified": 14,
+          "fixed_sse": 3.4953406808053438,
+          "learned_sse": 2.8805732574743126,
+          "source_sse": 6.427933727488508,
+          "old_could_fix": 1,
+          "old_GT_member": 2,
+          "new_GT_member": 1,
+          "new_could_fix": 1,
+          "new_teacher_right": 2
+        },
+        "RECURSIVE": {
+          "calls": 25,
+          "recoveries": 0,
+          "wall": 19.265450334001798,
+          "forward": 1.77456179499859,
+          "fit": 6.41043869277928,
+          "batches": 16,
+          "recursive_changes": 0,
+          "retargets": 3,
+          "wrong_count": 8,
+          "outside_count_hypotheses": 3,
+          "verified": 14,
+          "fixed_sse": 3.4953406808053438,
+          "learned_sse": 2.8805732574743126,
+          "source_sse": 6.427933727488508,
+          "old_could_fix": 1,
+          "old_GT_member": 2,
+          "new_GT_member": 1,
+          "new_could_fix": 1,
+          "new_teacher_right": 2
+        }
+      },
+      "videos": [
+        "dancetrack0004",
+        "dancetrack0005"
+      ]
+    },
+    "C2": {
+      "metrics": {
+        "ORIGINAL": {
+          "HOTA": 34.60927872365598,
+          "DetA": 20.359355670211478,
+          "AssA": 58.868052818833206,
+          "IDF1": 34.27683848797251,
+          "IDSW": 270
+        },
+        "FIXED": {
+          "HOTA": 34.19694038773079,
+          "DetA": 19.968562875725844,
+          "AssA": 58.597024413839385,
+          "IDF1": 33.716232753713264,
+          "IDSW": 266
+        },
+        "RECURSIVE": {
+          "HOTA": 34.17918947622447,
+          "DetA": 20.021405726079355,
+          "AssA": 58.37912732446087,
+          "IDF1": 33.698089970793106,
+          "IDSW": 265
+        },
+        "25/SINGLE": {
+          "HOTA": 29.902849544897457,
+          "DetA": 16.81802211288896,
+          "AssA": 53.20365905915709,
+          "IDF1": 29.081051627843618,
+          "IDSW": 347
+        },
+        "100/SINGLE": {
+          "HOTA": 33.89710335193495,
+          "DetA": 19.643771169319628,
+          "AssA": 58.52856307533695,
+          "IDF1": 33.294724196076956,
+          "IDSW": 381
+        },
+        "25/FACE": {
+          "HOTA": 29.513162192166302,
+          "DetA": 16.605254719303275,
+          "AssA": 52.48481195936749,
+          "IDF1": 28.990471147264856,
+          "IDSW": 258
+        },
+        "100/FACE": {
+          "HOTA": 35.69241214586958,
+          "DetA": 21.95159878701467,
+          "AssA": 58.05518825461722,
+          "IDF1": 36.76694587403048,
+          "IDSW": 374
+        },
+        "25/POOLED": {
+          "HOTA": 35.33898708833105,
+          "DetA": 18.167990033333187,
+          "AssA": 68.7529370056424,
+          "IDF1": 31.3719114737504,
+          "IDSW": 131
+        },
+        "100/POOLED": {
+          "HOTA": 41.052474491788956,
+          "DetA": 23.833592237437543,
+          "AssA": 70.73306487442238,
+          "IDF1": 39.44469349684025,
+          "IDSW": 224
+        }
+      },
+      "diagnostics": {
+        "FIXED": {
+          "calls": 1448,
+          "recoveries": 473,
+          "wall": 76.86944263300393,
+          "forward": 59.44985120318597,
+          "fit": 14.275821109768003,
+          "batches": 373,
+          "recursive_changes": 8,
+          "retargets": 117,
+          "wrong_count": 311,
+          "outside_count_hypotheses": 203,
+          "verified": 709,
+          "fixed_sse": 133.35831694887042,
+          "learned_sse": 105.56841812524083,
+          "source_sse": 237.62101992365007,
+          "old_could_fix": 49,
+          "old_GT_member": 26,
+          "new_GT_member": 21,
+          "new_could_fix": 40,
+          "new_teacher_right": 78
+        },
+        "RECURSIVE": {
+          "calls": 1448,
+          "recoveries": 0,
+          "wall": 124.34258932899684,
+          "forward": 63.65926144242985,
+          "fit": 15.166969476093072,
+          "batches": 373,
+          "recursive_changes": 6,
+          "retargets": 111,
+          "wrong_count": 301,
+          "outside_count_hypotheses": 201,
+          "verified": 700,
+          "fixed_sse": 133.21401010884944,
+          "learned_sse": 102.33135155972332,
+          "source_sse": 237.56066836486525,
+          "old_could_fix": 41,
+          "old_GT_member": 31,
+          "new_GT_member": 21,
+          "new_could_fix": 42,
+          "new_teacher_right": 81
+        }
+      },
+      "videos": [
+        "0005",
+        "0011"
+      ]
+    },
+    "C3": {
+      "metrics": {
+        "ORIGINAL": {
+          "HOTA": 67.56022423964801,
+          "DetA": 70.80586241893266,
+          "AssA": 64.46862125993638,
+          "IDF1": 73.44069188033372,
+          "IDSW": 215
+        },
+        "FIXED": {
+          "HOTA": 67.43887592957992,
+          "DetA": 70.50065785095929,
+          "AssA": 64.51530391418721,
+          "IDF1": 73.47768281101614,
+          "IDSW": 225
+        },
+        "RECURSIVE": {
+          "HOTA": 67.43887592957992,
+          "DetA": 70.50065785095929,
+          "AssA": 64.51530391418721,
+          "IDF1": 73.47768281101614,
+          "IDSW": 225
+        },
+        "25/SINGLE": {
+          "HOTA": 66.91830008007132,
+          "DetA": 62.68329390381234,
+          "AssA": 71.45401178742945,
+          "IDF1": 68.44302391300111,
+          "IDSW": 168
+        },
+        "100/SINGLE": {
+          "HOTA": 68.89759016162245,
+          "DetA": 64.81724000654006,
+          "AssA": 73.23561658574255,
+          "IDF1": 70.11607867922379,
+          "IDSW": 165
+        },
+        "25/FACE": {
+          "HOTA": 67.08227546442748,
+          "DetA": 63.20336913884977,
+          "AssA": 71.21323404920449,
+          "IDF1": 68.60652783653771,
+          "IDSW": 189
+        },
+        "100/FACE": {
+          "HOTA": 68.64145146071618,
+          "DetA": 64.40472336123541,
+          "AssA": 73.1577386472382,
+          "IDF1": 69.8098285747761,
+          "IDSW": 169
+        },
+        "25/POOLED": {
+          "HOTA": 68.09375707692767,
+          "DetA": 63.83240552661962,
+          "AssA": 72.65536412270875,
+          "IDF1": 69.50718366203321,
+          "IDSW": 146
+        },
+        "100/POOLED": {
+          "HOTA": 68.88918108889393,
+          "DetA": 64.79825737818501,
+          "AssA": 73.23926811345115,
+          "IDF1": 70.09575441032253,
+          "IDSW": 165
+        }
+      },
+      "diagnostics": {
+        "FIXED": {
+          "calls": 22,
+          "recoveries": 11,
+          "wall": 9.013895971002057,
+          "forward": 4.3286045278655365,
+          "fit": 5.755401523550972,
+          "batches": 15,
+          "recursive_changes": 0,
+          "retargets": 4,
+          "wrong_count": 13,
+          "outside_count_hypotheses": 6,
+          "verified": 14,
+          "fixed_sse": 3.503909424725302,
+          "learned_sse": 3.1778389218365586,
+          "source_sse": 4.899880888936159,
+          "old_could_fix": 1,
+          "old_GT_member": 3,
+          "new_GT_member": 1,
+          "new_could_fix": 2,
+          "new_teacher_right": 3
+        },
+        "RECURSIVE": {
+          "calls": 22,
+          "recoveries": 0,
+          "wall": 21.356932929018512,
+          "forward": 4.589954418188427,
+          "fit": 5.770147057075519,
+          "batches": 15,
+          "recursive_changes": 0,
+          "retargets": 4,
+          "wrong_count": 13,
+          "outside_count_hypotheses": 6,
+          "verified": 14,
+          "fixed_sse": 3.503909424725302,
+          "learned_sse": 3.1778389218365586,
+          "source_sse": 4.899880888936159,
+          "old_could_fix": 1,
+          "old_GT_member": 3,
+          "new_GT_member": 1,
+          "new_could_fix": 2,
+          "new_teacher_right": 3
+        }
+      },
+      "videos": [
+        "v_00HRwkvvjtQ_c001",
+        "v_00HRwkvvjtQ_c003"
+      ]
+    },
+    "C4": {
+      "metrics": {
+        "ORIGINAL": {
+          "HOTA": 56.671253257142126,
+          "DetA": 54.879921527926555,
+          "AssA": 58.52211295135233,
+          "IDF1": 61.66130403434954,
+          "IDSW": 125
+        },
+        "FIXED": {
+          "HOTA": 56.517028114616764,
+          "DetA": 54.79341910014705,
+          "AssA": 58.29580606248395,
+          "IDF1": 62.071144522525465,
+          "IDSW": 134
+        },
+        "RECURSIVE": {
+          "HOTA": 56.517028114616764,
+          "DetA": 54.79341910014705,
+          "AssA": 58.29580606248395,
+          "IDF1": 62.071144522525465,
+          "IDSW": 134
+        },
+        "25/SINGLE": {
+          "HOTA": 61.9788865911203,
+          "DetA": 55.05201032439736,
+          "AssA": 69.79274764700043,
+          "IDF1": 62.73111601631187,
+          "IDSW": 200
+        },
+        "100/SINGLE": {
+          "HOTA": 66.82356944454129,
+          "DetA": 61.70372719589828,
+          "AssA": 72.36976069709368,
+          "IDF1": 67.74027566425451,
+          "IDSW": 189
+        },
+        "25/FACE": {
+          "HOTA": 62.30921825956247,
+          "DetA": 55.34134284420129,
+          "AssA": 70.16743158020545,
+          "IDF1": 62.9120019081409,
+          "IDSW": 182
+        },
+        "100/FACE": {
+          "HOTA": 66.6092442255224,
+          "DetA": 61.489166264551585,
+          "AssA": 72.15708020382529,
+          "IDF1": 67.5761560376945,
+          "IDSW": 191
+        },
+        "25/POOLED": {
+          "HOTA": 63.17854864295903,
+          "DetA": 55.31311790325052,
+          "AssA": 72.17423209196488,
+          "IDF1": 63.9237816923983,
+          "IDSW": 153
+        },
+        "100/POOLED": {
+          "HOTA": 67.05164392985449,
+          "DetA": 61.62917195774013,
+          "AssA": 72.9525345510737,
+          "IDF1": 67.84139372923302,
+          "IDSW": 170
+        }
+      },
+      "diagnostics": {
+        "FIXED": {
+          "calls": 22,
+          "recoveries": 11,
+          "wall": 8.806161099986639,
+          "forward": 4.218377335870173,
+          "fit": 5.762586860684678,
+          "batches": 15,
+          "recursive_changes": 0,
+          "retargets": 4,
+          "wrong_count": 12,
+          "outside_count_hypotheses": 9,
+          "verified": 14,
+          "fixed_sse": 4.009343490207889,
+          "learned_sse": 3.350198039177675,
+          "source_sse": 6.770302277949757,
+          "old_could_fix": 1,
+          "old_GT_member": 3,
+          "new_GT_member": 3,
+          "new_could_fix": 4,
+          "new_teacher_right": 4
+        },
+        "RECURSIVE": {
+          "calls": 22,
+          "recoveries": 0,
+          "wall": 20.749603932956234,
+          "forward": 4.330225461919326,
+          "fit": 5.589155122579541,
+          "batches": 15,
+          "recursive_changes": 0,
+          "retargets": 4,
+          "wrong_count": 12,
+          "outside_count_hypotheses": 9,
+          "verified": 14,
+          "fixed_sse": 4.009343490207889,
+          "learned_sse": 3.350198039177675,
+          "source_sse": 6.770302277949757,
+          "old_could_fix": 1,
+          "old_GT_member": 3,
+          "new_GT_member": 3,
+          "new_could_fix": 4,
+          "new_teacher_right": 4
+        }
+      },
+      "videos": [
+        "v_00HRwkvvjtQ_c001",
+        "v_00HRwkvvjtQ_c003"
+      ]
+    },
+    "C5": {
+      "metrics": {
+        "ORIGINAL": {
+          "HOTA": 33.98150000666036,
+          "DetA": 21.00771332977754,
+          "AssA": 55.021107041482566,
+          "IDF1": 35.06814359450212,
+          "IDSW": 328
+        },
+        "FIXED": {
+          "HOTA": 33.252005944739274,
+          "DetA": 20.32267379005023,
+          "AssA": 54.46252275604856,
+          "IDF1": 34.11406781937413,
+          "IDSW": 323
+        },
+        "RECURSIVE": {
+          "HOTA": 32.70979141909011,
+          "DetA": 19.811333775917586,
+          "AssA": 54.061492721926186,
+          "IDF1": 33.424207452070284,
+          "IDSW": 326
+        },
+        "25/SINGLE": {
+          "HOTA": 33.417810763612074,
+          "DetA": 19.1322238350324,
+          "AssA": 58.41033027883603,
+          "IDF1": 32.54447980520729,
+          "IDSW": 344
+        },
+        "100/SINGLE": {
+          "HOTA": 36.39463969628663,
+          "DetA": 21.374680435784683,
+          "AssA": 61.99931761959113,
+          "IDF1": 35.746274076285616,
+          "IDSW": 346
+        },
+        "25/FACE": {
+          "HOTA": 33.041321292139244,
+          "DetA": 19.639214406166662,
+          "AssA": 55.60936380605067,
+          "IDF1": 33.39138626007711,
+          "IDSW": 313
+        },
+        "100/FACE": {
+          "HOTA": 39.114820444300356,
+          "DetA": 24.558948511777608,
+          "AssA": 62.32213136698523,
+          "IDF1": 40.20834789904216,
+          "IDSW": 372
+        },
+        "25/POOLED": {
+          "HOTA": 37.7213749251976,
+          "DetA": 20.959813841614647,
+          "AssA": 67.90021923811587,
+          "IDF1": 35.36214912636668,
+          "IDSW": 200
+        },
+        "100/POOLED": {
+          "HOTA": 43.598969038379934,
+          "DetA": 26.392687015626958,
+          "AssA": 72.04881343464353,
+          "IDF1": 42.73282006781315,
+          "IDSW": 255
+        }
+      },
+      "diagnostics": {
+        "FIXED": {
+          "calls": 1448,
+          "recoveries": 473,
+          "wall": 223.85087837296305,
+          "forward": 270.6511624780833,
+          "fit": 15.06484929024009,
+          "batches": 373,
+          "recursive_changes": 13,
+          "retargets": 123,
+          "wrong_count": 293,
+          "outside_count_hypotheses": 161,
+          "verified": 709,
+          "fixed_sse": 129.0328083216063,
+          "learned_sse": 101.57275273379884,
+          "source_sse": 216.1789947583399,
+          "old_could_fix": 49,
+          "old_GT_member": 29,
+          "new_GT_member": 15,
+          "new_could_fix": 31,
+          "new_teacher_right": 82
+        },
+        "RECURSIVE": {
+          "calls": 1448,
+          "recoveries": 0,
+          "wall": 357.1743389990297,
+          "forward": 296.7235939235543,
+          "fit": 14.507374043227173,
+          "batches": 373,
+          "recursive_changes": 12,
+          "retargets": 118,
+          "wrong_count": 302,
+          "outside_count_hypotheses": 187,
+          "verified": 708,
+          "fixed_sse": 127.21370863654059,
+          "learned_sse": 97.4809156186892,
+          "source_sse": 221.89063012420968,
+          "old_could_fix": 46,
+          "old_GT_member": 26,
+          "new_GT_member": 24,
+          "new_could_fix": 33,
+          "new_teacher_right": 82
+        }
+      },
+      "videos": [
+        "0005",
+        "0011"
+      ]
+    },
+    "C6": {
+      "metrics": {
+        "ORIGINAL": {
+          "HOTA": 19.49852300081413,
+          "DetA": 18.767068109860737,
+          "AssA": 20.263585053221053,
+          "IDF1": 18.72700660627398,
+          "IDSW": 63
+        },
+        "FIXED": {
+          "HOTA": 20.521337544835063,
+          "DetA": 17.904485764295544,
+          "AssA": 23.521720972641656,
+          "IDF1": 19.46617751656497,
+          "IDSW": 43
+        },
+        "RECURSIVE": {
+          "HOTA": 20.297823517223666,
+          "DetA": 17.973645717381224,
+          "AssA": 22.923742212749758,
+          "IDF1": 20.049359501704078,
+          "IDSW": 45
+        },
+        "25/SINGLE": {
+          "HOTA": 18.98216479879832,
+          "DetA": 11.313884888821606,
+          "AssA": 31.855366922189315,
+          "IDF1": 12.349412441449585,
+          "IDSW": 33
+        },
+        "100/SINGLE": {
+          "HOTA": 25.021690534456358,
+          "DetA": 20.40329592941906,
+          "AssA": 30.68674386967028,
+          "IDF1": 19.347533790956053,
+          "IDSW": 50
+        },
+        "25/FACE": {
+          "HOTA": 18.98216479879832,
+          "DetA": 11.313884888821606,
+          "AssA": 31.855366922189315,
+          "IDF1": 12.349412441449585,
+          "IDSW": 33
+        },
+        "100/FACE": {
+          "HOTA": 25.021690534456358,
+          "DetA": 20.40329592941906,
+          "AssA": 30.68674386967028,
+          "IDF1": 19.347533790956053,
+          "IDSW": 50
+        },
+        "25/POOLED": {
+          "HOTA": 19.043714669316987,
+          "DetA": 11.328287245255341,
+          "AssA": 32.02150696395375,
+          "IDF1": 12.368098159509202,
+          "IDSW": 33
+        },
+        "100/POOLED": {
+          "HOTA": 25.061129441131015,
+          "DetA": 20.307786644607685,
+          "AssA": 30.928845179320586,
+          "IDF1": 18.84996191926885,
+          "IDSW": 45
+        }
+      },
+      "diagnostics": {
+        "FIXED": {
+          "calls": 25,
+          "recoveries": 14,
+          "wall": 9.475463390932418,
+          "forward": 5.623128181963693,
+          "fit": 6.587253850186244,
+          "batches": 16,
+          "recursive_changes": 1,
+          "retargets": 3,
+          "wrong_count": 9,
+          "outside_count_hypotheses": 2,
+          "verified": 15,
+          "fixed_sse": 3.128688684350113,
+          "learned_sse": 3.148299092453148,
+          "source_sse": 4.331997286701046,
+          "old_could_fix": 0,
+          "old_GT_member": 0,
+          "new_GT_member": 1,
+          "new_could_fix": 2,
+          "new_teacher_right": 2
+        },
+        "RECURSIVE": {
+          "calls": 25,
+          "recoveries": 0,
+          "wall": 26.20199449098436,
+          "forward": 6.490775742044207,
+          "fit": 6.427508462802507,
+          "batches": 16,
+          "recursive_changes": 1,
+          "retargets": 2,
+          "wrong_count": 8,
+          "outside_count_hypotheses": 3,
+          "verified": 15,
+          "fixed_sse": 3.0849931344037875,
+          "learned_sse": 3.032762056388803,
+          "source_sse": 4.186047103718829,
+          "old_could_fix": 0,
+          "old_GT_member": 0,
+          "new_GT_member": 1,
+          "new_could_fix": 1,
+          "new_teacher_right": 2
+        }
+      },
+      "videos": [
+        "dancetrack0004",
+        "dancetrack0005"
+      ]
+    }
+  },
+  "bootstrap": {},
+  "means": [
+    41.39924506721539,
+    41.35958276552891,
+    41.22900285473443,
+    -0.17024221248095076,
+    -0.13057991079448014,
+    0.7242787741384321,
+    -4.396993801680968
+  ],
+  "positive": 2,
+  "decisions_changed": 19,
+  "pilot_expansion_gate": false
+}
