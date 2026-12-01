@@ -207,14 +207,25 @@ def offline(item):
     results={}
     for name,mask in anchors.items():
         count = 0
+        one = Counter()
         for f,slots in s['clock'].items():
-            if slots<2:
-                continue
             ix = frames[int(f)]
+            k = mask[:,ix].sum(1)
+            empty,full = k==0,k==len(ix)
             can_remove = (mask[:,ix]&~y[:,ix]).any(1)
             can_add = (~mask[:,ix]&y[:,ix]).any(1)
+            missing = empty&can_add
+            excess = full&can_remove
+            one.update(
+                single_paid_frames=int(slots==1),
+                empty=int(empty.sum()), full=int(full.sum()),
+                empty_needs_add=int(missing.sum()),full_needs_remove=int(excess.sum()),
+                max_extreme=int(min(slots,(missing|excess).sum())),
+                max_any=int(min(slots,(can_remove|can_add).sum())),
+                max_extreme_single_frame=int(slots==1 and (missing|excess).any()),
+            )
             count += min(slots//2,int(np.count_nonzero(can_remove&can_add)))
-        results[name] = dict(oracle_current=count,variants={})
+        results[name] = dict(oracle_current=count,variants={},count_support=one)
     ap = p/'scheduled.npz'
     assert s['files'][ap.name]==file_sha(ap)
     with np.load(ap) as out:
@@ -249,7 +260,7 @@ def assess():
     raw = defaultdict(dict)
     for p,v,k in units:
         raw[p][v]=k
-    results,rows,intervals,gates = {},[],[],{}
+    results,rows,intervals,gates,support = {},[],[],{},[]
     for direction,videos in sorted(raw.items()):
         target = PAIRS[direction][1]
         results[direction]={}
@@ -258,6 +269,12 @@ def assess():
             scores=[v['results'][anchor] for v in vs]
             clock_slots=sum(v['slots'] for v in vs)
             cap=sum(z['oracle_current'] for z in scores)
+            support_total=Counter()
+            for s in scores:
+                support_total.update(s['count_support'])
+            support.append([direction,anchor,*[support_total[k] for k in (
+                'single_paid_frames','empty','empty_needs_add','full','full_needs_remove',
+                'max_extreme','max_extreme_single_frame','max_any')],cap])
             stats={}
             for m in METHODS:
                 x=Counter()
@@ -275,13 +292,21 @@ def assess():
                 sample=pairs[draw].sum(1)
                 band=np.quantile(100*sample[:,:2]/np.maximum(1,sample[:,2:]),[.025,.975],axis=0).T.tolist()
             intervals.append([direction,anchor,*value,ci(band[0] if band else None),ci(band[1] if band else None)])
-            results[direction][anchor]=dict(stats=stats,options=cap,clock=clock_slots,net_per_100=value,ci95=band)
+            results[direction][anchor]=dict(stats=stats,options=cap,clock=clock_slots,net_per_100=value,
+                                             ci95=band,count_support=support_total)
             if anchor=='SOURCE_PRESENCE':
                 a,b=stats['CONTEXT_TIME'],stats['EDGE']
                 gates[direction]=10*a['good']>=11*b['good'] and a['good']>b['good'] and a['bad']<=b['bad']
     target_pass={t:all(gates[p] for p,(_,tg) in PAIRS.items() if t==tg) for t in sorted({t for _,t in PAIRS.values()})}
     pass_live=target_pass['KITTI-V2'] or target_pass['SportsMOT']
-    atomic_json(PUBLIC/(NAME+'.json'),dict(results=results,by_video=raw,base=file_sha(h),
+    units_root=PUBLIC/(NAME+'_units')
+    units_root.mkdir(exist_ok=True)
+    per_video={}
+    for d,rows_d in raw.items():
+        dest=units_root/(d+'.json')
+        atomic_json(dest,rows_d)
+        per_video[str(dest.relative_to(PUBLIC))]=file_sha(dest)
+    atomic_json(PUBLIC/(NAME+'.json'),dict(results=results,per_video_files=per_video,base=file_sha(h),
                                           target_gate=target_pass,direction_gate=gates,live_gate=pass_live))
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join((
         '# 原时钟下放宽替代候选范围',
@@ -289,6 +314,9 @@ def assess():
         '三个名单源各自固定人数。SOURCE_NATIVE 与 SOURCE_PRESENCE 未消费目标教师，'
         'HOLD 仅作已有教师名单的事后诊断。14,038 个原付费时间戳仅用于确定同帧容量。',
         '预定实问准入：'+('通过' if pass_live else '未通过')+'。'+', '.join(f'{p}={passed}' for p,passed in gates.items())+'。',
+        '源存在性名单上，C3 可换对由 15 增至 41，可换错由 35 降至 29。'
+        '同在 Sports 的 C4 可换对仍为 13。KITTI 的 C2 增加 46 个可换对，同时增加 82 个可换错。'
+        '因此不按这个固定人数方案追加实问。含旧教师的 HOLD 上 C3/C4 均改善，但不能据此省略父名单的已付成本。',
         '## 地址质量',
         table(['方向','名单来源','提名','双问槽','实提','可换对','会换错','真值相同',
                '边界外提名','其中可换对','其中会换错','任意换位 GT 容量'],rows),
@@ -296,6 +324,17 @@ def assess():
         table(['方向','名单来源','每百名额可换对之差','每百名额可换错之差','可换对差 95% CI','可换错差 95% CI'],intervals),
         '差为 CONTEXT_TIME 减 EDGE。Dance 和 Sports 以视频为单位聚类抽样 2,000 次，seed 0。'
         'KITTI 只有四个视频，给点估计。这里测同人数两人替换的候选覆盖，实际核验与 HOTA 另作验证。',
+        '## 付费时钟与原名单人数造成的限制',
+        table(['方向','名单来源','单问帧','空名单','空名单可添','全选名单','全选名单可删',
+               '空/全可纠行','其中单问帧','任意一问可纠行','任意双问可纠对'],support),
+        '【事后 GT 诊断】统计所有原付费帧，包括只有一问的帧。'
+        '可添、可删基于冻结固定候选的一对一匹配。每条表达每帧最多纠正一个成员，'
+        '每帧用原名额从所有可纠正表达中取最多动作。空/全列展示固定人数交换完全无法触及的错误；'
+        '一问允许加或删一人，双问允许两人等人数换位。二者指标都是 GT 给出理想动作时的容量。'
+        '没有使用这些标签更改封存地址或选择实问臂。',
+        'C4 的源存在性名单在 5,604 个付费帧–表达上为空，其中 4,544 个还有可匹配的固定候选。'
+        '514 个单问帧全有可作一次开闭名单修正的表达。'
+        '在原名额下，该方向的空/全名单可纠正 903 行，固定人数下允许任意换位也只有 48 个交换机会。',
         f'三个名单源的提名结果与全前缀一致。生成 GT 打开 0。新教师调用 0。'
         f'提名 CPU 合计 {sum(z["seconds"] for _,_,z in units):.2f} 秒。全部数据为 DEV。',
         '[事前规则](face_context_nomination_protocol_20261201.md) · [逐视频机器结果](face_context_nomination_20261201.json)',
