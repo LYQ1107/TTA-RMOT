@@ -94,9 +94,13 @@ def main():
     buys=[[d,k,*[v[f] for f in ('calls','tokens','forward')]] for (d,k),v in sorted(cost.items())]
     ns=read(OUT/'answers_before_GT.json')
     assert latest['answers']==file_sha(OUT/'answers_before_GT.json') and not ns['GT_open_attempts']
+    gpu=OUT/'gpu.json'
+    worker_seals=[OUT/f'worker_{i}'/'sealed.json' for i in range(len(read(gpu)['devices']))]
+    teacher_wall=max(path.stat().st_mtime for path in worker_seals)-gpu.stat().st_mtime
+    assert teacher_wall>=0
     atomic_json(PUBLIC/(NAME+'.json'),dict(scope=3506,scope_video=148,metrics=summary,mean=mean,effects=effects,
        vendor_errors=errors,actual_buys=buys,desc=detail,passed=passed,paired_positive=at_once,delta=comparisons,
-       teacher_wall=ns['wall'],teacher_wall_basis=ns.get('wall_basis'),readout_wall=latest['wall'],manifest=str(f),seal=file_sha(f),GT_open_attempts=0))
+       teacher_wall=teacher_wall,teacher_wall_basis='GPU layout seal to final worker seal',readout_wall=latest['wall'],manifest=str(f),seal=file_sha(f),GT_open_attempts=0))
     delta=[]
     for d,stat in effects.items():
         for name,value in stat.items():
@@ -116,7 +120,7 @@ def main():
         table(['方向','方法','采集类型',*fields],detail),
         '## 开销',
         table(['方向','策略','真实新增问','视觉 token','累计 forward 秒'],buys),
-        f'A800 从 GPU 分配封存到最后工作进程封存历时 {ns["wall"]:.2f} 秒，读出墙钟 {latest["wall"]:.2f} 秒。'
+        f'A800 从 GPU 分配封存到最后工作进程封存历时 {teacher_wall:.2f} 秒，读出墙钟 {latest["wall"]:.2f} 秒。'
         '固定时钟回放不能作为端到端 fresh 加速证据。所有数据是 DEV。',
         '[预登记](face_novel_live_protocol_20261202.md) · [机器表](face_novel_live_20261202.json)',
     ])+'\n')
