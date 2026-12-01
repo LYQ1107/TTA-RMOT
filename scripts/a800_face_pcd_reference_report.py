@@ -41,14 +41,16 @@ def main():
         for v in vids:
             u=read(OUT/'PARENT'/p/v/'sealed.json')
             cost.update(u['cost'])
-            cost['visual_tokens']+=visual_cost(OUT/'PARENT'/p/v)[0]
+            tokens,_,historical_seconds=visual_cost(OUT/'PARENT'/p/v,with_time=True)
+            cost['visual_tokens']+=tokens
+            cost['original_forward_s']+=historical_seconds
             cost.update(calls=u['calls'],episodes=u['episodes'],wall=u['wall'],fit=u.get('fit',0))
         assert cost['calls']==cost['journal_replay']+cost['restored']+cost['new_physical']
         total.update(cost)
         primary=h['PCD']
         rows.append([p,primary,h['HISTORICAL'],primary-h['HISTORICAL'],primary-max(h['25_'+tag] for tag in CONTROLS),
                      primary-h['100_SINGLE'],primary-h['100_FACE'],values['PCD']['DetA'],values['PCD']['AssA'],values['PCD']['IDF1']])
-        costs.append([p,len(vids),*[cost[k] for k in ('episodes','calls','visual_tokens','journal_replay','restored','new_physical','forward_s','fit','wall')]])
+        costs.append([p,len(vids),*[cost[k] for k in ('episodes','calls','visual_tokens','journal_replay','restored','new_physical','forward_s','original_forward_s','fit','wall')]])
         ci={}
         if p not in ('C2','C5'):
             groups=sorted({v.rsplit('_c',1)[0] for v in vids})
@@ -72,8 +74,8 @@ def main():
          f'148 个方向–视频、3,506 条查询、14,038 次逻辑注视。仅用冻结 FlexHook PCD 与冻结 2B 的六方向宏平均为 {avg[0]:.3f} HOTA，较历史外观流 {avg[2]:+.3f}，较三项同费对照中每个方向的最高者 {avg[3]:+.3f}，较满费单框 {avg[4]:+.3f}，较满费双视野 {avg[5]:+.3f}。',
          table(['方向','PCD','历史外观','更换外观和选题流','较最强同费','较满费单框','较满费双视野','DetA','AssA','IDF1'],rows+[['六向等权',*avg]]),
          '相同提问时钟下更换外观会改变问题、教师答案和后续状态。上表的配对差包含这一整条因果链。三项同费参照与两项满费参照均保留既有封存的满收敛权重与预算。',
-         table(['方向','视频','查询','逻辑问数','视觉 token','历史实测复用','恢复','实测样本','前向秒','适配输出秒','各作业墙秒之和'],costs),
-         '历史复用列为 16 个先前已有 PCD 原注视单元。其它 132 个的成本包含边界先导阶段已产生、此处复用的真实教师测量。上述成本以每个唯一单元为单位累计，跨报告不得再次相加。',
+         table(['方向','视频','查询','逻辑问数','视觉 token','历史实测复用','恢复','实测样本','本批新测前向秒','全部原始前向秒','本批适配输出秒','本批作业墙秒之和'],costs),
+         '历史复用列为 16 个先前已有 PCD 原注视单元。其它 132 个的成本包含边界先导阶段已产生、此处复用的真实教师测量。全部原始前向秒追溯到每个实际视觉批的原始时间收据，含 KITTI 的两条已封存完整流；各次运行共享卡负载不同。上述成本以每个唯一单元为单位累计，跨报告不得再次相加。',
          table(['方向','PCD 减参照','源视频组数','2.5%','97.5%'],intervals),
          '按原视频配对聚类、2,000 次、seed 0，KITTI 四视频只报点估计。官方逐序列 TP 加权重算 HOTA。所有目标域作为 DEV。两档精度与新方法冷启动速度另行验收。',
          '[预注册](face_pcd_reference_protocol_20261201.md) · [各方向、开销、官方评估与封存 SHA](face_pcd_reference_20261201.json)']

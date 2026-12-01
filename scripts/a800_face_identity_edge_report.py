@@ -17,7 +17,7 @@ from scripts.a800_face_delayed_diagnose import Truth
 NAME = 'face_identity_edge_20261201'
 
 
-def visual_cost(folder,actions=None):
+def visual_cost(folder,actions=None,with_time=False):
     arm,p,v=folder.parts[-3:]
     prior=PRIOR/'ORIGINAL'/p/v
     parent=OUT/'PARENT'/p/v
@@ -31,6 +31,7 @@ def visual_cost(folder,actions=None):
     if actions is None:
         actions=read(parent_actions if arm=='PARENT' else folder/'actions.json')
     total=peak=0
+    forward=0.
     for frame,group in groupby(actions,key=lambda r:r['frame_id']):
         rows=list(group)
         name=str(frame)+'.json'
@@ -43,7 +44,8 @@ def visual_cost(folder,actions=None):
         assert len(batch['tokens'])==len(rows)
         total+=sum(batch['tokens'])
         peak=max(peak,batch['peak'])
-    return total,peak
+        forward+=batch['seconds']
+    return (total,peak,forward) if with_time else (total,peak)
 
 
 def audit(c):
