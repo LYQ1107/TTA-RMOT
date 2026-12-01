@@ -42,7 +42,7 @@ def main():
             for key in ('P_AT_'+tag,tag+'_AT_P'):add(key,[task(COUNT/p/v,key) for v in videos])
         a={k:x['HOTA'] for k,x in met.items()}
         best=max(('25/'+k for k in CONTROLS),key=a.get);full=max(('100/'+k for k in CONTROLS),key=a.get)
-        comp=[(VALUE,BASE),(VALUE,'VALUE/VISUAL'),('VALUE/VISUAL',BASE),(VALUE,'ORIGINAL/RSI'),(VALUE,'VALUE/POSTERIOR'),
+        comp=[(VALUE,'100/SINGLE'),(VALUE,'100/FACE'),(VALUE,'25/SINGLE'),(VALUE,'25/FACE'),(VALUE,BASE),(VALUE,'VALUE/VISUAL'),('VALUE/VISUAL',BASE),(VALUE,'ORIGINAL/RSI'),(VALUE,'VALUE/POSTERIOR'),
               (VALUE,best),(VALUE,full)]
         for tag in CONTROLS:comp+=[('P_AT_'+tag,'25/'+tag),(VALUE,tag+'_AT_P')]
         boot={}
@@ -64,6 +64,17 @@ def main():
             sampled=set(z['q'] for z in evidence)
             kd=read(KD/'units'/p/v/'sealed.json')
             assert kd['calls']==r['calls']
+            full_receipt=read(KD100/'units'/p/v/'sealed.json')
+            for tag, paths, calls_paid in [('25',kd['fit_receipts'],r['calls']),
+                ('100',[full_receipt['heads'][view]['path'] for view in ('SINGLE','FACE')],full_receipt['budget'])]:
+                assert len(paths)==2
+                for view,path in zip(('SINGLE','FACE'),paths,strict=True):
+                    f=Path(path);record=read(f)
+                    if tag=='100':assert file_sha(f)==full_receipt['heads'][view]['sha256']
+                    assert record['steps']==record['fit']['fit']['steps']==4800
+                    assert record['input_dims']==9352 and record['logical_budget']==record['fit']['events']==calls_paid
+                    trace['KD_'+tag+'_'+view+'_calls']+=calls_paid
+                    trace['KD_'+tag+'_'+view+'_fit_s']+=record['fit']['wall_seconds']
             c=Counter(calls=r['calls'],new=r['cost']['new'],batch_reuse=r['cost']['reused'],queries=r['queries'],
                   paid_q=len(sampled),positive_gain=trusted,overlap=overlap,within_batch_switch=r['changed'],
                   tokens=r['cost']['tokens'],seconds=r['seconds'],forward=r['cost']['forward_s'],
