@@ -14,7 +14,7 @@ from flex_uda.teacher.shared_visual_features import visual_answers
 from scripts.a800_face_visual_prefix import (ROOT as BASE,DOMAINS,REPO,frames,render,prompt,admit,atomic_json,read,
     file_sha,configure_worker,generation_guard,PeripheralFovealTeacher,EXPECTED_WEIGHT_SHA)
 
-ROOT=BASE.parent/'face_prefix_numerics_20261201'
+ROOT=BASE.parent/'face_prefix_numerics_pixels_20261201'
 
 
 def check(b,img,ps):
@@ -46,7 +46,7 @@ def acquire():
     for t in DOMAINS:
         f=next(x for x in fs if x['target']==t);path=Path(f['image']);assert file_sha(path)==f['image_sha']
         with Image.open(path) as raw:im=raw.convert('RGB')
-        order=np.argsort(f['track_ids'],kind='stable')[:3];boxes=[f['boxes'][i] for i in order]
+        order=np.argsort(f['track_ids'],kind='stable')[:3];boxes=[f['boxes_xywh'][i] for i in order]
         (x,y,w,h)=boxes[0];coord=f'{(x+w/2)/im.width:.3f} {(y+h/2)/im.height:.3f}'
         qs=sorted(f['queries'],key=lambda q:q['query'])
         qs=qs[:4]+qs[-3:]

@@ -19,7 +19,7 @@ from scripts.a800_face_point_glance import (ROOT as PREV, REPO, PUBLIC, EXPECTED
     configure_worker, generation_guard, inputs, admit, atomic_json, file_sha, read)
 
 VISION_ONLY=os.environ.get('FACE_SHARE_VISION_ONLY')=='1'
-ROOT=PREV.parent/('face_shared_vision_20261201' if VISION_ONLY else 'face_visual_prefix_20261201')
+ROOT=PREV.parent/('face_shared_vision_pixels_20261201' if VISION_ONLY else 'face_visual_prefix_pixels_20261201')
 DOMAINS=('Dance','KITTI-V2','SportsMOT')
 
 
@@ -28,6 +28,16 @@ def frames():
     chosen={}
     for f in sorted(source,key=lambda v:(v['target'],v['video'],v['frame'])):
         chosen.setdefault((f['target'],f['video']),f)
+    for f in chosen.values():
+        row=bank[f['queries'][0]['id']]
+        assert np.array_equal(f['track_ids'],row['track_ids'])
+        with Image.open(f['image']) as img:
+            width,height=img.size
+        xyxy=np.asarray(row['boxes'],float).copy()
+        xyxy[:,2:]+=xyxy[:,:2]
+        np.testing.assert_allclose(xyxy/[width,height,width,height],f['boxes'],rtol=1e-8,atol=1e-8)
+        assert all(bank[q['id']]['boxes']==row['boxes'] for q in f['queries'])
+        f['boxes_xywh']=row['boxes']
     return list(chosen.values()),bank
 
 
@@ -47,7 +57,7 @@ def measure(f, teacher, ordinal):
         started=synchronized()
         width=1 if view=='crop' else 3
         for start in range(0,len(order),width):
-            group=order[start:start+width]; boxes=[f['boxes'][idx] for idx in group]
+            group=order[start:start+width]; boxes=[f['boxes_xywh'][idx] for idx in group]
             if view=='crop':
                 (x,y,w,h),=boxes
                 img=teacher.backend.upstream['crop_with_margin'](image,boxes[0],.2,None,8).resize((320,320))
@@ -95,6 +105,10 @@ def worker(domain,phase):
     teacher=PeripheralFovealTeacher(REPO,[],ROOT/(domain+'_'+phase+'.sqlite'),pf_mode='FACE_V6')
     assert teacher.backend.weight_sha==EXPECTED_WEIGHT_SHA
     for n,f in enumerate(units):
+        existing=dest/(f['video']+'.json')
+        if existing.exists():
+            agreement(read(existing))
+            continue
         row=measure(f,teacher,DOMAINS.index(domain)+n+(phase=='rest'))
         agreement(row)
         assert not guard
