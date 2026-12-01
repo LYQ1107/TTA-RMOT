@@ -1,6 +1,7 @@
 """Evaluate the already-tested occupancy rule on the fixed six-direction DEV composition."""
 from argparse import ArgumentParser
 from collections import Counter
+from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 
@@ -14,6 +15,7 @@ from scripts.a800_face_shared_scene_report import metrics
 from scripts.a800_face_team_occupancy import atomic_json, cohort, file_sha, official_part, read, report, unit
 from scripts.a800_face_track_allocation import OUT as TRACK
 from scripts.a800_face_identity_edge import OUT as EDGE
+from scripts.a800_face_identity_edge_report import visual_cost
 
 NAME='face_team_six_direction_20261202'
 OUT=SPORTS.parent/NAME
@@ -44,6 +46,7 @@ def full_report():
     assert local['seal']==file_sha(p)
     rows,costs,receipt,balances=[],[],{},[]
     sources={}
+    nqueries=0
     for d in ('C1','C2','C3','C4','C5','C6'):
         clips=sorted(c['evaluated_video'] for c in cohort('full') if c['pair']==d)
         adapt=[]
@@ -79,6 +82,9 @@ def full_report():
                     fs=next(m for m in read(root/'sealed.json')['tasks'] if m['method']=='LAST')
                 base.append(fs)
                 adapt.append(fs)
+                tokens,peak,forward=visual_cost(paid,with_time=True)
+                money.update(tokens=tokens,qwen_forward=forward,old_stream=cursor['wall'])
+        nqueries+=sum(len(read(Path(x['folder'])/'predictions_seal.json')['episodes']) for x in adapt)
         a=metrics(adapt)
         b=metrics(base)
         matched=max(refs['results'][d]['matched'].values())
@@ -86,29 +92,27 @@ def full_report():
         full=max(refs['results'][d]['full'].values())
         rows.append([d,len(clips),b['HOTA'],a['HOTA'],a['HOTA']-b['HOTA'],matched,a['HOTA']-matched,
                      full_single,a['HOTA']-full_single,full,a['HOTA']-full])
-        costs.append([d,money['calls'],money.get('tokens') if d in ('C3','C4') else '历史不同计量字段',
-                      money.get('qwen_forward') if d in ('C3','C4') else '历史收费已封存',
-                      money.get('old_stream') if d in ('C3','C4') else '复用原方向输出',money.get('new_cpu',0)])
+        costs.append([d,*[money[k] for k in ('calls','tokens','qwen_forward','old_stream','new_cpu')]])
         if d in ('C3','C4'):
             x=next(a for a in local['bootstrap'] if a[:2]==[d,'TWO_GROUP'])
             balances.append([d,x[2],x[3]])
         sources[d]=adapt
         receipt[d]=dict(new=a,parent=b,cost=money)
-    assert sum(r[1] for r in rows)==148 and sum(x[1] for x in costs)==14038
+    assert sum(r[1] for r in rows)==148 and sum(x[1] for x in costs)==14038 and nqueries==3506
     macro=np.asarray([row[2:] for row in rows]).mean(0)
     assert abs(macro[0]-next(x[1] for x in refs['mixed'] if x[0]=='FEEDBACK'))<1e-9
     atomic_json(PUBLIC/(NAME+'.json'),dict(data=receipt,macro=macro.tolist(),source=file_sha(p),
-                                          six_direction_sources=sources,gt=0,new_calls=0))
+                                          six_direction_sources=sources,gt=0,new_calls=0,video_queries=nqueries))
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join((
         '# 独立球队名单进入既有六方向 DEV 组合',
         '保留冻结组合同样的真实收费和预测前端。在上轮已封存 FEEDBACK 真实问答流上仅应用新裸球队人数读出，'
-        'C1/C6 用旧 LAST，C2/C5 用已封存 TYPE_GENERIC。共 148 方向–剪辑，新增 Qwen 调用为零。'
+        'C1/C6 用旧 LAST，C2/C5 用已封存 TYPE_GENERIC。共 148 方向–剪辑与 3,506 条视频–表达，新增 Qwen 调用为零。'
         '两份全量足步基线和相同逻辑调用配额基线直接用原官方实测。',
         table(['方向','剪辑','原组合','新组合','新减原','最强同调用25%','新减同调用',
                '100%单框','新减单框','最强100%','新减最强100%'],rows+[['六向宏平均',148,*macro.tolist()]]),
         table(['方向','新组合减原组合','95%原录像聚类区间'],balances),
         table(['方向','收费调用','实付视觉 token','教师前向累计秒','历史流累计秒','新增因果解码CPU秒'],costs),
-        '原组合和新组合的真实调用与输入完全相同。不同方向的历史流程不能混作本版本同硬件冷启动提速。'
+        '原组合和新组合的真实调用与输入完全相同。前向秒汇总原付费批的实测记录，剪辑流耗时可能含历史复用。不同方向的历史流程不能混作本版本同硬件冷启动提速。'
         '六向数据全属于 DEV，绝不以此量化泛化、等真实 token 训练优势或完整三项消融。'
         '方向的完整候选、输出人数、和目标帧标签仅由官方封存后评估计量。',
         '[Sports 迁移报告](face_team_six_direction_20261202_sports.md) · [原始人数对照](face_team_occupancy_20261202.md)',
