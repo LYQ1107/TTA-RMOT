@@ -35,10 +35,11 @@ def panel():
 
 
 class EdgeGaze(OrderedPair):
-    def __init__(self,*args,reader,policy,dest):
+    def __init__(self,*args,reader,policy,dest,record_order=False):
         super().__init__(*args,reader=reader,paired=False,batches=None)
         self.policy = policy
         self.dest = dest
+        self.record_order = record_order
         self.comparisons = Comparisons()
         self.rerouted = 0
         self.before_frames = []
@@ -121,9 +122,13 @@ class EdgeGaze(OrderedPair):
 
     def emit(self,margin,pred):
         base = super().emit(margin,pred)>0
+        stored_order = self.readouts['ORDER'] if self.record_order else None
         masks = self.comparisons.decode(self.edge_ids,base,pred)
         assert np.array_equal(masks['RANK'].sum(1),base.sum(1))
         self.readouts = {k:np.where(m,1.,-1.) for k,m in dict(BASE=base,**masks).items()}
+        if self.record_order:
+            rank = np.argsort(np.argsort(-stored_order,axis=1,kind='stable'),axis=1)
+            self.readouts['DEPLOY_ORDER'] = -rank-len(self.tids)*(~masks['LEARNED'])
         return self.readouts['LEARNED']
 
 
@@ -210,7 +215,8 @@ def launch(mode):
     reference = mode=='reference'
     contract()
     guard = generation_guard()
-    data = cases() if reference else panel()
+    full = mode=='full'
+    data = cases() if reference or full else panel()
     if smoke:
         data = [next(c for c in sample() if c['pair']=='C3')]
     cards,snapshot = admit()
@@ -222,7 +228,9 @@ def launch(mode):
     folder = OUT/'logs'
     folder.mkdir(parents=True,exist_ok=True)
     stages = [('baseline',['PARENT'])]
-    if not reference:
+    if full:
+        stages = [('active',['RSI'])]
+    elif not reference:
         stages.append(('active',['EDGE','RSI']))
     for stage,arms in stages:
         tasks = [(c,a) for c in data for a in arms if not (OUT/a/c['pair']/c['evaluated_video']/'sealed.json').exists()]
@@ -242,18 +250,18 @@ def launch(mode):
             list(pool.map(run,[g for g in cards if assign[g]]))
     tasks,units = [],{}
     for c in data:
-        for a in (('PARENT',) if reference else ('PARENT','EDGE','RSI')):
+        for a in (('PARENT',) if reference else ('RSI',) if full else ('PARENT','EDGE','RSI')):
             d = OUT/a/c['pair']/c['evaluated_video']
             tasks.extend(verify(d)['tasks'])
             units[str(d)] = file_sha(d/'sealed.json')
     assert not guard
-    name = {'smoke':'smoke_seal','panel':'before_eval','reference':'parent_before_eval'}[mode]
+    name = {'smoke':'smoke_seal','panel':'before_eval','reference':'parent_before_eval','full':'full_before_eval'}[mode]
     atomic_json(OUT/(name+'.json'),dict(tasks=tasks,units=units))
 
 
 if __name__=='__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('mode',choices=['smoke','panel','reference','worker'])
+    parser.add_argument('mode',choices=['smoke','panel','reference','full','worker'])
     parser.add_argument('--gpu')
     parser.add_argument('--plan',type=Path)
     args = parser.parse_args()
