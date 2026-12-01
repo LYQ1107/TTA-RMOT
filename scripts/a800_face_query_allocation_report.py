@@ -47,7 +47,7 @@ def report(scope):
     assert all(file_sha(Path(d)/'sealed.json')==h for d,h in master['units'].items())
     receipt = official_part(seal,OUT/(scope+'_official.json'))
     data = study() if scope=='panel' else cases()
-    arms = ARMS if scope=='panel' else ARMS[:2]
+    arms = ARMS
     main,cost,diagnostic,cirows,official_rows,trial_values = [],[],[],[],[],[]
     results = {}
     for p in PAIRS:

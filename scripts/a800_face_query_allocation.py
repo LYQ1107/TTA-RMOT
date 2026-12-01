@@ -193,7 +193,7 @@ def run(c,arm,teacher,guard):
 
 def launch(mode):
     data = study() if mode=='panel' else cases() if mode=='full' else [next(c for c in sample() if c['pair']=='C3')]
-    arms = ('LEARN','FIXED') if mode=='full' else ARMS
+    arms = ARMS
     contract()
     guard = generation_guard()
     cards,snap = admit()

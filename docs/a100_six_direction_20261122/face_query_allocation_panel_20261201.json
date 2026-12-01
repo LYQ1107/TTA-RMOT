@@ -1,0 +1,1045 @@
+{
+  "directions": {
+    "C1": {
+      "metrics": {
+        "LEARN": {
+          "HOTA": 34.21313599992153,
+          "DetA": 38.38683350594797,
+          "AssA": 30.49987945245669,
+          "IDF1": 33.01126455201018,
+          "IDSW": 42
+        },
+        "FIXED": {
+          "HOTA": 34.21313599992153,
+          "DetA": 38.38683350594797,
+          "AssA": 30.49987945245669,
+          "IDF1": 33.01126455201018,
+          "IDSW": 42
+        },
+        "NO_AUDIT": {
+          "HOTA": 34.965865056253996,
+          "DetA": 37.769869507256075,
+          "AssA": 32.37536786048151,
+          "IDF1": 33.343985391463136,
+          "IDSW": 47
+        },
+        "ORIGINAL": {
+          "HOTA": 36.262352062193344,
+          "DetA": 40.65167808234416,
+          "AssA": 32.35007492759075,
+          "IDF1": 34.51157429641725,
+          "IDSW": 39
+        },
+        "LAST": {
+          "HOTA": 36.48840836965663,
+          "DetA": 40.827946053307876,
+          "AssA": 32.61650354656418,
+          "IDF1": 32.44446549519254,
+          "IDSW": 39
+        },
+        "25_SINGLE": {
+          "HOTA": 19.614412397232368,
+          "DetA": 12.364885028981835,
+          "AssA": 31.12634130103182,
+          "IDF1": 12.933333333333334,
+          "IDSW": 38
+        },
+        "100_SINGLE": {
+          "HOTA": 28.094172875715586,
+          "DetA": 24.83911156311788,
+          "AssA": 31.776397351195374,
+          "IDF1": 21.866433786963587,
+          "IDSW": 53
+        },
+        "25_FACE": {
+          "HOTA": 19.614412397232368,
+          "DetA": 12.364885028981835,
+          "AssA": 31.12634130103182,
+          "IDF1": 12.933333333333334,
+          "IDSW": 38
+        },
+        "100_FACE": {
+          "HOTA": 28.094172875715586,
+          "DetA": 24.83911156311788,
+          "AssA": 31.776397351195374,
+          "IDF1": 21.866433786963587,
+          "IDSW": 53
+        },
+        "25_POOLED": {
+          "HOTA": 19.65196208084369,
+          "DetA": 12.693932179733963,
+          "AssA": 30.436363567781648,
+          "IDF1": 12.876514859451214,
+          "IDSW": 39
+        }
+      },
+      "counts": {
+        "LEARN": {
+          "borrowed_full_batch": 6,
+          "tokens": 2500,
+          "restored": 0,
+          "new_physical": 19,
+          "forward_s": 2.200935114931781,
+          "common_fixed": 3,
+          "calls": 25,
+          "fit": 6.377867845993023,
+          "wall": 9.083207335032057,
+          "episodes": 34,
+          "trials": 7,
+          "edge": 3,
+          "different": 0,
+          "observed": 3,
+          "parent_trials": 4,
+          "parent_assigned_ipw": 8.63266348013132,
+          "parent_teacher_ipw": 2.4115321628101507e-08,
+          "parent_oracle_ipw": -2.0030312744866755e-11,
+          "teacher": 0.17237397120783307,
+          "oracle": 0.1757667171896195,
+          "informative": 3,
+          "agree": 1,
+          "physical": 2,
+          "displaced": 3,
+          "reward": 0.17237397120783307,
+          "departed": 4,
+          "edge_trials": 3,
+          "edge_assigned_ipw": 6.000489684684894,
+          "edge_teacher_ipw": 0.3447901602070517,
+          "edge_oracle_ipw": 0.35157641814967827
+        },
+        "FIXED": {
+          "borrowed_full_batch": 6,
+          "tokens": 2500,
+          "restored": 0,
+          "new_physical": 19,
+          "forward_s": 4.276139972207602,
+          "common_fixed": 3,
+          "calls": 25,
+          "fit": 6.424649137596134,
+          "wall": 11.407056026917417,
+          "episodes": 34,
+          "trials": 7,
+          "edge": 3,
+          "different": 0,
+          "observed": 3,
+          "parent_trials": 4,
+          "parent_assigned_ipw": 8.0,
+          "parent_teacher_ipw": 2.4115321628101507e-08,
+          "parent_oracle_ipw": -2.0030312744866755e-11,
+          "teacher": 0.17237397120783307,
+          "oracle": 0.1757667171896195,
+          "informative": 3,
+          "agree": 1,
+          "physical": 2,
+          "displaced": 3,
+          "reward": 0.17237397120783307,
+          "departed": 4,
+          "edge_trials": 3,
+          "edge_assigned_ipw": 6.0,
+          "edge_teacher_ipw": 0.3447479183003445,
+          "edge_oracle_ipw": 0.3515334343992693
+        },
+        "NO_AUDIT": {
+          "borrowed_full_batch": 14,
+          "tokens": 2500,
+          "calls": 25,
+          "fit": 6.41749891161453,
+          "wall": 8.652074018027633,
+          "episodes": 34,
+          "trials": 5,
+          "edge": 3,
+          "different": 0,
+          "original_slot": 4,
+          "parent_trials": 2,
+          "parent_assigned_ipw": 4.0,
+          "restored": 0,
+          "new_physical": 11,
+          "forward_s": 1.6966997349518351,
+          "common_fixed": 3,
+          "edge_trials": 3,
+          "edge_assigned_ipw": 6.0,
+          "departed": 1
+        }
+      },
+      "paired": {
+        "LEARN-FIXED": [
+          0.0,
+          0.0
+        ],
+        "LEARN-ORIGINAL": [
+          -3.345215963645053,
+          -0.05424803592336147
+        ],
+        "LEARN-LAST": [
+          -4.485151069733227,
+          0.8447669539179898
+        ],
+        "FIXED-NO_AUDIT": [
+          -3.345215963645053,
+          1.4138253664009817
+        ]
+      },
+      "source_groups": 2
+    },
+    "C2": {
+      "metrics": {
+        "LEARN": {
+          "HOTA": 30.04037533994113,
+          "DetA": 18.296861503470424,
+          "AssA": 49.475805992677245,
+          "IDF1": 30.675723004034538,
+          "IDSW": 2099
+        },
+        "FIXED": {
+          "HOTA": 29.493963927505757,
+          "DetA": 17.9507757672971,
+          "AssA": 48.62707079147668,
+          "IDF1": 30.177494734161026,
+          "IDSW": 2048
+        },
+        "NO_AUDIT": {
+          "HOTA": 30.09630597461509,
+          "DetA": 18.395451961099997,
+          "AssA": 49.38851305271504,
+          "IDF1": 30.86541166919426,
+          "IDSW": 2132
+        },
+        "ORIGINAL": {
+          "HOTA": 30.392538231561744,
+          "DetA": 18.737509108438953,
+          "AssA": 49.44687011254715,
+          "IDF1": 31.32340087371361,
+          "IDSW": 2451
+        },
+        "LAST": {
+          "HOTA": 29.320641912382012,
+          "DetA": 17.959679193519072,
+          "AssA": 48.011962594101405,
+          "IDF1": 30.28595783964473,
+          "IDSW": 2125
+        },
+        "25_SINGLE": {
+          "HOTA": 28.894412623341864,
+          "DetA": 17.230494607141814,
+          "AssA": 48.5487370154455,
+          "IDF1": 29.346054381463617,
+          "IDSW": 2322
+        },
+        "100_SINGLE": {
+          "HOTA": 32.794963622886115,
+          "DetA": 20.866237878863632,
+          "AssA": 51.66068962179609,
+          "IDF1": 34.11812409274112,
+          "IDSW": 2771
+        },
+        "25_FACE": {
+          "HOTA": 28.36338348716452,
+          "DetA": 17.061751675131195,
+          "AssA": 47.26483450965412,
+          "IDF1": 29.068537126076066,
+          "IDSW": 2242
+        },
+        "100_FACE": {
+          "HOTA": 34.437475253395675,
+          "DetA": 22.980490692303256,
+          "AssA": 51.71143352667747,
+          "IDF1": 36.930851453727776,
+          "IDSW": 2763
+        },
+        "25_POOLED": {
+          "HOTA": 32.5699088577668,
+          "DetA": 18.06804311540513,
+          "AssA": 58.831374101123515,
+          "IDF1": 30.891490138857282,
+          "IDSW": 1307
+        }
+      },
+      "counts": {
+        "LEARN": {
+          "restored": 0,
+          "new_physical": 5204,
+          "forward_s": 604.0759680620977,
+          "common_fixed": 267,
+          "tokens": 994040,
+          "calls": 5228,
+          "fit": 184.8210576818674,
+          "wall": 913.3903261428932,
+          "episodes": 862,
+          "trials": 668,
+          "edge": 355,
+          "different": 27,
+          "observed": 642,
+          "edge_trials": 355,
+          "edge_assigned_ipw": 685.124539686892,
+          "edge_teacher_ipw": 1.2180860509554763,
+          "edge_oracle_ipw": 0.9340896634619712,
+          "teacher": 1.9799481084738866,
+          "oracle": 0.7602707005570923,
+          "informative": 642,
+          "agree": 290,
+          "physical": 556,
+          "displaced": 635,
+          "reward": 0.7677378142382156,
+          "parent_trials": 313,
+          "parent_assigned_ipw": 644.7993674670656,
+          "parent_teacher_ipw": 0.3333356071038167,
+          "parent_oracle_ipw": -0.27173015476785944,
+          "end": 1,
+          "departed": 25,
+          "borrowed_full_batch": 24
+        },
+        "FIXED": {
+          "restored": 0,
+          "new_physical": 5203,
+          "forward_s": 949.1924551937263,
+          "common_fixed": 240,
+          "tokens": 985108,
+          "calls": 5228,
+          "fit": 189.67899533291347,
+          "wall": 1266.747527677042,
+          "episodes": 862,
+          "trials": 668,
+          "edge": 345,
+          "different": 0,
+          "observed": 641,
+          "edge_trials": 345,
+          "edge_assigned_ipw": 690.0,
+          "edge_teacher_ipw": 1.1594778066126583,
+          "edge_oracle_ipw": -1.0306619283442457,
+          "teacher": 3.1225411821557625,
+          "oracle": -0.5151299220436721,
+          "informative": 641,
+          "agree": 284,
+          "physical": 548,
+          "displaced": 635,
+          "reward": 1.351115829808928,
+          "parent_trials": 323,
+          "parent_assigned_ipw": 646.0,
+          "parent_teacher_ipw": 1.542753853005197,
+          "parent_oracle_ipw": -0.5145624195851666,
+          "departed": 25,
+          "borrowed_full_batch": 25,
+          "end": 2
+        },
+        "NO_AUDIT": {
+          "restored": 0,
+          "new_physical": 5191,
+          "forward_s": 798.5162000150885,
+          "common_fixed": 367,
+          "tokens": 1008362,
+          "calls": 5228,
+          "fit": 184.96080282033654,
+          "wall": 1096.3890919490368,
+          "episodes": 862,
+          "trials": 665,
+          "edge": 330,
+          "different": 0,
+          "original_slot": 643,
+          "edge_trials": 330,
+          "edge_assigned_ipw": 660.0,
+          "parent_trials": 335,
+          "parent_assigned_ipw": 670.0,
+          "departed": 21,
+          "end": 1,
+          "borrowed_full_batch": 37
+        }
+      },
+      "paired": {},
+      "source_groups": 4
+    },
+    "C3": {
+      "metrics": {
+        "LEARN": {
+          "HOTA": 67.96001452262898,
+          "DetA": 70.10444999710296,
+          "AssA": 65.88658881444243,
+          "IDF1": 73.46767586126175,
+          "IDSW": 161
+        },
+        "FIXED": {
+          "HOTA": 67.96001452262898,
+          "DetA": 70.10444999710296,
+          "AssA": 65.88658881444243,
+          "IDF1": 73.46767586126175,
+          "IDSW": 161
+        },
+        "NO_AUDIT": {
+          "HOTA": 68.6175864882397,
+          "DetA": 71.39861021409925,
+          "AssA": 65.94806484652165,
+          "IDF1": 73.69853100803242,
+          "IDSW": 145
+        },
+        "ORIGINAL": {
+          "HOTA": 67.52189647294614,
+          "DetA": 70.7615314402123,
+          "AssA": 64.43583413637596,
+          "IDF1": 73.40732392213796,
+          "IDSW": 215
+        },
+        "LAST": {
+          "HOTA": 68.66440699296163,
+          "DetA": 71.4168592316307,
+          "AssA": 66.02283333213936,
+          "IDF1": 73.4408895657046,
+          "IDSW": 222
+        },
+        "25_SINGLE": {
+          "HOTA": 66.91830008007132,
+          "DetA": 62.68329390381234,
+          "AssA": 71.45401178742945,
+          "IDF1": 68.44302391300111,
+          "IDSW": 168
+        },
+        "100_SINGLE": {
+          "HOTA": 68.89759016162245,
+          "DetA": 64.81724000654006,
+          "AssA": 73.23561658574255,
+          "IDF1": 70.11607867922379,
+          "IDSW": 165
+        },
+        "25_FACE": {
+          "HOTA": 67.08227546442748,
+          "DetA": 63.20336913884977,
+          "AssA": 71.21323404920449,
+          "IDF1": 68.60652783653771,
+          "IDSW": 189
+        },
+        "100_FACE": {
+          "HOTA": 68.64145146071618,
+          "DetA": 64.40472336123541,
+          "AssA": 73.1577386472382,
+          "IDF1": 69.8098285747761,
+          "IDSW": 169
+        },
+        "25_POOLED": {
+          "HOTA": 68.09375707692767,
+          "DetA": 63.83240552661962,
+          "AssA": 72.65536412270875,
+          "IDF1": 69.50718366203321,
+          "IDSW": 146
+        }
+      },
+      "counts": {
+        "LEARN": {
+          "restored": 0,
+          "new_physical": 22,
+          "forward_s": 4.31136523099849,
+          "common_fixed": 4,
+          "tokens": 4048,
+          "calls": 22,
+          "fit": 5.629036676546093,
+          "wall": 20.889689508941956,
+          "episodes": 16,
+          "trials": 8,
+          "edge": 6,
+          "different": 0,
+          "observed": 7,
+          "edge_trials": 6,
+          "edge_assigned_ipw": 10.298638422862162,
+          "edge_teacher_ipw": 1.027524951946239,
+          "edge_oracle_ipw": 1.0161728059969768,
+          "teacher": 0.46058636301706135,
+          "oracle": 0.42633217752884156,
+          "informative": 7,
+          "agree": 4,
+          "physical": 7,
+          "displaced": 7,
+          "reward": 0.5290118035169392,
+          "parent_trials": 2,
+          "parent_assigned_ipw": 3.8493613615729023,
+          "parent_teacher_ipw": 0.022825667621857854,
+          "parent_oracle_ipw": 0.033214270161224774,
+          "end": 1
+        },
+        "FIXED": {
+          "restored": 0,
+          "new_physical": 22,
+          "forward_s": 4.530556454847101,
+          "common_fixed": 4,
+          "tokens": 4048,
+          "calls": 22,
+          "fit": 5.550533359404653,
+          "wall": 22.263432684005238,
+          "episodes": 16,
+          "trials": 8,
+          "edge": 6,
+          "different": 0,
+          "observed": 7,
+          "edge_trials": 6,
+          "edge_assigned_ipw": 12.0,
+          "edge_teacher_ipw": 1.034408189106487,
+          "edge_oracle_ipw": 1.0165310553019844,
+          "teacher": 0.46058636301706135,
+          "oracle": 0.42633217752884156,
+          "informative": 7,
+          "agree": 4,
+          "physical": 7,
+          "displaced": 7,
+          "reward": 0.5290118035169392,
+          "parent_trials": 2,
+          "parent_assigned_ipw": 4.0,
+          "parent_teacher_ipw": 0.023615417927391434,
+          "parent_oracle_ipw": 0.03436345801598804,
+          "end": 1
+        },
+        "NO_AUDIT": {
+          "restored": 0,
+          "new_physical": 19,
+          "forward_s": 4.8980220890953206,
+          "common_fixed": 5,
+          "tokens": 3520,
+          "borrowed_full_batch": 3,
+          "calls": 22,
+          "fit": 5.590808928012848,
+          "wall": 21.930916956043802,
+          "episodes": 16,
+          "trials": 9,
+          "edge": 7,
+          "different": 0,
+          "original_slot": 6,
+          "edge_trials": 7,
+          "edge_assigned_ipw": 14.0,
+          "departed": 2,
+          "parent_trials": 2,
+          "parent_assigned_ipw": 4.0,
+          "end": 1
+        }
+      },
+      "paired": {},
+      "source_groups": 1
+    },
+    "C4": {
+      "metrics": {
+        "LEARN": {
+          "HOTA": 53.642277114566795,
+          "DetA": 51.1794406394654,
+          "AssA": 56.22674887459187,
+          "IDF1": 59.00487042922691,
+          "IDSW": 170
+        },
+        "FIXED": {
+          "HOTA": 53.642277114566795,
+          "DetA": 51.1794406394654,
+          "AssA": 56.22674887459187,
+          "IDF1": 59.00487042922691,
+          "IDSW": 170
+        },
+        "NO_AUDIT": {
+          "HOTA": 57.088342208727006,
+          "DetA": 55.86087024948706,
+          "AssA": 58.34583403183412,
+          "IDF1": 62.11051561633709,
+          "IDSW": 165
+        },
+        "ORIGINAL": {
+          "HOTA": 56.471041182790636,
+          "DetA": 54.55489240617215,
+          "AssA": 58.45578049606801,
+          "IDF1": 61.497276839287366,
+          "IDSW": 147
+        },
+        "LAST": {
+          "HOTA": 59.548497589417,
+          "DetA": 58.91991973094947,
+          "AssA": 60.18712135621236,
+          "IDF1": 65.3089025924732,
+          "IDSW": 134
+        },
+        "25_SINGLE": {
+          "HOTA": 61.9788865911203,
+          "DetA": 55.05201032439736,
+          "AssA": 69.79274764700043,
+          "IDF1": 62.73111601631187,
+          "IDSW": 200
+        },
+        "100_SINGLE": {
+          "HOTA": 66.82356944454129,
+          "DetA": 61.70372719589828,
+          "AssA": 72.36976069709368,
+          "IDF1": 67.74027566425451,
+          "IDSW": 189
+        },
+        "25_FACE": {
+          "HOTA": 62.30921825956247,
+          "DetA": 55.34134284420129,
+          "AssA": 70.16743158020545,
+          "IDF1": 62.9120019081409,
+          "IDSW": 182
+        },
+        "100_FACE": {
+          "HOTA": 66.6092442255224,
+          "DetA": 61.489166264551585,
+          "AssA": 72.15708020382529,
+          "IDF1": 67.5761560376945,
+          "IDSW": 191
+        },
+        "25_POOLED": {
+          "HOTA": 63.17854864295903,
+          "DetA": 55.31311790325052,
+          "AssA": 72.17423209196488,
+          "IDF1": 63.9237816923983,
+          "IDSW": 153
+        }
+      },
+      "counts": {
+        "LEARN": {
+          "borrowed_full_batch": 9,
+          "tokens": 3784,
+          "restored": 0,
+          "new_physical": 13,
+          "forward_s": 3.893275253882166,
+          "common_fixed": 1,
+          "calls": 22,
+          "fit": 5.620090914366301,
+          "wall": 10.124035471992102,
+          "episodes": 16,
+          "trials": 8,
+          "edge": 5,
+          "different": 0,
+          "observed": 7,
+          "parent_trials": 3,
+          "parent_assigned_ipw": 6.066806392522008,
+          "parent_teacher_ipw": 0.17626099869439693,
+          "parent_oracle_ipw": 0.1814480614969734,
+          "teacher": 0.34522730987061245,
+          "oracle": 0.35659854628835025,
+          "informative": 7,
+          "agree": 7,
+          "physical": 7,
+          "displaced": 7,
+          "reward": 0.18839607200145758,
+          "edge_trials": 5,
+          "edge_assigned_ipw": 10.439002548329018,
+          "edge_teacher_ipw": 0.2086573607121917,
+          "edge_oracle_ipw": 0.2134474448148786,
+          "end": 1
+        },
+        "FIXED": {
+          "borrowed_full_batch": 9,
+          "tokens": 3784,
+          "restored": 0,
+          "new_physical": 13,
+          "forward_s": 2.0256489060120657,
+          "common_fixed": 1,
+          "calls": 22,
+          "fit": 5.697518056782428,
+          "wall": 8.302548444014974,
+          "episodes": 16,
+          "trials": 8,
+          "edge": 5,
+          "different": 0,
+          "observed": 7,
+          "parent_trials": 3,
+          "parent_assigned_ipw": 6.0,
+          "parent_teacher_ipw": 0.17626085252742318,
+          "parent_oracle_ipw": 0.18144790020925916,
+          "teacher": 0.34522730987061245,
+          "oracle": 0.35659854628835025,
+          "informative": 7,
+          "agree": 7,
+          "physical": 7,
+          "displaced": 7,
+          "reward": 0.18839607200145758,
+          "edge_trials": 5,
+          "edge_assigned_ipw": 10.0,
+          "edge_teacher_ipw": 0.200531291475492,
+          "edge_oracle_ipw": 0.20535421047374464,
+          "end": 1
+        },
+        "NO_AUDIT": {
+          "borrowed_full_batch": 15,
+          "tokens": 2992,
+          "restored": 0,
+          "new_physical": 7,
+          "forward_s": 1.3489549969672225,
+          "common_fixed": 0,
+          "calls": 22,
+          "fit": 5.645436442748178,
+          "wall": 7.450718536973,
+          "episodes": 16,
+          "trials": 8,
+          "edge": 5,
+          "different": 0,
+          "original_slot": 7,
+          "parent_trials": 3,
+          "parent_assigned_ipw": 6.0,
+          "edge_trials": 5,
+          "edge_assigned_ipw": 10.0,
+          "end": 1
+        }
+      },
+      "paired": {},
+      "source_groups": 1
+    },
+    "C5": {
+      "metrics": {
+        "LEARN": {
+          "HOTA": 30.69675247248094,
+          "DetA": 19.751600377320948,
+          "AssA": 47.8725093385465,
+          "IDF1": 32.58979111311179,
+          "IDSW": 2611
+        },
+        "FIXED": {
+          "HOTA": 30.530626426677294,
+          "DetA": 19.802298785951844,
+          "AssA": 47.23189448170865,
+          "IDF1": 32.5812728733375,
+          "IDSW": 2661
+        },
+        "NO_AUDIT": {
+          "HOTA": 30.815568598990495,
+          "DetA": 20.001599377352285,
+          "AssA": 47.64247442902853,
+          "IDF1": 32.877272743442795,
+          "IDSW": 2597
+        },
+        "ORIGINAL": {
+          "HOTA": 30.41817339456442,
+          "DetA": 19.633391418971947,
+          "AssA": 47.303024699145666,
+          "IDF1": 32.36327885187008,
+          "IDSW": 2625
+        },
+        "LAST": {
+          "HOTA": 29.537413891061608,
+          "DetA": 18.83693544450198,
+          "AssA": 46.47700720961668,
+          "IDF1": 31.436912265722825,
+          "IDSW": 2486
+        },
+        "25_SINGLE": {
+          "HOTA": 31.86739313428597,
+          "DetA": 19.909002289636106,
+          "AssA": 51.127617031591846,
+          "IDF1": 32.98683679829868,
+          "IDSW": 2531
+        },
+        "100_SINGLE": {
+          "HOTA": 35.534397187608356,
+          "DetA": 23.182546234138403,
+          "AssA": 54.57343657290262,
+          "IDF1": 37.24153446274119,
+          "IDSW": 2822
+        },
+        "25_FACE": {
+          "HOTA": 32.14409632502964,
+          "DetA": 20.531254810492154,
+          "AssA": 50.4321547640648,
+          "IDF1": 33.96482756071936,
+          "IDSW": 2571
+        },
+        "100_FACE": {
+          "HOTA": 37.38074581394587,
+          "DetA": 25.47014816836757,
+          "AssA": 54.970384579910245,
+          "IDF1": 40.12383680405395,
+          "IDSW": 2863
+        },
+        "25_POOLED": {
+          "HOTA": 35.837628572247674,
+          "DetA": 21.64555077178944,
+          "AssA": 59.442416506030405,
+          "IDF1": 35.72239412637091,
+          "IDSW": 1763
+        }
+      },
+      "counts": {
+        "LEARN": {
+          "borrowed_full_batch": 24,
+          "tokens": 992346,
+          "restored": 0,
+          "new_physical": 5204,
+          "forward_s": 983.5394567907788,
+          "common_fixed": 301,
+          "calls": 5228,
+          "fit": 193.80254254478496,
+          "wall": 1298.592921766045,
+          "episodes": 862,
+          "trials": 667,
+          "edge": 357,
+          "different": 30,
+          "observed": 643,
+          "parent_trials": 310,
+          "parent_assigned_ipw": 657.0999326626043,
+          "parent_teacher_ipw": 0.6506303123371876,
+          "parent_oracle_ipw": 0.516653226703008,
+          "teacher": 1.6642427126896773,
+          "oracle": 1.1338282544408942,
+          "informative": 643,
+          "agree": 234,
+          "physical": 541,
+          "displaced": 642,
+          "reward": 0.9920396906015325,
+          "edge_trials": 357,
+          "edge_assigned_ipw": 671.5755855912175,
+          "edge_teacher_ipw": 1.3798200054966374,
+          "edge_oracle_ipw": 1.0875500143323165,
+          "departed": 21,
+          "end": 3
+        },
+        "FIXED": {
+          "borrowed_full_batch": 25,
+          "tokens": 997274,
+          "restored": 0,
+          "new_physical": 5203,
+          "forward_s": 1035.693655574869,
+          "common_fixed": 280,
+          "calls": 5228,
+          "fit": 190.51490992150502,
+          "wall": 1344.0574296939885,
+          "episodes": 862,
+          "trials": 665,
+          "edge": 334,
+          "different": 0,
+          "observed": 645,
+          "parent_trials": 331,
+          "parent_assigned_ipw": 662.0,
+          "parent_teacher_ipw": 1.4797574403583145,
+          "parent_oracle_ipw": 1.0222031931101387,
+          "teacher": 1.2737035365577438,
+          "oracle": 0.8690331633897456,
+          "informative": 645,
+          "agree": 212,
+          "physical": 542,
+          "displaced": 639,
+          "reward": 0.7021129396469434,
+          "edge_trials": 334,
+          "edge_assigned_ipw": 668.0,
+          "edge_teacher_ipw": -0.0755315610644286,
+          "edge_oracle_ipw": 0.08866639748774816,
+          "departed": 20
+        },
+        "NO_AUDIT": {
+          "borrowed_full_batch": 44,
+          "tokens": 995888,
+          "restored": 0,
+          "new_physical": 5184,
+          "forward_s": 1017.7893598341034,
+          "common_fixed": 415,
+          "calls": 5228,
+          "fit": 187.4270131404628,
+          "wall": 1316.674572791031,
+          "episodes": 862,
+          "trials": 665,
+          "edge": 329,
+          "different": 0,
+          "original_slot": 642,
+          "parent_trials": 336,
+          "parent_assigned_ipw": 672.0,
+          "edge_trials": 329,
+          "edge_assigned_ipw": 658.0,
+          "departed": 22,
+          "end": 1
+        }
+      },
+      "paired": {},
+      "source_groups": 4
+    },
+    "C6": {
+      "metrics": {
+        "LEARN": {
+          "HOTA": 24.712831444844916,
+          "DetA": 23.649519261591127,
+          "AssA": 25.825277069766056,
+          "IDF1": 21.904411764705884,
+          "IDSW": 45
+        },
+        "FIXED": {
+          "HOTA": 24.712831444844916,
+          "DetA": 23.649519261591127,
+          "AssA": 25.825277069766056,
+          "IDF1": 21.904411764705884,
+          "IDSW": 45
+        },
+        "NO_AUDIT": {
+          "HOTA": 25.178168751768908,
+          "DetA": 24.791434188417284,
+          "AssA": 25.57272548666354,
+          "IDF1": 22.590292155509548,
+          "IDSW": 45
+        },
+        "ORIGINAL": {
+          "HOTA": 20.01560790461556,
+          "DetA": 18.992919689800136,
+          "AssA": 21.099926571386884,
+          "IDF1": 18.995308387687377,
+          "IDSW": 62
+        },
+        "LAST": {
+          "HOTA": 25.20619495353885,
+          "DetA": 21.808805751161515,
+          "AssA": 29.133117245321277,
+          "IDF1": 21.986924388857304,
+          "IDSW": 45
+        },
+        "25_SINGLE": {
+          "HOTA": 18.98216479879832,
+          "DetA": 11.313884888821606,
+          "AssA": 31.855366922189315,
+          "IDF1": 12.349412441449585,
+          "IDSW": 33
+        },
+        "100_SINGLE": {
+          "HOTA": 25.021690534456358,
+          "DetA": 20.40329592941906,
+          "AssA": 30.68674386967028,
+          "IDF1": 19.347533790956053,
+          "IDSW": 50
+        },
+        "25_FACE": {
+          "HOTA": 18.98216479879832,
+          "DetA": 11.313884888821606,
+          "AssA": 31.855366922189315,
+          "IDF1": 12.349412441449585,
+          "IDSW": 33
+        },
+        "100_FACE": {
+          "HOTA": 25.021690534456358,
+          "DetA": 20.40329592941906,
+          "AssA": 30.68674386967028,
+          "IDF1": 19.347533790956053,
+          "IDSW": 50
+        },
+        "25_POOLED": {
+          "HOTA": 19.043714669316987,
+          "DetA": 11.328287245255341,
+          "AssA": 32.02150696395375,
+          "IDF1": 12.368098159509202,
+          "IDSW": 33
+        }
+      },
+      "counts": {
+        "LEARN": {
+          "restored": 0,
+          "new_physical": 25,
+          "forward_s": 3.2190324061666615,
+          "common_fixed": 5,
+          "tokens": 2500,
+          "calls": 25,
+          "fit": 6.566265786648728,
+          "wall": 10.86474453000119,
+          "episodes": 34,
+          "trials": 9,
+          "edge": 5,
+          "different": 0,
+          "observed": 5,
+          "edge_trials": 5,
+          "edge_assigned_ipw": 9.666170690554043,
+          "edge_teacher_ipw": 0.5165382282467961,
+          "edge_oracle_ipw": 0.793445567183354,
+          "teacher": 0.2583473768748637,
+          "oracle": 0.4023970982462558,
+          "informative": 5,
+          "agree": 4,
+          "physical": 3,
+          "displaced": 5,
+          "reward": 0.2583473768748637,
+          "departed": 4,
+          "parent_trials": 4,
+          "parent_assigned_ipw": 9.013501323931056,
+          "parent_teacher_ipw": 0.0004046419831330426,
+          "parent_oracle_ipw": 0.0005347208251756223
+        },
+        "FIXED": {
+          "restored": 0,
+          "new_physical": 25,
+          "forward_s": 1.337596301920712,
+          "common_fixed": 5,
+          "tokens": 2500,
+          "calls": 25,
+          "fit": 6.64126737951301,
+          "wall": 8.603396576072555,
+          "episodes": 34,
+          "trials": 9,
+          "edge": 5,
+          "different": 0,
+          "observed": 5,
+          "edge_trials": 5,
+          "edge_assigned_ipw": 10.0,
+          "edge_teacher_ipw": 0.5163721390547478,
+          "edge_oracle_ipw": 0.8043678719807108,
+          "teacher": 0.2583473768748637,
+          "oracle": 0.4023970982462558,
+          "informative": 5,
+          "agree": 4,
+          "physical": 3,
+          "displaced": 5,
+          "reward": 0.2583473768748637,
+          "departed": 4,
+          "parent_trials": 4,
+          "parent_assigned_ipw": 8.0,
+          "parent_teacher_ipw": 0.0003226146949796134,
+          "parent_oracle_ipw": 0.0004263245118007472
+        },
+        "NO_AUDIT": {
+          "restored": 0,
+          "new_physical": 24,
+          "forward_s": 4.827563295897562,
+          "common_fixed": 6,
+          "tokens": 2500,
+          "borrowed_full_batch": 1,
+          "calls": 25,
+          "fit": 6.514419917191844,
+          "wall": 11.88586794398725,
+          "episodes": 34,
+          "trials": 9,
+          "edge": 5,
+          "different": 0,
+          "original_slot": 5,
+          "edge_trials": 5,
+          "edge_assigned_ipw": 10.0,
+          "departed": 4,
+          "parent_trials": 4,
+          "parent_assigned_ipw": 8.0
+        }
+      },
+      "paired": {
+        "LEARN-FIXED": [
+          0.0,
+          0.0
+        ],
+        "LEARN-ORIGINAL": [
+          -1.3370248453534295,
+          9.192858449156944
+        ],
+        "LEARN-LAST": [
+          -2.7792009492613374,
+          1.7813793653413015
+        ],
+        "FIXED-NO_AUDIT": [
+          -0.9897806968135185,
+          0.04916203395156771
+        ]
+      },
+      "source_groups": 2
+    }
+  },
+  "macro": [
+    40.180268208111976,
+    41.46092728483629,
+    40.21089781573071,
+    40.09214157269088,
+    41.12697284643253,
+    0.11875624303983656,
+    0.030629607618742227,
+    0.481644499053741,
+    -2.6501661554076428,
+    -3.153232211561297
+  ],
+  "gate": true,
+  "seal": "90034a3585b3a5b99a5ad4fedfb1a0a5d7f00c0dfa1d6635df735832e1c160e1",
+  "archive": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_query_allocation_20261201",
+  "official_receipt": "29feffe27dd42d26c7771f471dccf5cd464ab3554fe284494cbf8977db70bffe",
+  "official": {
+    "status": "PASS_FAST_BATCH_OFFICIAL_EVALUATION",
+    "total_tasks": 48,
+    "evaluated_tasks": 48,
+    "unique_episodes": 5153,
+    "cache_hits": 191,
+    "unique_computed": 4962,
+    "eval_phase_seconds": 49.819,
+    "total_wall_seconds": 55.101,
+    "max_workers": 18
+  }
+}
