@@ -9,6 +9,8 @@ import sys
 from time import perf_counter
 
 import numpy as np
+from PIL import Image
+from types import SimpleNamespace
 
 from flex_uda.active.foveated_closed_form_core import parse_v4_query_semantics
 from scripts.a800_face_generic_locked import Locked
@@ -157,6 +159,30 @@ def unit(c,teacher):
     batches,drop = replace_at_current_frame(old,registered['data'],obs,types,{s:i for i,s in enumerate(ids)})
     alt = [g[1] for a in batches.values() for g in a]
     assert len(alt)==len(old)
+    with Image.open(Path(bank['image_root'])/f'{obs[:,0].min():06d}.png') as first:
+        bank['width']=first.width
+    with Image.open(Path(bank['image_root'])/f'{obs[:,0].max():06d}.png') as last:
+        assert last.width==bank['width']
+
+    def typed_output(learned, calls, cut=None):
+        roster=outputs(c,learned,SimpleNamespace(calls=calls),md,limit=cut)
+        active=np.ones(len(obs),bool) if cut is None else obs[:,0]<=cut
+        local=obs[active]
+        columns={}
+        for tr in np.unique(local[:,1]):
+            ix=np.flatnonzero(local[:,1]==tr)
+            columns[tr]=ix[np.argsort(local[ix,0])]
+        _,cover=live_masks(roster['STRICT'],local,calls,columns)
+        return apply(roster['HOLD'],cover,types[active],intent_tags)['TYPE_GENERIC']
+
+    historical=TYPE_FILTER/'outputs'/d/v/'TYPE_GENERIC'
+    masksrc=mask_from_seal(historical,md)
+    historical_calls=defaultdict(list)
+    query_lookup={q:i for i,q in enumerate(ids)}
+    for a in old:
+        historical_calls[query_lookup[a['query_id']],a['track_id']].append((a['frame_id'],a['probability']))
+    original=mask_from_seal(EDGE/'RSI'/d/v/'LEARNED',md)
+    np.testing.assert_array_equal(typed_output(original,historical_calls),masksrc)
     files = []
     results = {}
     measured = {}
@@ -211,19 +237,8 @@ def unit(c,teacher):
         more = {}
         stream(c,None,root,journal=schedule,cutoff=cut,ranker_class=make,external_budget=False,
                feature_root=INPUT/'student'/d,extra_readouts=more)
-        g=holders[-1]
-        roster=outputs(c,more['LEARNED']>0,g,md,limit=cut)
-        active=np.ones(len(obs),bool) if cut is None else obs[:,0]<=cut
-        local=obs[active]
-        columns={}
-        for tr in np.unique(local[:,1]):
-            ix=np.flatnonzero(local[:,1]==tr)
-            columns[tr]=ix[np.argsort(local[ix,0])]
-        _,cover=live_masks(roster['STRICT'],local,g.calls,columns)
-        return apply(roster['HOLD'],cover,types[active],intent_tags)['TYPE_GENERIC']
+        return typed_output(more['LEARNED']>0,holders[-1].calls,cut)
 
-    historical=TYPE_FILTER/'outputs'/d/v/'TYPE_GENERIC'
-    masksrc=mask_from_seal(historical,md)
     tasks=[]
     cut=(int(obs[:,0].min())+int(obs[:,0].max()))//2
     if drop:
