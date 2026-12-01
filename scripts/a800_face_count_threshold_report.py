@@ -85,8 +85,9 @@ def report():
                 ms={arm:np.isin(np.arange(n),indices) for arm,indices in d['masks'].items()}
                 np.testing.assert_array_equal(ms['PARENT'],base)
                 vals={arm:measure(mask,truth,g) for arm,mask in ms.items()}
+                on_graph=bank[d['key']]['query'] in graph_queries(direction,target,v)
                 for arm,s in vals.items():
-                    for subset in ('ALL',group):
+                    for subset in ('ALL',group,'ON_GRAPH' if on_graph else 'OFF_GRAPH'):
                         metrics[direction,kind,subset,arm].append(s)
                 from flex_uda.active.count_comparison import prior,survival
                 old=survival(prior(n,k,kind))[h-1]
