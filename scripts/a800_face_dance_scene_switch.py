@@ -123,6 +123,9 @@ class Teacher:
         self.usage = Counter()
         self.seen = set()
 
+    def scene_flags(self,requests):
+        return visits([a['query_id'] for a in requests],self.seen,self.mode)
+
     def ask(self,spec,requests):
         started = perf_counter()
         if self.client is None:
@@ -131,7 +134,7 @@ class Teacher:
             self.client.set_videos([spec])
         t = requests[0]['frame_id']
         assert 1 <= len(requests) <= 4 and {a['frame_id'] for a in requests}=={t}
-        full = visits([a['query_id'] for a in requests],self.seen,self.mode)
+        full = self.scene_flags(requests)
         path = Path(spec['image_root'])/f"{t+spec['image_offset']:06d}{spec['extension']}"
         rgb = picture(path) if any(full) else None
         scene_sha = images_sha([rgb]) if rgb is not None else None
