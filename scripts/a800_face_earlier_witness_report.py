@@ -1,11 +1,12 @@
 """Evaluate previously sealed earlier-scene teacher answers in an offline process."""
+from argparse import ArgumentParser
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
 
-from scripts.a800_face_earlier_witness import ARMS, NAME, OUT
+from scripts.a800_face_earlier_witness import ARMS, BOX_NAME, BOX_OUT, ID_ARMS, NAME, OUT
 from scripts.a800_face_measurement_tables import PUBLIC, table
 from scripts.a800_face_team_side_diagnostic import binary_auc
 from scripts.a800_face_track_allocation import atomic_json, file_sha, read, subset_metadata
@@ -42,7 +43,7 @@ def unit(item):
         # The current-frame label is shared across arms. The decoy is never evaluated as the target.
         results.append(dict(label=label,q=request['q'],frame=request['frame'],track=request['track'],
                             marker=request['true'],family=request['family'],
-                            prob={m:response['responses'][m]['yes_probability'] for m in ARMS}))
+                            prob={m:a['yes_probability'] for m,a in response['responses'].items()}))
     return d,v,z['wall'],z['costs'],results
 
 
@@ -78,7 +79,21 @@ def better(z):
     return val is not None and all(val<z['arms'][m]['balanced_brier'] for m in ('WRONG','BLIND'))
 
 
-def report():
+def id_scores(rows):
+    true=np.array([r['prob']['ID_TRUE'] for r in rows])
+    wrong=np.array([r['prob']['ID_WRONG'] for r in rows])
+    n=len(true)
+    if not n:
+        return dict(n=0)
+    label=np.r_[np.ones(n,bool),np.zeros(n,bool)]
+    return dict(n=n,mean_true=float(true.mean()),mean_wrong=float(wrong.mean()),
+                auroc=float(binary_auc(label,np.r_[true,wrong])),
+                paired_order=float(np.mean((true>wrong)+.5*(true==wrong))),
+                true_yes=float(np.mean(true>.5)),wrong_yes=float(np.mean(wrong>.5)),
+                balanced_accuracy=float(.5*(np.mean(true>.5)+np.mean(wrong<=.5))))
+
+
+def report(direct=False):
     src=OUT/'before_GT.json'
     pins=read(src)
     base=OUT/'registry.json'
@@ -101,14 +116,22 @@ def report():
         a=gate[d]
         a['pass']=a['balanced_brier'] and a['recall'] and a['improved_videos']>=2
     passed=all(z['pass'] for z in gate.values())
-    cost={d:{m:Counter() for m in ARMS} for d in directions}
+    arms=ARMS+ID_ARMS if direct else ARMS
+    cost={d:{m:Counter() for m in arms} for d in directions}
     for d,v,wall,costs,rows in inputs:
-        for m in ARMS:
+        for m in arms:
             k=cost[d][m]
             k.update({key:value for key,value in costs[m].items() if key!='peak'})
             k['peak']=max(k['peak'],costs[m].get('peak',0))
     assert all(len({v['tokens'] for v in a.values()})==1 for a in cost.values())
+    identity={}
+    if direct:
+        identity={**{d:id_scores(all_rows[d]) for d in directions},
+                  **{d+'/'+v:id_scores(p) for d,v,_,_,p in inputs},
+                  **{key:id_scores([r for r in all_rows[key.split('/')[0]] if r['family']==key.split('/')[1]])
+                     for key in slices}}
     atomic_json(PUBLIC/(NAME+'.json'),dict(seal=file_sha(src),wall=pins['wall'],GT_open_attempts=0,
+                identity=identity,
                 totals=totals,by_video=by_video,slices=slices,cost=cost,gate=gate,passed=passed,
                 input_counts=reg['counts'],source=str(src)))
     atomic_json(OUT/'offline_matches.json',dict(seal=file_sha(src),data={d+'/'+v:p for d,v,_,_,p in inputs}))
@@ -121,10 +144,17 @@ def report():
             [[label,m,z['n'],z['positive'],z['negative'],*[fmt(z['arms'][m].get(k)) for k in fields]]
              for label,z in sorted(values.items()) for m in ARMS])
 
+    identity_fields=('mean_true','mean_wrong','auroc','paired_order','true_yes','wrong_yes','balanced_accuracy')
+    identity_table=table(['方向或切面','配对',*identity_fields],
+        [[k,z['n'],*[z.get(m,'—') for m in identity_fields]] for k,z in sorted(identity.items())]) if direct else ''
+    rendering=('配对固定同一组原图和当前裁剪，仅过去框位置或其有无不同。两种 ID 问法以固定 MOT 的对应作弱标签，'
+               '与整句臂共用像素但问题不同。ID 结果仅诊断视觉链路。' if direct else
+               '各地址使用相同图数、实际视觉 token、文字 prompt 和调用数。只有周边图最下方的绑定说明不同。')
+    protocol='face_earlier_witness_box_protocol_20261202.md' if direct else 'face_earlier_witness_protocol_20261202.md'
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join([
-        '# 同一当前画面下的正确、未知和错配历史身份',
-        f'{reg["questions"]} 个已有地址、{reg["questions"]*3} 次独立冻结教师前向。'
-        '各地址的两张图、实际视觉 token、文字 prompt 和调用数相同；只有周边图最下方的绑定说明不同。'
+        '# 直接历史红框与身份读出' if direct else '# 同一当前画面下的正确、未知和错配历史身份',
+        f'{reg["questions"]} 个已有地址、{reg["questions"]*len(arms)} 次独立冻结教师前向。'
+        +rendering+
         'GT 只由所有答复封存后的独立进程读取；同一已有轨迹在当前帧的匹配是三臂的共同标签。'
         '分数为样本条件诊断。这里没有更新六向 HOTA。',
         'KITTI 晋级条件' + ('已满足。' if passed else '未满足。') +
@@ -135,6 +165,7 @@ def report():
         metric_table(slices),
         '## 按视频',
         metric_table(by_video),
+        *( ['## 双时刻身份问法', identity_table] if direct else [] ),
         '## 实际费用',
         table(['方向','臂','新样本','真实视觉 token','实测 forward 秒','分配显存峰值 GiB'],
               [[d,m,int(x['calls']),int(x['tokens']),x['seconds'],x['peak']/2**30]
@@ -142,7 +173,7 @@ def report():
         f'共享 A800 并行，含进程启动、模型和哈希核对的购答墙钟 {pins["wall"]:.2f} 秒。'
         'KITTI 的两个方向共用这四个物理开发视频。Dance 和 Sports 的条件问题数少，结果只作外部切面。'
         '候选的已登记类别与框来自原固定 MOT。',
-        '[预登记](face_earlier_witness_protocol_20261202.md) · [机器表](face_earlier_witness_20261202.json)',
+        f'[预登记]({protocol}) · [机器表]({NAME}.json)',
     ])+'\n')
     print({d:(z['n'],z['positive'],{k:(item.get('balanced_brier'),item.get('recall')) for k,item in z['arms'].items()})
            for d,z in totals.items()},flush=True)
@@ -150,4 +181,9 @@ def report():
 
 
 if __name__=='__main__':
-    report()
+    parser=ArgumentParser(description=__doc__)
+    parser.add_argument('--direct',action='store_true')
+    options=parser.parse_args()
+    if options.direct:
+        NAME,OUT=BOX_NAME,BOX_OUT
+    report(options.direct)
