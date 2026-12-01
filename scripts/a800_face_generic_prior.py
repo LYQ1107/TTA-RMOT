@@ -212,7 +212,7 @@ def report():
     atomic_json(PUBLIC/(NAME+'.json'),dict(data=data, gates=passes,passed=result,gt=0,seal=file_sha(src)))
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join((
         '# 省掉泛称调用时保留独立的场景先验',
-        f'两向分别按原录像取第一个剪辑，共 {work["videos"]} 个方向–视频。固定 CROP 看法、逐帧同提问数、各臂零缓存并在相同物理 GPU 上执行。同费墙钟未独占硬件，报告实际 token 与总秒数。全为 DEV。',
+        f'两向分别按原录像取第一个剪辑，共 {work["videos"]} 个方向–视频。泛称替换限于相同 CROP 看法，逐帧同提问数，各臂零答案缓存并在相同物理 GPU 上执行。保留原问题时仍可用原定的其他看法。每个视频固定先跑 KEEP，进程内权重可复用，不能用完整流秒计算冷启动加速。全为 DEV。',
         f'全量扩展门槛 {"通过" if result else "未通过"}。',
         table(['方向','视频','策略','读出','HOTA','DetA','AssA','IDF1','IDSW'],summary),
         table(['方向','策略','参照','HOTA 差','95% 原录像区间'],effects),

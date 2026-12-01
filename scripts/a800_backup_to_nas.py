@@ -27,10 +27,12 @@ def main():
     p.add_argument('--tag', type=str, required=True)
     p.add_argument('--compresslevel', type=int, choices=range(10), default=9, help='gzip level for this snapshot')
     p.add_argument('--extra', type=str, nargs='*', default=[])
+    p.add_argument('--staging-root', type=Path, help='Pack locally for later transfer if the NAS mount is unavailable')
     args = p.parse_args()
 
     ts = time.strftime('%Y%m%d_%H%M%S')
-    snap_dir = NAS_DST / f'{ts}_{args.tag}'
+    destination = NAS_DST if args.staging_root is None else args.staging_root.resolve()
+    snap_dir = destination / f'{ts}_{args.tag}'
     snap_dir.mkdir(parents=True, exist_ok=True)
 
     # 1. Pack modified & Route-1 code + reports cleanly into a compressed tarball
@@ -97,6 +99,7 @@ def main():
 
     receipt = dict(
         tag=args.tag,
+        staging_only=args.staging_root is not None,
         gzip_level=args.compresslevel,
         timestamp=ts,
         git_branch=git_branch,
