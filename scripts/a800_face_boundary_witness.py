@@ -15,7 +15,7 @@ from scripts.a800_face_displaced_gaze import (ORIGINAL, INPUT, Teacher, Reader, 
 from scripts.a800_face_set_online import cases, PAIRS
 from scripts.a800_face_set_checks import student_features
 
-OUT=INPUT.parent/'face_boundary_witness_20261201'
+OUT=INPUT.parent/'face_boundary_witness_corrected_20261201'
 ARMS=('ORIGINAL','BOUNDARY')
 
 
@@ -27,7 +27,8 @@ def study():
 class Boundary(WitnessGaze):
     def __init__(self,*args,active,**kwargs):
         super().__init__(*args,**kwargs)
-        self.active=active
+        self.direct_boundary=active
+        assert self.active
         self.routes=[]
 
     def route(self,frame,tracks,margin,pred,crosses,mix,q,k):
@@ -46,7 +47,7 @@ class Boundary(WitnessGaze):
         covered=bool(np.any(eligible[k[q==i]]))
         selected=old
         ids=np.flatnonzero(eligible)
-        if self.active and len(ids) and not covered:
+        if self.direct_boundary and len(ids) and not covered:
             qi=np.full(len(ids),i)
             value=sum(a*s.variance(x,qi,ids) for a,s,x in zip(mix,self.streams,crosses))
             assert np.isfinite(value).all()
