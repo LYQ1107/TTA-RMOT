@@ -1,5 +1,7 @@
 """Acquire and cross-check the two identities straddling the strong student's cutoff."""
 import argparse
+import fcntl
+import re
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 import os
@@ -212,6 +214,10 @@ def launch(mode):
     if smoke:
         data = [next(c for c in sample() if c['pair']=='C3')]
     cards,snapshot = admit()
+    if reference:
+        listing = subprocess.check_output(['ps','-eo','args='],text=True)
+        busy = set(re.findall(r'^\S+ -m scripts\.a800_face_identity_edge worker --plan \S+/panel_active\.json --gpu (\d+)$', listing,re.M))
+        cards = [card for card in cards if card not in busy]
     assert cards
     folder = OUT/'logs'
     folder.mkdir(parents=True,exist_ok=True)
@@ -259,5 +265,11 @@ if __name__=='__main__':
             one(c,a,teacher,guard)
         if teacher.client:
             teacher.client.close()
+    elif args.mode=='reference':
+        (OUT/'logs').mkdir(parents=True,exist_ok=True)
+        with (OUT/'logs/reference.lock').open('a') as lock:
+            fcntl.flock(lock,fcntl.LOCK_EX)
+            if not (OUT/'parent_before_eval.json').exists():
+                launch(args.mode)
     else:
         launch(args.mode)
