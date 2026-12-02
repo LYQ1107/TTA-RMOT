@@ -486,6 +486,19 @@ def slices(plan,methods):
     return output
 
 
+def historical_kd(direction,videos):
+    from scripts.a800_face_conditional_transfer import KD,CONTROLS
+    from scripts.a800_face_full_budget_fixed4800 import OUT as FULL
+    modes = {}
+    for origin,budget in ((KD,'MATCH25'),(FULL,'FULL')):
+        cases = {v:bank.read(origin/'units'/direction/v/'sealed.json')['tasks'] for v in videos}
+        for key,name in CONTROLS.items():
+            method = 'FIXED4800_'+name+'_'+budget
+            selected = [next(t for t in options if t['method']==method) for options in cases.values()]
+            modes[budget+'_'+key] = metrics(selected)
+    return modes
+
+
 def evaluate():
     pin = OUT/'before_GT.json'
     s = bank.read(pin)
@@ -542,7 +555,8 @@ def evaluate():
             for t,x in a['TWO_SCENE'].items():
                 changes['different_second'] += int(x[1]!=a['SEQUENTIAL'][t][1])
                 changes['different_first'] += int(x[0]!=a['SEQUENTIAL'][t][0])
-        tables[d] = dict(videos=k,metrics=values,effects=effects,cost=dict(cost[d]),address_changes=changes)
+        tables[d] = dict(videos=k,metrics=values,effects=effects,cost=dict(cost[d]),address_changes=changes,
+                         historical_KD=historical_kd(d,vids))
     assert set(tables)==set(bank.PAIRS)
     aggregate = {n:dict(delta=float(np.mean([x['effects'][n]['delta'] for x in tables.values()])),
                         ci95=np.quantile(np.mean(a,axis=0),[.025,.975]).tolist()) for n,a in bootstrap.items()}
