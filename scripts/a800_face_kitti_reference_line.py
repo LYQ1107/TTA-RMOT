@@ -98,13 +98,19 @@ def plan():
     print({v:sum(len(x['tracks']) for x in a['lists']) for v,a in cases.items()},flush=True)
 
 
-def worker(video):
+def reference_input(arm,row,images,prompt):
+    if arm=='ORIGINAL':
+        return images,prompt
+    return [guide(images[0],.5 if arm=='CENTER' else row['shifted']),images[1]],prompt+CONTEXT
+
+
+def worker(video, *, output=OUT, arms=ARMS, variant=reference_input):
     from scripts.a800_face_causal_pareto_kd import configure
 
     guard = gaze.generation_guard()
     configure()
-    master = OUT/'plan.json'
-    root = OUT/video
+    master = output/'plan.json'
+    root = output/video
     root.mkdir(parents=True,exist_ok=True)
     pin = root/'sealed.json'
     if pin.exists():
@@ -129,7 +135,7 @@ def worker(video):
     te.set_videos([spec])
     old = 0
     values = []
-    cost = {n:dict(samples=0,tokens=0,forward=0.,wall=0.) for n in ARMS}
+    cost = {n:dict(samples=0,tokens=0,forward=0.,wall=0.) for n in arms}
     for row in case['lists']:
         time = row['frame']
         end = int(np.searchsorted(obs[:,0],time,side='right'))
@@ -145,15 +151,10 @@ def worker(video):
             prepared = [te.prepare(a) for a in batch]
             assert all(len(images)==2 and max(info['clip']['causal_frames'])<=time for _,images,_,info in prepared)
             arm_data = {}
-            for arm in ARMS:
+            for arm in arms:
                 timer = perf_counter()
-                if arm=='ORIGINAL':
-                    inputs = [imgs for _,imgs,_,_ in prepared]
-                    prompts = [p for _,_,p,_ in prepared]
-                else:
-                    x = .5 if arm=='CENTER' else row['shifted']
-                    inputs = [[guide(imgs[0],x),imgs[1]] for _,imgs,_,_ in prepared]
-                    prompts = [p+CONTEXT for _,_,p,_ in prepared]
+                variants = [variant(arm,row,imgs,p) for _,imgs,p,_ in prepared]
+                inputs,prompts = map(list,zip(*variants,strict=True))
                 answers = te.backend.forward(inputs,prompts)
                 assert len(answers)==len(batch)
                 assert all(a['frozen_weight_sha256']==full.run.raw.visual.EXPECTED_WEIGHT_SHA for a in answers)
@@ -170,7 +171,7 @@ def worker(video):
             for j,row_req in enumerate(batch):
                 key,imgs,p,info = prepared[j]
                 values.append(dict(row_req,side=row['side'],key=key,local_sha256=images_sha([imgs[1]]),
-                                   causal_frames=info['clip']['causal_frames'],arms={n:arm_data[n][j] for n in ARMS}))
+                                   causal_frames=info['clip']['causal_frames'],arms={n:arm_data[n][j] for n in arms}))
     model = te.close()
     assert not guard and not model['cache_hits'] and model['backend_unmodified']
     total = sum(len(x['tracks']) for x in case['lists'])
@@ -179,38 +180,38 @@ def worker(video):
     write(scores,values)
     write(pin,dict(plan=sha(master),scores_sha=sha(scores),rows=total,wall_seconds=perf_counter()-clock,
                    costs=cost,teacher=model,physical_gpu=os.environ['CUDA_VISIBLE_DEVICES'],GT_open_attempts=0))
-    print(video,total,[round(cost[a]['forward'],2) for a in ARMS],flush=True)
+    print(video,total,[round(cost[a]['forward'],2) for a in arms],flush=True)
 
 
-def launch():
+def launch(*, output=OUT, module=MODULE):
     guard = gaze.generation_guard()
-    p = OUT/'plan.json'
+    p = output/'plan.json'
     cases = read(p)['cases']
     assert len(cases)==4
-    pending = [v for v in cases if not (OUT/v/'sealed.json').exists()]
+    pending = [v for v in cases if not (output/v/'sealed.json').exists()]
     if pending:
         snapshot = full.run.cold.snapshot()
         cards = [g for g,s in snapshot.items() if full.run.cold.admitted(s) and not s['jobs']]
         assert len(cards)>=len(pending)
         assigned = dict(zip(pending,cards[:len(pending)],strict=True))
-        write(OUT/'admission.json',dict(cards=assigned,plan=sha(p),snapshot=snapshot))
+        write(output/'admission.json',dict(cards=assigned,plan=sha(p),snapshot=snapshot))
 
         def execute(item):
             v,gpu = item
-            with (OUT/f'worker_{v}.log').open('a') as log:
-                subprocess.run([sys.executable,'-u','-m',MODULE,'worker',v],check=True,
+            with (output/f'worker_{v}.log').open('a') as log:
+                subprocess.run([sys.executable,'-u','-m',module,'worker',v],check=True,
                                env=dict(os.environ,CUDA_VISIBLE_DEVICES=gpu),stdout=log,stderr=subprocess.STDOUT)
 
         with ThreadPoolExecutor(len(pending)) as pool:
             list(pool.map(execute,assigned.items()))
     pins = {}
     for v in cases:
-        s = OUT/v/'sealed.json'
+        s = output/v/'sealed.json'
         r = read(s)
         assert not r['GT_open_attempts'] and r['plan']==sha(p) and r['scores_sha']==sha(s.with_name('scores.json'))
         pins[v]=sha(s)
     assert not guard
-    write(OUT/'before_GT.json',dict(pins=pins,plan=sha(p),GT_open_attempts=0))
+    write(output/'before_GT.json',dict(pins=pins,plan=sha(p),GT_open_attempts=0))
 
 
 def auc(y,p):
@@ -218,10 +219,10 @@ def auc(y,p):
     return float((rankdata(p)[y].sum()-n*(n+1)/2)/(n*(len(y)-n)))
 
 
-def metrics(cases):
+def metrics(cases, arms=ARMS):
     y = np.concatenate([a['truth'] for a in cases])
     out = {}
-    for arm in ARMS:
+    for arm in arms:
         prob = np.concatenate([a['prob'][arm] for a in cases])
         matched = {}
         for d in ('C2','C5'):

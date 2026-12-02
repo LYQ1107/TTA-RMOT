@@ -107,6 +107,16 @@ def load_motion(v,obs):
     return confirmed,key
 
 
+def witnesses(v,bank,obs):
+    team,_ = typed_candidates(bank)
+    boxes = np.asarray([s.split(',')[2:6] for s in bank['lines']],dtype=float)
+    with Image.open(Path(bank['image_root'])/f'{obs[0,0]:06d}.png') as image:
+        center = image.width/2
+    side = np.where(boxes[:,0]+boxes[:,2]<=center,-1,np.where(boxes[:,0]>=center,1,0))
+    moving,key = load_motion(v,obs)
+    return side,team,moving,key
+
+
 def one(unit,source):
     guard = gaze.generation_guard()
     parent = next(t for t in unit['new'] if t['method']=='GEOMETRY')
@@ -123,12 +133,7 @@ def one(unit,source):
     texts = [e['query_text'] for e in md['episodes']]
     ids = {e['expression_id']:i for i,e in enumerate(md['episodes'])}
     route = clauses(texts)
-    team,_ = typed_candidates(bank)
-    boxes = np.asarray([s.split(',')[2:6] for s in bank['lines']],dtype=float)
-    with Image.open(Path(bank['image_root'])/f'{obs[0,0]:06d}.png') as image:
-        center = image.width/2
-    side = np.where(boxes[:,0]+boxes[:,2]<=center,-1,np.where(boxes[:,0]>=center,1,0))
-    moving,key = load_motion(v,obs)
+    side,team,moving,key = witnesses(v,bank,obs)
     prior = fair.rank_check.joint.OUT/'prior'/d/v
     prior_pin = read(prior/'sealed.json')
     reg = read(fair.rank_check.joint.OUT/'priors.json')
