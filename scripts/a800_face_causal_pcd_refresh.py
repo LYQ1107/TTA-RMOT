@@ -1,0 +1,165 @@
+"""Run the sparse student schedule with the canonical FACE PCD, from pixels to seal."""
+from argparse import ArgumentParser
+import os
+from pathlib import Path
+from time import perf_counter
+
+import numpy as np
+
+from scripts import a800_face_raw_reuse as raw
+from scripts.a800_face_student_refresh_joined import fill_indices
+from scripts.a800_face_measurement_tables import table
+
+NAME = 'face_causal_pcd_refresh_20261202'
+MODULE = 'scripts.a800_face_causal_pcd_refresh'
+OUT = raw.OUT.with_name(NAME)
+PUBLIC = raw.cold.primary.PUBLIC
+VARIANTS = ('DENSE','REFRESH')
+DIR = 'C2'
+GPU = '0'
+joined,cold,gaze = raw.joined,raw.cold,raw.gaze
+read,write,sha = raw.read,raw.write,raw.sha
+
+
+def refresh_features():
+    guard = gaze.generation_guard()
+    begin = perf_counter()
+    root = joined.dest_for(DIR,'F25')
+    source_path = root/'source/sealed.json'
+    source = read(source_path)
+    assert source['student4'] and not source['GT_open_attempts']
+    plan = root/'refresh_plan.json'
+    assert sha(plan)==source['refresh_plan_sha256']
+    folder = Path(source['asset'])
+    for name in ('observations.npy','pcd.npy','margin.npy','metadata.json','index.npy'):
+        assert sha(folder/name)==source['hashes'][name]
+    video = dict(cold.WATCH)[DIR]
+    meta = gaze.subset_metadata('KITTI-V2',video)
+    obs = np.asarray(meta['videos'][video]['observations'],dtype=np.int32)
+    chosen = np.load(folder/'observations.npy')
+    np.testing.assert_array_equal(chosen,obs[np.isin(obs[:,0],read(plan)['frames'])])
+    queries = [q['expression_id'] for q in read(folder/'metadata.json')['queries']]
+    assert queries==[e['expression_id'] for e in meta['episodes']]
+    parents = fill_indices(obs,chosen)
+    halfway = obs[:,0]<=(obs[:,0].max()+obs[:,0].min())//2
+    early = chosen[chosen[:,0]<=obs[halfway][-1,0]]
+    np.testing.assert_array_equal(parents[halfway],fill_indices(obs[halfway],early))
+    np.testing.assert_array_equal(chosen[parents,1],obs[:,1])
+    assert (chosen[parents,0]<=obs[:,0]).all()
+    pcd = np.load(folder/'pcd.npy',mmap_mode='r').reshape(len(queries),len(chosen),768)
+    mean = np.empty((len(chosen),768),dtype=np.float32)
+    for start in range(0,len(chosen),32):
+        chunk = slice(start,start+32)
+        mean[chunk] = pcd[:,chunk].mean(axis=0,dtype=np.float64)
+    aligned = mean[parents]
+    dest = root/'appearance'
+    dest.mkdir()
+    np.save(dest/'features.npy',aligned)
+    np.save(dest/'observations.npy',obs)
+    np.save(dest/'valid.npy',np.any(aligned!=0,axis=1))
+    scores = np.load(folder/'margin.npy',mmap_mode='r').reshape(len(queries),len(chosen))
+    np.save(root/'held_margin.npy',scores[:,parents].ravel())
+    sparse = joined.raw.export_face_rgb(DIR,video,root/'sparse')
+    expected = read(joined.raw.OUT/'units'/DIR/'FACE_RGB'/'sealed.json')
+    assert sparse['hashes']==expected['hashes'] and not guard
+    write(root/'appearance.json',dict(asset=str(dest),feature_kind='CAUSAL_HELD_PCD_QUERY_MEAN',frames=source['frames'],
+          observations=len(obs),anchors=len(chosen),GT_open_attempts=0,held_margin=sha(root/'held_margin.npy'),
+          hashes={key:sha(dest/key) for key in ('features.npy','observations.npy','valid.npy')},
+          sparse_colour=sparse,seconds=perf_counter()-begin,source_sha256=sha(source_path)))
+
+
+def launch():
+    guard = gaze.generation_guard()
+    paths = {}
+    flags = ('--reuse-language','--graph-decode','--graph-visual')
+    for mode in VARIANTS:
+        joined.OUT = cold.OUT = OUT/mode
+        path = joined.OUT/'admission.json'
+        if not path.exists():
+            s = cold.snapshot()
+            assert cold.admitted(s[GPU]) and not s[GPU]['jobs'] and int(s[GPU]['memory.free'])>=45*1024
+            write(path,dict(cards={DIR:GPU},snapshot=s,plan=sha(cold.primary.OUT/'plan.json')))
+        options = flags+('--student4',) if mode=='REFRESH' else flags
+        paths.update(joined.run_video((0,(DIR,GPU)),modes=('F25',),module=MODULE,source_args=options,
+                                     overlap_model_load=True,process_env={'FACE_PCD_REFRESH_VARIANT':mode}))
+    assert not guard and len(paths)==2
+    tasks = [read(Path(p)/'sealed.json')['task'] for p in paths]
+    write(OUT/'before_GT.json',dict(units=paths,tasks=tasks,GT_open_attempts=0))
+
+
+def report():
+    from flex_uda.a100.fast_evaluation_reuse import evaluate_many
+
+    path = OUT/'before_GT.json'
+    frozen = read(path)
+    assert not frozen['GT_open_attempts'] and len(frozen['tasks'])==2
+    values = {}
+    prior = read(PUBLIC/'face_causal_raw_model_overlap_20261202.json')['by'][DIR]
+    for mode in VARIANTS:
+        base = OUT/mode/'units'/DIR/'F25'
+        pin = base/'sealed.json'
+        clock,record = read(base/'wall.json'),read(pin)
+        assert clock['unit']==sha(pin)==frozen['units'][str(base)]
+        assert clock['before']['index']==clock['after']['index']==GPU
+        assert clock['fresh_source']==sha(base/'source/sealed.json')
+        assert clock['fresh_appearance']==sha(base/'appearance.json')
+        assert not record['GT_open_attempts'] and not record['teacher']['cache_hits'] and record['cost']['max_batch']<=4
+        assert record['teacher']['teacher_weight_sha256']==prior['F25']['receipt']['teacher']['teacher_weight_sha256']
+        values[mode] = dict(wall=clock,receipt=record,source=read(base/'source/sealed.json'))
+        if mode=='REFRESH':
+            a = read(base/'appearance.json')
+            assert sha(base/'held_margin.npy')==a['held_margin'] and a['source_sha256']==clock['fresh_source']
+    official = evaluate_many(frozen['tasks'],max_workers=8,use_cache=False)
+    assert official['evaluated_tasks']==2 and not official['cache_hits']
+    rows = []
+    for mode,r in values.items():
+        record,frames = r['receipt'],r['source']['frames']
+        metrics,_,error = cold.result([record['task']])
+        assert error==0
+        r['metrics'] = metrics
+        rows.append([mode,frames,record['calls'],record['cost']['tokens'],r['wall']['stages']['source'],
+                     record['observed']['adapt_and_emit_sec'],r['wall']['wall_seconds'],metrics['HOTA']])
+    a,b = rows
+    saved,dh = a[-2]-b[-2],b[-1]-a[-1]
+    passed = bool(dh>=-.25 and b[2]<=a[2] and b[3]<=a[3] and b[5]<4 and saved>=8)
+    context = [prior[m]['wall']['wall_seconds']/b[-2] for m in ('FULL_SINGLE','FULL_FACE')]
+    write(PUBLIC/(NAME+'.json'),dict(before_GT=sha(path),values=values,official=official,
+          saved_seconds=saved,delta_hota=dh,passed=passed,historical_wall_ratios=context))
+    (PUBLIC/(NAME+'.md')).write_text('\n\n'.join((
+        '# KITTI 原图的因果 PCD 有限刷新',
+        'C2/0005 的 F25，两臂同 A800 0。唯一方法改变为按已到达 MOT 帧刷新原学生，并只向前继承 PCD 与分数。'
+        '两臂实际购买问答，缓存命中与生成 GT 打开均为零。官方 HOTA 聚合复算为 0.0。',
+        table(['模式','真实刷新帧','教师调用','视觉 token','源秒','适配和输出秒','端到端秒','HOTA'],rows),
+        f'节省 {saved:.3f} 秒，HOTA 差 {dh:+.3f}，组件晋级 {passed}。'
+        f'此前同卡满额单框、双视野墙钟除以本次新臂时间分别为 {context[0]:.3f}×、{context[1]:.3f}×。'
+        '该历史比值用于量级参考，新一轮满额配对尚未运行。',
+        f'[事前登记]({NAME}_PROTOCOL.md)'
+    ))+'\n',encoding='utf-8')
+    print('stage gate',passed,rows,flush=True)
+
+
+def main():
+    p = ArgumentParser()
+    p.add_argument('job',choices=('launch','appearance','arm','report'))
+    p.add_argument('direction',nargs='?',choices=(DIR,))
+    p.add_argument('mode',nargs='?',choices=('F25',))
+    p.add_argument('--preload',action='store_true')
+    opts = p.parse_args()
+    if opts.job in ('launch','report'):
+        globals()[opts.job]()
+        return
+    variant = os.environ['FACE_PCD_REFRESH_VARIANT']
+    assert variant in VARIANTS
+    joined.OUT = cold.OUT = OUT/variant
+    if opts.job=='appearance':
+        if variant=='DENSE':
+            raw.canonical.appearance(DIR,'F25')
+        else:
+            refresh_features()
+    else:
+        held = joined.dest_for(DIR,'F25')/'held_margin.npy' if variant=='REFRESH' else None
+        raw.arm(DIR,'F25',opts.preload,held_margin=held)
+
+
+if __name__=='__main__':
+    main()

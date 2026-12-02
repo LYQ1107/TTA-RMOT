@@ -94,7 +94,7 @@ def contract():
     print('PASS exact single-crop parity on',checked,'real observations and audit of 3482 dual inputs',flush=True)
 
 
-def arm(direction,mode,preload=False,*,readout=None):
+def arm(direction,mode,preload=False,*,readout=None,held_margin=None):
     with (patch.object(visual,'PeripheralFovealTeacher',IncrementalTeacher),
           patch.object(cold.kd,'PeripheralFovealTeacher',IncrementalTeacher),
           patch.object(cold.kd,'PairedViews',SingleCropIndex())):
@@ -115,7 +115,7 @@ def arm(direction,mode,preload=False,*,readout=None):
             if sys.stdin.readline()!='sealed\n':
                 raise RuntimeError('Source or appearance did not finish before method release')
             assert not guard
-        joined.arm(direction,mode,owner=owner,readout=readout)
+        joined.arm(direction,mode,owner=owner,readout=readout,held_margin=held_margin)
 
 
 def launch():
