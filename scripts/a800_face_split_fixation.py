@@ -1,7 +1,7 @@
 """Compare split acquisition and ranking against two previously sealed paid streams."""
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 import os
 from pathlib import Path
 import subprocess
@@ -299,9 +299,92 @@ def evaluate(scope):
     print(macro,gate,flush=True)
 
 
+def audit_unit(job):
+    from scripts.a800_face_proxy_risk import truth
+    from scripts.a800_face_temporal_coordinate import family
+
+    p,digest=job
+    root=Path(p)
+    d,v=root.parts[-2:]
+    _,t=ref.PAIRS[d]
+    f=root/'sealed.json'
+    assert ref.file_sha(f)==digest
+    u=ref.read(f)
+    assert not u['GT_open_attempts']
+    md=ref.subset_metadata(t,v)
+    obs=md['videos'][v]['observations']
+    y=truth(md,t,v)
+    queries={r['expression_id']:i for i,r in enumerate(md['episodes'])}
+    columns={tuple(a):i for i,a in enumerate(obs)}
+    frames=defaultdict(list)
+    for i,(frame,_) in enumerate(obs):
+        frames[frame].append(i)
+    assert ref.file_sha(root/'acquisition.json')==u['files']['acquisition.json']
+    roles={a['frame']:a['role'] for a in ref.read(root/'acquisition.json')}
+    x=defaultdict(Counter)
+    assert ref.file_sha(root/'actions.json')==u['files']['actions.json']
+    for r in ref.read(root/'actions.json'):
+        key=r['query_id']
+        f,tr=r['frame_id'],r['track_id']
+        target=bool(y[queries[key],columns[f,tr]])
+        role=roles[f]
+        group=family(t,r['query_text']) or 'other'
+        for g in ('all',group):
+            x[role,g].update(n=1,true_cells=int(target),hard_correct=int((r['probability']>.5)==target),
+                             brier=(r['probability']-target)**2)
+    assert ref.file_sha(root/'readouts.npz')==u['files']['readouts.npz']
+    file=np.load(root/'readouts.npz')
+    all_order=file['all']
+    anchor=file['anchor']
+    file.close()
+    studies={z:Path(q['folder']).parents[0]/'scores.npy' for z in ('LOCAL','DESIGN')
+             for q in u['tasks'] if q['method']==z}
+    from_refs={m:np.load(f,mmap_mode='r') for m,f in studies.items()}
+    masks={m0:order>0 for m0,order in from_refs.items()}
+    masks['NEW']=all_order>0
+    count=defaultdict(Counter)
+    for ix in frames.values():
+        gt=y[:,ix].sum(1)
+        for arm,m in masks.items():
+            n=m[:,ix].sum(1)
+            z=count[arm]
+            z.update(query_frames=len(gt),mae=int(abs(n-gt).sum()),zero_gt=int((gt==0).sum()),zero_est=int((n==0).sum()),
+                     total_est=int(n.sum()),total_gt=int(gt.sum()),over_empty=int(n[gt==0].sum()),
+                     exact=int((n==gt).sum()),nonempties=int((gt>0).sum()),
+                     mae_nonempty=int(abs(n-gt)[gt>0].sum()))
+    anchor_read=parent.project_framewise(anchor,masks['NEW'],np.asarray(obs))
+    same=dict(batches=len(roles),output_rows=int(anchor_read.sum()),
+              hits_anchor=int((anchor_read&y).sum()),hits_all=int((masks['NEW']&y).sum()))
+    return d,x,count,same
+
+
+def audit(scope):
+    root=root_for(scope)
+    mark=root/'before_GT.json'
+    src=ref.read(mark)
+    assert not src['GT_open_attempts']
+    official=ref.read(root/'official.json')
+    assert official['seal']==ref.file_sha(mark)
+    qa=defaultdict(Counter)
+    count=defaultdict(Counter)
+    match=defaultdict(Counter)
+    with ProcessPoolExecutor(max_workers=8) as p:
+        for d,qs,cs,m in p.map(audit_unit,src['units'].items()):
+            match[d].update(m)
+            for k,v in qs.items():
+                qa[(d,*k)].update(v)
+            for k,v in cs.items():
+                count[d,k].update(v)
+    ref.atomic_json(ref.PUBLIC/(NAME+'_'+scope+'_audit.json'),
+        dict(seal=ref.file_sha(mark),qa=[dict(key=k,**v) for k,v in sorted(qa.items())],
+             counts=[dict(key=k,**v) for k,v in sorted(count.items())],equal_count=match))
+    for d,row in sorted(match.items()):
+        print(d,row['hits_anchor']-row['hits_all'],flush=True)
+
+
 if __name__=='__main__':
     p=ArgumentParser(description=__doc__)
-    p.add_argument('stage',choices=('contract','plan','launch','worker','evaluate'))
+    p.add_argument('stage',choices=('contract','plan','launch','worker','evaluate','audit'))
     p.add_argument('scope',choices=('pilot','full'),nargs='?',default='pilot')
     p.add_argument('--shard',type=int)
     z=p.parse_args()
