@@ -448,6 +448,44 @@ def launch():
     print('predictions sealed, actual matched visual costs across',len(tasks),'run videos',flush=True)
 
 
+def slices(plan,methods):
+    from flex_uda.active.foveated_closed_form_core import parse_v4_query_semantics
+    from scripts.a800_face_predicate_ceiling import matrices,predicate
+    meaning = {}
+    for u in plan['units']:
+        c = u['case']
+        d,v = c['pair'],c['evaluated_video']
+        delivery = Path(c['temporal_queries'])
+        assert sha(delivery)==c['temporal_queries_sha256']
+        queries = bank.read(delivery)['queries']
+        a = parse_v4_query_semantics([r['query_text'] for r in queries])
+        tags = {}
+        for q,attrs in zip(queries,a,strict=True):
+            labels = [predicate(q['query_text']),
+                      'LEXICAL_SUPPORTED' if bank.atoms(q['query_text']) else 'LEXICAL_UNSUPPORTED']
+            if c['target']=='KITTI-V2':
+                labels.append({-1:'TEXT_HUMAN',0:'TEXT_OTHER',1:'TEXT_VEHICLE'}[attrs['ent']])
+            tags[v+'+'+q['query_id']]=labels
+        meaning[d,v]=tags
+    output={}
+    for d,arms in methods.items():
+        totals = defaultdict(lambda:defaultdict(lambda:np.zeros((2,19))))
+        entries = Counter()
+        for m,flows in arms.items():
+            for task in flows:
+                tags = meaning[d,task['video']]
+                measured = matrices(Path(task['folder']))
+                assert set(measured)==set(tags)
+                for uid,x in measured.items():
+                    for g in tags[uid]:
+                        totals[g][m] += x
+                        if m=='DONOR':
+                            entries[g]+=1
+        output[d] = {g:dict(episodes=entries[g],HOTA={m:float(hota(a)) for m,a in v.items()})
+                     for g,v in totals.items()}
+    return output
+
+
 def evaluate():
     pin = OUT/'before_GT.json'
     s = bank.read(pin)
@@ -456,6 +494,7 @@ def evaluate():
     p = bank.read(OUT/'plan.json')
     original = {(u['case']['pair'],u['case']['evaluated_video']):u['original'] for u in p['units']}
     paired = defaultdict(lambda:defaultdict(dict))
+    addresses = defaultdict(dict)
     cost = defaultdict(lambda:defaultdict(Counter))
     per_methods = defaultdict(lambda:defaultdict(list))
     for name,h in s['units'].items():
@@ -465,12 +504,16 @@ def evaluate():
         d,v,m = (r[a] for a in ('direction','video','mode'))
         row = dict(r['cost'],actual_wall=r['actual_wall'],replacements=r['replacements'],fallback=r['fallbacks'],logical=r['logical'])
         cost[d][m].update(row)
+        online = bank.read(path/'renders.json')
+        cost[d][m]['fresh_text_tokens'] += sum(x['input_tokens']-x['tokens'] for v in online.values() for x in v['answers'])
+        addresses[d,v][m] = {t:[address(x['request']) for x in a['answers']] for t,a in online.items()}
         cost[d][m]['peak_bytes'] = max(cost[d][m]['peak_bytes'],r['peak'])
         task = r['task']
         per_methods[d][m].append(task)
         paired[d][v][m] = official([task])
     comparisons = [('TWO_SCENE','DONOR'),('TWO_SCENE','MARGIN'),('SEQUENTIAL','TWO_SCENE')]
     tables,bootstrap = {},defaultdict(list)
+    reproduce_error = 0.
     for d,view in paired.items():
         vids = sorted(view)
         k = len(vids)
@@ -481,7 +524,9 @@ def evaluate():
         values = {m:metrics(per_methods[d][m]) for m in ARMS}
         ref = [original[d,v] for v in vids]
         values['HISTORICAL_PARENT'] = metrics(ref)
-        assert all(abs(values[a]['HOTA']-z)<1e-9 for a,z in zip(ARMS,m,strict=True))
+        match_error = max(abs(values[a]['HOTA']-z) for a,z in zip(ARMS,m,strict=True))
+        assert match_error<1e-9
+        reproduce_error = max(reproduce_error,match_error)
         effects = {}
         for a,b in comparisons:
             x,y = (ARMS.index(n) for n in (a,b))
@@ -489,7 +534,15 @@ def evaluate():
             df = sampled[:,x]-sampled[:,y]
             bootstrap[label].append(df)
             effects[label] = dict(delta=float(m[x]-m[y]),ci95=np.quantile(df,[.025,.975]).tolist() if k>4 else None)
-        tables[d] = dict(videos=k,metrics=values,effects=effects,cost=dict(cost[d]))
+        changes = Counter()
+        for v in vids:
+            a = addresses[d,v]
+            assert a['TWO_SCENE'].keys()==a['SEQUENTIAL'].keys()
+            changes['selected_frames'] += len(a['TWO_SCENE'])
+            for t,x in a['TWO_SCENE'].items():
+                changes['different_second'] += int(x[1]!=a['SEQUENTIAL'][t][1])
+                changes['different_first'] += int(x[0]!=a['SEQUENTIAL'][t][0])
+        tables[d] = dict(videos=k,metrics=values,effects=effects,cost=dict(cost[d]),address_changes=changes)
     assert set(tables)==set(bank.PAIRS)
     aggregate = {n:dict(delta=float(np.mean([x['effects'][n]['delta'] for x in tables.values()])),
                         ci95=np.quantile(np.mean(a,axis=0),[.025,.975]).tolist()) for n,a in bootstrap.items()}
@@ -502,7 +555,8 @@ def evaluate():
         aggregate['SEQUENTIAL-TWO_SCENE']['ci95'][0]>0 and tables['C4']['effects']['SEQUENTIAL-TWO_SCENE']['delta']>0)
     dst = bank.PUBLIC/(NAME+'.json')
     bank.atomic_json(dst,dict(results=tables,aggregate=aggregate,gate=gates,plan=p,GT_open_attempts=0,
-        seal=sha(pin),official=sha(OUT/'official.json'),fresh_calls=s['new_calls'],exact_actual_visual_cost=True))
+        seal=sha(pin),official=sha(OUT/'official.json'),fresh_calls=s['new_calls'],exact_actual_visual_cost=True,
+        offline_slices=slices(p,per_methods),max_independent_HOTA_abs_error=reproduce_error))
     print(json.dumps(dict(aggregate=aggregate,gates=gates),indent=2))
 
 
