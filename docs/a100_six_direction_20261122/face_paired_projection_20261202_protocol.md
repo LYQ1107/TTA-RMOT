@@ -1,0 +1,7 @@
+# Follow-up projection by paid evidence scope
+
+This offline diagnostic was specified after the live paired review result and the matched-candidate spill breakdown. Keep its same 32 direction-video panel, paid reply journals, and entire DONOR and TWO_SCENE output masks. A changed decision is eligible only after the new reply that supports its scope would have arrived. Use the union of the addresses actually purchased by both arms.
+
+Three fixed masks start from DONOR and apply TWO_SCENE differences on the newly queried cells only (SCENE_EXACT), all elapsed rows of a queried query–track pair (SCENE_PAIR, including the newly queried cells), or the complementary rows (SCENE_CROSS). The two latter masks partition the edits of TWO_SCENE. They observe two already-paid streams and are post-hoc controls for how scope affects official tracking. They do not represent a deployable teacher budget or a method improvement.
+
+Audit generation for zero GT openings and require independent half-video address scopes to exactly match each full-video prefix. Use unchanged MOT and seal all projections before official eval. Report HOTA, DetA, AssA, IDF1, IDSW, official TP50/FP50 and paired differences against DONOR and the underlying TWO_SCENE effect. Use 2,000 seed-0 paired by-video draws as before and KITTI per-direction point estimates. Report all three projections, with zero new teacher and GPU calls.
