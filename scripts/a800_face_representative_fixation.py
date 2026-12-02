@@ -4,7 +4,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from hashlib import sha256
 from pathlib import Path
-from time import perf_counter
+from time import perf_counter, time
 import os
 import subprocess
 import sys
@@ -207,7 +207,6 @@ def launch(scope):
     plan = ref.read(p)
     cards,audit=ref.admit()
     assert cards and not plan['GT_open_attempts']
-    start = perf_counter()
     if not a.exists():
         s = [[] for _ in cards]
         load = [0]*len(s)
@@ -241,8 +240,11 @@ def launch(scope):
         assert ref.file_sha(f)==h
         units[str(f.parent)]=h
         tasks.extend(ref.read(f)['tasks'])
-    ref.atomic_json(root/'before_GT.json',dict(units=units,tasks=tasks,wall=perf_counter()-start,
-                    workers={w['gpu']:w['seconds'] for w in workers},GT_open_attempts=0,plan=ref.file_sha(root/'plan.json')))
+    worker_seconds = defaultdict(float)
+    for worker in workers:
+        worker_seconds[worker['gpu']] += worker['seconds']
+    ref.atomic_json(root/'before_GT.json',dict(units=units,tasks=tasks,wall=time()-a.stat().st_mtime,
+                    workers=worker_seconds,GT_open_attempts=0,plan=ref.file_sha(root/'plan.json')))
     print('sealed',len(units),len(tasks),flush=True)
 
 
