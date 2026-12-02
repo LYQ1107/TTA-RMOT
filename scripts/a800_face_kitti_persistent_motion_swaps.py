@@ -2,6 +2,7 @@
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 from time import perf_counter
 
@@ -20,6 +21,9 @@ gaze,joint,fixed,read,write,sha = numeric.gaze,numeric.joint,numeric.fixed,numer
 REPORT = joint.primary.PUBLIC/NAME
 ARMS = ('DIRECT','ENDPOINT3','PAIR3','MATCHED')
 DONORS = ('RETAIN','P')
+GEO_NAME = 'face_kitti_stable_geometry_swaps_20261203'
+GEO_OUT = OUT.with_name(GEO_NAME)
+GEO_LABELS = {'PAIR3':'GEO3','MATCHED':'MATCHED_GEO3'}
 
 
 def assignment(eligible, gain, count=None):
@@ -65,12 +69,32 @@ def lock_cells(obs, qids, ledger):
     return locked
 
 
-def edit(obs, base, proposed, ranks, observed, categories, query_types, signs, locked, origins=None):
+def past_indices(obs):
+    runs,_,_ = blocks(obs)
+    previous = np.full(len(obs),-1,int)
+    for ix in runs:
+        previous[ix[1:]] = ix[:-1]
+    return previous,np.where(previous>=0,previous[np.maximum(0,previous)],-1)
+
+
+def stable_order(inc, exc, sign, ranks, observed, past):
+    keep = np.ones((len(inc),len(exc)),bool)
+    for link in past:
+        a,b = link[inc],link[exc]
+        visible = (a[:,None]>=0)&(b>=0)
+        a,b = np.where(a>=0,a,inc),np.where(b>=0,b,exc)
+        valid = observed[a,None]&observed[b]
+        keep &= visible & valid & (sign*(ranks[a,None]-ranks[b])>0)
+    return keep
+
+
+def edit(obs, base, proposed, ranks, observed, categories, query_types, signs, locked, origins=None, *, geometry=False):
     masks = {a:base.copy() for a in ARMS}
     total = {a:Counter() for a in ARMS}
     old_edges, old_in, old_out = {},{},{}
     old_selected = {a:set() for a in ARMS}
     last_frame = -2
+    past = past_indices(obs) if geometry else ()
     for frame,ix in gaze.by_frame(obs).items():
         if frame!=last_frame+1:
             old_edges,old_in,old_out = {},{},{}
@@ -98,7 +122,8 @@ def edit(obs, base, proposed, ranks, observed, categories, query_types, signs, l
             for a,b in np.argwhere(feasible):
                 pair = (q,obs[inc[a],1],obs[exc[b],1])
                 age[a,b] = edges[pair] = old_edges.get(pair,0)+1
-            persistent = assignment(feasible&(age>=3),score)
+            confirmation = stable_order(inc,exc,signs[q],ranks,observed,past) if geometry else age>=3
+            persistent = assignment(feasible&confirmation,score)
             immediate = assignment(feasible,score)
             if origins is not None:
                 origins.extend((frame,q,obs[inc[i],1],obs[exc[j],1]) for i,j in immediate if age[i,j]==1)
@@ -146,6 +171,8 @@ def contract():
     locks[0,2] = True
     tests,_ = edit(obs,base,proposed,*args)
     np.testing.assert_array_equal(tests['PAIR3'],base)
+    tests,_ = edit(obs,base,proposed,*args,geometry=True)
+    np.testing.assert_array_equal(tests['PAIR3'],expected)
     ledger = [dict(frame_id=2,query_id='q',track_id=11,probability=.8,causal_frames=[1,2])]
     np.testing.assert_array_equal(lock_cells(obs,{'q':0},ledger)[0,::2],[False,True,True,False,False])
     print('PASS exact matching, equal-volume control, three-frame identity, current evidence and gap reset',flush=True)
@@ -173,14 +200,14 @@ def input_case(row, master):
     return d,v,md,obs,known,args
 
 
-def unit(row):
+def unit(row, *, geometry=False):
     guard = gaze.generation_guard()
     start = perf_counter()
     source = numeric.OUT/'predictions_before_eval.json'
     master = read(source)
     assert not master['GT_open_attempts'] and master['sensor']==sha(numeric.OUT/'sensor_before_GT.json')
     d,v,md,obs,known,inputs = input_case(row,master)
-    root = OUT/'units'/d/v
+    root = (GEO_OUT if geometry else OUT)/'units'/d/v
     root.mkdir(exist_ok=True,parents=True)
     seal = root/'sealed.json'
     if seal.exists():
@@ -193,6 +220,12 @@ def unit(row):
     clip = obs[:,0]<=(int(obs[:,0].min())+int(obs[:,0].max()))//2
     prefix_args = (inputs[0][clip],inputs[1][clip],inputs[2][clip],*inputs[3:5],inputs[5][:,clip])
     tasks,refs,total = [],{},{}
+    if geometry:
+        upstream = OUT/'before_eval.json'
+        former = OUT/'units'/d/v/'sealed.json'
+        assert sha(former)==read(upstream)['units'][str(former.parent)]
+        archive = read(former)
+        assert archive['input']==sha(source) and not archive['GT_open_attempts']
     for donor in DONORS:
         old = known['controls']['RETAIN' if donor=='RETAIN' else 'RETAIN_AT_P']
         new = next(t for t in known['tasks'] if t['method']=='COMP_RECURSIVE_AT_'+donor)
@@ -202,12 +235,22 @@ def unit(row):
         base,proposed = (gaze.mask_from_seal(Path(t['folder']),md) for t in (old,new))
         for cols in gaze.by_frame(obs).values():
             np.testing.assert_array_equal(base[:,cols].sum(1),proposed[:,cols].sum(1))
-        masks, stats = edit(obs,base,proposed,*inputs)
-        short,_ = edit(obs[clip],base[:,clip],proposed[:,clip],*prefix_args)
+        masks, stats = edit(obs,base,proposed,*inputs,geometry=geometry)
+        short,_ = edit(obs[clip],base[:,clip],proposed[:,clip],*prefix_args,geometry=geometry)
+        if geometry:
+            for arm in ('DIRECT','PAIR3'):
+                name = arm+'_AT_'+donor
+                t = next(t for t in archive['tasks'] if t['method']==name)
+                gaze.verify_predictions(Path(t['folder']))
+                refs[name] = t
+            np.testing.assert_array_equal(masks['DIRECT'],
+                gaze.mask_from_seal(Path(refs['DIRECT_AT_'+donor]['folder']),md))
         for arm,mask in masks.items():
-            name = arm+'_AT_'+donor
-            total[name] = dict(stats[arm])
             np.testing.assert_array_equal(mask[:,clip],short[arm])
+            if geometry and arm not in GEO_LABELS:
+                continue
+            name = GEO_LABELS.get(arm,arm)+'_AT_'+donor if geometry else arm+'_AT_'+donor
+            total[name] = dict(stats[arm])
             path = root/name
             gaze.seal_mask(path,md,mask.ravel(),target='KITTI-V2',model=gaze.PAIRS[d][0],method=name,GT_open_attempts=0)
             gaze.verify_predictions(path)
@@ -219,16 +262,17 @@ def unit(row):
     return str(root),sha(seal)
 
 
-def generate():
+def generate(*, geometry=False):
     guard = gaze.generation_guard()
     start = perf_counter()
     source = numeric.OUT/'predictions_before_eval.json'
+    root = GEO_OUT if geometry else OUT
     with ProcessPoolExecutor(8) as pool:
-        units = dict(pool.map(unit,joint.fixed.registration()))
+        units = dict(pool.map(partial(unit,geometry=geometry),joint.fixed.registration()))
     tasks = [t for k in units for t in read(Path(k)/'sealed.json')['tasks']]
-    assert len(units)==8 and len(tasks)==64 and not guard
-    write(OUT/'before_eval.json',dict(units=units,tasks=tasks,input=sha(source),seconds=perf_counter()-start,
-                                      GT_open_attempts=0))
+    assert len(units)==8 and len(tasks)==(32 if geometry else 64) and not guard
+    write(root/'before_eval.json',dict(units=units,tasks=tasks,input=sha(source),seconds=perf_counter()-start,
+                                      GT_open_attempts=0,geometry_only_history=geometry))
 
 
 def transitions(obs, mask):
@@ -303,7 +347,7 @@ def diagnose():
     print(values,flush=True)
 
 
-def offline_membership(stamp):
+def offline_membership(stamp, variants):
     from scripts.a800_face_proxy_risk import truth
 
     out = {}
@@ -319,9 +363,12 @@ def offline_membership(stamp):
             base = gaze.mask_from_seal(Path(old['folder']),md)
             before = transitions(obs,base)
             base_true = transitions(obs,base&y)
-            for arm in ('NUMERIC',*ARMS):
+            source = {t['method']:t for t in (*meta['refs'].values(),*meta['tasks'])}
+            for arm in variants:
+                if arm=='BASE':
+                    continue
                 key = arm+'_AT_'+donor
-                t = next(x for x in meta['tasks'] if x['method']==key) if arm!='NUMERIC' else meta['refs'][key]
+                t = source[key]
                 selected = gaze.mask_from_seal(Path(t['folder']),md)
                 out[d,v,key] = dict(in_true=int((selected&~base&y).sum()),
                                     out_true=int((~selected&base&y).sum()),
@@ -330,10 +377,12 @@ def offline_membership(stamp):
     return out
 
 
-def evaluate():
+def evaluate(*, geometry=False):
     from flex_uda.a100.fast_evaluation_reuse import evaluate_many
 
-    path = OUT/'before_eval.json'
+    root = GEO_OUT if geometry else OUT
+    report = REPORT.with_name(GEO_NAME) if geometry else REPORT
+    path = root/'before_eval.json'
     stamp = read(path)
     assert stamp['input']==sha(numeric.OUT/'predictions_before_eval.json') and not stamp['GT_open_attempts']
     groups, counters = defaultdict(lambda:defaultdict(list)),defaultdict(Counter)
@@ -349,7 +398,7 @@ def evaluate():
             counters[d,a].update(x)
         for t in (*r['refs'].values(),*r['tasks']):
             groups[d][t['method']].append(t)
-    official_path = OUT/'official.json'
+    official_path = root/'official.json'
     if official_path.exists():
         saved = read(official_path)
         assert saved['seal']==sha(path)
@@ -359,10 +408,12 @@ def evaluate():
         write(official_path,dict(seal=sha(path),results=official))
     semantic, detail_pins = complete_statistics([t for g in groups.values() for h in g.values() for t in h])
     metrics,rows,gates,by_video = {},[],{},{}
+    variants = ('BASE','NUMERIC','DIRECT','PAIR3',*GEO_LABELS.values()) if geometry else ('BASE','NUMERIC',*ARMS)
+    main,matched = tuple(GEO_LABELS.values()) if geometry else ('PAIR3','MATCHED')
     for d,arms in sorted(groups.items()):
         scores = {}
         for donor in DONORS:
-            for arm in ('BASE','NUMERIC',*ARMS):
+            for arm in variants:
                 name = arm+'_AT_'+donor
                 jobs = arms[name]
                 assert len(jobs)==4
@@ -371,31 +422,34 @@ def evaluate():
                 scores[name] = score
                 by_video[f'{d}/{name}'] = {t['video']:result([t])[0]['HOTA'] for t in jobs}
                 rows.append([d,donor,arm,*[score[k] for k in ('HOTA','DetA','AssA','IDF1','rows')]])
-            x,b,m = (scores[a+'_AT_'+donor] for a in ('PAIR3','BASE','MATCHED'))
-            gates[f'{d}/{donor}'] = dict(hota=x['HOTA']>max(b['HOTA'],m['HOTA']),assoc=x['AssA']>b['AssA'])
+            x,b,m = (scores[a+'_AT_'+donor] for a in (main,'BASE',matched))
+            gate = dict(hota=x['HOTA']>max(b['HOTA'],m['HOTA']),assoc=x['AssA']>b['AssA'])
+            if geometry:
+                gate['over_direct'] = x['HOTA']>scores['DIRECT_AT_'+donor]['HOTA']
+            gates[f'{d}/{donor}'] = gate
         metrics[d] = scores
-    foot = offline_membership(stamp)
+    foot = offline_membership(stamp,variants)
     grouped = defaultdict(Counter)
     for (d,_,arm),counts in foot.items():
         grouped[d,arm].update(counts)
     passed = all(all(r.values()) for r in gates.values())
-    doc = '# KITTI 数值运动换位的连续身份检验\n\n'
-    doc += f"晋级要求{'满足' if passed else '未满足'}。两种人数各四个录像，新增教师和 GPU 调用为 0。64 套预测通过前缀逐行对比，在 GT 打开 0 的条件下封存。官方 TrackEval 复算误差为 0.0。\n\n"
+    doc = '# KITTI 数值几何独立累积的换位' if geometry else '# KITTI 数值运动换位的连续身份检验'
+    doc += f"\n\n晋级要求{'满足' if passed else '未满足'}。两种人数各四个录像，新增教师和 GPU 调用为 0。{len(stamp['tasks'])} 套预测通过前缀逐行对比，在 GT 打开 0 的条件下封存。官方 TrackEval 复算误差为 0.0。\n\n"
     doc += table(['方向','人数来源','方法','HOTA','DetA','AssA','IDF1','输出行'],rows)
-    doc += '\n\n'+table(['方向','方法','换位数','续用上一帧同一对','与 PAIR3 相同的换位'],
+    doc += '\n\n'+table(['方向','方法','换位数','续用上一帧同一对',f'与 {main} 相同的换位'],
                              [[d,a,*[s[k] for k in ('swaps','existing_pair','pair3_overlap')]]
                               for (d,a),s in sorted(counters.items())])
     doc += '\n\n'+table(['方向','方法','换入真匹配','换出真匹配','可见段内名单切换变化','真匹配名单切换变化'],
                              [[d,a,*[s[k] for k in ('in_true','out_true','switches','real_switches')]]
                               for (d,a),s in sorted(grouped.items())])
-    selected = ('BASE_AT_RETAIN','NUMERIC_AT_RETAIN','PAIR3_AT_RETAIN','MATCHED_AT_RETAIN')
+    selected = tuple(a+'_AT_RETAIN' for a in ('BASE','NUMERIC',main,matched))
     doc += '\n\n'+table(['方向','固定 RETAIN 人数切面','查询数',*selected],
                              [[d,g,s[selected[0]]['expressions'],*[s[k]['HOTA'] for k in selected]]
                               for (d,g),s in sorted(semantic.items()) if g!='ALL'])
     doc += f"\n\n生成墙钟 {stamp['seconds']:.3f} 秒，从已封存的数值与问答开始。四个录像只报告点估计，逐录像结果见机器记录。\n\n"
-    doc += f'[登记]({NAME}_PROTOCOL.md) · [机器记录]({NAME}.json)\n'
-    REPORT.with_suffix('.md').write_text(doc,encoding='utf-8')
-    write(REPORT.with_suffix('.json'),dict(metrics=metrics,by_video=by_video,gates=gates,passed=passed,official=official,
+    doc += f'[登记]({report.name}_PROTOCOL.md) · [机器记录]({report.name}.json)\n'
+    report.with_suffix('.md').write_text(doc,encoding='utf-8')
+    write(report.with_suffix('.json'),dict(metrics=metrics,by_video=by_video,gates=gates,passed=passed,official=official,
           detail_sha=detail_pins,units=costs,match={f'{d}/{a}':r for (d,a),r in counters.items()},
           observations={f'{d}/{v}/{a}':r for (d,v,a),r in foot.items()},
           slices={f'{d}/{g}':r for (d,g),r in semantic.items()},generation_seconds=stamp['seconds'],
@@ -406,4 +460,9 @@ def evaluate():
 if __name__=='__main__':
     ap = ArgumentParser(description=__doc__)
     ap.add_argument('phase',choices=('contract','generate','evaluate','diagnose'))
-    globals()[ap.parse_args().phase]()
+    ap.add_argument('--geometry',action='store_true')
+    cli = ap.parse_args()
+    if cli.phase in ('generate','evaluate'):
+        globals()[cli.phase](geometry=cli.geometry)
+    else:
+        globals()[cli.phase]()
