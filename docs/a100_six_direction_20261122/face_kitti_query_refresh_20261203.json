@@ -1,0 +1,821 @@
+{
+  "before_GT": "64ea0121b317b7d26f0fb99087c2f2900e1a8b9e700cb21cddb5d23f9db1f272",
+  "official": {
+    "status": "PASS_FAST_BATCH_OFFICIAL_EVALUATION",
+    "total_tasks": 48,
+    "evaluated_tasks": 48,
+    "unique_episodes": 3982,
+    "cache_hits": 0,
+    "unique_computed": 3982,
+    "eval_phase_seconds": 33.715,
+    "total_wall_seconds": 37.936,
+    "max_workers": 20
+  },
+  "metrics": {
+    "C2": {
+      "REFRESH": {
+        "HOTA": 32.65511857227341,
+        "DetA": 20.828207439604963,
+        "AssA": 51.33068399243872,
+        "IDF1": 34.39493174048144,
+        "IDSW": 1940,
+        "DetRe": 35.73921032598227,
+        "rows": 535970,
+        "TP50": 189998,
+        "FP50": 345972,
+        "FN50": 301288,
+        "SIDE_HOTA": 32.112485252314535
+      },
+      "SIDE_FRESH": {
+        "HOTA": 32.610842893324474,
+        "DetA": 20.806836636998884,
+        "AssA": 51.24321340305843,
+        "IDF1": 34.36409259118667,
+        "IDSW": 1954,
+        "DetRe": 35.71400258440951,
+        "rows": 536112,
+        "TP50": 189848,
+        "FP50": 346264,
+        "FN50": 301438,
+        "SIDE_HOTA": 31.9505623554684
+      },
+      "SIDE_WRONG": {
+        "HOTA": 32.56017209635902,
+        "DetA": 20.783153185964835,
+        "AssA": 51.1428993749522,
+        "IDF1": 34.33484838008163,
+        "IDSW": 1966,
+        "DetRe": 35.65971970019821,
+        "rows": 535525,
+        "TP50": 189598,
+        "FP50": 345927,
+        "FN50": 301688,
+        "SIDE_HOTA": 31.76269679310598
+      },
+      "SIDE_HALF": {
+        "HOTA": 32.650604706649034,
+        "DetA": 20.822240583348034,
+        "AssA": 51.330463968938155,
+        "IDF1": 34.38305956364245,
+        "IDSW": 1947,
+        "DetRe": 35.7396924119877,
+        "rows": 536220,
+        "TP50": 189989,
+        "FP50": 346231,
+        "FN50": 301297,
+        "SIDE_HOTA": 32.09653790284676
+      },
+      "SIDE_LEARN": {
+        "HOTA": 32.64970581147924,
+        "DetA": 20.821744681900224,
+        "AssA": 51.329410283351336,
+        "IDF1": 34.386646589961195,
+        "IDSW": 1942,
+        "DetRe": 35.73495725611215,
+        "rows": 536107,
+        "TP50": 189970,
+        "FP50": 346137,
+        "FN50": 301316,
+        "SIDE_HOTA": 32.09302804804455
+      },
+      "FRESH_AT_PARENT": {
+        "HOTA": 32.580463653191046,
+        "DetA": 20.782120484890218,
+        "AssA": 51.20924080304674,
+        "IDF1": 34.33496616228087,
+        "IDSW": 1943,
+        "DetRe": 35.67396801991423,
+        "rows": 535970,
+        "TP50": 189625,
+        "FP50": 346345,
+        "FN50": 301661,
+        "SIDE_HOTA": 31.83886839252451
+      },
+      "PARENT_AT_FRESH": {
+        "HOTA": 32.59860084241375,
+        "DetA": 20.793129502000994,
+        "AssA": 51.23951419262786,
+        "IDF1": 34.34034327495284,
+        "IDSW": 1952,
+        "DetRe": 35.694644153035945,
+        "rows": 536112,
+        "TP50": 189736,
+        "FP50": 346376,
+        "FN50": 301550,
+        "SIDE_HOTA": 31.905807336417453
+      }
+    },
+    "C5": {
+      "REFRESH": {
+        "HOTA": 31.728790720182946,
+        "DetA": 20.582554275571,
+        "AssA": 49.054051627075864,
+        "IDF1": 33.99069232066841,
+        "IDSW": 1981,
+        "DetRe": 34.7122064390835,
+        "rows": 516484,
+        "TP50": 184609,
+        "FP50": 331875,
+        "FN50": 306677,
+        "SIDE_HOTA": 29.784502527687586
+      },
+      "SIDE_FRESH": {
+        "HOTA": 31.65441774971712,
+        "DetA": 20.534029120935212,
+        "AssA": 48.940547076768695,
+        "IDF1": 33.90844246727964,
+        "IDSW": 2027,
+        "DetRe": 34.68146006495948,
+        "rows": 517566,
+        "TP50": 184436,
+        "FP50": 333130,
+        "FN50": 306850,
+        "SIDE_HOTA": 29.506124197288948
+      },
+      "SIDE_WRONG": {
+        "HOTA": 31.5465236304886,
+        "DetA": 20.49222240845742,
+        "AssA": 48.704442945115126,
+        "IDF1": 33.860418826785406,
+        "IDSW": 2032,
+        "DetRe": 34.621788530509725,
+        "rows": 517532,
+        "TP50": 184140,
+        "FP50": 333392,
+        "FN50": 307146,
+        "SIDE_HOTA": 29.086154575709156
+      },
+      "SIDE_HALF": {
+        "HOTA": 31.71756618346006,
+        "DetA": 20.569804060842763,
+        "AssA": 49.050234985529286,
+        "IDF1": 33.96592361519446,
+        "IDSW": 1997,
+        "DetRe": 34.719427016142596,
+        "rows": 517213,
+        "TP50": 184658,
+        "FP50": 332555,
+        "FN50": 306628,
+        "SIDE_HOTA": 29.746997689883024
+      },
+      "SIDE_LEARN": {
+        "HOTA": 31.72076244061783,
+        "DetA": 20.573371237807265,
+        "AssA": 49.051388837520435,
+        "IDF1": 33.96806883706538,
+        "IDSW": 1995,
+        "DetRe": 34.717359402830425,
+        "rows": 517008,
+        "TP50": 184653,
+        "FP50": 332355,
+        "FN50": 306633,
+        "SIDE_HOTA": 29.757715388926908
+      },
+      "FRESH_AT_PARENT": {
+        "HOTA": 31.613457312623787,
+        "DetA": 20.490359132098927,
+        "AssA": 48.91798156645494,
+        "IDF1": 33.84105500262957,
+        "IDSW": 2046,
+        "DetRe": 34.58390728350535,
+        "rows": 516484,
+        "TP50": 183905,
+        "FP50": 332579,
+        "FN50": 307381,
+        "SIDE_HOTA": 29.339566193164412
+      },
+      "PARENT_AT_FRESH": {
+        "HOTA": 31.6215245317255,
+        "DetA": 20.50579243022008,
+        "AssA": 48.90524669623454,
+        "IDF1": 33.87513728475535,
+        "IDSW": 2011,
+        "DetRe": 34.64273248919002,
+        "rows": 517566,
+        "TP50": 184209,
+        "FP50": 333357,
+        "FN50": 307077,
+        "SIDE_HOTA": 29.379401782093623
+      }
+    }
+  },
+  "gate": {
+    "C2": {
+      "native": -0.04427567894893514,
+      "side": -0.1619228968461357,
+      "side_vs_wrong": 0.18786556236241836,
+      "rank_at_parent": -0.07465491908236288,
+      "rank_at_fresh": 0.012242050910721503
+    },
+    "C5": {
+      "native": -0.07437297046582714,
+      "side": -0.27837833039863824,
+      "side_vs_wrong": 0.4199696215797921,
+      "rank_at_parent": -0.11533340755915944,
+      "rank_at_fresh": 0.032893217991620816
+    }
+  },
+  "passed": false,
+  "forecast_rows": [
+    [
+      "C2",
+      724,
+      0.1667298203976078,
+      0.1851726521120533,
+      0.17101325171528428,
+      0.1677984858046627,
+      5228,
+      965242,
+      249.71522655407898
+    ],
+    [
+      "C5",
+      763,
+      0.19814471058083533,
+      0.22123431906976332,
+      0.1947602559479183,
+      0.1946564119238409,
+      5228,
+      950458,
+      244.35049108508974
+    ]
+  ],
+  "units": [
+    {
+      "direction": "C2",
+      "video": "0005",
+      "original": {
+        "pair": "C2",
+        "video": "0005",
+        "method": "REFRESH",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_pcd_refresh_kitti_full_20261202/C2/0005/REFRESH"
+      },
+      "new": [
+        {
+          "pair": "C2",
+          "video": "0005",
+          "method": "SIDE_FRESH",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C2/0005/SIDE_FRESH"
+        },
+        {
+          "pair": "C2",
+          "video": "0005",
+          "method": "SIDE_WRONG",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C2/0005/SIDE_WRONG"
+        },
+        {
+          "pair": "C2",
+          "video": "0005",
+          "method": "SIDE_HALF",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C2/0005/SIDE_HALF"
+        },
+        {
+          "pair": "C2",
+          "video": "0005",
+          "method": "SIDE_LEARN",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C2/0005/SIDE_LEARN"
+        },
+        {
+          "pair": "C2",
+          "video": "0005",
+          "method": "FRESH_AT_PARENT",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C2/0005/FRESH_AT_PARENT"
+        },
+        {
+          "pair": "C2",
+          "video": "0005",
+          "method": "PARENT_AT_FRESH",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C2/0005/PARENT_AT_FRESH"
+        }
+      ],
+      "edits": {
+        "SIDE_FRESH": 1291,
+        "SIDE_WRONG": 1349,
+        "SIDE_HALF": 692,
+        "SIDE_LEARN": 591,
+        "FRESH_AT_PARENT": 926,
+        "PARENT_AT_FRESH": 947
+      },
+      "seconds": 7.834973253076896,
+      "scope": 60,
+      "calls": 473,
+      "tokens": 120142,
+      "parent_sha": "095d8a16d354b30eec454e37c2016d845c63fe2b16a4dc3914bf9047bb5c95ee",
+      "forecasts": {
+        "pairs": 85,
+        "squared_error": {
+          "HOLD": 15.1398008082488,
+          "FRESH": 14.715060568787306,
+          "HALF": 14.618673082838303,
+          "LEARN": 14.809758423503073
+        },
+        "weight": 0.5950188944060937
+      },
+      "GT_open_attempts": 0
+    },
+    {
+      "direction": "C2",
+      "video": "0011",
+      "original": {
+        "pair": "C2",
+        "video": "0011",
+        "method": "REFRESH",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_pcd_refresh_kitti_full_20261202/C2/0011/REFRESH"
+      },
+      "new": [
+        {
+          "pair": "C2",
+          "video": "0011",
+          "method": "SIDE_FRESH",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C2/0011/SIDE_FRESH"
+        },
+        {
+          "pair": "C2",
+          "video": "0011",
+          "method": "SIDE_WRONG",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C2/0011/SIDE_WRONG"
+        },
+        {
+          "pair": "C2",
+          "video": "0011",
+          "method": "SIDE_HALF",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C2/0011/SIDE_HALF"
+        },
+        {
+          "pair": "C2",
+          "video": "0011",
+          "method": "SIDE_LEARN",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C2/0011/SIDE_LEARN"
+        },
+        {
+          "pair": "C2",
+          "video": "0011",
+          "method": "FRESH_AT_PARENT",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C2/0011/FRESH_AT_PARENT"
+        },
+        {
+          "pair": "C2",
+          "video": "0011",
+          "method": "PARENT_AT_FRESH",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C2/0011/PARENT_AT_FRESH"
+        }
+      ],
+      "edits": {
+        "SIDE_FRESH": 5106,
+        "SIDE_WRONG": 4990,
+        "SIDE_HALF": 2784,
+        "SIDE_LEARN": 2771,
+        "FRESH_AT_PARENT": 4966,
+        "PARENT_AT_FRESH": 2858
+      },
+      "seconds": 20.57770630402956,
+      "scope": 58,
+      "calls": 975,
+      "tokens": 235638,
+      "parent_sha": "f16bb8367d74c2e71671ad05ac28b50e1b4af5d8e837e7b2a19048c212a98d1a",
+      "forecasts": {
+        "pairs": 159,
+        "squared_error": {
+          "HOLD": 26.261857560236532,
+          "FRESH": 28.197180303692363,
+          "HALF": 26.290678151850283,
+          "LEARN": 26.31492721843564
+        },
+        "weight": 0.2965115707851568
+      },
+      "GT_open_attempts": 0
+    },
+    {
+      "direction": "C2",
+      "video": "0013",
+      "original": {
+        "pair": "C2",
+        "video": "0013",
+        "method": "REFRESH",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_pcd_refresh_kitti_full_20261202/C2/0013/REFRESH"
+      },
+      "new": [
+        {
+          "pair": "C2",
+          "video": "0013",
+          "method": "SIDE_FRESH",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C2/0013/SIDE_FRESH"
+        },
+        {
+          "pair": "C2",
+          "video": "0013",
+          "method": "SIDE_WRONG",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C2/0013/SIDE_WRONG"
+        },
+        {
+          "pair": "C2",
+          "video": "0013",
+          "method": "SIDE_HALF",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C2/0013/SIDE_HALF"
+        },
+        {
+          "pair": "C2",
+          "video": "0013",
+          "method": "SIDE_LEARN",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C2/0013/SIDE_LEARN"
+        },
+        {
+          "pair": "C2",
+          "video": "0013",
+          "method": "FRESH_AT_PARENT",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C2/0013/FRESH_AT_PARENT"
+        },
+        {
+          "pair": "C2",
+          "video": "0013",
+          "method": "PARENT_AT_FRESH",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C2/0013/PARENT_AT_FRESH"
+        }
+      ],
+      "edits": {
+        "SIDE_FRESH": 1403,
+        "SIDE_WRONG": 1275,
+        "SIDE_HALF": 660,
+        "SIDE_LEARN": 85,
+        "FRESH_AT_PARENT": 1088,
+        "PARENT_AT_FRESH": 839
+      },
+      "seconds": 11.984940650989302,
+      "scope": 52,
+      "calls": 796,
+      "tokens": 157832,
+      "parent_sha": "3a921d5090666e3bf3e5d043e05e27e1fb20e2cc3c4ecbf796711ebd9b2d80ca",
+      "forecasts": {
+        "pairs": 104,
+        "squared_error": {
+          "HOLD": 21.034805350215183,
+          "FRESH": 26.480045298479972,
+          "HALF": 23.002289556796285,
+          "LEARN": 21.508838437248663
+        },
+        "weight": 0.0
+      },
+      "GT_open_attempts": 0
+    },
+    {
+      "direction": "C2",
+      "video": "0019",
+      "original": {
+        "pair": "C2",
+        "video": "0019",
+        "method": "REFRESH",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_pcd_refresh_kitti_full_20261202/C2/0019/REFRESH"
+      },
+      "new": [
+        {
+          "pair": "C2",
+          "video": "0019",
+          "method": "SIDE_FRESH",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C2/0019/SIDE_FRESH"
+        },
+        {
+          "pair": "C2",
+          "video": "0019",
+          "method": "SIDE_WRONG",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C2/0019/SIDE_WRONG"
+        },
+        {
+          "pair": "C2",
+          "video": "0019",
+          "method": "SIDE_HALF",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C2/0019/SIDE_HALF"
+        },
+        {
+          "pair": "C2",
+          "video": "0019",
+          "method": "SIDE_LEARN",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C2/0019/SIDE_LEARN"
+        },
+        {
+          "pair": "C2",
+          "video": "0019",
+          "method": "FRESH_AT_PARENT",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C2/0019/FRESH_AT_PARENT"
+        },
+        {
+          "pair": "C2",
+          "video": "0019",
+          "method": "PARENT_AT_FRESH",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C2/0019/PARENT_AT_FRESH"
+        }
+      ],
+      "edits": {
+        "SIDE_FRESH": 10628,
+        "SIDE_WRONG": 9993,
+        "SIDE_HALF": 5672,
+        "SIDE_LEARN": 1094,
+        "FRESH_AT_PARENT": 9270,
+        "PARENT_AT_FRESH": 5876
+      },
+      "seconds": 209.31760634598322,
+      "scope": 79,
+      "calls": 2984,
+      "tokens": 451630,
+      "parent_sha": "b86edf5a573f65cff644f18a560f560b4dd5942e977d1949e4b2c7ef25a76f0a",
+      "forecasts": {
+        "pairs": 376,
+        "squared_error": {
+          "HOLD": 58.27592624916754,
+          "FRESH": 64.67271395816695,
+          "HALF": 59.90195345038095,
+          "LEARN": 58.852579643388424
+        },
+        "weight": 0.061230742351964594
+      },
+      "GT_open_attempts": 0
+    },
+    {
+      "direction": "C5",
+      "video": "0005",
+      "original": {
+        "pair": "C5",
+        "video": "0005",
+        "method": "REFRESH",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_pcd_refresh_kitti_full_20261202/C5/0005/REFRESH"
+      },
+      "new": [
+        {
+          "pair": "C5",
+          "video": "0005",
+          "method": "SIDE_FRESH",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C5/0005/SIDE_FRESH"
+        },
+        {
+          "pair": "C5",
+          "video": "0005",
+          "method": "SIDE_WRONG",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C5/0005/SIDE_WRONG"
+        },
+        {
+          "pair": "C5",
+          "video": "0005",
+          "method": "SIDE_HALF",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C5/0005/SIDE_HALF"
+        },
+        {
+          "pair": "C5",
+          "video": "0005",
+          "method": "SIDE_LEARN",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C5/0005/SIDE_LEARN"
+        },
+        {
+          "pair": "C5",
+          "video": "0005",
+          "method": "FRESH_AT_PARENT",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C5/0005/FRESH_AT_PARENT"
+        },
+        {
+          "pair": "C5",
+          "video": "0005",
+          "method": "PARENT_AT_FRESH",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C5/0005/PARENT_AT_FRESH"
+        }
+      ],
+      "edits": {
+        "SIDE_FRESH": 1904,
+        "SIDE_WRONG": 1851,
+        "SIDE_HALF": 1014,
+        "SIDE_LEARN": 826,
+        "FRESH_AT_PARENT": 1306,
+        "PARENT_AT_FRESH": 1324
+      },
+      "seconds": 7.782841750071384,
+      "scope": 60,
+      "calls": 473,
+      "tokens": 120142,
+      "parent_sha": "af44698c549f069bb473193d913596dc453e240313b0de487010cb227c34418e",
+      "forecasts": {
+        "pairs": 96,
+        "squared_error": {
+          "HOLD": 14.027535666455378,
+          "FRESH": 16.28664800504371,
+          "HALF": 13.97441102444043,
+          "LEARN": 13.989250547836429
+        },
+        "weight": 0.3028946572785406
+      },
+      "GT_open_attempts": 0
+    },
+    {
+      "direction": "C5",
+      "video": "0011",
+      "original": {
+        "pair": "C5",
+        "video": "0011",
+        "method": "REFRESH",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_pcd_refresh_kitti_full_20261202/C5/0011/REFRESH"
+      },
+      "new": [
+        {
+          "pair": "C5",
+          "video": "0011",
+          "method": "SIDE_FRESH",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C5/0011/SIDE_FRESH"
+        },
+        {
+          "pair": "C5",
+          "video": "0011",
+          "method": "SIDE_WRONG",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C5/0011/SIDE_WRONG"
+        },
+        {
+          "pair": "C5",
+          "video": "0011",
+          "method": "SIDE_HALF",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C5/0011/SIDE_HALF"
+        },
+        {
+          "pair": "C5",
+          "video": "0011",
+          "method": "SIDE_LEARN",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C5/0011/SIDE_LEARN"
+        },
+        {
+          "pair": "C5",
+          "video": "0011",
+          "method": "FRESH_AT_PARENT",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C5/0011/FRESH_AT_PARENT"
+        },
+        {
+          "pair": "C5",
+          "video": "0011",
+          "method": "PARENT_AT_FRESH",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C5/0011/PARENT_AT_FRESH"
+        }
+      ],
+      "edits": {
+        "SIDE_FRESH": 7485,
+        "SIDE_WRONG": 7283,
+        "SIDE_HALF": 4089,
+        "SIDE_LEARN": 3637,
+        "FRESH_AT_PARENT": 6698,
+        "PARENT_AT_FRESH": 4357
+      },
+      "seconds": 21.344979941961356,
+      "scope": 58,
+      "calls": 975,
+      "tokens": 223626,
+      "parent_sha": "38f101e234fc0a8bbfaa861285186c18dd1f3005c0c15a097fa9cfdfe31ccd80",
+      "forecasts": {
+        "pairs": 161,
+        "squared_error": {
+          "HOLD": 24.114404076610636,
+          "FRESH": 27.10793656693627,
+          "HALF": 23.027132671744166,
+          "LEARN": 23.090153683911836
+        },
+        "weight": 0.3679652116524149
+      },
+      "GT_open_attempts": 0
+    },
+    {
+      "direction": "C5",
+      "video": "0013",
+      "original": {
+        "pair": "C5",
+        "video": "0013",
+        "method": "REFRESH",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_pcd_refresh_kitti_full_20261202/C5/0013/REFRESH"
+      },
+      "new": [
+        {
+          "pair": "C5",
+          "video": "0013",
+          "method": "SIDE_FRESH",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C5/0013/SIDE_FRESH"
+        },
+        {
+          "pair": "C5",
+          "video": "0013",
+          "method": "SIDE_WRONG",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C5/0013/SIDE_WRONG"
+        },
+        {
+          "pair": "C5",
+          "video": "0013",
+          "method": "SIDE_HALF",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C5/0013/SIDE_HALF"
+        },
+        {
+          "pair": "C5",
+          "video": "0013",
+          "method": "SIDE_LEARN",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C5/0013/SIDE_LEARN"
+        },
+        {
+          "pair": "C5",
+          "video": "0013",
+          "method": "FRESH_AT_PARENT",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C5/0013/FRESH_AT_PARENT"
+        },
+        {
+          "pair": "C5",
+          "video": "0013",
+          "method": "PARENT_AT_FRESH",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C5/0013/PARENT_AT_FRESH"
+        }
+      ],
+      "edits": {
+        "SIDE_FRESH": 2088,
+        "SIDE_WRONG": 1944,
+        "SIDE_HALF": 1173,
+        "SIDE_LEARN": 881,
+        "FRESH_AT_PARENT": 1522,
+        "PARENT_AT_FRESH": 1308
+      },
+      "seconds": 12.038265039096586,
+      "scope": 52,
+      "calls": 796,
+      "tokens": 160604,
+      "parent_sha": "663b09f080bd6d4a896198d2f240fe776ac6a9ca0bea5db632bac35e321b9b1a",
+      "forecasts": {
+        "pairs": 119,
+        "squared_error": {
+          "HOLD": 27.706311848822004,
+          "FRESH": 30.01741839990079,
+          "HALF": 26.960411278744008,
+          "LEARN": 27.257445334033232
+        },
+        "weight": 0.3657241383665632
+      },
+      "GT_open_attempts": 0
+    },
+    {
+      "direction": "C5",
+      "video": "0019",
+      "original": {
+        "pair": "C5",
+        "video": "0019",
+        "method": "REFRESH",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_pcd_refresh_kitti_full_20261202/C5/0019/REFRESH"
+      },
+      "new": [
+        {
+          "pair": "C5",
+          "video": "0019",
+          "method": "SIDE_FRESH",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C5/0019/SIDE_FRESH"
+        },
+        {
+          "pair": "C5",
+          "video": "0019",
+          "method": "SIDE_WRONG",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C5/0019/SIDE_WRONG"
+        },
+        {
+          "pair": "C5",
+          "video": "0019",
+          "method": "SIDE_HALF",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C5/0019/SIDE_HALF"
+        },
+        {
+          "pair": "C5",
+          "video": "0019",
+          "method": "SIDE_LEARN",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C5/0019/SIDE_LEARN"
+        },
+        {
+          "pair": "C5",
+          "video": "0019",
+          "method": "FRESH_AT_PARENT",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C5/0019/FRESH_AT_PARENT"
+        },
+        {
+          "pair": "C5",
+          "video": "0019",
+          "method": "PARENT_AT_FRESH",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_query_refresh_20261203/C5/0019/PARENT_AT_FRESH"
+        }
+      ],
+      "edits": {
+        "SIDE_FRESH": 20619,
+        "SIDE_WRONG": 19394,
+        "SIDE_HALF": 11659,
+        "SIDE_LEARN": 7876,
+        "FRESH_AT_PARENT": 17490,
+        "PARENT_AT_FRESH": 10797
+      },
+      "seconds": 203.18440435396042,
+      "scope": 79,
+      "calls": 2984,
+      "tokens": 446086,
+      "parent_sha": "90b9651732ecf57b47363614a60b027afb82e166253a0ec1e60719a7089eca7e",
+      "forecasts": {
+        "pairs": 387,
+        "squared_error": {
+          "HOLD": 85.33616258128933,
+          "FRESH": 95.38978247834864,
+          "HALF": 84.64012031333306,
+          "LEARN": 84.18599273210911
+        },
+        "weight": 0.2895975923087894
+      },
+      "GT_open_attempts": 0
+    }
+  ]
+}
