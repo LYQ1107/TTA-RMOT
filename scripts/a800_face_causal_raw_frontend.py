@@ -17,7 +17,8 @@ from scripts.a800_face_measurement_tables import table
 NAME = 'face_causal_raw_frontend_20261202'
 OUT = cold.OUT.parent / NAME
 PARTS = ('SOURCE', 'FACE_RGB', 'KD_RGB_DINO')
-FLEXHOOK = Path('/data2/user/FlexHook-TTA/vendor/FlexHook')
+SOURCE_PYTHON = '/home/szgx/anaconda3/envs/dfot/bin/python'
+SOURCE_PYDEPS = '/data2/user/TTA-RMOT-assets/flexhook/pydeps'
 gaze, read, sha, write = cold.gaze, cold.read, cold.sha, cold.write
 
 
@@ -31,41 +32,6 @@ def start_cuda():
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
     return torch
-
-
-def export_source(direction, video, dest):
-    from flex_uda.a100.runtime import load_student
-    from scripts import multidomain_kitti_scores, multidomain_sports_smoke
-    from scripts.presence_export_target import export_video
-
-    start = perf_counter()
-    # The A800 snapshot has only TrackEval locally. Read the original code from
-    # its existing checkout and direct all generated files to the new run root.
-    sys.dont_write_bytecode = True
-    assert (FLEXHOOK / 'config.py').is_file()
-    multidomain_kitti_scores.VENDOR = FLEXHOOK
-    multidomain_sports_smoke.VENDOR = FLEXHOOK
-    vendor_config = sha(FLEXHOOK / 'config.py')
-    torch = start_cuda()
-    model_name, target = gaze.PAIRS[direction]
-    metadata = gaze.metadata(target)
-    frames = sorted({int(f) for f, _ in metadata['videos'][video]['observations']})
-    load_at = perf_counter()
-    model, tokenizer, transform, loaded = load_student(dest / 'load', torch.device('cuda:0'),
-                                                        model_name=model_name, target=target)
-    versions = tuple(p._version for p in model.parameters())
-    load_seconds = perf_counter() - load_at
-    assert not any(p.requires_grad for p in model.parameters())
-    exported = export_video(model, tokenizer, transform, torch.device('cuda:0'), metadata, video,
-                            target, model_name, dest, None, False, frame_ids=frames)
-    torch.cuda.synchronize()
-    timed = perf_counter() - start
-    assert tuple(p._version for p in model.parameters()) == versions
-    return dict(seconds=timed, load_seconds=load_seconds, export_seconds=exported['wall_seconds'],
-                frames=len(frames), elements=exported['candidate_query_rows'],
-                checkpoint=loaded, vendor=str(FLEXHOOK), vendor_config_sha256=vendor_config,
-                asset=exported['path'], hashes=exported['files_sha256'],
-                peak_gpu_bytes=torch.cuda.max_memory_allocated())
 
 
 def export_face_rgb(direction, video, dest):
@@ -149,7 +115,7 @@ def run_part(direction, name):
     video = dict(cold.WATCH)[direction]
     dest = OUT / 'units' / direction / name
     dest.mkdir(exist_ok=False, parents=True)
-    function = dict(SOURCE=export_source, FACE_RGB=export_face_rgb, KD_RGB_DINO=export_kd_appearance)[name]
+    function = dict(FACE_RGB=export_face_rgb, KD_RGB_DINO=export_kd_appearance)[name]
     result = function(direction, video, dest)
     assert not guard
     write(dest / 'sealed.json', dict(result, direction=direction, video=video, phase=name,
@@ -183,10 +149,17 @@ def launch():
             log = OUT / 'units' / d / f'{name}.log'
             log.parent.mkdir(exist_ok=True, parents=True)
             start = perf_counter()
+            env = dict(os.environ, CUDA_VISIBLE_DEVICES='' if name == 'FACE_RGB' else index,
+                       PYTHONDONTWRITEBYTECODE='1')
+            if name == 'SOURCE':
+                module = 'scripts.a800_face_raw_source'
+                command = [SOURCE_PYTHON, '-u', '-m', module, d, dict(cold.WATCH)[d], str(dest)]
+                compat = Path(__file__).resolve().parents[1] / 'compat'
+                env['PYTHONPATH'] = os.pathsep.join((str(compat), SOURCE_PYDEPS, env.get('PYTHONPATH', '')))
+            else:
+                command = [sys.executable, '-u', '-m', 'scripts.a800_face_causal_raw_frontend', 'part', d, name]
             with log.open('a') as fd:
-                subprocess.run([sys.executable, '-u', '-m', 'scripts.a800_face_causal_raw_frontend',
-                                'part', d, name], stdout=fd, stderr=subprocess.STDOUT, check=True,
-                               env=dict(os.environ, CUDA_VISIBLE_DEVICES='' if name == 'FACE_RGB' else index))
+                subprocess.run(command, stdout=fd, stderr=subprocess.STDOUT, check=True, env=env)
             elapsed = perf_counter() - start
             write(timing, dict(subprocess_seconds=elapsed, before=before, after=cold.snapshot()[index]))
             receipts[str(dest)] = sha(r)
@@ -314,7 +287,7 @@ if __name__ == '__main__':
     p = ArgumentParser(description=__doc__)
     p.add_argument('action', choices=('launch','part','report'))
     p.add_argument('direction', nargs='?')
-    p.add_argument('phase', nargs='?', choices=PARTS)
+    p.add_argument('phase', nargs='?', choices=PARTS[1:])
     options = p.parse_args()
     if options.action == 'part':
         run_part(options.direction, options.phase)
