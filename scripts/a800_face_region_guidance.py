@@ -59,12 +59,12 @@ def regions(boxes, rows, cols):
     return [[int(a)], [int(b)]]
 
 
-def masks(valid, visual, region_indices, strength):
+def masks(valid, visual, scene_tokens, region_indices, strength):
     n, length = valid.shape
     key = torch.arange(length, device=valid.device)
     allowed = valid[:, None, None, :] & (key[None, None, None, :] <= key[None, None, :, None])
     base = torch.where(allowed, 0., torch.finfo(torch.bfloat16).min).to(torch.bfloat16)
-    slots = torch.stack([x.nonzero().flatten()[:visual[0].sum()] for x in visual[1]])
+    slots = torch.stack([x.nonzero().flatten()[:scene_tokens] for x in visual])
     results = {'BASE': base}
     for mode, columns in [('FOCUS', region_indices), ('WRONG', region_indices[::-1])]:
         b = base.clone()
@@ -79,13 +79,13 @@ def contract():
     assert r == [[0, 1, 4, 5], [10, 11, 14, 15]]
     valid = torch.tensor([[False, True, True, True, True], [True]*5])
     vis = torch.tensor([[False, True, True, False, False], [True, True, False, False, False]])
-    modes = masks(valid, (torch.ones(2, dtype=torch.long), vis), [[0], [1]], math.log(4))
+    modes = masks(valid, vis, 2, [[0], [1]], math.log(4))
     assert modes['FOCUS'][:, 0, -1].argmax(1).tolist() == [1, 1]
     assert modes['WRONG'][:, 0, -1].argmax(1).tolist() == [2, 0]
     assert torch.equal(modes['FOCUS'][:, :, :-1], modes['BASE'][:, :, :-1])
     assert modes['FOCUS'][0, 0, -1, 0] < -1e30 and modes['BASE'][1, 0, 0, 1] < -1e30
     assert all(torch.equal(m, modes['BASE']) for m in masks(
-        valid, (torch.ones(2, dtype=torch.long), vis), [[0], [1]], 0).values())
+        valid, vis, 2, [[0], [1]], 0).values())
     print('region ownership, swap symmetry, padding, causal mask, and zero-bias parity passed')
 
 
@@ -185,7 +185,7 @@ def score(backend, scene, crops, boxes, phrase, order, parity):
     proof = None
     for arm in order:
         start = sync(backend)
-        mask = masks(valid, (scene.tokens[:, 0], visual), indexes,
+        mask = masks(valid, visual, len(scene.tokens), indexes,
                      math.log(4) if arm != 'BASE' else 0)[arm]
         # A pre-hook scopes the additive bias to the readout query in the final four layers.
         handles = []
