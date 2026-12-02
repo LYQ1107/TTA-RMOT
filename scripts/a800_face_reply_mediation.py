@@ -73,7 +73,7 @@ def contract():
 
 
 class Packets:
-    def __init__(self, original, alternate, mode):
+    def __init__(self, original, alternate, mode, *, archived_reference=False):
         self.old = measured.batches(original)
         self.other = measured.batches(alternate)
         self.mode = mode
@@ -84,7 +84,8 @@ class Packets:
             assert all(a['view']==b['view'] and a['frame_id']==b['frame_id'] for a,b in zip(d,j,strict=True))
             changes = [i for i,(a,b) in enumerate(zip(d,j,strict=True)) if key(a)!=key(b)]
             if changes:
-                assert changes==[0] and not j[0]['cache_hit'] and not d[0]['cache_hit']
+                assert changes==[0] and not j[0]['cache_hit']
+                assert archived_reference or not d[0]['cache_hit']
                 self.changed[frame] = j[0]
 
     def ask(self, spec, requests):

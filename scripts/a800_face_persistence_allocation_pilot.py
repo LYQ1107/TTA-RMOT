@@ -158,6 +158,9 @@ class SlotRanker(prior.BudgetGaze):
     def record_before_questions(self, frame, tracks, margin, prediction):
         self.current = self.memory.risks(frame,tracks,margin,prediction)
 
+    def compatible_queries(self,original):
+        return self.views==original['view']
+
     def choose(self,frame,tracks,margin,logits,probs,prediction,crosses,mix,batch,available,descriptors):
         prev_q,prev_k = super().choose(frame,tracks,margin,logits,probs,prediction,crosses,mix,batch,available,descriptors)
         offered = self.clock.get(frame,())
@@ -172,7 +175,7 @@ class SlotRanker(prior.BudgetGaze):
             weights = self.memory.weights()
             baseline = [(int(a),int(tracks[b])) for a,b in zip(q,k,strict=True)]
             # Use the first original slot as the intervention. All arms keep the other slots.
-            allowed = np.broadcast_to(self.views[:,None]==offered[0]['view'],selected.shape).copy()
+            allowed = np.broadcast_to(self.compatible_queries(offered[0])[:,None],selected.shape).copy()
             klass = np.array([self.classes.get(int(tr),0) for tr in tracks])
             allowed &= (self.kinds[:,None]==0)|(self.kinds[:,None]==klass)
             for qi,j in zip(q,k,strict=True):
@@ -278,7 +281,8 @@ def prepare():
                    for x in plans],flush=True)
 
 
-def stream(plan, mode, teacher, root, *, journal=None, cutoff=None):
+def stream(plan, mode, teacher, root, *, journal=None, cutoff=None,
+           ranker=SlotRanker, packet_type=TeacherPackets):
     root.mkdir(parents=True,exist_ok=True)
     case=plan['case']
     d,t,v=case['pair'],case['target'],case['evaluated_video']
@@ -293,12 +297,12 @@ def stream(plan, mode, teacher, root, *, journal=None, cutoff=None):
     kinds = [prior.intent(q['query_text'])[0] if types is not None else 0 for q in queries]
     models = []
     def create(*args):
-        rank = SlotRanker(*args,case=case,original=old,times=plan['times'],ids=ids,root=root,
+        rank = ranker(*args,case=case,original=old,times=plan['times'],ids=ids,root=root,
             views=[q['view'] for q in queries],kinds=kinds,classes=classes,arm=mode)
         models.append(rank)
         return rank
     output = {}
-    packets = TeacherPackets(teacher,old,plan['times']) if journal is None else None
+    packets = packet_type(teacher,old,plan['times']) if journal is None else None
     _,actions,state = gaze.stream(case,packets,root,cutoff=cutoff,journal=journal,ranker_class=create,
                       feature_root=gaze.INPUT/'student'/d,extra_readouts=output,external_budget=False)
     spent = actions if journal is None else [a for a in journal if cutoff is None or a['frame_id']<=cutoff]

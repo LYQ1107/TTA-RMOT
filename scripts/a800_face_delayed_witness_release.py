@@ -206,20 +206,21 @@ def prepare():
     print('12 units with independently measured DONOR and JOINT answers pinned',flush=True)
 
 
-def one(plan,arm,device):
+def one(plan,arm,device,*,output=OUT,registration=None,archived_reference=False):
     guard=gaze.generation_guard()
     c=plan['case']
     d,v,t=c['pair'],c['evaluated_video'],c['target']
-    path=OUT/arm/d/v
+    registration=registration or output/'plan.json'
+    path=output/arm/d/v
     pin=path/'sealed.json'
     if pin.exists():
         r=read(pin)
-        assert r['input']==sha(OUT/'plan.json') and not r['GT_open_attempts']
+        assert r['input']==sha(registration) and not r['GT_open_attempts']
         assert all(sha(path/f)==h for f,h in r['files'].items())
         return str(pin),sha(pin)
     donor,old=prior.validated(plan,'DONOR')
     _,new=prior.validated(plan,'JOINT')
-    packets=prior.Packets(old,new,'ROUTE_ID')
+    packets=prior.Packets(old,new,'ROUTE_ID',archived_reference=archived_reference)
     factory=lambda *args,**kw:Delayed(*args,policy=arm,**kw)
     t0=perf_counter()
     meta,values,actions,state,model=prior.stream(plan,'ROUTE_ID',device,path,packets,ranker=factory)
@@ -258,7 +259,7 @@ def one(plan,arm,device):
     n=sum(a['replaced'] for a in model.traces)
     if arm in ('WITNESS1','WITNESS2'):
         assert all(a['frame']<a.get('end',a['frame']+1) for a in trace)
-    receipt=dict(task=dict(pair=d,video=v,method=arm,folder=str(target)),input=sha(OUT/'plan.json'),
+    receipt=dict(task=dict(pair=d,video=v,method=arm,folder=str(target)),input=sha(registration),
          files={k:sha(path/k) for k in ('actions.json','witnesses.json','predictions/predictions_seal.json')},
          GT_open_attempts=0,new_calls=0,rep=n,logical=len(actions),visual_tokens=donor['cost']['tokens'],device=device,
          clock=elapsed,track_status=Counter(a['status'] for a in trace),

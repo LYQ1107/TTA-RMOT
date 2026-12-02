@@ -38,8 +38,8 @@ def compare_clocks(base,rewritten):
 
 
 class LivePackets(prior.Packets):
-    def __init__(self,old,new,teacher):
-        super().__init__(old,new,'ROUTE_ID')
+    def __init__(self,old,new,teacher,*,archived_reference=False):
+        super().__init__(old,new,'ROUTE_ID',archived_reference=archived_reference)
         self.teacher=teacher
         self.reissued=set()
         self.fresh=[]
@@ -248,20 +248,21 @@ def full_inventory():
     print(dict(totals),dict(ledger),flush=True)
 
 
-def one(p,teacher):
+def one(p,teacher,*,output=OUT,registration=None,archived_reference=False):
     guard=gaze.generation_guard()
     case=p['case']
     d,t,v=(case[k] for k in ('pair','target','evaluated_video'))
-    root=OUT/d/v
+    registration=registration or output/'plan.json'
+    root=output/d/v
     mark=root/'sealed.json'
     if mark.exists():
         prev=read(mark)
-        assert not prev['GT_open_attempts'] and prev['input']==sha(OUT/'plan.json')
+        assert not prev['GT_open_attempts'] and prev['input']==sha(registration)
         assert all(sha(root/f)==h for f,h in prev['files'].items())
         return str(mark),sha(mark)
     _,old=prior.validated(p,'DONOR')
     _,new=prior.validated(p,'JOINT')
-    api=LivePackets(old,new,teacher)
+    api=LivePackets(old,new,teacher,archived_reference=archived_reference)
     teacher.start()
     device='cuda' if p['logical']>=2000 else 'cpu'
     inputs=read(Path(case['temporal_queries']))['queries']
@@ -280,7 +281,7 @@ def one(p,teacher):
     assert sum(a['tokens'] for a in api.fresh)==costs.get('tokens',0)
     obs=np.asarray(meta['videos'][v]['observations'])
     cutoff=int((obs[0,0]+obs[-1,0])//2)
-    dummy=LivePackets(old,new,teacher)
+    dummy=LivePackets(old,new,teacher,archived_reference=archived_reference)
     _,prefix,_,_,hist=prior.stream(p,'ROUTE_ID',device,root/'prefix',dummy,ranker=make,journal=rows,cutoff=cutoff)
     np.testing.assert_array_equal(prefix,mask[:,obs[:,0]<=cutoff])
     assert not dummy.fresh and not guard
@@ -291,7 +292,7 @@ def one(p,teacher):
                 ('fresh.json',api.fresh),('batches.json',teacher.batches)]:
         write(root/f,x)
     files=('predictions/predictions_seal.json','actions.json','witnesses.json','tickets.json','fresh.json','batches.json')
-    write(mark,dict(task=dict(pair=d,video=v,method='RETIME',folder=str(pred)),input=sha(OUT/'plan.json'),
+    write(mark,dict(task=dict(pair=d,video=v,method='RETIME',folder=str(pred)),input=sha(registration),
           files={f:sha(root/f) for f in files},GT_open_attempts=0,released=len(old),spent=len(rows),unspent=unspent,
           physical_gpu=os.environ['CUDA_VISIBLE_DEVICES'],peak_balance=peak,device=device,wall=elapsed,fresh_cost=costs,
           ticket_status=Counter(a['status'] for a in agent.history_clock),
