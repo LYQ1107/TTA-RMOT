@@ -1,0 +1,2150 @@
+{
+  "seal": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_view_router_20261202/before_GT.json",
+  "sha256": "4143db66e0444b8a2d79a9bc57e6d83538af7f275882c08d5786237f553e0791",
+  "passed": false,
+  "units": [
+    {
+      "pair": "C2",
+      "video": "0005",
+      "costs": {
+        "PIXEL": {
+          "seconds": 31.36221680219751,
+          "images": 420,
+          "encoder_tokens": 38975,
+          "queries": 473,
+          "frames": 121,
+          "total_tokens": 120585,
+          "pad_tokens": 993,
+          "visual_tokens": 82775,
+          "max_batch": 473
+        },
+        "ROI": {
+          "seconds": 27.209803964593448,
+          "images": 242,
+          "encoder_tokens": 55660,
+          "queries": 473,
+          "frames": 121,
+          "total_tokens": 77617,
+          "pad_tokens": 3718,
+          "visual_tokens": 39807,
+          "max_batch": 473,
+          "roi_frames": 121,
+          "roi_calls": 473
+        },
+        "GEOMETRY": {
+          "seconds": 31.009600766934454,
+          "images": 401,
+          "encoder_tokens": 41350,
+          "queries": 473,
+          "frames": 121,
+          "total_tokens": 114882,
+          "pad_tokens": 1136,
+          "visual_tokens": 77072,
+          "max_batch": 473,
+          "roi_frames": 15,
+          "roi_calls": 60
+        },
+        "SIZE": {
+          "seconds": 30.06227242317982,
+          "images": 348,
+          "encoder_tokens": 48020,
+          "queries": 473,
+          "frames": 121,
+          "total_tokens": 99299,
+          "pad_tokens": 1430,
+          "visual_tokens": 61489,
+          "max_batch": 473,
+          "roi_frames": 57,
+          "roi_calls": 224
+        },
+        "CONTEXT": {
+          "seconds": 29.420944630284794,
+          "images": 348,
+          "encoder_tokens": 46310,
+          "queries": 473,
+          "frames": 121,
+          "total_tokens": 102280,
+          "pad_tokens": 2090,
+          "visual_tokens": 64470,
+          "max_batch": 473,
+          "roi_frames": 51,
+          "roi_calls": 201
+        }
+      },
+      "same_frames": {
+        "GEOMETRY": {
+          "ORIGINAL": {
+            "n": 60,
+            "tp": 8,
+            "fp": 25,
+            "fn": 6,
+            "squared": 18.0052239485085
+          },
+          "PIXEL": {
+            "n": 60,
+            "tp": 9,
+            "fp": 20,
+            "fn": 5,
+            "squared": 15.133632127863624
+          },
+          "ROI": {
+            "n": 60,
+            "tp": 8,
+            "fp": 31,
+            "fn": 6,
+            "squared": 22.335853331598617
+          }
+        },
+        "SIZE": {
+          "ORIGINAL": {
+            "n": 224,
+            "tp": 37,
+            "fp": 91,
+            "fn": 10,
+            "squared": 63.7362493374967
+          },
+          "PIXEL": {
+            "n": 224,
+            "tp": 34,
+            "fp": 52,
+            "fn": 13,
+            "squared": 40.97592654215492
+          },
+          "ROI": {
+            "n": 224,
+            "tp": 36,
+            "fp": 104,
+            "fn": 11,
+            "squared": 78.19440877381302
+          }
+        },
+        "CONTEXT": {
+          "ORIGINAL": {
+            "n": 201,
+            "tp": 35,
+            "fp": 69,
+            "fn": 10,
+            "squared": 49.70217211783165
+          },
+          "PIXEL": {
+            "n": 201,
+            "tp": 26,
+            "fp": 47,
+            "fn": 19,
+            "squared": 42.02852081995237
+          },
+          "ROI": {
+            "n": 201,
+            "tp": 35,
+            "fp": 94,
+            "fn": 10,
+            "squared": 62.85582691543283
+          }
+        }
+      },
+      "metrics": {
+        "ORIGINAL": {
+          "n": 473,
+          "tp": 93,
+          "fp": 166,
+          "fn": 24,
+          "squared": 123.6720926995622
+        },
+        "PIXEL": {
+          "n": 473,
+          "tp": 75,
+          "fp": 91,
+          "fn": 42,
+          "squared": 89.78479112737335
+        },
+        "ROI": {
+          "n": 473,
+          "tp": 90,
+          "fp": 213,
+          "fn": 27,
+          "squared": 154.9979988693304
+        },
+        "GEOMETRY": {
+          "n": 473,
+          "tp": 74,
+          "fp": 102,
+          "fn": 43,
+          "squared": 96.98701233110833
+        },
+        "SIZE": {
+          "n": 473,
+          "tp": 77,
+          "fp": 143,
+          "fn": 40,
+          "squared": 127.00327335903145
+        },
+        "CONTEXT": {
+          "n": 473,
+          "tp": 84,
+          "fp": 138,
+          "fn": 33,
+          "squared": 110.6120972228538
+        },
+        "ORACLE_ROUTE": {
+          "n": 473,
+          "tp": 87,
+          "fp": 94,
+          "fn": 30,
+          "squared": 83.60143890608032
+        },
+        "ORACLE_WITH_ORIGINAL": {
+          "n": 473,
+          "tp": 95,
+          "fp": 77,
+          "fn": 22,
+          "squared": 68.34660720667043
+        }
+      },
+      "fixed_count": {
+        "PIXEL": {
+          "n": 473,
+          "tp": 92,
+          "fp": 167,
+          "fn": 25,
+          "squared": 192.0
+        },
+        "ROI": {
+          "n": 473,
+          "tp": 81,
+          "fp": 178,
+          "fn": 36,
+          "squared": 214.0
+        }
+      }
+    },
+    {
+      "pair": "C2",
+      "video": "0011",
+      "costs": {
+        "PIXEL": {
+          "seconds": 61.25585150427651,
+          "images": 941,
+          "encoder_tokens": 87800,
+          "queries": 975,
+          "frames": 252,
+          "total_tokens": 248716,
+          "pad_tokens": 1968,
+          "visual_tokens": 170625,
+          "max_batch": 975
+        },
+        "ROI": {
+          "seconds": 50.672447288408875,
+          "images": 504,
+          "encoder_tokens": 115920,
+          "queries": 975,
+          "frames": 252,
+          "total_tokens": 166379,
+          "pad_tokens": 14580,
+          "visual_tokens": 88288,
+          "max_batch": 975,
+          "roi_frames": 252,
+          "roi_calls": 975
+        },
+        "GEOMETRY": {
+          "seconds": 59.704163543181494,
+          "images": 894,
+          "encoder_tokens": 92220,
+          "queries": 975,
+          "frames": 252,
+          "total_tokens": 237491,
+          "pad_tokens": 2866,
+          "visual_tokens": 159400,
+          "max_batch": 975,
+          "roi_frames": 32,
+          "roi_calls": 123
+        },
+        "SIZE": {
+          "seconds": 56.37200463586487,
+          "images": 731,
+          "encoder_tokens": 104990,
+          "queries": 975,
+          "frames": 252,
+          "total_tokens": 201211,
+          "pad_tokens": 7472,
+          "visual_tokens": 123120,
+          "max_batch": 975,
+          "roi_frames": 134,
+          "roi_calls": 529
+        },
+        "CONTEXT": {
+          "seconds": 57.64497361541726,
+          "images": 803,
+          "encoder_tokens": 97370,
+          "queries": 975,
+          "frames": 252,
+          "total_tokens": 221438,
+          "pad_tokens": 5855,
+          "visual_tokens": 143347,
+          "max_batch": 975,
+          "roi_frames": 82,
+          "roi_calls": 321
+        }
+      },
+      "same_frames": {
+        "GEOMETRY": {
+          "ORIGINAL": {
+            "n": 123,
+            "tp": 27,
+            "fp": 38,
+            "fn": 6,
+            "squared": 30.87940898258239
+          },
+          "PIXEL": {
+            "n": 123,
+            "tp": 15,
+            "fp": 43,
+            "fn": 18,
+            "squared": 34.48132445737098
+          },
+          "ROI": {
+            "n": 123,
+            "tp": 25,
+            "fp": 65,
+            "fn": 8,
+            "squared": 43.48616265208988
+          }
+        },
+        "SIZE": {
+          "ORIGINAL": {
+            "n": 529,
+            "tp": 70,
+            "fp": 137,
+            "fn": 17,
+            "squared": 111.15150654429658
+          },
+          "PIXEL": {
+            "n": 529,
+            "tp": 51,
+            "fp": 136,
+            "fn": 36,
+            "squared": 107.10869027372857
+          },
+          "ROI": {
+            "n": 529,
+            "tp": 67,
+            "fp": 237,
+            "fn": 20,
+            "squared": 165.0622442090503
+          }
+        },
+        "CONTEXT": {
+          "ORIGINAL": {
+            "n": 321,
+            "tp": 58,
+            "fp": 88,
+            "fn": 15,
+            "squared": 71.64635149948299
+          },
+          "PIXEL": {
+            "n": 321,
+            "tp": 41,
+            "fp": 92,
+            "fn": 32,
+            "squared": 74.30139889696639
+          },
+          "ROI": {
+            "n": 321,
+            "tp": 59,
+            "fp": 151,
+            "fn": 14,
+            "squared": 101.12620000048744
+          }
+        }
+      },
+      "metrics": {
+        "ORIGINAL": {
+          "n": 975,
+          "tp": 120,
+          "fp": 224,
+          "fn": 32,
+          "squared": 183.87065888272127
+        },
+        "PIXEL": {
+          "n": 975,
+          "tp": 97,
+          "fp": 230,
+          "fn": 55,
+          "squared": 182.44900992740313
+        },
+        "ROI": {
+          "n": 975,
+          "tp": 122,
+          "fp": 406,
+          "fn": 30,
+          "squared": 281.35908827860055
+        },
+        "GEOMETRY": {
+          "n": 975,
+          "tp": 107,
+          "fp": 252,
+          "fn": 45,
+          "squared": 191.45384812212205
+        },
+        "SIZE": {
+          "n": 975,
+          "tp": 113,
+          "fp": 331,
+          "fn": 39,
+          "squared": 240.4025638627249
+        },
+        "CONTEXT": {
+          "n": 975,
+          "tp": 115,
+          "fp": 289,
+          "fn": 37,
+          "squared": 209.2738110309242
+        },
+        "ORACLE_ROUTE": {
+          "n": 975,
+          "tp": 116,
+          "fp": 223,
+          "fn": 36,
+          "squared": 165.69104200064635
+        },
+        "ORACLE_WITH_ORIGINAL": {
+          "n": 975,
+          "tp": 127,
+          "fp": 156,
+          "fn": 25,
+          "squared": 124.3919669199824
+        }
+      },
+      "fixed_count": {
+        "PIXEL": {
+          "n": 975,
+          "tp": 114,
+          "fp": 230,
+          "fn": 38,
+          "squared": 268.0
+        },
+        "ROI": {
+          "n": 975,
+          "tp": 111,
+          "fp": 233,
+          "fn": 41,
+          "squared": 274.0
+        }
+      }
+    },
+    {
+      "pair": "C2",
+      "video": "0013",
+      "costs": {
+        "PIXEL": {
+          "seconds": 48.4724313004408,
+          "images": 696,
+          "encoder_tokens": 64525,
+          "queries": 796,
+          "frames": 203,
+          "total_tokens": 202154,
+          "pad_tokens": 1471,
+          "visual_tokens": 139300,
+          "max_batch": 796
+        },
+        "ROI": {
+          "seconds": 42.622918490786105,
+          "images": 406,
+          "encoder_tokens": 93380,
+          "queries": 796,
+          "frames": 203,
+          "total_tokens": 131063,
+          "pad_tokens": 5186,
+          "visual_tokens": 68209,
+          "max_batch": 796,
+          "roi_frames": 203,
+          "roi_calls": 796
+        },
+        "GEOMETRY": {
+          "seconds": 48.07504406850785,
+          "images": 670,
+          "encoder_tokens": 67625,
+          "queries": 796,
+          "frames": 203,
+          "total_tokens": 194783,
+          "pad_tokens": 1794,
+          "visual_tokens": 131929,
+          "max_batch": 796,
+          "roi_frames": 20,
+          "roi_calls": 79
+        },
+        "SIZE": {
+          "seconds": 46.454601523582824,
+          "images": 586,
+          "encoder_tokens": 76325,
+          "queries": 796,
+          "frames": 203,
+          "total_tokens": 172958,
+          "pad_tokens": 3060,
+          "visual_tokens": 110104,
+          "max_batch": 796,
+          "roi_frames": 80,
+          "roi_calls": 317
+        },
+        "CONTEXT": {
+          "seconds": 47.29153033543844,
+          "images": 610,
+          "encoder_tokens": 73310,
+          "queries": 796,
+          "frames": 203,
+          "total_tokens": 180526,
+          "pad_tokens": 2464,
+          "visual_tokens": 117672,
+          "max_batch": 796,
+          "roi_frames": 61,
+          "roi_calls": 235
+        }
+      },
+      "same_frames": {
+        "GEOMETRY": {
+          "ORIGINAL": {
+            "n": 79,
+            "tp": 11,
+            "fp": 23,
+            "fn": 4,
+            "squared": 17.697958144824952
+          },
+          "PIXEL": {
+            "n": 79,
+            "tp": 5,
+            "fp": 17,
+            "fn": 10,
+            "squared": 16.534201437272486
+          },
+          "ROI": {
+            "n": 79,
+            "tp": 14,
+            "fp": 31,
+            "fn": 1,
+            "squared": 24.72619876929038
+          }
+        },
+        "SIZE": {
+          "ORIGINAL": {
+            "n": 317,
+            "tp": 36,
+            "fp": 75,
+            "fn": 18,
+            "squared": 65.88982722508081
+          },
+          "PIXEL": {
+            "n": 317,
+            "tp": 33,
+            "fp": 65,
+            "fn": 21,
+            "squared": 57.94507918584847
+          },
+          "ROI": {
+            "n": 317,
+            "tp": 51,
+            "fp": 166,
+            "fn": 3,
+            "squared": 122.14494586050444
+          }
+        },
+        "CONTEXT": {
+          "ORIGINAL": {
+            "n": 235,
+            "tp": 47,
+            "fp": 78,
+            "fn": 11,
+            "squared": 63.14980585482499
+          },
+          "PIXEL": {
+            "n": 235,
+            "tp": 22,
+            "fp": 47,
+            "fn": 36,
+            "squared": 55.46229741464504
+          },
+          "ROI": {
+            "n": 235,
+            "tp": 45,
+            "fp": 99,
+            "fn": 13,
+            "squared": 77.25533380608852
+          }
+        }
+      },
+      "metrics": {
+        "ORIGINAL": {
+          "n": 796,
+          "tp": 120,
+          "fp": 211,
+          "fn": 53,
+          "squared": 192.3862930514897
+        },
+        "PIXEL": {
+          "n": 796,
+          "tp": 92,
+          "fp": 186,
+          "fn": 81,
+          "squared": 184.85216252286736
+        },
+        "ROI": {
+          "n": 796,
+          "tp": 148,
+          "fp": 418,
+          "fn": 25,
+          "squared": 313.58106336855604
+        },
+        "GEOMETRY": {
+          "n": 796,
+          "tp": 101,
+          "fp": 200,
+          "fn": 72,
+          "squared": 193.04415985488527
+        },
+        "SIZE": {
+          "n": 796,
+          "tp": 110,
+          "fp": 287,
+          "fn": 63,
+          "squared": 249.05202919752332
+        },
+        "CONTEXT": {
+          "n": 796,
+          "tp": 115,
+          "fp": 238,
+          "fn": 58,
+          "squared": 206.6451989143108
+        },
+        "ORACLE_ROUTE": {
+          "n": 796,
+          "tp": 119,
+          "fp": 192,
+          "fn": 54,
+          "squared": 166.27798658602345
+        },
+        "ORACLE_WITH_ORIGINAL": {
+          "n": 796,
+          "tp": 140,
+          "fp": 149,
+          "fn": 33,
+          "squared": 126.89442832206007
+        }
+      },
+      "fixed_count": {
+        "PIXEL": {
+          "n": 796,
+          "tp": 111,
+          "fp": 220,
+          "fn": 62,
+          "squared": 282.0
+        },
+        "ROI": {
+          "n": 796,
+          "tp": 111,
+          "fp": 220,
+          "fn": 62,
+          "squared": 282.0
+        }
+      }
+    },
+    {
+      "pair": "C2",
+      "video": "0019",
+      "costs": {
+        "PIXEL": {
+          "seconds": 179.26905048871413,
+          "images": 2683,
+          "encoder_tokens": 249200,
+          "queries": 2984,
+          "frames": 764,
+          "total_tokens": 758672,
+          "pad_tokens": 5831,
+          "visual_tokens": 522200,
+          "max_batch": 2984
+        },
+        "ROI": {
+          "seconds": 154.47053836949635,
+          "images": 1528,
+          "encoder_tokens": 351440,
+          "queries": 2984,
+          "frames": 764,
+          "total_tokens": 512276,
+          "pad_tokens": 33599,
+          "visual_tokens": 275804,
+          "max_batch": 2984,
+          "roi_frames": 764,
+          "roi_calls": 2984
+        },
+        "GEOMETRY": {
+          "seconds": 178.93181906768586,
+          "images": 2663,
+          "encoder_tokens": 252330,
+          "queries": 2984,
+          "frames": 764,
+          "total_tokens": 752171,
+          "pad_tokens": 6032,
+          "visual_tokens": 515699,
+          "max_batch": 2984,
+          "roi_frames": 18,
+          "roi_calls": 72
+        },
+        "SIZE": {
+          "seconds": 171.23029588419013,
+          "images": 2272,
+          "encoder_tokens": 289610,
+          "queries": 2984,
+          "frames": 764,
+          "total_tokens": 658336,
+          "pad_tokens": 14965,
+          "visual_tokens": 421864,
+          "max_batch": 2984,
+          "roi_frames": 286,
+          "roi_calls": 1142
+        },
+        "CONTEXT": {
+          "seconds": 177.6934945572866,
+          "images": 2608,
+          "encoder_tokens": 257375,
+          "queries": 2984,
+          "frames": 764,
+          "total_tokens": 740172,
+          "pad_tokens": 7059,
+          "visual_tokens": 503700,
+          "max_batch": 2984,
+          "roi_frames": 55,
+          "roi_calls": 217
+        }
+      },
+      "same_frames": {
+        "GEOMETRY": {
+          "ORIGINAL": {
+            "n": 72,
+            "tp": 9,
+            "fp": 23,
+            "fn": 2,
+            "squared": 17.253618867748628
+          },
+          "PIXEL": {
+            "n": 72,
+            "tp": 8,
+            "fp": 23,
+            "fn": 3,
+            "squared": 17.769059072165355
+          },
+          "ROI": {
+            "n": 72,
+            "tp": 8,
+            "fp": 34,
+            "fn": 3,
+            "squared": 24.067301489974668
+          }
+        },
+        "SIZE": {
+          "ORIGINAL": {
+            "n": 1142,
+            "tp": 184,
+            "fp": 259,
+            "fn": 68,
+            "squared": 235.8095049732667
+          },
+          "PIXEL": {
+            "n": 1142,
+            "tp": 201,
+            "fp": 328,
+            "fn": 51,
+            "squared": 294.64948590775566
+          },
+          "ROI": {
+            "n": 1142,
+            "tp": 225,
+            "fp": 546,
+            "fn": 27,
+            "squared": 438.2224120466898
+          }
+        },
+        "CONTEXT": {
+          "ORIGINAL": {
+            "n": 217,
+            "tp": 32,
+            "fp": 73,
+            "fn": 2,
+            "squared": 56.51483634665419
+          },
+          "PIXEL": {
+            "n": 217,
+            "tp": 24,
+            "fp": 64,
+            "fn": 10,
+            "squared": 50.471797829413454
+          },
+          "ROI": {
+            "n": 217,
+            "tp": 31,
+            "fp": 96,
+            "fn": 3,
+            "squared": 69.33543731724787
+          }
+        }
+      },
+      "metrics": {
+        "ORIGINAL": {
+          "n": 2984,
+          "tp": 526,
+          "fp": 686,
+          "fn": 151,
+          "squared": 619.237229070686
+        },
+        "PIXEL": {
+          "n": 2984,
+          "tp": 522,
+          "fp": 870,
+          "fn": 155,
+          "squared": 784.5472868447505
+        },
+        "ROI": {
+          "n": 2984,
+          "tp": 603,
+          "fp": 1469,
+          "fn": 74,
+          "squared": 1169.6685942683448
+        },
+        "GEOMETRY": {
+          "n": 2984,
+          "tp": 522,
+          "fp": 881,
+          "fn": 155,
+          "squared": 790.8455292625597
+        },
+        "SIZE": {
+          "n": 2984,
+          "tp": 546,
+          "fp": 1088,
+          "fn": 131,
+          "squared": 928.1202129836846
+        },
+        "CONTEXT": {
+          "n": 2984,
+          "tp": 529,
+          "fp": 902,
+          "fn": 148,
+          "squared": 803.4109263325848
+        },
+        "ORACLE_ROUTE": {
+          "n": 2984,
+          "tp": 580,
+          "fp": 873,
+          "fn": 97,
+          "squared": 737.4868067017402
+        },
+        "ORACLE_WITH_ORIGINAL": {
+          "n": 2984,
+          "tp": 584,
+          "fp": 572,
+          "fn": 93,
+          "squared": 490.3846259378593
+        }
+      },
+      "fixed_count": {
+        "PIXEL": {
+          "n": 2984,
+          "tp": 514,
+          "fp": 698,
+          "fn": 163,
+          "squared": 861.0
+        },
+        "ROI": {
+          "n": 2984,
+          "tp": 503,
+          "fp": 709,
+          "fn": 174,
+          "squared": 883.0
+        }
+      }
+    },
+    {
+      "pair": "C5",
+      "video": "0005",
+      "costs": {
+        "PIXEL": {
+          "seconds": 31.203726219013333,
+          "images": 410,
+          "encoder_tokens": 37975,
+          "queries": 473,
+          "frames": 121,
+          "total_tokens": 120895,
+          "pad_tokens": 1160,
+          "visual_tokens": 82775,
+          "max_batch": 473
+        },
+        "ROI": {
+          "seconds": 27.580069879069924,
+          "images": 242,
+          "encoder_tokens": 55660,
+          "queries": 473,
+          "frames": 121,
+          "total_tokens": 77787,
+          "pad_tokens": 3656,
+          "visual_tokens": 39667,
+          "max_batch": 473,
+          "roi_frames": 121,
+          "roi_calls": 473
+        },
+        "GEOMETRY": {
+          "seconds": 30.59187390061561,
+          "images": 381,
+          "encoder_tokens": 41915,
+          "queries": 473,
+          "frames": 121,
+          "total_tokens": 111888,
+          "pad_tokens": 1525,
+          "visual_tokens": 73768,
+          "max_batch": 473,
+          "roi_frames": 24,
+          "roi_calls": 95
+        },
+        "SIZE": {
+          "seconds": 29.793493114993908,
+          "images": 339,
+          "encoder_tokens": 47975,
+          "queries": 473,
+          "frames": 121,
+          "total_tokens": 98601,
+          "pad_tokens": 1888,
+          "visual_tokens": 60481,
+          "max_batch": 473,
+          "roi_frames": 60,
+          "roi_calls": 235
+        },
+        "CONTEXT": {
+          "seconds": 29.328367716632783,
+          "images": 321,
+          "encoder_tokens": 47600,
+          "queries": 473,
+          "frames": 121,
+          "total_tokens": 98105,
+          "pad_tokens": 2972,
+          "visual_tokens": 59985,
+          "max_batch": 473,
+          "roi_frames": 65,
+          "roi_calls": 254
+        }
+      },
+      "same_frames": {
+        "GEOMETRY": {
+          "ORIGINAL": {
+            "n": 95,
+            "tp": 10,
+            "fp": 44,
+            "fn": 4,
+            "squared": 27.666301760880742
+          },
+          "PIXEL": {
+            "n": 95,
+            "tp": 9,
+            "fp": 28,
+            "fn": 5,
+            "squared": 21.341639472761486
+          },
+          "ROI": {
+            "n": 95,
+            "tp": 13,
+            "fp": 49,
+            "fn": 1,
+            "squared": 33.50258869847632
+          }
+        },
+        "SIZE": {
+          "ORIGINAL": {
+            "n": 235,
+            "tp": 33,
+            "fp": 95,
+            "fn": 7,
+            "squared": 63.08343755903479
+          },
+          "PIXEL": {
+            "n": 235,
+            "tp": 32,
+            "fp": 63,
+            "fn": 8,
+            "squared": 46.41524889185935
+          },
+          "ROI": {
+            "n": 235,
+            "tp": 37,
+            "fp": 123,
+            "fn": 3,
+            "squared": 84.05002793485083
+          }
+        },
+        "CONTEXT": {
+          "ORIGINAL": {
+            "n": 254,
+            "tp": 55,
+            "fp": 87,
+            "fn": 12,
+            "squared": 61.90696328791091
+          },
+          "PIXEL": {
+            "n": 254,
+            "tp": 46,
+            "fp": 62,
+            "fn": 21,
+            "squared": 56.196865411787435
+          },
+          "ROI": {
+            "n": 254,
+            "tp": 60,
+            "fp": 117,
+            "fn": 7,
+            "squared": 82.76995236333624
+          }
+        }
+      },
+      "metrics": {
+        "ORIGINAL": {
+          "n": 473,
+          "tp": 96,
+          "fp": 172,
+          "fn": 20,
+          "squared": 124.07971971502411
+        },
+        "PIXEL": {
+          "n": 473,
+          "tp": 87,
+          "fp": 109,
+          "fn": 29,
+          "squared": 94.91906765077348
+        },
+        "ROI": {
+          "n": 473,
+          "tp": 103,
+          "fp": 227,
+          "fn": 13,
+          "squared": 160.43265105105604
+        },
+        "GEOMETRY": {
+          "n": 473,
+          "tp": 91,
+          "fp": 130,
+          "fn": 25,
+          "squared": 107.08001687648832
+        },
+        "SIZE": {
+          "n": 473,
+          "tp": 92,
+          "fp": 169,
+          "fn": 24,
+          "squared": 132.55384669376497
+        },
+        "CONTEXT": {
+          "n": 473,
+          "tp": 101,
+          "fp": 164,
+          "fn": 15,
+          "squared": 121.4921546023223
+        },
+        "ORACLE_ROUTE": {
+          "n": 473,
+          "tp": 98,
+          "fp": 109,
+          "fn": 18,
+          "squared": 89.18395868780308
+        },
+        "ORACLE_WITH_ORIGINAL": {
+          "n": 473,
+          "tp": 106,
+          "fp": 86,
+          "fn": 10,
+          "squared": 69.86820563148669
+        }
+      },
+      "fixed_count": {
+        "PIXEL": {
+          "n": 473,
+          "tp": 93,
+          "fp": 175,
+          "fn": 23,
+          "squared": 198.0
+        },
+        "ROI": {
+          "n": 473,
+          "tp": 89,
+          "fp": 179,
+          "fn": 27,
+          "squared": 206.0
+        }
+      }
+    },
+    {
+      "pair": "C5",
+      "video": "0011",
+      "costs": {
+        "PIXEL": {
+          "seconds": 63.49322020995896,
+          "images": 965,
+          "encoder_tokens": 90200,
+          "queries": 975,
+          "frames": 252,
+          "total_tokens": 248590,
+          "pad_tokens": 1791,
+          "visual_tokens": 170625,
+          "max_batch": 975
+        },
+        "ROI": {
+          "seconds": 52.07529608439654,
+          "images": 504,
+          "encoder_tokens": 115920,
+          "queries": 975,
+          "frames": 252,
+          "total_tokens": 165553,
+          "pad_tokens": 13254,
+          "visual_tokens": 87588,
+          "max_batch": 975,
+          "roi_frames": 252,
+          "roi_calls": 975
+        },
+        "GEOMETRY": {
+          "seconds": 62.49044988164678,
+          "images": 918,
+          "encoder_tokens": 93195,
+          "queries": 975,
+          "frames": 252,
+          "total_tokens": 238819,
+          "pad_tokens": 2374,
+          "visual_tokens": 160854,
+          "max_batch": 975,
+          "roi_frames": 27,
+          "roi_calls": 106
+        },
+        "SIZE": {
+          "seconds": 57.918750481214374,
+          "images": 732,
+          "encoder_tokens": 106800,
+          "queries": 975,
+          "frames": 252,
+          "total_tokens": 198249,
+          "pad_tokens": 5402,
+          "visual_tokens": 120284,
+          "max_batch": 975,
+          "roi_frames": 140,
+          "roi_calls": 551
+        },
+        "CONTEXT": {
+          "seconds": 60.00880079169292,
+          "images": 841,
+          "encoder_tokens": 96895,
+          "queries": 975,
+          "frames": 252,
+          "total_tokens": 226193,
+          "pad_tokens": 5148,
+          "visual_tokens": 148228,
+          "max_batch": 975,
+          "roi_frames": 67,
+          "roi_calls": 266
+        }
+      },
+      "same_frames": {
+        "GEOMETRY": {
+          "ORIGINAL": {
+            "n": 106,
+            "tp": 13,
+            "fp": 45,
+            "fn": 2,
+            "squared": 34.336849335581064
+          },
+          "PIXEL": {
+            "n": 106,
+            "tp": 6,
+            "fp": 33,
+            "fn": 9,
+            "squared": 29.76861934117899
+          },
+          "ROI": {
+            "n": 106,
+            "tp": 14,
+            "fp": 58,
+            "fn": 1,
+            "squared": 39.14557189532991
+          }
+        },
+        "SIZE": {
+          "ORIGINAL": {
+            "n": 551,
+            "tp": 69,
+            "fp": 135,
+            "fn": 17,
+            "squared": 105.40387450999697
+          },
+          "PIXEL": {
+            "n": 551,
+            "tp": 52,
+            "fp": 126,
+            "fn": 34,
+            "squared": 109.89839206410836
+          },
+          "ROI": {
+            "n": 551,
+            "tp": 68,
+            "fp": 223,
+            "fn": 18,
+            "squared": 164.70648687728897
+          }
+        },
+        "CONTEXT": {
+          "ORIGINAL": {
+            "n": 266,
+            "tp": 27,
+            "fp": 89,
+            "fn": 9,
+            "squared": 65.92344263527775
+          },
+          "PIXEL": {
+            "n": 266,
+            "tp": 21,
+            "fp": 83,
+            "fn": 15,
+            "squared": 63.28663383083199
+          },
+          "ROI": {
+            "n": 266,
+            "tp": 33,
+            "fp": 134,
+            "fn": 3,
+            "squared": 88.69147172903769
+          }
+        }
+      },
+      "metrics": {
+        "ORIGINAL": {
+          "n": 975,
+          "tp": 99,
+          "fp": 223,
+          "fn": 33,
+          "squared": 178.92428231347367
+        },
+        "PIXEL": {
+          "n": 975,
+          "tp": 85,
+          "fp": 228,
+          "fn": 47,
+          "squared": 187.06882391138282
+        },
+        "ROI": {
+          "n": 975,
+          "tp": 106,
+          "fp": 382,
+          "fn": 26,
+          "squared": 279.31238068440655
+        },
+        "GEOMETRY": {
+          "n": 975,
+          "tp": 93,
+          "fp": 253,
+          "fn": 39,
+          "squared": 196.44577646553375
+        },
+        "SIZE": {
+          "n": 975,
+          "tp": 101,
+          "fp": 325,
+          "fn": 31,
+          "squared": 241.87691872456344
+        },
+        "CONTEXT": {
+          "n": 975,
+          "tp": 97,
+          "fp": 279,
+          "fn": 35,
+          "squared": 212.47366180958852
+        },
+        "ORACLE_ROUTE": {
+          "n": 975,
+          "tp": 105,
+          "fp": 218,
+          "fn": 27,
+          "squared": 168.7023874148042
+        },
+        "ORACLE_WITH_ORIGINAL": {
+          "n": 975,
+          "tp": 111,
+          "fp": 148,
+          "fn": 21,
+          "squared": 122.53831784382527
+        }
+      },
+      "fixed_count": {
+        "PIXEL": {
+          "n": 975,
+          "tp": 95,
+          "fp": 227,
+          "fn": 37,
+          "squared": 264.0
+        },
+        "ROI": {
+          "n": 975,
+          "tp": 94,
+          "fp": 228,
+          "fn": 38,
+          "squared": 266.0
+        }
+      }
+    },
+    {
+      "pair": "C5",
+      "video": "0013",
+      "costs": {
+        "PIXEL": {
+          "seconds": 57.285702831461094,
+          "images": 689,
+          "encoder_tokens": 63825,
+          "queries": 796,
+          "frames": 203,
+          "total_tokens": 202583,
+          "pad_tokens": 1596,
+          "visual_tokens": 139300,
+          "max_batch": 796
+        },
+        "ROI": {
+          "seconds": 49.150080491788685,
+          "images": 406,
+          "encoder_tokens": 93380,
+          "queries": 796,
+          "frames": 203,
+          "total_tokens": 131151,
+          "pad_tokens": 4068,
+          "visual_tokens": 67868,
+          "max_batch": 796,
+          "roi_frames": 203,
+          "roi_calls": 796
+        },
+        "GEOMETRY": {
+          "seconds": 56.51457525079604,
+          "images": 664,
+          "encoder_tokens": 66455,
+          "queries": 796,
+          "frames": 203,
+          "total_tokens": 195899,
+          "pad_tokens": 1912,
+          "visual_tokens": 132616,
+          "max_batch": 796,
+          "roi_frames": 18,
+          "roi_calls": 72
+        },
+        "SIZE": {
+          "seconds": 54.99006767431274,
+          "images": 591,
+          "encoder_tokens": 75400,
+          "queries": 796,
+          "frames": 203,
+          "total_tokens": 174964,
+          "pad_tokens": 2619,
+          "visual_tokens": 111681,
+          "max_batch": 796,
+          "roi_frames": 75,
+          "roi_calls": 298
+        },
+        "CONTEXT": {
+          "seconds": 54.9444498809753,
+          "images": 597,
+          "encoder_tokens": 73150,
+          "queries": 796,
+          "frames": 203,
+          "total_tokens": 179420,
+          "pad_tokens": 2316,
+          "visual_tokens": 116137,
+          "max_batch": 796,
+          "roi_frames": 65,
+          "roi_calls": 253
+        }
+      },
+      "same_frames": {
+        "GEOMETRY": {
+          "ORIGINAL": {
+            "n": 72,
+            "tp": 11,
+            "fp": 23,
+            "fn": 5,
+            "squared": 22.394884231050128
+          },
+          "PIXEL": {
+            "n": 72,
+            "tp": 5,
+            "fp": 16,
+            "fn": 11,
+            "squared": 18.682730123326458
+          },
+          "ROI": {
+            "n": 72,
+            "tp": 10,
+            "fp": 28,
+            "fn": 6,
+            "squared": 22.051453281975412
+          }
+        },
+        "SIZE": {
+          "ORIGINAL": {
+            "n": 298,
+            "tp": 31,
+            "fp": 72,
+            "fn": 11,
+            "squared": 62.410593346795395
+          },
+          "PIXEL": {
+            "n": 298,
+            "tp": 18,
+            "fp": 71,
+            "fn": 24,
+            "squared": 65.87167747032993
+          },
+          "ROI": {
+            "n": 298,
+            "tp": 35,
+            "fp": 169,
+            "fn": 7,
+            "squared": 126.97652542842516
+          }
+        },
+        "CONTEXT": {
+          "ORIGINAL": {
+            "n": 253,
+            "tp": 43,
+            "fp": 71,
+            "fn": 13,
+            "squared": 60.09478423578366
+          },
+          "PIXEL": {
+            "n": 253,
+            "tp": 18,
+            "fp": 59,
+            "fn": 38,
+            "squared": 63.52775371701377
+          },
+          "ROI": {
+            "n": 253,
+            "tp": 44,
+            "fp": 119,
+            "fn": 12,
+            "squared": 86.02078287570131
+          }
+        }
+      },
+      "metrics": {
+        "ORIGINAL": {
+          "n": 796,
+          "tp": 96,
+          "fp": 182,
+          "fn": 44,
+          "squared": 166.88271752128912
+        },
+        "PIXEL": {
+          "n": 796,
+          "tp": 77,
+          "fp": 198,
+          "fn": 63,
+          "squared": 174.37330990672226
+        },
+        "ROI": {
+          "n": 796,
+          "tp": 122,
+          "fp": 430,
+          "fn": 18,
+          "squared": 315.0807166228045
+        },
+        "GEOMETRY": {
+          "n": 796,
+          "tp": 82,
+          "fp": 210,
+          "fn": 58,
+          "squared": 177.74203306537123
+        },
+        "SIZE": {
+          "n": 796,
+          "tp": 94,
+          "fp": 296,
+          "fn": 46,
+          "squared": 235.4781578648175
+        },
+        "CONTEXT": {
+          "n": 796,
+          "tp": 103,
+          "fp": 258,
+          "fn": 37,
+          "squared": 196.86633906540982
+        },
+        "ORACLE_ROUTE": {
+          "n": 796,
+          "tp": 106,
+          "fp": 205,
+          "fn": 34,
+          "squared": 159.54108016525785
+        },
+        "ORACLE_WITH_ORIGINAL": {
+          "n": 796,
+          "tp": 113,
+          "fp": 138,
+          "fn": 27,
+          "squared": 113.32910482013811
+        }
+      },
+      "fixed_count": {
+        "PIXEL": {
+          "n": 796,
+          "tp": 86,
+          "fp": 192,
+          "fn": 54,
+          "squared": 246.0
+        },
+        "ROI": {
+          "n": 796,
+          "tp": 83,
+          "fp": 195,
+          "fn": 57,
+          "squared": 252.0
+        }
+      }
+    },
+    {
+      "pair": "C5",
+      "video": "0019",
+      "costs": {
+        "PIXEL": {
+          "seconds": 193.19705662655178,
+          "images": 2876,
+          "encoder_tokens": 268500,
+          "queries": 2984,
+          "frames": 764,
+          "total_tokens": 758799,
+          "pad_tokens": 5068,
+          "visual_tokens": 522200,
+          "max_batch": 2984
+        },
+        "ROI": {
+          "seconds": 159.35332890891004,
+          "images": 1528,
+          "encoder_tokens": 351440,
+          "queries": 2984,
+          "frames": 764,
+          "total_tokens": 507399,
+          "pad_tokens": 31408,
+          "visual_tokens": 270800,
+          "max_batch": 2984,
+          "roi_frames": 764,
+          "roi_calls": 2984
+        },
+        "GEOMETRY": {
+          "seconds": 192.89270053384826,
+          "images": 2861,
+          "encoder_tokens": 269850,
+          "queries": 2984,
+          "frames": 764,
+          "total_tokens": 755371,
+          "pad_tokens": 5332,
+          "visual_tokens": 518772,
+          "max_batch": 2984,
+          "roi_frames": 10,
+          "roi_calls": 39
+        },
+        "SIZE": {
+          "seconds": 180.64092043437995,
+          "images": 2374,
+          "encoder_tokens": 303800,
+          "queries": 2984,
+          "frames": 764,
+          "total_tokens": 653938,
+          "pad_tokens": 13519,
+          "visual_tokens": 417339,
+          "max_batch": 2984,
+          "roi_frames": 300,
+          "roi_calls": 1193
+        },
+        "CONTEXT": {
+          "seconds": 191.7882302996004,
+          "images": 2807,
+          "encoder_tokens": 273855,
+          "queries": 2984,
+          "frames": 764,
+          "total_tokens": 744514,
+          "pad_tokens": 6213,
+          "visual_tokens": 507915,
+          "max_batch": 2984,
+          "roi_frames": 43,
+          "roi_calls": 169
+        }
+      },
+      "same_frames": {
+        "GEOMETRY": {
+          "ORIGINAL": {
+            "n": 39,
+            "tp": 5,
+            "fp": 4,
+            "fn": 0,
+            "squared": 3.5967412293139205
+          },
+          "PIXEL": {
+            "n": 39,
+            "tp": 3,
+            "fp": 10,
+            "fn": 2,
+            "squared": 7.710843764263149
+          },
+          "ROI": {
+            "n": 39,
+            "tp": 4,
+            "fp": 11,
+            "fn": 1,
+            "squared": 8.689819350767428
+          }
+        },
+        "SIZE": {
+          "ORIGINAL": {
+            "n": 1193,
+            "tp": 193,
+            "fp": 269,
+            "fn": 78,
+            "squared": 263.8404978687395
+          },
+          "PIXEL": {
+            "n": 1193,
+            "tp": 211,
+            "fp": 400,
+            "fn": 60,
+            "squared": 353.1933055370115
+          },
+          "ROI": {
+            "n": 1193,
+            "tp": 242,
+            "fp": 613,
+            "fn": 29,
+            "squared": 506.0821908853258
+          }
+        },
+        "CONTEXT": {
+          "ORIGINAL": {
+            "n": 169,
+            "tp": 22,
+            "fp": 26,
+            "fn": 3,
+            "squared": 23.697388990215586
+          },
+          "PIXEL": {
+            "n": 169,
+            "tp": 16,
+            "fp": 35,
+            "fn": 9,
+            "squared": 31.778148422082367
+          },
+          "ROI": {
+            "n": 169,
+            "tp": 21,
+            "fp": 72,
+            "fn": 4,
+            "squared": 52.66154891265501
+          }
+        }
+      },
+      "metrics": {
+        "ORIGINAL": {
+          "n": 2984,
+          "tp": 512,
+          "fp": 682,
+          "fn": 150,
+          "squared": 631.3260273815051
+        },
+        "PIXEL": {
+          "n": 2984,
+          "tp": 522,
+          "fp": 933,
+          "fn": 140,
+          "squared": 829.5819292346996
+        },
+        "ROI": {
+          "n": 2984,
+          "tp": 594,
+          "fp": 1515,
+          "fn": 68,
+          "squared": 1233.7600464790235
+        },
+        "GEOMETRY": {
+          "n": 2984,
+          "tp": 523,
+          "fp": 934,
+          "fn": 139,
+          "squared": 830.5609048212038
+        },
+        "SIZE": {
+          "n": 2984,
+          "tp": 553,
+          "fp": 1146,
+          "fn": 109,
+          "squared": 982.4708145830139
+        },
+        "CONTEXT": {
+          "n": 2984,
+          "tp": 527,
+          "fp": 970,
+          "fn": 135,
+          "squared": 850.4653297252723
+        },
+        "ORACLE_ROUTE": {
+          "n": 2984,
+          "tp": 573,
+          "fp": 920,
+          "fn": 89,
+          "squared": 778.061953243616
+        },
+        "ORACLE_WITH_ORIGINAL": {
+          "n": 2984,
+          "tp": 585,
+          "fp": 578,
+          "fn": 77,
+          "squared": 502.9734070080765
+        }
+      },
+      "fixed_count": {
+        "PIXEL": {
+          "n": 2984,
+          "tp": 485,
+          "fp": 709,
+          "fn": 177,
+          "squared": 886.0
+        },
+        "ROI": {
+          "n": 2984,
+          "tp": 470,
+          "fp": 724,
+          "fn": 192,
+          "squared": 916.0
+        }
+      }
+    }
+  ],
+  "pairs": {
+    "C2": {
+      "metrics": {
+        "ORIGINAL": {
+          "n": 5228,
+          "tp": 859,
+          "fp": 1287,
+          "fn": 260,
+          "squared": 1119.1662737044592
+        },
+        "PIXEL": {
+          "n": 5228,
+          "tp": 786,
+          "fp": 1377,
+          "fn": 333,
+          "squared": 1241.6332504223942
+        },
+        "ROI": {
+          "n": 5228,
+          "tp": 963,
+          "fp": 2506,
+          "fn": 156,
+          "squared": 1919.6067447848318
+        },
+        "GEOMETRY": {
+          "n": 5228,
+          "tp": 804,
+          "fp": 1435,
+          "fn": 315,
+          "squared": 1272.3305495706754
+        },
+        "SIZE": {
+          "n": 5228,
+          "tp": 846,
+          "fp": 1849,
+          "fn": 273,
+          "squared": 1544.5780794029642
+        },
+        "CONTEXT": {
+          "n": 5228,
+          "tp": 843,
+          "fp": 1567,
+          "fn": 276,
+          "squared": 1329.9420335006735
+        },
+        "ORACLE_ROUTE": {
+          "n": 5228,
+          "tp": 902,
+          "fp": 1382,
+          "fn": 217,
+          "squared": 1153.0572741944902
+        },
+        "ORACLE_WITH_ORIGINAL": {
+          "n": 5228,
+          "tp": 946,
+          "fp": 954,
+          "fn": 173,
+          "squared": 810.0176283865721
+        }
+      },
+      "cost": {
+        "PIXEL": {
+          "seconds": 320.35955009562895,
+          "images": 4740,
+          "encoder_tokens": 440500,
+          "queries": 5228,
+          "frames": 1340,
+          "total_tokens": 1330127,
+          "pad_tokens": 10263,
+          "visual_tokens": 914900,
+          "max_batch": 5228
+        },
+        "ROI": {
+          "seconds": 274.9757081132848,
+          "images": 2680,
+          "encoder_tokens": 616400,
+          "queries": 5228,
+          "frames": 1340,
+          "total_tokens": 887335,
+          "pad_tokens": 57083,
+          "visual_tokens": 472108,
+          "max_batch": 5228,
+          "roi_frames": 1340,
+          "roi_calls": 5228
+        },
+        "GEOMETRY": {
+          "seconds": 317.72062744630966,
+          "images": 4628,
+          "encoder_tokens": 453525,
+          "queries": 5228,
+          "frames": 1340,
+          "total_tokens": 1299327,
+          "pad_tokens": 11828,
+          "visual_tokens": 884100,
+          "max_batch": 5228,
+          "roi_frames": 85,
+          "roi_calls": 334
+        },
+        "SIZE": {
+          "seconds": 304.11917446681764,
+          "images": 3937,
+          "encoder_tokens": 518945,
+          "queries": 5228,
+          "frames": 1340,
+          "total_tokens": 1131804,
+          "pad_tokens": 26927,
+          "visual_tokens": 716577,
+          "max_batch": 5228,
+          "roi_frames": 557,
+          "roi_calls": 2212
+        },
+        "CONTEXT": {
+          "seconds": 312.0509431384271,
+          "images": 4369,
+          "encoder_tokens": 474365,
+          "queries": 5228,
+          "frames": 1340,
+          "total_tokens": 1244416,
+          "pad_tokens": 17468,
+          "visual_tokens": 829189,
+          "max_batch": 5228,
+          "roi_frames": 249,
+          "roi_calls": 974
+        }
+      },
+      "same_frames": {
+        "GEOMETRY": {
+          "ORIGINAL": {
+            "n": 334,
+            "tp": 55,
+            "fp": 109,
+            "fn": 18,
+            "squared": 83.83620994366447
+          },
+          "PIXEL": {
+            "n": 334,
+            "tp": 37,
+            "fp": 103,
+            "fn": 36,
+            "squared": 83.91821709467246
+          },
+          "ROI": {
+            "n": 334,
+            "tp": 55,
+            "fp": 161,
+            "fn": 18,
+            "squared": 114.61551624295355
+          }
+        },
+        "SIZE": {
+          "ORIGINAL": {
+            "n": 2212,
+            "tp": 327,
+            "fp": 562,
+            "fn": 113,
+            "squared": 476.5870880801408
+          },
+          "PIXEL": {
+            "n": 2212,
+            "tp": 319,
+            "fp": 581,
+            "fn": 121,
+            "squared": 500.6791819094876
+          },
+          "ROI": {
+            "n": 2212,
+            "tp": 379,
+            "fp": 1053,
+            "fn": 61,
+            "squared": 803.6240108900575
+          }
+        },
+        "CONTEXT": {
+          "ORIGINAL": {
+            "n": 974,
+            "tp": 172,
+            "fp": 308,
+            "fn": 38,
+            "squared": 241.01316581879382
+          },
+          "PIXEL": {
+            "n": 974,
+            "tp": 113,
+            "fp": 250,
+            "fn": 97,
+            "squared": 222.26401496097725
+          },
+          "ROI": {
+            "n": 974,
+            "tp": 170,
+            "fp": 440,
+            "fn": 40,
+            "squared": 310.57279803925667
+          }
+        }
+      },
+      "pass_gate": false,
+      "fixed_count": {
+        "PIXEL": {
+          "n": 5228,
+          "tp": 831,
+          "fp": 1315,
+          "fn": 288,
+          "squared": 1603.0
+        },
+        "ROI": {
+          "n": 5228,
+          "tp": 806,
+          "fp": 1340,
+          "fn": 313,
+          "squared": 1653.0
+        }
+      }
+    },
+    "C5": {
+      "metrics": {
+        "ORIGINAL": {
+          "n": 5228,
+          "tp": 803,
+          "fp": 1259,
+          "fn": 247,
+          "squared": 1101.212746931292
+        },
+        "PIXEL": {
+          "n": 5228,
+          "tp": 771,
+          "fp": 1468,
+          "fn": 279,
+          "squared": 1285.9431307035782
+        },
+        "ROI": {
+          "n": 5228,
+          "tp": 925,
+          "fp": 2554,
+          "fn": 125,
+          "squared": 1988.5857948372905
+        },
+        "GEOMETRY": {
+          "n": 5228,
+          "tp": 789,
+          "fp": 1527,
+          "fn": 261,
+          "squared": 1311.8287312285972
+        },
+        "SIZE": {
+          "n": 5228,
+          "tp": 840,
+          "fp": 1936,
+          "fn": 210,
+          "squared": 1592.3797378661598
+        },
+        "CONTEXT": {
+          "n": 5228,
+          "tp": 828,
+          "fp": 1671,
+          "fn": 222,
+          "squared": 1381.297485202593
+        },
+        "ORACLE_ROUTE": {
+          "n": 5228,
+          "tp": 882,
+          "fp": 1452,
+          "fn": 168,
+          "squared": 1195.4893795114813
+        },
+        "ORACLE_WITH_ORIGINAL": {
+          "n": 5228,
+          "tp": 915,
+          "fp": 950,
+          "fn": 135,
+          "squared": 808.7090353035265
+        }
+      },
+      "cost": {
+        "PIXEL": {
+          "seconds": 345.1797058869852,
+          "images": 4940,
+          "encoder_tokens": 460500,
+          "queries": 5228,
+          "frames": 1340,
+          "total_tokens": 1330867,
+          "pad_tokens": 9615,
+          "visual_tokens": 914900,
+          "max_batch": 5228
+        },
+        "ROI": {
+          "seconds": 288.1587753641652,
+          "images": 2680,
+          "encoder_tokens": 616400,
+          "queries": 5228,
+          "frames": 1340,
+          "total_tokens": 881890,
+          "pad_tokens": 52386,
+          "visual_tokens": 465923,
+          "max_batch": 5228,
+          "roi_frames": 1340,
+          "roi_calls": 5228
+        },
+        "GEOMETRY": {
+          "seconds": 342.4895995669067,
+          "images": 4824,
+          "encoder_tokens": 471415,
+          "queries": 5228,
+          "frames": 1340,
+          "total_tokens": 1301977,
+          "pad_tokens": 11143,
+          "visual_tokens": 886010,
+          "max_batch": 5228,
+          "roi_frames": 79,
+          "roi_calls": 312
+        },
+        "SIZE": {
+          "seconds": 323.343231704901,
+          "images": 4036,
+          "encoder_tokens": 533975,
+          "queries": 5228,
+          "frames": 1340,
+          "total_tokens": 1125752,
+          "pad_tokens": 23428,
+          "visual_tokens": 709785,
+          "max_batch": 5228,
+          "roi_frames": 575,
+          "roi_calls": 2277
+        },
+        "CONTEXT": {
+          "seconds": 336.0698486889014,
+          "images": 4566,
+          "encoder_tokens": 491500,
+          "queries": 5228,
+          "frames": 1340,
+          "total_tokens": 1248232,
+          "pad_tokens": 16649,
+          "visual_tokens": 832265,
+          "max_batch": 5228,
+          "roi_frames": 240,
+          "roi_calls": 942
+        }
+      },
+      "same_frames": {
+        "GEOMETRY": {
+          "ORIGINAL": {
+            "n": 312,
+            "tp": 39,
+            "fp": 116,
+            "fn": 11,
+            "squared": 87.99477655682585
+          },
+          "PIXEL": {
+            "n": 312,
+            "tp": 23,
+            "fp": 87,
+            "fn": 27,
+            "squared": 77.50383270153007
+          },
+          "ROI": {
+            "n": 312,
+            "tp": 41,
+            "fp": 146,
+            "fn": 9,
+            "squared": 103.38943322654907
+          }
+        },
+        "SIZE": {
+          "ORIGINAL": {
+            "n": 2277,
+            "tp": 326,
+            "fp": 571,
+            "fn": 113,
+            "squared": 494.73840328456663
+          },
+          "PIXEL": {
+            "n": 2277,
+            "tp": 313,
+            "fp": 660,
+            "fn": 126,
+            "squared": 575.3786239633091
+          },
+          "ROI": {
+            "n": 2277,
+            "tp": 382,
+            "fp": 1128,
+            "fn": 57,
+            "squared": 881.8152311258907
+          }
+        },
+        "CONTEXT": {
+          "ORIGINAL": {
+            "n": 942,
+            "tp": 147,
+            "fp": 273,
+            "fn": 37,
+            "squared": 211.6225791491879
+          },
+          "PIXEL": {
+            "n": 942,
+            "tp": 101,
+            "fp": 239,
+            "fn": 83,
+            "squared": 214.78940138171555
+          },
+          "ROI": {
+            "n": 942,
+            "tp": 158,
+            "fp": 442,
+            "fn": 26,
+            "squared": 310.1437558807303
+          }
+        }
+      },
+      "pass_gate": false,
+      "fixed_count": {
+        "PIXEL": {
+          "n": 5228,
+          "tp": 759,
+          "fp": 1303,
+          "fn": 291,
+          "squared": 1594.0
+        },
+        "ROI": {
+          "n": 5228,
+          "tp": 736,
+          "fp": 1326,
+          "fn": 314,
+          "squared": 1640.0
+        }
+      }
+    }
+  },
+  "GT_open_attempts": 0,
+  "new_calls": 0,
+  "seconds": 0.2494179920759052
+}
