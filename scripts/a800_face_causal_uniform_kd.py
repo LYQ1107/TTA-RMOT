@@ -27,17 +27,19 @@ def read(p):
 
 
 class UniformSchedule:
-    def __init__(self,nq,cap,full):
+    def __init__(self,nq,cap,full,*,release=None,frame_limit=None):
         self.rng=np.random.RandomState(0)
         self.nq,self.cap,self.full=nq,cap,full
+        self.release=(.3 if full else .075) if release is None else release
+        self.frame_limit=(16 if full else 4) if frame_limit is None else frame_limit
         self.seen=set()
         self.per_query=np.zeros(nq,dtype=int)
         self.per_pair=Counter()
 
     def step(self,tracks):
         self.seen.update(map(int,tracks))
-        available=min(self.cap,max(1,round((.3 if self.full else .075)*self.nq*len(self.seen))))
-        n=min(16 if self.full else 4,available-int(self.per_query.sum()),self.nq*len(tracks))
+        available=min(self.cap,max(1,round(self.release*self.nq*len(self.seen))))
+        n=min(self.frame_limit,available-int(self.per_query.sum()),self.nq*len(tracks))
         chosen=[]
         for _ in range(n):
             allowed=[q for q in range(self.nq) if sum(i==q for i,_ in chosen)<len(tracks)]
