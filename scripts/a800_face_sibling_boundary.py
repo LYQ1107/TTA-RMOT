@@ -172,7 +172,7 @@ def per_unit(job):
     assert live.sha(ref/'predictions_seal.json')==r['parent_sha']
     tasks = {z['method']:z for z in r['tasks']} | {'PARENT':dict(r['parent'],method='PARENT')}
     for m in ARMS:
-        if m not in swaps:
+        if not swaps.get(m):
             continue
         q,a,b = np.asarray(swaps[m],int).T
         up,down = y[q,a],y[q,b]
