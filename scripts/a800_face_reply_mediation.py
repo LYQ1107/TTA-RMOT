@@ -146,7 +146,11 @@ class Controlled(measured.SlotRanker):
             elif mode in ('LOCAL','GUARDED_ID') and new:
                 self.local.add(name)
             self.traces.append(dict(data,replaced=new))
+        self.modify_clock(frame,tracks,logits,prediction,crosses,mix,batch,descriptors)
         return super().choose(frame,tracks,margin,logits,probs,prediction,crosses,mix,batch,available,descriptors)
+
+    def modify_clock(self,frame,tracks,logits,prediction,crosses,mix,batch,descriptors):
+        pass
 
     def local_evidence(self,frame,tracks,q,k,y):
         asked=[(int(frame),int(a),int(tracks[b])) for a,b in zip(q,k,strict=True)]
