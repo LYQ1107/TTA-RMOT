@@ -5,6 +5,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
 
 from scripts import a800_face_kitti_coverage_audit as coverage
 from scripts import a800_face_kitti_entailment_scope as semantics
@@ -41,7 +42,8 @@ def prepare_video(job):
     bank = md['videos'][video]
     obs = np.asarray(bank['observations'])
     box = np.asarray([row.split(',')[2:6] for row in bank['lines']], dtype=float)
-    h = bank['width'] / 2
+    with Image.open(Path(bank['image_root']) / f'{obs[0,0]:06d}.png') as image:
+        h = image.width / 2
     half = np.where(box[:,0]+box[:,2] <= h, 0, np.where(box[:,0] >= h, 1, -1))
     evidence_file, pin = read(motion.OUT/'before_GT.json')['motion'][video]
     receipt = Path(evidence_file)
@@ -105,6 +107,8 @@ def diagnose():
     manifest = read(seal)
     assert not manifest['GT_open_attempts']
     grouped = defaultdict(Counter)
+    pooled = defaultdict(Counter)
+    addresses = defaultdict(set)
     for name,digest in manifest['units'].items():
         path = Path(name)
         assert sha(path) == digest
@@ -113,22 +117,32 @@ def diagnose():
         target = truth(gaze.subset_metadata('KITTI-V2',video),'KITTI-V2',video)
         for arm, category, state, lag, q, j, i, first, current in unit['pairs']:
             prior, now = bool(target[q,j]), bool(target[q,i])
-            grouped[direction,arm,category,state,lag].update(
-                count=1, label_change=int(prior!=now), teacher_flip=int((first>.5)!=(current>.5)),
-                previous_brier=(first-now)**2, current_brier=(current-now)**2)
+            entry = dict(count=1, label_change=int(prior!=now), teacher_flip=int((first>.5)!=(current>.5)),
+                         previous_brier=(first-now)**2, current_brier=(current-now)**2)
+            grouped[direction,arm,category,state,lag].update(entry)
+            pooled[category,state].update(entry)
+            addresses[category,state].add((video,q,j,i))
+    metrics = ('label_change','teacher_flip','previous_brier','current_brier')
     rows = []
     for key, counts in sorted(grouped.items()):
         n = counts['count']
-        rows.append([*key,n,*(counts[k]/n for k in ('label_change','teacher_flip','previous_brier','current_brier'))])
-    write(REPORT.with_suffix('.json'),dict(seal=sha(seal), groups=rows, GPU_calls=0, new_teacher=0))
+        rows.append([*key,n,*(counts[k]/n for k in metrics)])
+    merged = [[*key, counts['count'], len(addresses[key]), *(counts[k]/counts['count'] for k in metrics)]
+              for key,counts in sorted(pooled.items())]
+    write(REPORT.with_suffix('.json'),dict(seal=sha(seal), groups=rows, merged=merged,
+          GPU_calls=0, new_teacher=0))
     REPORT.with_suffix('.md').write_text('\n\n'.join((
         '# KITTI 同轨迹关系变化与付费证据复用',
         '四个 DEV 原录像、两方向、三份已封存的实际回答账本。只比较同一物理轨迹连续存在时的相邻问答。'
         '生成过程只读图像坐标、现有运动证据和历史答复。所有成对地址封存后才读取 GT。'
         '运动变化指相机补偿后的动态信号阈值发生变化，低证据不等同于已确认静止。',
+        table(['关系','变化','配对数','唯一几何地址对','GT 变化率','教师翻转率','旧回答 Brier','新回答 Brier'],merged),
+        '明确左右互换只覆盖 8 个重复问答对，不能支撑大范围重分配预算。'
+        '运动信号变化的 48 对里没有官方匹配标签改变，新回答 Brier 也未降。'
+        '现有证据不足以把这两种变化直接用作全流优先重问规则。',
         table(['方向','账本','关系','变化','间隔（帧）','配对数','GT 变化率','教师翻转率','旧回答 Brier','新回答 Brier'],rows),
         '实际重问来自既有策略，样本选择有偏。这里直接检验旧同轨迹答复何时失去时效。'
-        '本轮未修改跟踪输出，未新增 GPU 和教师调用。',
+        '本轮未修改跟踪输出，未新增 GPU 和教师调用。首次读取缓存元数据时没有图像宽度字段，已改用原图头并重跑全部八单元。',
         f'[诊断登记]({NAME}_PROTOCOL.md)'
     ))+'\n',encoding='utf-8')
     print(sum(row[5] for row in rows), 'causal repeated paid pairs evaluated',flush=True)

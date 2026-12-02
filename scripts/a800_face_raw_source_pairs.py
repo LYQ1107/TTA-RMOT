@@ -125,6 +125,34 @@ def report_visual(out,results):
     print('visual graph gate',passed,flush=True)
 
 
+def report_host_margin(out, results):
+    from scripts.a800_face_measurement_tables import PUBLIC, table
+
+    records = {}
+    rows = []
+    for direction, trials in sorted(results.items()):
+        by_mode = {trial['job_mode']: trial for trial in trials}
+        a, b = by_mode['graph_visual'], by_mode['host_margin_check']
+        delta = a['subprocess_seconds'] - b['subprocess_seconds']
+        assert a['physical_gpu'] == b['physical_gpu'] and a['hashes'] == b['hashes']
+        assert not a['host_margin_check'] and b['host_margin_check']
+        records[direction] = dict(original=a, host=b, saved_sec=delta)
+        rows.append([direction,a['physical_gpu'],a['subprocess_seconds'],b['subprocess_seconds'],delta,
+                     a['profile_seconds']['isolate_and_read_margin'],b['profile_seconds']['isolate_and_read_margin'],
+                     a['peak_gpu_bytes']/2**30,b['peak_gpu_bytes']/2**30])
+    path = PUBLIC / out.name
+    atomic_json(path.with_suffix('.json'),dict(results=records, benchmark_sha256=file_sha(out/'paired_results.json'),
+                                              GT_open_attempts=0, teacher_calls=0))
+    path.with_suffix('.md').write_text('\n\n'.join((
+        '# 冻结源前端的单次分数读回实测',
+        '三个固定 DEV 视频各两臂，同视频用同一物理卡。两套输出的分数、特征和固定索引全部逐字节一致。',
+        table(['方向','A800','原秒','主机筛近零秒','节省秒','原近零阶段秒','新近零阶段秒','原峰值 GiB','新峰值 GiB'],rows),
+        f"KITTI 组件节省 {records['C2']['saved_sec']:.3f} 秒，目标为至少 13.2 秒。"
+        '不据此更改正式冷启动入口。近零阶段含 CUDA 同步，不能当成单一算子的加速。',
+        '新增教师调用与生成 GT 打开为零。 [事前登记](face_host_margin_check_20261202_PROTOCOL.md)'
+    ))+'\n', encoding='utf-8')
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--language-pilot', action='store_true')
@@ -163,6 +191,8 @@ def main():
     atomic_json(out/'paired_results.json',results)
     if opts.visual_graph_pilot:
         report_visual(out,results)
+    if opts.host_margin_pilot:
+        report_host_margin(out,results)
 
 
 if __name__ == '__main__':
