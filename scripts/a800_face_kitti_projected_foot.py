@@ -65,7 +65,7 @@ def contract():
     print('PASS homogeneous projection, immutable frame, equal ring area and prompt',flush=True)
 
 
-def geometry(job):
+def geometry(job, lags=LAGS):
     video,md,addresses,queries_sha = job
     guard = gaze.generation_guard()
     cv2.setNumThreads(1)
@@ -95,7 +95,7 @@ def geometry(job):
     for (t,query,tr),q in sorted(addresses.items()):
         row = dict(frame=t,query=q['query'],tracks=[tr],side=None,directions=q['directions'],group=q['group'])
         raw, adjusted, checks = [], [], {}
-        for lag in LAGS:
+        for lag in lags:
             assert t-lag in by_frame and tr in by_frame[t-lag]
             H,error,size = fit(t,lag)
             checks[str(lag)] = None if not np.isfinite(error) else float(error)
@@ -115,8 +115,7 @@ def geometry(job):
     return video,dict(lists=lists,coverage=support,registered=len(addresses),queries_sha=queries_sha)
 
 
-def plan():
-    guard = gaze.generation_guard()
+def input_tasks():
     source = fixed.parent.OUT/'before_GT.json'
     master = read(source)
     assert not master['GT_open_attempts']
@@ -142,12 +141,17 @@ def plan():
             assert record['query']==req and record['group']==group and d not in record['directions']
             record['directions'][d] = dict(probability=action['probability'],key=action['key'],
                                            moved=(t,qi,k) in setup['moved'])
-    jobs = [(v,md,assignments[v],query_sha) for v,(md,query_sha) in sorted(videos.items())]
+    return [(v,md,assignments[v],query_sha) for v,(md,query_sha) in sorted(videos.items())], sha(source)
+
+
+def plan():
+    guard = gaze.generation_guard()
+    jobs, source = input_tasks()
     with ProcessPoolExecutor(4) as pool:
         cases = dict(pool.map(geometry,jobs))
     assert len(cases)==4 and not guard
     OUT.mkdir(exist_ok=True,parents=True)
-    registration = dict(cases=cases,source=sha(source),protocol=sha(REPORT.with_name(NAME+'_PROTOCOL.md')),
+    registration = dict(cases=cases,source=source,protocol=sha(REPORT.with_name(NAME+'_PROTOCOL.md')),
                         GT_open_attempts=0)
     p = OUT/'plan.json'
     if p.exists():
@@ -155,6 +159,32 @@ def plan():
     else:
         write(p,registration)
     print({v:r['coverage'] for v,r in cases.items()},flush=True)
+
+
+def expanded_geometry(job):
+    return geometry(job,lags=tuple(range(1,7)))
+
+
+def coverage():
+    """Check whether causal offsets outside the registered pair improve geometry coverage."""
+    guard = gaze.generation_guard()
+    jobs, source = input_tasks()
+    baseline = read(OUT/'plan.json')
+    assert baseline['source']==source and not baseline['GT_open_attempts']
+    with ProcessPoolExecutor(4) as pool:
+        cases = dict(pool.map(expanded_geometry,jobs))
+    stats = {}
+    for v,bank in cases.items():
+        old = {(r['frame'],r['query']['query_id'],r['tracks'][0]) for r in baseline['cases'][v]['lists']}
+        new = {(r['frame'],r['query']['query_id'],r['tracks'][0]) for r in bank['lists']}
+        stats[v] = dict(considered=bank['registered'],registered_pair=len(old),all_lags=len(new),
+                        extra=len(new-old),lost=len(old-new),
+                        extra_with_lag_ge_3=sum(any(lag>=3 for lag,_,_ in r['projected'])
+                            for r in bank['lists'] if (r['frame'],r['query']['query_id'],r['tracks'][0]) not in old))
+    assert len(stats)==4 and not guard
+    write(OUT/'geometry_coverage_only.json',dict(source=source,plan=sha(OUT/'plan.json'),units=stats,
+                                                 GT_open_attempts=0))
+    print(stats,flush=True)
 
 
 def render(arm,row,images,prompt,info,teacher):
@@ -278,17 +308,36 @@ def replay():
                                                  original=sha(origin),GT_open_attempts=0,seconds=perf_counter()-start))
 
 
-def accuracy(video,appended):
+def motion_score(refs, current, scale):
+    lags = np.asarray([r[0] for r in refs])
+    points = np.asarray([r[1:] for r in refs])
+    return float(np.median(np.linalg.norm(points-current,axis=1)/(lags*scale)))
+
+
+def accuracy(video,appended,geometry_evidence):
     from scripts.a800_face_proxy_risk import truth
 
     photo,_ = photos(video)
     md = gaze.subset_metadata('KITTI-V2',video)
     labels = truth(md,'KITTI-V2',video)
     qids = {e['expression_id']:i for i,e in enumerate(md['episodes'])}
-    coords = {tuple(a):i for i,a in enumerate(md['videos'][video]['observations'])}
+    bank = md['videos'][video]
+    coords = {tuple(a):i for i,a in enumerate(bank['observations'])}
+    sensitivity = Counter()
     for (f,q,tr),(plan,row) in photo.items():
-        actual = labels[qids[q],coords[f,tr]]
+        j = coords[f,tr]
+        actual = labels[qids[q],j]
+        x,y,w,h = map(float,bank['lines'][j].split(',')[2:6])
+        current = [x+w/2,y+h]
+        scale = max(1.,np.hypot(w,h))
+        sign = 1 if plan['group']=='moving' else -1
+        displacement = [sign*motion_score(plan[k],current,scale) for k in ('raw','projected')]
+        raw, projected = (row['arms'][a] for a in ARMS[1:])
+        sensitivity.update(requests=1, pixels=int(raw['visual']!=projected['visual']),
+                           probabilities=int(raw['prob']!=projected['prob']),
+                           binary=int((raw['prob']>.5)!=(projected['prob']>.5)))
         for direction,old in plan['directions'].items():
+            geometry_evidence[direction,plan['group']].append((int(actual),*displacement))
             first = (old['probability']>.5)==actual
             for arm,reply in row['arms'].items():
                 p = reply['prob']
@@ -298,6 +347,7 @@ def accuracy(video,appended):
                               loss=float((p-actual)**2),changed=int(yes!=(old['probability']>.5)))
                 for key in ('all',plan['group'],f"{len(plan['projected'])}_references"):
                     appended[direction,arm,key].update(checks)
+    return sensitivity
 
 
 def evaluate():
@@ -323,7 +373,13 @@ def evaluate():
             old = fixed.parent.OUT/'projected'/d/v/'RETAIN_at_P'
             groups[d]['RETAIN_AT_P'].append(dict(x['retained'],method='RETAIN_AT_P',folder=str(old)))
 
-    official = evaluate_many(sealed['tasks'],max_workers=20,use_cache=False)
+    report = REPORT.with_suffix('.json')
+    if report.exists():
+        published = read(report)
+        assert published['before_eval']==sha(p) and published['detail']==detail
+        official = published['official']
+    else:
+        official = evaluate_many(sealed['tasks'],max_workers=20,use_cache=False)
     slices, official_pins = complete_statistics([t for m in groups.values() for tasks in m.values() for t in tasks])
     values, rows, video_scores = defaultdict(dict), [], {}
     ordering = ('P','RETAIN','RETAIN_AT_P',*(arm+suffix for arm in ARMS for suffix in ('',fixed.PROJECTED)))
@@ -336,11 +392,11 @@ def evaluate():
             values[d][arm] = z
             rows.append([d,arm,*[z[k] for k in ('HOTA','DetA','AssA','IDF1','rows')]])
             video_scores[f'{d}/{arm}'] = {t['video']:result([t])[0]['HOTA'] for t in tasks}
-    evidence = defaultdict(Counter)
+    evidence, sensitivity, geometry_evidence = defaultdict(Counter), {}, defaultdict(list)
     for video,plan in sorted(read(OUT/'plan.json')['cases'].items()):
         _,r = photos(video)
         coverage[video] = plan['coverage']
-        accuracy(video,evidence)
+        sensitivity[video] = accuracy(video,evidence,geometry_evidence)
         for arm,price in r['costs'].items():
             costs.append([video,arm,price['samples'],price['tokens'],price['forward'],price['wall'],r['physical_gpu']])
     tests = {}
@@ -363,19 +419,38 @@ def evaluate():
     text += '\n\n'+table(['方向','臂','分组','调用数','真匹配','真肯定','误肯定','纠正原错答','引入错答','Brier'],questions)
     text += '\n\n'+table(['视频','无支持','单段支持','双段支持'],
                            [[v,*[n.get(str(k),0) for k in range(3)]] for v,n in sorted(coverage.items())])
+    text += '\n\n'+table(['视频','实际地址','像素改变','概率改变','决策改变'],
+                           [[v,*[s[k] for k in ('requests','pixels','probabilities','binary')]]
+                            for v,s in sorted(sensitivity.items())])
+    motion_audit = []
+    for (d,group),records in sorted(geometry_evidence.items()):
+        y,raw,projected = np.asarray(records).T
+        truth = y.astype(bool)
+        motion_audit.append([d,group,len(y),int(y.sum()),
+                             *[probe.auc(truth,k) if 0 < y.sum() < len(y) else None
+                               for k in (raw,projected)]])
+    text += '\n\n'+table(['方向','表达切面','地址','真匹配','原位移 AUROC','补偿位移 AUROC'],motion_audit)
+    text += '\n\n位移诊断只在预测封存后使用当前指代真值。按脚点位移、当前框对角线和时间间隔归一化后取区间中位数，静止查询反向排序。指代真值含外观等条件，表只反映对这些查询的排序关联。诊断不参与晋级。'
     text += '\n\n'+table(['视频','臂','实际前向','视觉 token','前向秒','测量墙钟秒','GPU'],costs)
-    text += '\n\n视觉 token 每个地址等量。走原臂的时刻、候选和未改答复一致。成本从封存的冻结学生输入开始。KITTI 仅四个物理录像，机器记录提供各录像点估计。'
+    diagnostic = OUT/'geometry_coverage_only.json'
+    expansion = read(diagnostic)
+    assert expansion['plan']==sha(OUT/'plan.json') and not expansion['GT_open_attempts']
+    keys = ('considered','registered_pair','all_lags','extra','extra_with_lag_ge_3')
+    text += '\n\n'+table(['视频','候选地址','登记两档','检索 1–6 帧','新增支持','新增中含至少 3 帧间隔'],
+                           [[v,*[s[k] for k in keys]] for v,s in sorted(expansion['units'].items())])
+    text += '\n\n最后一表是无 GT 的几何覆盖盘点。新增支持地址未用于这轮教师实测或官评。视觉 token 每个地址等量。走原臂的时刻、候选和未改答复一致。前向墙钟从已计划的地址开始。几何准备与 CPU 回放独立于该列。KITTI 仅四个物理录像，机器记录提供各录像点估计。'
     text += '\n\n'+f'[预登记]({NAME}_PROTOCOL.md) · [机器记录]({NAME}.json)\n'
     REPORT.with_suffix('.md').write_text(text,encoding='utf-8')
     write(REPORT.with_suffix('.json'),dict(metrics=values,by_video=video_scores,gates=tests,passed=passed,coverage=coverage,
           results=questions,costs=costs,detail=detail,official=official,official_detail_hashes=official_pins,
+          geometry_expansion=expansion,sensitivity=sensitivity,motion_audit=motion_audit,
           slices={f'{d}/{g}':s for (d,g),s in slices.items()},before_eval=sha(p),GT_open_attempts=0))
     print(rows,tests,flush=True)
 
 
 if __name__=='__main__':
     ap = ArgumentParser(description=__doc__)
-    ap.add_argument('phase',choices=('contract','plan','launch','worker','replay','evaluate'))
+    ap.add_argument('phase',choices=('contract','plan','coverage','launch','worker','replay','evaluate'))
     ap.add_argument('video',nargs='?')
     args = ap.parse_args()
     if args.phase=='worker':
