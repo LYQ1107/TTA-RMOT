@@ -1,5 +1,6 @@
 """Run the established causal source refresh policy through live FACE F25."""
 from argparse import ArgumentParser
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
@@ -127,26 +128,48 @@ def report():
         assert sha(seal)==ready['units'][str(folder)]
         metrics,_,error=join.cold.result([task])
         assert error<=1e-9
+        source=read(folder/'source/sealed.json')
+        cache=read(Path(source['asset'])/'seal.json')['cache']
+        answers=folder/'answers.json'
+        receipt=read(seal)
+        assert sha(answers)==receipt['answers_sha']
         results.setdefault(task['pair'],{})[task['method']]=dict(metrics=metrics,error=error,
-            wall=read(folder/'wall.json'),receipt=read(seal),source=read(folder/'source/sealed.json'))
-    rows=[];passed=True
+            wall=read(folder/'wall.json'),receipt=receipt,source=source,source_cache=cache,answers=str(answers))
+    rows, attribution = [], []
+    differences = {}
+    passed=True
     for d,arms in sorted(results.items()):
         a,b=(arms[x] for x in MODES)
         ratio=a['wall']['wall_seconds']/b['wall']['wall_seconds']
         delta=b['metrics']['HOTA']-a['metrics']['HOTA']
         calls_a,calls_b=(z['receipt']['calls'] for z in (a,b))
         passed &= ratio>=1.15 and delta>=0 and calls_a==calls_b
+        keys=('query_id','frame_id','track_id','view')
+        ledger_a,ledger_b=(read(Path(z['answers'])) for z in (a,b))
+        addresses=[Counter(tuple(item[k] for k in keys) for item in log) for log in (ledger_a,ledger_b)]
+        common=sum((addresses[0]&addresses[1]).values())
+        difference=dict(common_addresses=common, dense_addresses=calls_a, sparse_addresses=calls_b,
+                        DetA=b['metrics']['DetA']-a['metrics']['DetA'],
+                        AssA=b['metrics']['AssA']-a['metrics']['AssA'],
+                        dense_backbone=a['source_cache']['backbone_calls'],
+                        sparse_backbone=b['source_cache']['backbone_calls'])
+        differences[d]=difference
+        attribution.append([d, common, difference['dense_backbone'],difference['sparse_backbone'],
+                            difference['DetA'],difference['AssA']])
         rows.append([d,CARDS[d],a['source']['frames'],b['source']['frames'],
                      a['wall']['stages']['source'],b['wall']['stages']['source'],a['wall']['wall_seconds'],
                      b['wall']['wall_seconds'],ratio,calls_a,calls_b,a['metrics']['HOTA'],b['metrics']['HOTA'],delta])
     public=join.cold.primary.PUBLIC
-    write(public/(NAME+'.json'),dict(seal=sha(p),official=official,results=results,passed=passed))
+    write(public/(NAME+'.json'),dict(seal=sha(p),official=official,results=results,passed=passed,
+          paired_differences=differences))
     (public/(NAME+'.md')).write_text('\n\n'.join((
         '# 独立 F25 与学生分帧刷新',
         '统一保留当帧稠密 DINO、同 Qwen 冻结权重、原因果问答。两臂从原图各自启动，'
         '各视频同一 A800 正常共享蒸馏队列。暖机、加载和前缀复算均按原阶段计入。',
         table(['方向','GPU','全量源帧','更新源帧','全源秒','刷新源秒','全端到端秒','刷新端到端秒',
                '倍率','原问答','刷新问答','原 HOTA','刷新 HOTA','差'],rows),
+        table(['方向','重合问答地址','稠密 backbone 调用','刷新 backbone 调用','DetA 差','AssA 差'],attribution),
+        '刷新可能改变原 F25 将预算用在哪个帧和候选，即使总调用量一致。重合统计按原 q、帧、ID 和视野计算。',
         f'三段共同晋级条件为 {"通过" if passed else "未通过"}。目标数据均为开发集。生成 GT 打开和教师缓存均为零。',
         '[固定定义]('+NAME+'_PROTOCOL.md)',
     ))+'\n',encoding='utf-8')

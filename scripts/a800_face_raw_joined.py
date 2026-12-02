@@ -75,8 +75,11 @@ def arm(direction, mode, *, held_margin=None):
     if mode in cold.primary.TAGS:
         video = dict(cold.WATCH)[direction]
         student = base / 'student' / direction / pair[1] / video
-        student.parent.mkdir(parents=True)
-        student.symlink_to(features, target_is_directory=True)
+        student.parent.mkdir(parents=True,exist_ok=True)
+        if student.is_symlink():
+            assert student.resolve()==features.resolve()
+        else:
+            student.symlink_to(features, target_is_directory=True)
         episodes = [e for e in gaze.metadata(pair[1])['episodes'] if e['video_id'] == video]
         fresh = VideoMargins(episodes, np.load(held_margin or folder / 'margin.npy', mmap_mode='r'))
 

@@ -178,7 +178,10 @@ def full(primary, input_costs):
                                    worker_seconds=detail['wall_seconds'],
                                    fit_seconds=detail['cost']['fit_seconds'],
                                    teacher_forward_seconds=detail['cost']['forward_seconds'])
+    bound_path=face.PUBLIC/'face_causal_association_bound_20261202.json'
+    bound=read(bound_path)['directions']
     method_rows, ranking_rows, cost_rows, summary, detailed = [], [], [], [], {}
+    ceilings = {}
     for tag in face.TAGS:
         deltas, full_deltas, result_by_d = [], [], {}
         matrix = source['independent' if tag == 'F25' else 'historical'][tag]
@@ -202,6 +205,13 @@ def full(primary, input_costs):
             a=max(same_scores,key=lambda k:same_scores[k]['HOTA'])
             b=max(full_scores,key=lambda k:full_scores[k]['HOTA'])
             x,y=p-same_scores[a]['HOTA'],p-full_scores[b]['HOTA']
+            if tag=='F25':
+                upper=bound[d]['fixed_mot_upper']
+                max_same=upper-same_scores[a]['HOTA']
+                max_full=upper-full_scores[b]['HOTA']
+                ceilings[d]=dict(fixed_mot_upper=upper, maximum_gain_same=max_same, maximum_gain_full=max_full,
+                                 ruled_out_same=[x for x in (15,20,35) if max_same<x],
+                                 ruled_out_full=[x for x in (15,20,35) if max_full<x])
             deltas.append(x); full_deltas.append(y)
             method_rows.append([tag,d,p,a,same_scores[a]['HOTA'],x,b,full_scores[b]['HOTA'],y])
             result_by_d[d] = dict(primary=primary[tag,d], same=same_scores, full=full_scores,
@@ -215,7 +225,10 @@ def full(primary, input_costs):
         detailed[tag]=result_by_d
     full_costs=[['FULL',d,view, z['calls'],z['tokens'],z['steps'],z['fit_seconds'],z['worker_seconds']]
                 for (tag,d,view),z in agg.items() if tag=='FULL']
+    limits=[[d,c['fixed_mot_upper'],c['maximum_gain_same'],c['maximum_gain_full'],
+             ', '.join(map(str,c['ruled_out_full'])) or '—'] for d,c in ceilings.items()]
     write(face.PUBLIC / (NAME + '.json'), dict(gates=gates, summary=summary, results=detailed,
+          ceilings=ceilings, bound_sha256=sha(bound_path),
           control_costs={f'{t}_{d}_{v}':x for (t,d,v),x in agg.items()}))
     (face.PUBLIC / (NAME + '.md')).write_text('\n\n'.join((
         '# 六方向五档公平检验和双向固定人数',
@@ -228,6 +241,10 @@ def full(primary, input_costs):
         '固定人数 P@O 表示主排序与普通对照的数量，O@P 表示对照排序与主数量。'
         '方向内配对区间以上游合格的 2,000 次簇抽样为准，KITTI 仅点估计。完整方向指标及两类公平差值见机器表。',
         table(['档','方向','被比较方法','参照','差','95% CI'],ranking_rows),
+        '## 固定框与 ID 对冲刺的上界',
+        '已有固定候选关联上界允许任意选择身份，不依赖旧 F25 的排序。这里换成当前公平对照分数计算最大可能差。'
+        '本轮不使用与旧 F25 排序绑定的只调人数上界。数值是离线排除证据，仍低于某一冲刺不表示其它候选协议也同样受限。',
+        table(['方向','固定 MOT 上限','25% 同量最高差','满额最高差','满额排除的增益档'],limits),
         '## 同量与满量成本',
         '此处工作进程时间含图、特征准备及普通拟合阶段的实际工作段。前端资产可能已缓存，工程端到端时延另见原图报告。',
         table(['档','方向','教师视野','主问答','主视觉 token','对照问答','对照视觉 token','对照教师秒','拟合秒','worker 秒'],cost_rows),
