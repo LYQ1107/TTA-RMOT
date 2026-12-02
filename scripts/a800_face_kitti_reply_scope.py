@@ -27,8 +27,12 @@ def address(item):
     return item['frame_id'], item['query_id'], item['track_id']
 
 
+def strong_agreement(prob, previous):
+    return (prob >= .8 and previous >= .8) or (prob <= .2 and previous <= .2)
+
+
 def shared_confirmation(prob, previous, lag, age):
-    return 0 < lag < age and lag <= 20 and ((prob >= .8 and previous >= .8) or (prob <= .2 and previous <= .2))
+    return 0 < lag < age and lag <= 20 and strong_agreement(prob,previous)
 
 
 def repair_probability(prob, match):
@@ -157,11 +161,11 @@ def revisit_capacity(row, pin):
         reserved = {(q,tr) for q,tr,_ in batch}
         recent = {}
         eligible = defaultdict(list)
-        for (q,tr,run), (f,p,relocated) in previous.items():
+        for (q,tr,run), (f,relocated) in previous.items():
             if t-f > 20 or visible.get(tr) != run:
                 continue
             pair = (q,tr,run)
-            recent[pair] = f,p,relocated
+            recent[pair] = f,relocated
             if relocated and t-f >= 3 and pair not in checked and (q,tr) not in reserved:
                 eligible[routes[q]].append((f,pair))
         slots = Counter(routes[q] for q,_,_ in batch)
@@ -169,13 +173,56 @@ def revisit_capacity(row, pin):
             chosen = sorted(eligible[route])[:n]
             checked.update(pair for _,pair in chosen)
             counts.update(alternate_slots=len(chosen))
-        for q,tr,p in batch:
+        for q,tr,_ in batch:
             pair = q,tr,visible[tr]
             moved = (t,q,tr) in setup['moved']
             counts.update(replaced=int(moved),previous_on_replaced=int(moved and pair in recent))
-            recent[pair] = t,p,moved
+            recent[pair] = t,moved
         previous = recent
     assert counts['replaced']==saved['audit']['replaced'] and not guard
+    return counts
+
+
+def repeated_answer_audit(row, pin):
+    """Measure error persistence for observed repeats after the replay is sealed."""
+    from scripts.a800_face_observable_clock import blocks
+    from scripts.a800_face_proxy_risk import truth
+
+    _, md, obs, setup, journal, _, _, qids = books(row,pin)
+    c = row['unit']['case']
+    labels = truth(md,c['target'],c['evaluated_video'])
+    _, runs, _ = blocks(obs)
+    cells = {tuple(o): i for i,o in enumerate(obs)}
+    past = {}
+    counts = {'REPLACEMENT_FIRST': Counter(), 'RETAINED_FIRST': Counter()}
+    for r in journal:
+        t,key,tr = address(r)
+        q = qids[key]
+        j = cells[t,tr]
+        idx = q,tr,runs[j]
+        current = r['probability']
+        moved = (t,q,tr) in setup['moved']
+        earlier = past.get(idx)
+        past[idx] = t,j,current,moved
+        if earlier is None:
+            continue
+        prior_t,i,prior,changed = earlier
+        if not 3 <= t-prior_t <= 20:
+            continue
+        name = 'REPLACEMENT_FIRST' if changed else 'RETAINED_FIRST'
+        s = counts[name]
+        y = labels[q,j]
+        s['pairs'] += 1
+        if y!=labels[q,i]:
+            s['changed_label'] += 1
+            continue
+        stable_first_wrong, stable_second_wrong = (prior>.5)!=y,(current>.5)!=y
+        s.update(stable=1, first_wrong=int(stable_first_wrong), second_wrong=int(stable_second_wrong),
+                 wrong_twice=int(stable_first_wrong and stable_second_wrong))
+        if current>=.8 or current<=.2:
+            s.update(strong_second=1, strong_second_wrong=int(stable_second_wrong))
+        if strong_agreement(current,prior):
+            s.update(agree_strong=1, agree_strong_wrong=int(stable_second_wrong))
     return counts
 
 
@@ -325,6 +372,14 @@ def evaluate():
     assert len(evaluated_oracles)==32
     values = {}
     for d, methods in sorted(groups.items()):
+        for suffix in ('',PROJECTED):
+            local = sorted(methods['LOCAL_REAL'+suffix],key=lambda t:t['video'])
+            confirmed = sorted(methods['CONFIRMED_REAL'+suffix],key=lambda t:t['video'])
+            for a,b in zip(local,confirmed,strict=True):
+                assert a['video']==b['video']
+                left, right = (read(Path(t['folder'])/'predictions_seal.json') for t in (a,b))
+                assert [e['prediction_sha256'] for e in left['episodes']]==[
+                    e['prediction_sha256'] for e in right['episodes']]
         values[d] = {}
         for name,tasks in methods.items():
             assert len({t['video'] for t in tasks})==4
@@ -359,11 +414,28 @@ def evaluate():
     h += '\n\n'+table(['单元','换问实际已有本段近期答复','同路由同看法可另安排复核的地址'],
                         [[k,r['previous_on_replaced'],r['alternate_slots']] for k,r in sorted(coverage['units'].items())])
     h += '\n\n复核容量在固定提问帧上，按最近一次回答来自换问、间隔 3–20 帧、同一连续可见段、与本帧原地址不同来计数。每条句–轨迹连续段最多分配一次复核。该计数用于定位可安排复核的范围，实际视觉 token 与回答内容需再测。'
+    intake = read(parent.OUT/'before_GT.json')
+    assert sha(parent.OUT/'before_GT.json')==online['input']
+    repeats, totals = {}, defaultdict(Counter)
+    for row in joint.fixed.registration():
+        c = row['unit']['case']
+        d,v = c['pair'],c['evaluated_video']
+        folder = parent.OUT/'units'/d/v/parent.ARM
+        repeats[f'{d}/{v}'] = repeated_answer_audit(row,intake['units'][str(folder)])
+        for group, stats in repeats[f'{d}/{v}'].items():
+            totals[d,group].update(stats)
+    h += '\n\n'+table(['方向','首答来源','实付复问','真值变化','稳定真值','首答错','首错后仍错',
+                           '第二次强答错误/总计','两次强答一致仍错/总计'],
+                        [[d,group,*[s[k] for k in ('pairs','changed_label','stable','first_wrong','wrong_twice')],
+                          f"{s['strong_second_wrong']}/{s['strong_second']}",
+                          f"{s['agree_strong_wrong']}/{s['agree_strong']}"]
+                         for (d,group),s in sorted(totals.items())])
+    h += '\n\n复问误差表仅用现有真实同句同轨同看法复问并在封存后查真值。相邻答复间隔 3–20 帧，遇轨迹中断分开处理。确认错误是选择后的描述性比例。'
     h += '\n\n'+f'[预登记]({NAME}_PROTOCOL.md) · [机器记录]({NAME}.json)\n'
     REPORT.with_suffix('.md').write_text(h,encoding='utf-8')
     write(REPORT.with_suffix('.json'),dict(metrics=values,effects=effects,gates=gates,passed=passed,cost=cost,
           by_video=by_video,real_official=evaluation,oracle_official=evaluated_oracles,source=online['input'],
-          revisit_coverage=coverage,
+          revisit_coverage=coverage,observed_repeat_errors=repeats,
           seconds=dict(real=online['seconds'],oracle=offline['seconds']),new_teacher_calls=0,GPU_calls=0))
     print(effects,gates,passed,flush=True)
 
