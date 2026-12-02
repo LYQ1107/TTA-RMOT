@@ -1,0 +1,178 @@
+"""Count-matched ranking swaps between strict causal FACE and full-feature KD."""
+from argparse import ArgumentParser
+from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+
+from scripts import a800_face_causal_pareto as main
+from scripts import a800_face_causal_pareto_kd as kd
+from scripts.a800_face_deferred_gaze import result
+from scripts.a800_face_pair_rank_graph import hota
+from scripts.a800_face_paired_live import recording
+from scripts.a800_face_stream25_counts import project_framewise
+
+gaze, read, write, sha = main.gaze, main.read, main.write, main.sha
+OUT=main.OUT.parent/'face_causal_pareto_counts_20261202'
+OPPONENTS=('SINGLE_SOFT_KD','SINGLE_POOLED','FACE_SOFT_KD','FACE_POOLED')
+
+
+def operational_order(raw,mask,obs):
+    scores=raw.astype(np.float32).copy()
+    for ix in gaze.by_frame(obs).values():
+        x=scores[:,ix]
+        # Preserve the earlier continuous ranking inside both final groups.
+        # A fixed-k projection at the native k must reproduce the actual decoder's roster.
+        width=np.ptp(x,axis=1)[:,None]+1
+        scores[:,ix]=x+width*mask[:,ix]
+    return scores
+
+
+def contract():
+    obs=np.array([[1,7],[1,9],[2,7],[2,9]])
+    order=np.array([[1.,-1.,1.,-1.]],dtype=np.float32)
+    output=np.array([[False,True,True,False]])
+    adjusted=operational_order(order,output,obs)
+    np.testing.assert_array_equal(project_framewise(adjusted,output,obs),output)
+    assert adjusted[0,1]>adjusted[0,0] and adjusted[0,2]>adjusted[0,3]
+    print('PASS frame-local order preserves the actual roster',flush=True)
+
+
+def reference_order(unit,tag,pin):
+    c=unit['case']
+    d,v=c['pair'],c['evaluated_video']
+    t=c['target']
+    p=main.OUT/'units'/tag/d/v
+    s=read(p/'sealed.json')
+    assert sha(p/'sealed.json')==pin and not s['GT_open_attempts'] and s['input']==unit['parent_sha']
+    book=Path(unit['book']) if tag=='F25' else p/'actions.json'
+    assert sha(book)==s['book']
+    actions=read(book)
+    assert len(actions)==s['calls']
+    learners=[]
+    def factory(*args):
+        a=main.BudgetGaze(*args,reader=gaze.Reader(c),dest=OUT/'replay'/tag/d/v,tag=tag,
+                          mode='FEEDBACK' if t=='SportsMOT' else 'KEEP',video=v,record_order=True)
+        learners.append(a)
+        return a
+    target=OUT/'replay'/tag/d/v
+    target.mkdir(parents=True,exist_ok=True)
+    states={}
+    _,fresh,stats=gaze.stream(c,None,target,journal=actions,ranker_class=factory,
+                             feature_root=gaze.INPUT/'student'/d,extra_readouts=states,external_budget=False)
+    assert not fresh and stats['actual_calls']==s['calls']
+    meta=gaze.subset_metadata(t,v)
+    obs=np.asarray(meta['videos'][v]['observations'])
+    pred=main.masks(c,meta,actions,states,learners[0])
+    np.testing.assert_array_equal(pred,gaze.mask_from_seal(Path(s['task']['folder']),meta))
+    scores=operational_order(states['DEPLOY_ORDER'],pred,obs)
+    np.testing.assert_array_equal(project_framewise(scores,pred,obs),pred)
+    return meta,obs,scores,pred,s['task']
+
+
+def unit(job):
+    u,tag,pin,kd_pin=job
+    guard=gaze.generation_guard()
+    c=u['case']
+    d,v=c['pair'],c['evaluated_video']
+    meta,obs,scores,pred,ours=reference_order(u,tag,pin)
+    ctrl=kd.OUT/'units'/tag/d/v/'sealed.json'
+    assert sha(ctrl)==kd_pin
+    r=read(ctrl)
+    assert not r['GT_open_attempts']
+    source=OUT/'units'/tag/d/v
+    tasks=[]
+    for item in r['tasks']:
+        name=item['method'].removeprefix(tag+'_')
+        assert name in OPPONENTS
+        folder=Path(item['folder'])
+        mask=gaze.mask_from_seal(folder,meta)
+        z=np.load(folder/'causal_scores.npy',mmap_mode='r')
+        np.testing.assert_array_equal(z>0,mask)
+        for key,new in [('P_AT_'+name,project_framewise(scores,mask,obs)),
+                        (name+'_AT_P',project_framewise(z,pred,obs))]:
+            path=source/key
+            label=tag+'_'+key
+            gaze.seal_mask(path,meta,new.ravel(),target=c['target'],model=gaze.PAIRS[d][0],method=label,GT_open_attempts=len(guard))
+            gaze.verify_predictions(path)
+            tasks.append(dict(pair=d,video=v,method=label,folder=str(path)))
+    assert len(tasks)==8 and not guard
+    file=source/'sealed.json'
+    write(file,dict(tasks=tasks,primary=ours,controls=r['tasks'],GT_open_attempts=0,queries=len(meta['episodes']),
+                   calls=r['calls'],pin=pin,kd_pin=kd_pin))
+    return str(source),sha(file)
+
+
+def generate():
+    guard=gaze.generation_guard()
+    m=main.OUT/'before_GT.json'
+    o=kd.OUT/'before_GT.json'
+    a,b=read(m),read(o)
+    assert not a['GT_open_attempts'] and not b['GT_open_attempts']
+    jobs=[]
+    for u in read(main.OUT/'plan.json')['units']:
+        c=u['case']
+        d,v=c['pair'],c['evaluated_video']
+        for tag in main.TAGS:
+            jobs.append((u,tag,a['units'][str(main.OUT/'units'/tag/d/v)],b['units'][str(kd.OUT/'units'/tag/d/v)]))
+    with ProcessPoolExecutor(12) as pool:
+        units=dict(pool.map(unit,jobs))
+    tasks=[t for path in units for t in read(Path(path)/'sealed.json')['tasks']]
+    assert not guard and len(units)==740 and len(tasks)==5920
+    write(OUT/'before_GT.json',dict(units=units,tasks=tasks,primary=sha(m),control=sha(o),GT_open_attempts=0))
+
+
+def evaluate():
+    p=OUT/'before_GT.json'
+    r=read(p)
+    assert not r['GT_open_attempts']
+    assert r['primary']==sha(main.OUT/'before_GT.json') and r['control']==sha(kd.OUT/'before_GT.json')
+    official=gaze.official_part(p,OUT/'official.json')['official']
+    sets=defaultdict(lambda:defaultdict(list))
+    for d in r['units']:
+        q=read(Path(d)/'sealed.json')
+        for t in [dict(q['primary'],method=Path(d).parts[-3]+'_P'),*q['controls'],*q['tasks']]:
+            tag,name=t['method'].split('_',1)
+            sets[tag,t['pair']][name].append(t)
+    series=defaultdict(list)
+    data=defaultdict(dict)
+    for (tag,d),arms in sorted(sets.items()):
+        methods=tuple(sorted(arms))
+        groups=defaultdict(dict)
+        scores={}
+        for name,tasks in arms.items():
+            a,v,err=result(tasks)
+            assert err<=1e-9
+            scores[name]=a
+            for k,x in v.items():
+                key=recording(k) if gaze.PAIRS[d][1]=='SportsMOT' else k
+                groups[key][name]=groups[key].get(name,0)+x
+        x=np.stack([np.stack([g[m] for m in methods]) for _,g in sorted(groups.items())])
+        n=len(x)
+        point=hota(x.sum(0))
+        np.testing.assert_allclose(point,[scores[m]['HOTA'] for m in methods],atol=1e-9,rtol=0)
+        draws=(hota(x[np.random.RandomState(0).randint(n,size=(2000,n))].sum(1)) if n>4
+               else np.repeat(point[None],2000,axis=0))
+        comparisons=[]
+        for opponent in OPPONENTS:
+            comparisons.extend([('P',opponent),('P_AT_'+opponent,opponent),('P',opponent+'_AT_P')])
+        effects={}
+        for left,right in comparisons:
+            i,j=map(methods.index,(left,right))
+            diff=draws[:,i]-draws[:,j]
+            key=left+'-'+right
+            effects[key]=dict(point=float(point[i]-point[j]),ci=np.quantile(diff,[.025,.975]).tolist() if n>4 else None)
+            series[tag,key].append(diff)
+        data[tag][d]=dict(metrics=scores,effects=effects,clusters=n)
+    overall=defaultdict(dict)
+    for (tag,key),values in sorted(series.items()):
+        overall[tag][key]=dict(point=float(np.mean([r['effects'][key]['point'] for r in data[tag].values()])),
+                               ci=np.quantile(np.mean(values,axis=0),[.025,.975]).tolist())
+    write(main.PUBLIC/(OUT.name+'.json'),dict(seal=sha(p),official=official,macro=overall,directions=data))
+
+
+if __name__=='__main__':
+    p=ArgumentParser(description=__doc__)
+    p.add_argument('phase',choices=('contract','generate','evaluate'))
+    globals()[p.parse_args().phase]()
