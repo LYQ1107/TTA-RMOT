@@ -1,0 +1,1384 @@
+{
+  "inputs": {
+    "units": [
+      {
+        "parent": {
+          "unit": {
+            "case": {
+              "pair": "C2",
+              "target": "KITTI-V2",
+              "evaluated_video": "0005",
+              "temporal_queries": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/full_temporal_action_support_20261126/C2/0005/queries.json",
+              "temporal_queries_sha256": "5512cb63303b173130afc1c0a2d878fa95133d1ad030e090efb3ea142ea7f810",
+              "observations": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/full_temporal_action_support_20261126/C2/0005/observations.npy",
+              "observations_sha256": "d4e4a4d62c0f80522c17c7adfa087697a9a84c5f8289a58223cdd278af212e59",
+              "auxiliary_path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/fullsix_learning_common_20261125/C2/AUX/teacher_inputs.npz",
+              "auxiliary_sha256": "12676b7f8d61fd041ba1333cb674dce465c2c57fc56f5395302c2560e29378e6",
+              "logical_budget": 1891,
+              "parent": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/fullscope_visual_six_20261126/units/C2/0005",
+              "role": "4"
+            },
+            "parent": {
+              "pair": "C2",
+              "video": "0005",
+              "method": "TYPE_GENERIC",
+              "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_tracker_type_20261201/outputs/C2/0005/TYPE_GENERIC"
+            },
+            "parent_sha": "488c2e7666684cbffcb852c6fd00223da1791fe00aebb7774d078dae3ab80a2e",
+            "book": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_identity_edge_20261201/RSI/C2/0005/actions.json",
+            "book_sha": "1b6db75238aace9b75ec29ce50e7d968f9eb53fdfbcd2f36dac07f9db1e56de7"
+          },
+          "reference": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C2/0005",
+          "reference_sha256": "cf61e1b6e145e708b8a695854c1436f548e7e9b5508ead74aaf478fecbadd819",
+          "calls": 473
+        },
+        "books": {
+          "P": [
+            "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_cold_20261202/units/C2/F25/answers.json",
+            "86c3b92d1c77b8d8e23efd4fcefd64be1de335f6edbf94353f752a2cbe6f14dc"
+          ],
+          "STATIC": [
+            "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_joint_clock_20261202/units/C2/0005/STATIC/actions.json",
+            "3bfe93260bbd7c76f8676c9c3bb4557b3f9ff6309f1ad99e0de37c6b9aa01900"
+          ],
+          "FEEDBACK": [
+            "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_joint_clock_20261202/units/C2/0005/FEEDBACK/actions.json",
+            "5e6c505136f5e3c5a97b847125d5a49fb6373f00edad252c063b344f48fb7621"
+          ]
+        },
+        "task": {
+          "pair": "C2",
+          "video": "0005",
+          "method": "ORIGINAL_SIDE",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_complementary_side_20261202/ORIGINAL/C2/0005/SIDE",
+          "prediction_manifest": "dd972935d92fd261edaa9c093e62a8470a70736adc153e45e8ed4cc0cd9bd446"
+        }
+      },
+      {
+        "parent": {
+          "unit": {
+            "case": {
+              "pair": "C2",
+              "target": "KITTI-V2",
+              "evaluated_video": "0011",
+              "temporal_queries": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/full_temporal_action_support_20261126/C2/0011/queries.json",
+              "temporal_queries_sha256": "870a7f9b418f18feaf52021e253ce42d75f74c7e8af325f27a63cf723c469cc1",
+              "observations": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/full_temporal_action_support_20261126/C2/0011/observations.npy",
+              "observations_sha256": "9dd9a4974d39fddce4d8b17377a5632b6175c66719a8c88db1b4ac0e3315b5ad",
+              "auxiliary_path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/fullsix_learning_common_20261125/C2/AUX/teacher_inputs.npz",
+              "auxiliary_sha256": "12676b7f8d61fd041ba1333cb674dce465c2c57fc56f5395302c2560e29378e6",
+              "logical_budget": 3898,
+              "parent": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/fullscope_visual_six_20261126/units/C2/0011",
+              "role": "2"
+            },
+            "parent": {
+              "pair": "C2",
+              "video": "0011",
+              "method": "TYPE_GENERIC",
+              "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_tracker_type_20261201/outputs/C2/0011/TYPE_GENERIC"
+            },
+            "parent_sha": "745c71cff487ca20127b1a2a3fa6d9f7a5d638b37a7701d9f3e75fede46fae76",
+            "book": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_identity_edge_20261201/RSI/C2/0011/actions.json",
+            "book_sha": "92ba563500de3f5273a3b48831d59365f8ce6eee638019481e328f59ab37ab92"
+          },
+          "reference": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C2/0011",
+          "reference_sha256": "dc23f344175848decf6cb72d600daa8dab92d2c1ee4d2bdcca9108531f87f842",
+          "calls": 975
+        },
+        "books": {
+          "P": [
+            "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C2/0011/answers.json",
+            "cb3d597c4b90aaa9334cf0e616f72181210b75e293855046c917f25e25313d23"
+          ],
+          "STATIC": [
+            "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_joint_clock_20261202/units/C2/0011/STATIC/actions.json",
+            "c37dabe6456bc1b7746703da1d4db153544e0cab390f54af0b8afc261db6296d"
+          ],
+          "FEEDBACK": [
+            "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_joint_clock_20261202/units/C2/0011/FEEDBACK/actions.json",
+            "daee711ea0094a41cf62655c5d85da43903187e7665d9a57143ab9342b4abb7e"
+          ]
+        },
+        "task": {
+          "pair": "C2",
+          "video": "0011",
+          "method": "ORIGINAL_SIDE",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_complementary_side_20261202/ORIGINAL/C2/0011/SIDE",
+          "prediction_manifest": "d96c484d06badc8737e902ba885db7158d59347797a864e5ab7877e21b54a0fa"
+        }
+      },
+      {
+        "parent": {
+          "unit": {
+            "case": {
+              "pair": "C2",
+              "target": "KITTI-V2",
+              "evaluated_video": "0013",
+              "temporal_queries": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/full_temporal_action_support_20261126/C2/0013/queries.json",
+              "temporal_queries_sha256": "1ec8a588f7dc7ef4d001991fcdf417b3b31c17f36d64f75c5408b7071e1e4686",
+              "observations": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/full_temporal_action_support_20261126/C2/0013/observations.npy",
+              "observations_sha256": "00c054d483ee38e1d04d73e5f8d4aa72882e7c225c63fc11f32dbc7eea12395b",
+              "auxiliary_path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/fullsix_learning_common_20261125/C2/AUX/teacher_inputs.npz",
+              "auxiliary_sha256": "12676b7f8d61fd041ba1333cb674dce465c2c57fc56f5395302c2560e29378e6",
+              "logical_budget": 3229,
+              "parent": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/fullscope_visual_six_20261126/units/C2/0013",
+              "role": "3"
+            },
+            "parent": {
+              "pair": "C2",
+              "video": "0013",
+              "method": "TYPE_GENERIC",
+              "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_tracker_type_20261201/outputs/C2/0013/TYPE_GENERIC"
+            },
+            "parent_sha": "1834bb5a0b24da6203a097470e4c5df585b791c40c56945240d6385e9438d8ca",
+            "book": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_identity_edge_20261201/RSI/C2/0013/actions.json",
+            "book_sha": "5b9cc5d82650f4c8974498c553364581509c03a33bb5ac780586f50c43be405a"
+          },
+          "reference": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C2/0013",
+          "reference_sha256": "17d66908e1ce147f75199558cbf4010084ce6fb761ca914317c66de6ebc7b97d",
+          "calls": 796
+        },
+        "books": {
+          "P": [
+            "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C2/0013/answers.json",
+            "657df49b461a1b4fd096a721cdd2d69fd06fe429cea3b440ac37351876a78f10"
+          ],
+          "STATIC": [
+            "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_joint_clock_20261202/units/C2/0013/STATIC/actions.json",
+            "bde3114613cede6a14baf2b94e3184ef44d7769756981e21a4f98077c9124f1a"
+          ],
+          "FEEDBACK": [
+            "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_joint_clock_20261202/units/C2/0013/FEEDBACK/actions.json",
+            "e671cf5d264a0b736a4d6f50cdfe5548fef90f045abe597c110454d95e0618e2"
+          ]
+        },
+        "task": {
+          "pair": "C2",
+          "video": "0013",
+          "method": "ORIGINAL_SIDE",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_complementary_side_20261202/ORIGINAL/C2/0013/SIDE",
+          "prediction_manifest": "beade31c7e9fa70136eb7d7c7a2f8869988f169f7b6db836c559623d5471f117"
+        }
+      },
+      {
+        "parent": {
+          "unit": {
+            "case": {
+              "pair": "C2",
+              "target": "KITTI-V2",
+              "evaluated_video": "0019",
+              "temporal_queries": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/full_temporal_action_support_20261126/C2/0019/queries.json",
+              "temporal_queries_sha256": "69b5cd87b74fa1dfa0d30083a3bf59e43e00ecdb1f206bd39950fb3d1a1ea675",
+              "observations": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/full_temporal_action_support_20261126/C2/0019/observations.npy",
+              "observations_sha256": "7c514c13cf743c1d752c72f233eae1500e6e50a02e081eb921f18df842dea3d5",
+              "auxiliary_path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/fullsix_learning_common_20261125/C2/AUX/teacher_inputs.npz",
+              "auxiliary_sha256": "12676b7f8d61fd041ba1333cb674dce465c2c57fc56f5395302c2560e29378e6",
+              "logical_budget": 11937,
+              "parent": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/fullscope_visual_six_20261126/units/C2/0019",
+              "role": "1"
+            },
+            "parent": {
+              "pair": "C2",
+              "video": "0019",
+              "method": "TYPE_GENERIC",
+              "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_tracker_type_20261201/outputs/C2/0019/TYPE_GENERIC"
+            },
+            "parent_sha": "8ac2852a7cf5e9164e078331b8489af37a85231e6e8d6ed75024c9a3c5df8439",
+            "book": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_identity_edge_20261201/RSI/C2/0019/actions.json",
+            "book_sha": "9f36c536b2dfb0634502c6461a3632102392fd392eade1783deab0a8b718fdb7"
+          },
+          "reference": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C2/0019",
+          "reference_sha256": "cec1eb18092213db756239eb0335ab18ba24a839d4a72298b25cec9a5253e343",
+          "calls": 2984
+        },
+        "books": {
+          "P": [
+            "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C2/0019/answers.json",
+            "07640059b72b715606f4187711c488c4ea771b0778278205eb427599a233ba49"
+          ],
+          "STATIC": [
+            "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_joint_clock_20261202/units/C2/0019/STATIC/actions.json",
+            "30032bfcbfe614e4a9eb91a4baf251456e5330f20dbc668d9469a2387fa0703e"
+          ],
+          "FEEDBACK": [
+            "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_joint_clock_20261202/units/C2/0019/FEEDBACK/actions.json",
+            "258528b1660dbc27761a8524c6fbe15f03b89b6b2e776d9f04466a5168b7e2e2"
+          ]
+        },
+        "task": {
+          "pair": "C2",
+          "video": "0019",
+          "method": "ORIGINAL_SIDE",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_complementary_side_20261202/ORIGINAL/C2/0019/SIDE",
+          "prediction_manifest": "7eda55358ff2aea82bd064dff325ffadbf73d766aae614a39fd1864551d8dba5"
+        }
+      },
+      {
+        "parent": {
+          "unit": {
+            "case": {
+              "pair": "C5",
+              "target": "KITTI-V2",
+              "evaluated_video": "0005",
+              "temporal_queries": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/full_temporal_action_support_20261126/C5/0005/queries.json",
+              "temporal_queries_sha256": "c3ef05ebc80a01af5087b8c517faf1d3e4c868547a5322ee3c60e264910011b5",
+              "observations": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/full_temporal_action_support_20261126/C5/0005/observations.npy",
+              "observations_sha256": "d4e4a4d62c0f80522c17c7adfa087697a9a84c5f8289a58223cdd278af212e59",
+              "auxiliary_path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/fullsix_learning_common_20261125/C5/AUX/teacher_inputs.npz",
+              "auxiliary_sha256": "91fdaab8ede66412c8c73e6287d5cb364b60c9ff83bbb69a5c84bae064cb98a2",
+              "logical_budget": 1891,
+              "parent": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/fullscope_visual_six_20261126/units/C5/0005",
+              "role": "4"
+            },
+            "parent": {
+              "pair": "C5",
+              "video": "0005",
+              "method": "TYPE_GENERIC",
+              "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_tracker_type_20261201/outputs/C5/0005/TYPE_GENERIC"
+            },
+            "parent_sha": "b3493cd81c3bf1d8bf0e5be6361f32cec7dccda8a681d4e641ecbdb007931229",
+            "book": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_identity_edge_20261201/RSI/C5/0005/actions.json",
+            "book_sha": "73b66349ca2675f3e75055bf0283cd135be9522facf1c0e2feb64097bb251f03"
+          },
+          "reference": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C5/0005",
+          "reference_sha256": "fc9cfe6543ea31d1689e9ec1a6201f2c3b01bc18426b4d5017c45c3f7bc7bf48",
+          "calls": 473
+        },
+        "books": {
+          "P": [
+            "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C5/0005/answers.json",
+            "2d890c4972941e61218b4e839429aebd6b6c8fd3e8f574d7299a38332c11d53c"
+          ],
+          "STATIC": [
+            "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_joint_clock_20261202/units/C5/0005/STATIC/actions.json",
+            "f909090a5bd19ed5fad8cd3f813716854a22f485ec56acb10cf5f2c9d510aa9d"
+          ],
+          "FEEDBACK": [
+            "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_joint_clock_20261202/units/C5/0005/FEEDBACK/actions.json",
+            "c04d63a21a48e6fc0dd89a2e0bc34a1f739a1a9ca0c009e341dc825bf009d7ff"
+          ]
+        },
+        "task": {
+          "pair": "C5",
+          "video": "0005",
+          "method": "ORIGINAL_SIDE",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_complementary_side_20261202/ORIGINAL/C5/0005/SIDE",
+          "prediction_manifest": "f01b4bfa5cd57a835f5dde6b6f55aae4552ffb1de7f79f9f1636b5ef84e73c6f"
+        }
+      },
+      {
+        "parent": {
+          "unit": {
+            "case": {
+              "pair": "C5",
+              "target": "KITTI-V2",
+              "evaluated_video": "0011",
+              "temporal_queries": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/full_temporal_action_support_20261126/C5/0011/queries.json",
+              "temporal_queries_sha256": "fd36fa215f05bb2f8ae5945f34719fc66d4c7962e95ca2df51b5cbd0c226c2c5",
+              "observations": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/full_temporal_action_support_20261126/C5/0011/observations.npy",
+              "observations_sha256": "9dd9a4974d39fddce4d8b17377a5632b6175c66719a8c88db1b4ac0e3315b5ad",
+              "auxiliary_path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/fullsix_learning_common_20261125/C5/AUX/teacher_inputs.npz",
+              "auxiliary_sha256": "91fdaab8ede66412c8c73e6287d5cb364b60c9ff83bbb69a5c84bae064cb98a2",
+              "logical_budget": 3898,
+              "parent": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/fullscope_visual_six_20261126/units/C5/0011",
+              "role": "2"
+            },
+            "parent": {
+              "pair": "C5",
+              "video": "0011",
+              "method": "TYPE_GENERIC",
+              "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_tracker_type_20261201/outputs/C5/0011/TYPE_GENERIC"
+            },
+            "parent_sha": "47b0f172aa6dcb1458944f08fc35bca81ec7d1f9d251d0004a940d7c4695629a",
+            "book": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_identity_edge_20261201/RSI/C5/0011/actions.json",
+            "book_sha": "b54a470914b6cf0f048c2d0091310b71471d1499acd9c6a95b6338f5a02a7406"
+          },
+          "reference": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C5/0011",
+          "reference_sha256": "dec6ac7571e0132f7601a0dc82d0068ede1a4c0eef7665b90a95a1e7195f1188",
+          "calls": 975
+        },
+        "books": {
+          "P": [
+            "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C5/0011/answers.json",
+            "d2a3bb81caf2f8cec8a8b67f6591976e70de42a2a7445c9fe14dc96321b07cea"
+          ],
+          "STATIC": [
+            "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_joint_clock_20261202/units/C5/0011/STATIC/actions.json",
+            "def4fb55b2f39a5d43b760e5394ca79a0fdcb148de7063eadc5dcdd26d32581a"
+          ],
+          "FEEDBACK": [
+            "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_joint_clock_20261202/units/C5/0011/FEEDBACK/actions.json",
+            "6d62cd4def3c975cfcde1e61fe328ab1bf89c8fad51860362231aa470f268b71"
+          ]
+        },
+        "task": {
+          "pair": "C5",
+          "video": "0011",
+          "method": "ORIGINAL_SIDE",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_complementary_side_20261202/ORIGINAL/C5/0011/SIDE",
+          "prediction_manifest": "ab79a26a42419920a46939685e85ef1f6628bc800f14269afec43d2eae4dd6df"
+        }
+      },
+      {
+        "parent": {
+          "unit": {
+            "case": {
+              "pair": "C5",
+              "target": "KITTI-V2",
+              "evaluated_video": "0013",
+              "temporal_queries": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/full_temporal_action_support_20261126/C5/0013/queries.json",
+              "temporal_queries_sha256": "0a6b2dc8d8c961656d2b12a9c0cbe4d920f5a25a31861111622f31f321568c07",
+              "observations": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/full_temporal_action_support_20261126/C5/0013/observations.npy",
+              "observations_sha256": "00c054d483ee38e1d04d73e5f8d4aa72882e7c225c63fc11f32dbc7eea12395b",
+              "auxiliary_path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/fullsix_learning_common_20261125/C5/AUX/teacher_inputs.npz",
+              "auxiliary_sha256": "91fdaab8ede66412c8c73e6287d5cb364b60c9ff83bbb69a5c84bae064cb98a2",
+              "logical_budget": 3229,
+              "parent": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/fullscope_visual_six_20261126/units/C5/0013",
+              "role": "3"
+            },
+            "parent": {
+              "pair": "C5",
+              "video": "0013",
+              "method": "TYPE_GENERIC",
+              "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_tracker_type_20261201/outputs/C5/0013/TYPE_GENERIC"
+            },
+            "parent_sha": "54917f10c362c1143f66526c387f5814607369e9e0f8a8530f902cd82be5e757",
+            "book": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_identity_edge_20261201/RSI/C5/0013/actions.json",
+            "book_sha": "8c14e40a3aa03cca90d72d37bcf0be27671b66d218b65b99eca42e9065840200"
+          },
+          "reference": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C5/0013",
+          "reference_sha256": "02887d148d63e62728b7391bcc3a4d2d08f86ca54e78c2b83c277ad00931f786",
+          "calls": 796
+        },
+        "books": {
+          "P": [
+            "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C5/0013/answers.json",
+            "5aaaf80f70a6a6159f992728828e39f3f621e04e9b7b213ad65839216e206dcb"
+          ],
+          "STATIC": [
+            "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_joint_clock_20261202/units/C5/0013/STATIC/actions.json",
+            "a02ab5027dabcccb01c36a12b79934ebbb7a2f2139089c0facbf16e7ba75c25b"
+          ],
+          "FEEDBACK": [
+            "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_joint_clock_20261202/units/C5/0013/FEEDBACK/actions.json",
+            "2e1f4222724bc3df3e3e9fb413287e085fb53671541810a8993f3c622023098d"
+          ]
+        },
+        "task": {
+          "pair": "C5",
+          "video": "0013",
+          "method": "ORIGINAL_SIDE",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_complementary_side_20261202/ORIGINAL/C5/0013/SIDE",
+          "prediction_manifest": "0caa955e2c8faa3e94edef43b8a650d680c97b37182dc3e68786b0795491b6e2"
+        }
+      },
+      {
+        "parent": {
+          "unit": {
+            "case": {
+              "pair": "C5",
+              "target": "KITTI-V2",
+              "evaluated_video": "0019",
+              "temporal_queries": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/full_temporal_action_support_20261126/C5/0019/queries.json",
+              "temporal_queries_sha256": "58d25deda63644f6f7ba83fee7fead1297a1e52ef398c70780577ed6ae1f8579",
+              "observations": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/full_temporal_action_support_20261126/C5/0019/observations.npy",
+              "observations_sha256": "7c514c13cf743c1d752c72f233eae1500e6e50a02e081eb921f18df842dea3d5",
+              "auxiliary_path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/fullsix_learning_common_20261125/C5/AUX/teacher_inputs.npz",
+              "auxiliary_sha256": "91fdaab8ede66412c8c73e6287d5cb364b60c9ff83bbb69a5c84bae064cb98a2",
+              "logical_budget": 11937,
+              "parent": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/fullscope_visual_six_20261126/units/C5/0019",
+              "role": "1"
+            },
+            "parent": {
+              "pair": "C5",
+              "video": "0019",
+              "method": "TYPE_GENERIC",
+              "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_tracker_type_20261201/outputs/C5/0019/TYPE_GENERIC"
+            },
+            "parent_sha": "311545264ebc476c2787e715594756e737b5e1ae3c4c744a36ba0ae24a205d8d",
+            "book": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_identity_edge_20261201/RSI/C5/0019/actions.json",
+            "book_sha": "a0a5ee9cffd22701b3ffe0b816cf83e977e8416aa18e77d55a4afec375539013"
+          },
+          "reference": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C5/0019",
+          "reference_sha256": "c07c70b61e83f585d0360a7270e5d1d0d6c7abd71521bea968bc5bca53b3ccad",
+          "calls": 2984
+        },
+        "books": {
+          "P": [
+            "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C5/0019/answers.json",
+            "35188097b9ef99ceac026053d9dcdda384387bd17d88a61b6b8cac0b7a4e47a0"
+          ],
+          "STATIC": [
+            "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_joint_clock_20261202/units/C5/0019/STATIC/actions.json",
+            "ce94ab2d92ee8b8eaf96f6974bd624ad57bce0106c13eca460fba50aea9bec9c"
+          ],
+          "FEEDBACK": [
+            "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_joint_clock_20261202/units/C5/0019/FEEDBACK/actions.json",
+            "6f162a3f4f297f70e7dbb960cad63e14decd2e41593706f6dc2453077cedb05d"
+          ]
+        },
+        "task": {
+          "pair": "C5",
+          "video": "0019",
+          "method": "ORIGINAL_SIDE",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_complementary_side_20261202/ORIGINAL/C5/0019/SIDE",
+          "prediction_manifest": "8bc1bb46acc981d3b36a72e8821e2408c0ead3fd51e847fa6c8308992b328dab"
+        }
+      }
+    ],
+    "paths": {
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_joint_clock_20261202/before_GT.json": "08323a859a97c82763edda49cfd8a85b8e84cc762d2387a31d4e777738afa861",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_complementary_side_20261202/before_GT.json": "b8456b7b4f3d28d17b336bbf44502e05d2f7711eec722f45a54eef7f8861fbf7"
+    },
+    "GT_open_attempts": 0
+  },
+  "seal": "1c9daafc524fa13f22996f1ab70e8c5f7b4d2f48e03376028766bee92763e484",
+  "units": {
+    "C2/0005": {
+      "P": {
+        "rows": {
+          "all_missed": 20599,
+          "slot_missed": 11829,
+          "slot_missed_source_positive": 201,
+          "before_route": 0,
+          "unasked": 20039,
+          "no_only": 560,
+          "yes_seen": 0
+        },
+        "runs": {
+          "calls": 473,
+          "missed_runs": 1219,
+          "eligible_runs": 1219,
+          "eligible_runs_asked": 90,
+          "runs_queried": 463,
+          "runs_queried_positive_now": 111,
+          "first_asks_true": 111,
+          "later_asks_true": 4,
+          "first_asks_missed": 17,
+          "later_asks_missed": 0
+        }
+      },
+      "STATIC": {
+        "rows": {
+          "all_missed": 20599,
+          "slot_missed": 11829,
+          "slot_missed_source_positive": 201,
+          "before_route": 0,
+          "unasked": 18455,
+          "no_only": 214,
+          "yes_seen": 1930
+        },
+        "runs": {
+          "calls": 473,
+          "missed_runs": 1219,
+          "eligible_runs": 1219,
+          "eligible_runs_asked": 131,
+          "runs_queried": 394,
+          "runs_queried_positive_now": 147,
+          "first_asks_true": 147,
+          "later_asks_true": 34,
+          "first_asks_missed": 80,
+          "later_asks_missed": 15
+        }
+      },
+      "FEEDBACK": {
+        "rows": {
+          "all_missed": 20599,
+          "slot_missed": 11829,
+          "slot_missed_source_positive": 201,
+          "before_route": 0,
+          "unasked": 19233,
+          "no_only": 198,
+          "yes_seen": 1168
+        },
+        "runs": {
+          "calls": 473,
+          "missed_runs": 1219,
+          "eligible_runs": 1219,
+          "eligible_runs_asked": 121,
+          "runs_queried": 401,
+          "runs_queried_positive_now": 129,
+          "first_asks_true": 129,
+          "later_asks_true": 20,
+          "first_asks_missed": 78,
+          "later_asks_missed": 6
+        }
+      },
+      "UNION": {
+        "rows": {
+          "all_missed": 20599,
+          "slot_missed": 11829,
+          "slot_missed_source_positive": 201,
+          "before_route": 0,
+          "unasked": 17585,
+          "no_only": 801,
+          "yes_seen": 2213
+        },
+        "runs": {
+          "calls": 1288,
+          "missed_runs": 1219,
+          "eligible_runs": 1219,
+          "eligible_runs_asked": 249,
+          "runs_queried": 984,
+          "runs_queried_positive_now": 285,
+          "first_asks_true": 280,
+          "later_asks_true": 124,
+          "first_asks_missed": 134,
+          "later_asks_missed": 38
+        }
+      }
+    },
+    "C2/0011": {
+      "P": {
+        "rows": {
+          "all_missed": 32187,
+          "slot_missed": 22848,
+          "slot_missed_source_positive": 297,
+          "before_route": 56,
+          "unasked": 30283,
+          "no_only": 1846,
+          "yes_seen": 2
+        },
+        "runs": {
+          "calls": 975,
+          "missed_runs": 1302,
+          "eligible_runs": 1281,
+          "eligible_runs_asked": 112,
+          "runs_queried": 935,
+          "runs_queried_positive_now": 135,
+          "first_asks_true": 135,
+          "later_asks_true": 6,
+          "first_asks_missed": 26,
+          "later_asks_missed": 2
+        }
+      },
+      "STATIC": {
+        "rows": {
+          "all_missed": 32187,
+          "slot_missed": 22848,
+          "slot_missed_source_positive": 297,
+          "before_route": 56,
+          "unasked": 27658,
+          "no_only": 806,
+          "yes_seen": 3667
+        },
+        "runs": {
+          "calls": 975,
+          "missed_runs": 1302,
+          "eligible_runs": 1281,
+          "eligible_runs_asked": 174,
+          "runs_queried": 906,
+          "runs_queried_positive_now": 179,
+          "first_asks_true": 173,
+          "later_asks_true": 19,
+          "first_asks_missed": 62,
+          "later_asks_missed": 7
+        }
+      },
+      "FEEDBACK": {
+        "rows": {
+          "all_missed": 32187,
+          "slot_missed": 22848,
+          "slot_missed_source_positive": 297,
+          "before_route": 56,
+          "unasked": 27565,
+          "no_only": 1630,
+          "yes_seen": 2936
+        },
+        "runs": {
+          "calls": 975,
+          "missed_runs": 1302,
+          "eligible_runs": 1281,
+          "eligible_runs_asked": 170,
+          "runs_queried": 870,
+          "runs_queried_positive_now": 170,
+          "first_asks_true": 165,
+          "later_asks_true": 23,
+          "first_asks_missed": 69,
+          "later_asks_missed": 17
+        }
+      },
+      "UNION": {
+        "rows": {
+          "all_missed": 32187,
+          "slot_missed": 22848,
+          "slot_missed_source_positive": 297,
+          "before_route": 56,
+          "unasked": 24420,
+          "no_only": 3189,
+          "yes_seen": 4522
+        },
+        "runs": {
+          "calls": 2617,
+          "missed_runs": 1302,
+          "eligible_runs": 1281,
+          "eligible_runs_asked": 350,
+          "runs_queried": 2093,
+          "runs_queried_positive_now": 378,
+          "first_asks_true": 369,
+          "later_asks_true": 117,
+          "first_asks_missed": 124,
+          "later_asks_missed": 46
+        }
+      }
+    },
+    "C2/0013": {
+      "P": {
+        "rows": {
+          "all_missed": 15158,
+          "slot_missed": 7903,
+          "slot_missed_source_positive": 103,
+          "before_route": 135,
+          "unasked": 13180,
+          "no_only": 1843,
+          "yes_seen": 0
+        },
+        "runs": {
+          "calls": 796,
+          "missed_runs": 1100,
+          "eligible_runs": 1073,
+          "eligible_runs_asked": 155,
+          "runs_queried": 788,
+          "runs_queried_positive_now": 169,
+          "first_asks_true": 168,
+          "later_asks_true": 4,
+          "first_asks_missed": 63,
+          "later_asks_missed": 1
+        }
+      },
+      "STATIC": {
+        "rows": {
+          "all_missed": 15158,
+          "slot_missed": 7903,
+          "slot_missed_source_positive": 103,
+          "before_route": 135,
+          "unasked": 13310,
+          "no_only": 755,
+          "yes_seen": 958
+        },
+        "runs": {
+          "calls": 796,
+          "missed_runs": 1100,
+          "eligible_runs": 1073,
+          "eligible_runs_asked": 204,
+          "runs_queried": 754,
+          "runs_queried_positive_now": 230,
+          "first_asks_true": 228,
+          "later_asks_true": 25,
+          "first_asks_missed": 115,
+          "later_asks_missed": 11
+        }
+      },
+      "FEEDBACK": {
+        "rows": {
+          "all_missed": 15158,
+          "slot_missed": 7903,
+          "slot_missed_source_positive": 103,
+          "before_route": 135,
+          "unasked": 13293,
+          "no_only": 786,
+          "yes_seen": 944
+        },
+        "runs": {
+          "calls": 796,
+          "missed_runs": 1100,
+          "eligible_runs": 1073,
+          "eligible_runs_asked": 203,
+          "runs_queried": 746,
+          "runs_queried_positive_now": 231,
+          "first_asks_true": 229,
+          "later_asks_true": 19,
+          "first_asks_missed": 104,
+          "later_asks_missed": 11
+        }
+      },
+      "UNION": {
+        "rows": {
+          "all_missed": 15158,
+          "slot_missed": 7903,
+          "slot_missed_source_positive": 103,
+          "before_route": 135,
+          "unasked": 11389,
+          "no_only": 2301,
+          "yes_seen": 1333
+        },
+        "runs": {
+          "calls": 2084,
+          "missed_runs": 1100,
+          "eligible_runs": 1073,
+          "eligible_runs_asked": 365,
+          "runs_queried": 1607,
+          "runs_queried_positive_now": 420,
+          "first_asks_true": 404,
+          "later_asks_true": 191,
+          "first_asks_missed": 175,
+          "later_asks_missed": 90
+        }
+      }
+    },
+    "C2/0019": {
+      "P": {
+        "rows": {
+          "all_missed": 101281,
+          "slot_missed": 57197,
+          "slot_missed_source_positive": 997,
+          "before_route": 2120,
+          "unasked": 90934,
+          "no_only": 8002,
+          "yes_seen": 225
+        },
+        "runs": {
+          "calls": 2984,
+          "missed_runs": 4739,
+          "eligible_runs": 4519,
+          "eligible_runs_asked": 457,
+          "runs_queried": 2891,
+          "runs_queried_positive_now": 610,
+          "first_asks_true": 609,
+          "later_asks_true": 32,
+          "first_asks_missed": 124,
+          "later_asks_missed": 3
+        }
+      },
+      "STATIC": {
+        "rows": {
+          "all_missed": 101281,
+          "slot_missed": 57197,
+          "slot_missed_source_positive": 997,
+          "before_route": 2120,
+          "unasked": 84893,
+          "no_only": 3750,
+          "yes_seen": 10518
+        },
+        "runs": {
+          "calls": 2984,
+          "missed_runs": 4739,
+          "eligible_runs": 4519,
+          "eligible_runs_asked": 616,
+          "runs_queried": 2419,
+          "runs_queried_positive_now": 590,
+          "first_asks_true": 574,
+          "later_asks_true": 218,
+          "first_asks_missed": 279,
+          "later_asks_missed": 88
+        }
+      },
+      "FEEDBACK": {
+        "rows": {
+          "all_missed": 101281,
+          "slot_missed": 57197,
+          "slot_missed_source_positive": 997,
+          "before_route": 2120,
+          "unasked": 86113,
+          "no_only": 3729,
+          "yes_seen": 9319
+        },
+        "runs": {
+          "calls": 2984,
+          "missed_runs": 4739,
+          "eligible_runs": 4519,
+          "eligible_runs_asked": 614,
+          "runs_queried": 2471,
+          "runs_queried_positive_now": 674,
+          "first_asks_true": 655,
+          "later_asks_true": 180,
+          "first_asks_missed": 259,
+          "later_asks_missed": 62
+        }
+      },
+      "UNION": {
+        "rows": {
+          "all_missed": 101281,
+          "slot_missed": 57197,
+          "slot_missed_source_positive": 997,
+          "before_route": 2120,
+          "unasked": 75274,
+          "no_only": 9454,
+          "yes_seen": 14433
+        },
+        "runs": {
+          "calls": 8175,
+          "missed_runs": 4739,
+          "eligible_runs": 4519,
+          "eligible_runs_asked": 1150,
+          "runs_queried": 5778,
+          "runs_queried_positive_now": 1354,
+          "first_asks_true": 1295,
+          "later_asks_true": 798,
+          "first_asks_missed": 444,
+          "later_asks_missed": 295
+        }
+      }
+    },
+    "C5/0005": {
+      "P": {
+        "rows": {
+          "all_missed": 17207,
+          "slot_missed": 10006,
+          "slot_missed_source_positive": 483,
+          "before_route": 0,
+          "unasked": 16689,
+          "no_only": 518,
+          "yes_seen": 0
+        },
+        "runs": {
+          "calls": 473,
+          "missed_runs": 1220,
+          "eligible_runs": 1220,
+          "eligible_runs_asked": 99,
+          "runs_queried": 465,
+          "runs_queried_positive_now": 126,
+          "first_asks_true": 126,
+          "later_asks_true": 4,
+          "first_asks_missed": 16,
+          "later_asks_missed": 0
+        }
+      },
+      "STATIC": {
+        "rows": {
+          "all_missed": 17207,
+          "slot_missed": 10006,
+          "slot_missed_source_positive": 483,
+          "before_route": 0,
+          "unasked": 16381,
+          "no_only": 168,
+          "yes_seen": 658
+        },
+        "runs": {
+          "calls": 473,
+          "missed_runs": 1220,
+          "eligible_runs": 1220,
+          "eligible_runs_asked": 131,
+          "runs_queried": 415,
+          "runs_queried_positive_now": 135,
+          "first_asks_true": 135,
+          "later_asks_true": 15,
+          "first_asks_missed": 64,
+          "later_asks_missed": 6
+        }
+      },
+      "FEEDBACK": {
+        "rows": {
+          "all_missed": 17207,
+          "slot_missed": 10006,
+          "slot_missed_source_positive": 483,
+          "before_route": 0,
+          "unasked": 16035,
+          "no_only": 233,
+          "yes_seen": 939
+        },
+        "runs": {
+          "calls": 473,
+          "missed_runs": 1220,
+          "eligible_runs": 1220,
+          "eligible_runs_asked": 125,
+          "runs_queried": 407,
+          "runs_queried_positive_now": 124,
+          "first_asks_true": 124,
+          "later_asks_true": 25,
+          "first_asks_missed": 51,
+          "later_asks_missed": 10
+        }
+      },
+      "UNION": {
+        "rows": {
+          "all_missed": 17207,
+          "slot_missed": 10006,
+          "slot_missed_source_positive": 483,
+          "before_route": 0,
+          "unasked": 15273,
+          "no_only": 753,
+          "yes_seen": 1181
+        },
+        "runs": {
+          "calls": 1291,
+          "missed_runs": 1220,
+          "eligible_runs": 1220,
+          "eligible_runs_asked": 271,
+          "runs_queried": 1008,
+          "runs_queried_positive_now": 298,
+          "first_asks_true": 293,
+          "later_asks_true": 103,
+          "first_asks_missed": 93,
+          "later_asks_missed": 36
+        }
+      }
+    },
+    "C5/0011": {
+      "P": {
+        "rows": {
+          "all_missed": 30883,
+          "slot_missed": 21887,
+          "slot_missed_source_positive": 1898,
+          "before_route": 42,
+          "unasked": 28450,
+          "no_only": 2335,
+          "yes_seen": 56
+        },
+        "runs": {
+          "calls": 975,
+          "missed_runs": 1290,
+          "eligible_runs": 1289,
+          "eligible_runs_asked": 111,
+          "runs_queried": 945,
+          "runs_queried_positive_now": 133,
+          "first_asks_true": 132,
+          "later_asks_true": 4,
+          "first_asks_missed": 34,
+          "later_asks_missed": 2
+        }
+      },
+      "STATIC": {
+        "rows": {
+          "all_missed": 30883,
+          "slot_missed": 21887,
+          "slot_missed_source_positive": 1898,
+          "before_route": 42,
+          "unasked": 27061,
+          "no_only": 1186,
+          "yes_seen": 2594
+        },
+        "runs": {
+          "calls": 975,
+          "missed_runs": 1290,
+          "eligible_runs": 1289,
+          "eligible_runs_asked": 155,
+          "runs_queried": 862,
+          "runs_queried_positive_now": 156,
+          "first_asks_true": 151,
+          "later_asks_true": 34,
+          "first_asks_missed": 72,
+          "later_asks_missed": 21
+        }
+      },
+      "FEEDBACK": {
+        "rows": {
+          "all_missed": 30883,
+          "slot_missed": 21887,
+          "slot_missed_source_positive": 1898,
+          "before_route": 42,
+          "unasked": 26946,
+          "no_only": 1461,
+          "yes_seen": 2434
+        },
+        "runs": {
+          "calls": 975,
+          "missed_runs": 1290,
+          "eligible_runs": 1289,
+          "eligible_runs_asked": 142,
+          "runs_queried": 816,
+          "runs_queried_positive_now": 143,
+          "first_asks_true": 139,
+          "later_asks_true": 38,
+          "first_asks_missed": 50,
+          "later_asks_missed": 14
+        }
+      },
+      "UNION": {
+        "rows": {
+          "all_missed": 30883,
+          "slot_missed": 21887,
+          "slot_missed_source_positive": 1898,
+          "before_route": 42,
+          "unasked": 23901,
+          "no_only": 3343,
+          "yes_seen": 3597
+        },
+        "runs": {
+          "calls": 2599,
+          "missed_runs": 1290,
+          "eligible_runs": 1289,
+          "eligible_runs_asked": 308,
+          "runs_queried": 2008,
+          "runs_queried_positive_now": 329,
+          "first_asks_true": 320,
+          "later_asks_true": 134,
+          "first_asks_missed": 119,
+          "later_asks_missed": 59
+        }
+      }
+    },
+    "C5/0013": {
+      "P": {
+        "rows": {
+          "all_missed": 14759,
+          "slot_missed": 7605,
+          "slot_missed_source_positive": 538,
+          "before_route": 139,
+          "unasked": 13087,
+          "no_only": 1533,
+          "yes_seen": 0
+        },
+        "runs": {
+          "calls": 796,
+          "missed_runs": 1072,
+          "eligible_runs": 1053,
+          "eligible_runs_asked": 133,
+          "runs_queried": 776,
+          "runs_queried_positive_now": 133,
+          "first_asks_true": 130,
+          "later_asks_true": 4,
+          "first_asks_missed": 40,
+          "later_asks_missed": 2
+        }
+      },
+      "STATIC": {
+        "rows": {
+          "all_missed": 14759,
+          "slot_missed": 7605,
+          "slot_missed_source_positive": 538,
+          "before_route": 139,
+          "unasked": 13567,
+          "no_only": 326,
+          "yes_seen": 727
+        },
+        "runs": {
+          "calls": 796,
+          "missed_runs": 1072,
+          "eligible_runs": 1053,
+          "eligible_runs_asked": 169,
+          "runs_queried": 752,
+          "runs_queried_positive_now": 201,
+          "first_asks_true": 200,
+          "later_asks_true": 13,
+          "first_asks_missed": 83,
+          "later_asks_missed": 9
+        }
+      },
+      "FEEDBACK": {
+        "rows": {
+          "all_missed": 14759,
+          "slot_missed": 7605,
+          "slot_missed_source_positive": 538,
+          "before_route": 139,
+          "unasked": 13516,
+          "no_only": 346,
+          "yes_seen": 758
+        },
+        "runs": {
+          "calls": 796,
+          "missed_runs": 1072,
+          "eligible_runs": 1053,
+          "eligible_runs_asked": 179,
+          "runs_queried": 749,
+          "runs_queried_positive_now": 213,
+          "first_asks_true": 212,
+          "later_asks_true": 15,
+          "first_asks_missed": 100,
+          "later_asks_missed": 7
+        }
+      },
+      "UNION": {
+        "rows": {
+          "all_missed": 14759,
+          "slot_missed": 7605,
+          "slot_missed_source_positive": 538,
+          "before_route": 139,
+          "unasked": 11989,
+          "no_only": 1639,
+          "yes_seen": 992
+        },
+        "runs": {
+          "calls": 1963,
+          "missed_runs": 1072,
+          "eligible_runs": 1053,
+          "eligible_runs_asked": 318,
+          "runs_queried": 1562,
+          "runs_queried_positive_now": 360,
+          "first_asks_true": 336,
+          "later_asks_true": 128,
+          "first_asks_missed": 136,
+          "later_asks_missed": 50
+        }
+      }
+    },
+    "C5/0019": {
+      "P": {
+        "rows": {
+          "all_missed": 91146,
+          "slot_missed": 54635,
+          "slot_missed_source_positive": 4385,
+          "before_route": 1704,
+          "unasked": 80171,
+          "no_only": 9271,
+          "yes_seen": 0
+        },
+        "runs": {
+          "calls": 2984,
+          "missed_runs": 4718,
+          "eligible_runs": 4510,
+          "eligible_runs_asked": 499,
+          "runs_queried": 2908,
+          "runs_queried_positive_now": 647,
+          "first_asks_true": 647,
+          "later_asks_true": 24,
+          "first_asks_missed": 137,
+          "later_asks_missed": 3
+        }
+      },
+      "STATIC": {
+        "rows": {
+          "all_missed": 91146,
+          "slot_missed": 54635,
+          "slot_missed_source_positive": 4385,
+          "before_route": 1704,
+          "unasked": 75465,
+          "no_only": 3067,
+          "yes_seen": 10910
+        },
+        "runs": {
+          "calls": 2984,
+          "missed_runs": 4718,
+          "eligible_runs": 4510,
+          "eligible_runs_asked": 648,
+          "runs_queried": 2502,
+          "runs_queried_positive_now": 666,
+          "first_asks_true": 650,
+          "later_asks_true": 185,
+          "first_asks_missed": 309,
+          "later_asks_missed": 94
+        }
+      },
+      "FEEDBACK": {
+        "rows": {
+          "all_missed": 91146,
+          "slot_missed": 54635,
+          "slot_missed_source_positive": 4385,
+          "before_route": 1704,
+          "unasked": 76794,
+          "no_only": 3551,
+          "yes_seen": 9097
+        },
+        "runs": {
+          "calls": 2984,
+          "missed_runs": 4718,
+          "eligible_runs": 4510,
+          "eligible_runs_asked": 603,
+          "runs_queried": 2558,
+          "runs_queried_positive_now": 652,
+          "first_asks_true": 638,
+          "later_asks_true": 162,
+          "first_asks_missed": 209,
+          "later_asks_missed": 49
+        }
+      },
+      "UNION": {
+        "rows": {
+          "all_missed": 91146,
+          "slot_missed": 54635,
+          "slot_missed_source_positive": 4385,
+          "before_route": 1704,
+          "unasked": 64995,
+          "no_only": 8918,
+          "yes_seen": 15529
+        },
+        "runs": {
+          "calls": 8142,
+          "missed_runs": 4718,
+          "eligible_runs": 4510,
+          "eligible_runs_asked": 1256,
+          "runs_queried": 6024,
+          "runs_queried_positive_now": 1432,
+          "first_asks_true": 1372,
+          "later_asks_true": 737,
+          "first_asks_missed": 472,
+          "later_asks_missed": 247
+        }
+      }
+    }
+  },
+  "directions": {
+    "C2": {
+      "P": {
+        "rows": {
+          "all_missed": 169225,
+          "slot_missed": 99777,
+          "slot_missed_source_positive": 1598,
+          "before_route": 2311,
+          "unasked": 154436,
+          "no_only": 12251,
+          "yes_seen": 227
+        },
+        "runs": {
+          "calls": 5228,
+          "missed_runs": 8360,
+          "eligible_runs": 8092,
+          "eligible_runs_asked": 814,
+          "runs_queried": 5077,
+          "runs_queried_positive_now": 1025,
+          "first_asks_true": 1023,
+          "later_asks_true": 46,
+          "first_asks_missed": 230,
+          "later_asks_missed": 6
+        }
+      },
+      "STATIC": {
+        "rows": {
+          "all_missed": 169225,
+          "slot_missed": 99777,
+          "slot_missed_source_positive": 1598,
+          "before_route": 2311,
+          "unasked": 144316,
+          "no_only": 5525,
+          "yes_seen": 17073
+        },
+        "runs": {
+          "calls": 5228,
+          "missed_runs": 8360,
+          "eligible_runs": 8092,
+          "eligible_runs_asked": 1125,
+          "runs_queried": 4473,
+          "runs_queried_positive_now": 1146,
+          "first_asks_true": 1122,
+          "later_asks_true": 296,
+          "first_asks_missed": 536,
+          "later_asks_missed": 121
+        }
+      },
+      "FEEDBACK": {
+        "rows": {
+          "all_missed": 169225,
+          "slot_missed": 99777,
+          "slot_missed_source_positive": 1598,
+          "before_route": 2311,
+          "unasked": 146204,
+          "no_only": 6343,
+          "yes_seen": 14367
+        },
+        "runs": {
+          "calls": 5228,
+          "missed_runs": 8360,
+          "eligible_runs": 8092,
+          "eligible_runs_asked": 1108,
+          "runs_queried": 4488,
+          "runs_queried_positive_now": 1204,
+          "first_asks_true": 1178,
+          "later_asks_true": 242,
+          "first_asks_missed": 510,
+          "later_asks_missed": 96
+        }
+      },
+      "UNION": {
+        "rows": {
+          "all_missed": 169225,
+          "slot_missed": 99777,
+          "slot_missed_source_positive": 1598,
+          "before_route": 2311,
+          "unasked": 128668,
+          "no_only": 15745,
+          "yes_seen": 22501
+        },
+        "runs": {
+          "calls": 14164,
+          "missed_runs": 8360,
+          "eligible_runs": 8092,
+          "eligible_runs_asked": 2114,
+          "runs_queried": 10462,
+          "runs_queried_positive_now": 2437,
+          "first_asks_true": 2348,
+          "later_asks_true": 1230,
+          "first_asks_missed": 877,
+          "later_asks_missed": 469
+        }
+      }
+    },
+    "C5": {
+      "P": {
+        "rows": {
+          "all_missed": 153995,
+          "slot_missed": 94133,
+          "slot_missed_source_positive": 7304,
+          "before_route": 1885,
+          "unasked": 138397,
+          "no_only": 13657,
+          "yes_seen": 56
+        },
+        "runs": {
+          "calls": 5228,
+          "missed_runs": 8300,
+          "eligible_runs": 8072,
+          "eligible_runs_asked": 842,
+          "runs_queried": 5094,
+          "runs_queried_positive_now": 1039,
+          "first_asks_true": 1035,
+          "later_asks_true": 36,
+          "first_asks_missed": 227,
+          "later_asks_missed": 7
+        }
+      },
+      "STATIC": {
+        "rows": {
+          "all_missed": 153995,
+          "slot_missed": 94133,
+          "slot_missed_source_positive": 7304,
+          "before_route": 1885,
+          "unasked": 132474,
+          "no_only": 4747,
+          "yes_seen": 14889
+        },
+        "runs": {
+          "calls": 5228,
+          "missed_runs": 8300,
+          "eligible_runs": 8072,
+          "eligible_runs_asked": 1103,
+          "runs_queried": 4531,
+          "runs_queried_positive_now": 1158,
+          "first_asks_true": 1136,
+          "later_asks_true": 247,
+          "first_asks_missed": 528,
+          "later_asks_missed": 130
+        }
+      },
+      "FEEDBACK": {
+        "rows": {
+          "all_missed": 153995,
+          "slot_missed": 94133,
+          "slot_missed_source_positive": 7304,
+          "before_route": 1885,
+          "unasked": 133291,
+          "no_only": 5591,
+          "yes_seen": 13228
+        },
+        "runs": {
+          "calls": 5228,
+          "missed_runs": 8300,
+          "eligible_runs": 8072,
+          "eligible_runs_asked": 1049,
+          "runs_queried": 4530,
+          "runs_queried_positive_now": 1132,
+          "first_asks_true": 1113,
+          "later_asks_true": 240,
+          "first_asks_missed": 410,
+          "later_asks_missed": 80
+        }
+      },
+      "UNION": {
+        "rows": {
+          "all_missed": 153995,
+          "slot_missed": 94133,
+          "slot_missed_source_positive": 7304,
+          "before_route": 1885,
+          "unasked": 116158,
+          "no_only": 14653,
+          "yes_seen": 21299
+        },
+        "runs": {
+          "calls": 13995,
+          "missed_runs": 8300,
+          "eligible_runs": 8072,
+          "eligible_runs_asked": 2153,
+          "runs_queried": 10602,
+          "runs_queried_positive_now": 2419,
+          "first_asks_true": 2321,
+          "later_asks_true": 1102,
+          "first_asks_missed": 820,
+          "later_asks_missed": 392
+        }
+      }
+    }
+  },
+  "elapsed_seconds": 1.3482831239234656,
+  "new_teacher_calls": 0,
+  "new_GPU_calls": 0,
+  "postseal_offline_candidate_GT": true
+}

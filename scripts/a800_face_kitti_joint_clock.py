@@ -11,6 +11,7 @@ from time import perf_counter, time_ns
 
 import numpy as np
 from scipy.special import expit
+from scipy.stats import rankdata
 
 from flex_uda.teacher.peripheral_foveal_views import EXPECTED_WEIGHT_SHA, classify_semantic_cortical_route
 from scripts import a800_face_kitti_nomination_only as fixed
@@ -32,6 +33,18 @@ OUT = primary.OUT.with_name(NAME)
 REPORT = primary.PUBLIC / NAME
 ARMS = ('STATIC', 'FEEDBACK')
 COMPARISONS = (('STATIC','P'),('FEEDBACK','P'),('FEEDBACK','STATIC'))
+
+
+def discovery_pool(valid, membership, asked):
+    unseen = valid & ~membership & ~asked
+    return unseen if unseen.any() else valid
+
+
+def discovery_priority(source, after_evidence):
+    n = source.shape[1]
+    rank_source = (rankdata(source, axis=1) - .5)/n
+    rank_updated = (rankdata(after_evidence, axis=1) - .5)/n
+    return np.sqrt(rank_source*rank_updated)
 
 
 class RiskTable:
@@ -92,11 +105,18 @@ class JointClock(primary.BudgetGaze):
         support = np.sqrt(np.minimum(age,20))
         same_type = (self.category[:, None] == 0) | (self.category[:, None] == self.types[frame])
         score = risk*support[None,:]/np.sqrt(1+self.quota[:,None])
+        discovery = self.arm == 'DISCOVERY'
+        if discovery:
+            seen = np.zeros_like(base)
+            rank = discovery_priority(source, prediction)
+            discovery_score = rank*support[None,:]/np.sqrt(1+self.quota[:,None])
         for (q,tr), records in self.calls.items():
             if tr not in self.edge_ids:
                 continue
             j = self.edge_ids[tr]
             when, yes = records[-1]
+            if discovery and frame-when < self.by_age[tr]:
+                seen[q,j] = True
             if frame-when<20 and (yes>.5)==base[q,j]:
                 score[q,j] *= .25
         qnew, knew = [], []
@@ -107,19 +127,27 @@ class JointClock(primary.BudgetGaze):
             preferred = valid & same_type
             if preferred.any():
                 valid = preferred
-            cells = np.flatnonzero(valid)
-            assert len(cells)
             audit = (self.count+slot)%4==0
+            explore = discovery and not audit
+            pool = discovery_pool(valid, base, seen) if explore else valid
+            cells = np.flatnonzero(pool)
+            assert len(cells)
             if audit:
                 seed = int(sha256(f'{self.video}/{frame}/{slot}/0'.encode()).hexdigest()[:8],16)
                 i = int(cells[np.random.RandomState(seed).randint(len(cells))])
             else:
-                i = int(cells[np.argmax(score.ravel()[cells])])
+                priority = discovery_score if explore and pool is not valid else score
+                i = int(cells[np.argmax(priority.ravel()[cells])])
             q, j = divmod(i,len(tracks))
             qnew.append(q)
             knew.append(j)
             available_cells[q,j]=False
             score[q] *= np.sqrt((1+self.quota[q])/(2+self.quota[q]))
+            if discovery:
+                discovery_score[q] *= np.sqrt((1+self.quota[q])/(2+self.quota[q]))
+                self.allocation_audit.update(first_on_run=int(not seen[q,j]),
+                                             first_rescue=int(not seen[q,j] and not base[q,j]),
+                                             targeted=int(explore and pool is not valid))
             self.quota[q] += 1
             self.allocation_audit['query_changed'] += q!=old_q
             self.allocation_audit['track_changed'] += int(tracks[j])!=old_id
@@ -315,7 +343,7 @@ def launch():
         units[str(d)]=sha(d/'sealed.json')
         assert not s['GT_open_attempts']
         tasks.extend(s['tasks'])
-    assert len(tasks)==16 and not guard
+    assert len(tasks)==len(work) and not guard
     write(OUT/'before_GT.json',dict(units=units,tasks=tasks,GT_open_attempts=0))
 
 
@@ -348,7 +376,7 @@ def priors():
     write(OUT/'priors.json',dict(units=receipts,GT_open_attempts=0))
 
 
-def project_unit(job):
+def project_unit(job, *, live_root=None, prior_root=None):
     row, live, old=job
     guard=gaze.generation_guard()
     case=row['unit']['case']
@@ -365,9 +393,9 @@ def project_unit(job):
         return str(root),sha(marker)
     meta=gaze.subset_metadata('KITTI-V2',v)
     obs=np.asarray(meta['videos'][v]['observations'])
-    children=OUT/'units'/d/v
-    parent=OUT/'prior'/d/v
-    methods={'P':(parent,old),**{a:(children/a,live[a]) for a in ARMS}}
+    children={a:(live_root or {}).get(a,OUT)/'units'/d/v/a for a in ARMS}
+    parent=(prior_root or OUT)/'prior'/d/v
+    methods={'P':(parent,old),**{a:(children[a],live[a]) for a in ARMS}}
     orders={}
     outputs={}
     for key,(folder,pin) in methods.items():
@@ -446,6 +474,10 @@ def address_diagnostic(video, parent, books):
                            true_no=int(not actual and not target),false_no=int(not actual and target),
                            brier=(a['probability']-target)**2)
             k=(q,int(groups[j]))
+            first = k not in best
+            counter.update(first_ask=int(first), repeat_ask=int(not first),
+                           first_missed=int(first and target and not membership),
+                           repeat_missed=int(not first and target and not membership))
             best[k]=max(best.get(k,0),int(gain[q,j]))
         report[method]=dict(counter, distinct_query_runs=len(best), oracle_net_rows=sum(best.values()))
     return report
