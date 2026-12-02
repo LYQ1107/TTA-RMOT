@@ -163,6 +163,17 @@ def binary_curves(labels, scores, sample):
     return np.stack([ap,auc],axis=1)
 
 
+def independent_binary_curves(labels, scores):
+    """Direct threshold enumeration and pair comparison for point verification."""
+    positive = scores[labels]
+    negative = scores[~labels]
+    support, count = np.unique(positive,return_counts=True)
+    ap = sum(n*np.mean(labels[scores>=t]) for t,n in zip(support,count,strict=True))/len(positive)
+    pairs = positive[:,None]-negative[None,:]
+    auc = ((pairs>0)+.5*(pairs==0)).mean()
+    return ap,auc
+
+
 def table(rows, boot):
     vids,index = np.unique([x['video'] for x in rows],return_inverse=True)
     k = len(vids)
@@ -191,7 +202,6 @@ def table(rows, boot):
 def evaluate():
     from scripts.a100_mechanism_offline import gt_root
     from scripts.analyze_pf_full_offline import load_eval_gt,matched_pairs,overlaps
-    from sklearn.metrics import average_precision_score,roc_auc_score
     proof = bank.read(OUT/'seal.json')
     assert not proof['GT_open_attempts'] and bank.file_sha(Path(proof['path']))==proof['sha']
     assert bank.file_sha(Path(proof['parent']))==proof['parent_sha']
@@ -228,9 +238,9 @@ def evaluate():
                 labels = np.array([x['present'] for x in rows])
                 if len(set(labels))==2:
                     for a in ARMS:
-                        scores = [x['modes'][a] for x in rows]
+                        scores = np.array([x['modes'][a] for x in rows])
                         np.testing.assert_allclose([out['scores'][a]['AP'],out['scores'][a]['AUROC']],
-                                                   [average_precision_score(labels,scores),roc_auc_score(labels,scores)])
+                                                   independent_binary_curves(labels,scores))
                 output.setdefault(q,{}).setdefault(label,{})[t]=out
     frame = output['FRAME']['present']
     delta = [r['differences']['FUSED']['AP']['delta'] for r in frame.values()]
