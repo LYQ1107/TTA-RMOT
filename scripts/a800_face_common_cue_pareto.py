@@ -523,7 +523,7 @@ def aggregate(*, render_only=False):
         table(['档位','方向','双视野对照','固定对照人数差','固定主人数差'],order_rows),
         '每档上表覆盖 KITTI 与 SportsMOT 的 8 项双视野配对。'
         + '同时在两种人数上取得正排序收益的配对数为 '+ '、'.join(f'{tag} {rank_both[tag]}/8' for tag in TAGS)+'。'
-        'Dance 的五档双向排序留待独立核对。',
+        'Dance 五档双向排序单列。 [Dance 排序与数量归因](face_dance_countmatch_pareto_20261203.md)',
         '已封存最佳 F25 的 KITTI 几何读出从原有互补方位名单起步。五档统一版本从每档原生名单起步。'
         '在同一 F25 账本上逐行复现两版，证明两种保护实现均保护同句同轨自首次提问起的所有观测，保护集合完全相同。'
         '下表的最终名单差异全部来自父名单来源。',
