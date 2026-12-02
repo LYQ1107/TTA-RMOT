@@ -22,12 +22,13 @@ GPU = '0'
 ROUTES = {DIR:GPU}
 joined,cold,gaze = raw.joined,raw.cold,raw.gaze
 read,write,sha = raw.read,raw.write,raw.sha
+FORMAL_NAME = 'face_causal_pcd_refresh_kitti_cold_20261202'
 
 
-def refresh_features(direction):
+def refresh_features(direction, mode):
     guard = gaze.generation_guard()
     begin = perf_counter()
-    root = joined.dest_for(direction,'F25')
+    root = joined.dest_for(direction,mode)
     source_path = root/'source/sealed.json'
     source = read(source_path)
     assert source['student4'] and not source['GT_open_attempts']
@@ -83,14 +84,18 @@ def refresh_features(direction):
 def run_pair(item):
     direction,gpu = item
     paths = {}
-    flags = ('--reuse-language','--graph-decode','--graph-visual')
     for mode in VARIANTS:
         joined.OUT = cold.OUT = OUT/mode
-        options = flags+('--student4',) if mode=='REFRESH' else flags
+        options = source_options(mode)
         paths.update(joined.run_video((0,(direction,gpu)),modes=('F25',),module=MODULE,source_args=options,
                                      overlap_model_load=True,process_env={'FACE_PCD_REFRESH_VARIANT':mode,
                                        'FACE_PCD_REFRESH_CROSS':str(int(len(ROUTES)>1))}))
     return paths
+
+
+def source_options(variant):
+    flags = ('--reuse-language','--graph-decode','--graph-visual')
+    return flags+('--student4',) if variant=='REFRESH' else flags
 
 
 def launch():
@@ -213,16 +218,104 @@ def report_cross():
     print(passed,scores,flush=True)
 
 
+def launch_formal():
+    guard = gaze.generation_guard()
+    assert read(PUBLIC/(NAME+'.json'))['passed']
+    joined.OUT = cold.OUT = OUT
+    admission = OUT/'admission.json'
+    if not admission.exists():
+        s = cold.snapshot()
+        assert cold.admitted(s[GPU]) and not s[GPU]['jobs'] and int(s[GPU]['memory.free'])>=45*1024
+        write(admission,dict(cards=ROUTES,snapshot=s,plan=sha(cold.primary.OUT/'plan.json')))
+    assert read(admission)['cards']==ROUTES
+    paths = {}
+    for mode in ('F15','FULL_SINGLE','F25','FULL_FACE','EARLY'):
+        variant = 'REFRESH' if mode in cold.primary.TAGS else 'DENSE'
+        gpu_state = cold.snapshot()[GPU]
+        assert not gpu_state['jobs'], gpu_state
+        paths.update(joined.run_video((0,(DIR,GPU)),modes=(mode,),module=MODULE,
+                                     source_args=source_options(variant),overlap_model_load=True,
+                                     process_env={'FACE_PCD_REFRESH_VARIANT':variant,'FACE_PCD_REFRESH_FORMAL':'1'}))
+    assert not guard and len(paths)==len(cold.ARMS)
+    write(OUT/'before_GT.json',dict(units=paths,tasks=[read(Path(p)/'sealed.json')['task'] for p in paths],
+                                   GT_open_attempts=0))
+
+
+def report_formal():
+    from flex_uda.a100.fast_evaluation_reuse import evaluate_many
+
+    path = OUT/'before_GT.json'
+    frozen = read(path)
+    assert not frozen['GT_open_attempts'] and len(frozen['tasks'])==len(cold.ARMS)
+    results, requests = {}, {}
+    for mode in cold.ARMS:
+        root = OUT/'units'/DIR/mode
+        clock, r = (read(root/n) for n in ('wall.json','sealed.json'))
+        assert clock['unit']==sha(root/'sealed.json')==frozen['units'][str(root)]
+        assert clock['before']['index']==clock['after']['index']==GPU
+        assert not clock['before']['jobs'] and not clock['after']['jobs']
+        assert clock['fresh_source']==sha(root/'source/sealed.json')
+        assert clock['fresh_appearance']==sha(root/'appearance.json')
+        assert not r['GT_open_attempts'] and not r['teacher']['cache_hits'] and r['cost']['max_batch']<=4
+        assert r['answers_sha']==sha(root/'answers.json')
+        if mode in cold.primary.TAGS:
+            a = read(root/'appearance.json')
+            assert sha(root/'held_margin.npy')==a['held_margin'] and a['source_sha256']==clock['fresh_source']
+            adapt = r['observed']['adapt_and_emit_sec']
+        else:
+            assert r['optimizer']['steps']==4800 and r['optimizer']['width']==9352
+            requests[mode] = [a['request'] for a in read(root/'answers.json')]
+            adapt = None
+        results[mode] = dict(wall=clock,receipt=r,adapt_seconds=adapt)
+    assert requests['FULL_SINGLE']==requests['FULL_FACE']
+    assert len({r['receipt']['teacher']['teacher_weight_sha256'] for r in results.values()})==1
+    official = evaluate_many(frozen['tasks'],max_workers=8,use_cache=False)
+    assert official['evaluated_tasks']==len(cold.ARMS) and not official['cache_hits']
+    rows, speed = [], {}
+    for mode, item in results.items():
+        metrics, _, error = cold.result([item['receipt']['task']])
+        assert error==0
+        item['metrics'] = metrics
+        clock, r = item['wall'], item['receipt']
+        seconds = clock['wall_seconds']
+        adapt = item['adapt_seconds']
+        ratios = [results[b]['wall']['wall_seconds']/seconds for b in ('FULL_SINGLE','FULL_FACE')] if adapt is not None else None
+        if ratios is not None:
+            speed[mode] = dict(vs_single=ratios[0],vs_dual=ratios[1],passed=min(ratios)>=2 and adapt<4)
+        rows.append([mode,r['calls'],r['cost'].get('tokens',r['cost'].get('visual_tokens')),
+                     clock['stages']['source'],adapt if adapt is not None else '—',seconds,metrics['HOTA'],
+                     *([f'{v:.3f}×' for v in ratios] if ratios is not None else ['—','—'])])
+    write(PUBLIC/(FORMAL_NAME+'.json'),dict(before_GT=sha(path),results=results,speed=speed,official=official))
+    (PUBLIC/(FORMAL_NAME+'.md')).write_text('\n\n'.join((
+        '# KITTI 三档预算与双满额基线的原图冷启动',
+        'C2/0005 的五臂在同一张 A800 0 依次从原图运行，各用一份空教师答案缓存，批量上限 4。'
+        '满额单框、满额双视野对相同地址提问，各用完整 9352 维和 4,800 步。低预算三臂使用同轨迹因果 PCD 刷新。'
+        '全部预测先封存，再做无缓存官评，HOTA 复算误差为 0.0。端到端墙钟从启动子进程计到预测封存，未清除 OS 页缓存。',
+        table(['臂','教师调用','视觉 token','源秒','适配和输出秒','端到端秒','HOTA','相对满额单框','相对满额双视野'],rows),
+        f'两个比较都至少 2 倍且适配小于 4 秒的预算数 {sum(r["passed"] for r in speed.values())}/3。',
+        f'[事前登记]({FORMAL_NAME}_PROTOCOL.md)'
+    ))+'\n',encoding='utf-8')
+    print(speed,rows,flush=True)
+
+
 def main():
     global OUT, ROUTES
     p = ArgumentParser()
     p.add_argument('job',choices=('launch','appearance','arm','report'))
     p.add_argument('direction',nargs='?',choices=('C1','C2','C3'))
-    p.add_argument('mode',nargs='?',choices=('F25',))
+    p.add_argument('mode',nargs='?',choices=cold.ARMS)
     p.add_argument('--preload',action='store_true')
     p.add_argument('--cross',action='store_true')
+    p.add_argument('--formal-kitti',action='store_true')
     opts = p.parse_args()
     cross = opts.cross or os.environ.get('FACE_PCD_REFRESH_CROSS')=='1'
+    formal = opts.formal_kitti or os.environ.get('FACE_PCD_REFRESH_FORMAL')=='1'
+    assert not (cross and formal)
+    if formal:
+        OUT = OUT.with_name(FORMAL_NAME)
+        if opts.job in ('launch','report'):
+            (launch_formal if opts.job=='launch' else report_formal)()
+            return
     if cross:
         OUT = OUT.with_name('face_causal_pcd_refresh_cross_20261202')
         ROUTES = {'C1':'3','C3':'5'}
@@ -230,23 +323,23 @@ def main():
         report_cross() if opts.job=='report' and cross else globals()[opts.job]()
         return
     assert opts.direction in ROUTES
-    direction = opts.direction
+    direction, mode = opts.direction, opts.mode
     variant = os.environ['FACE_PCD_REFRESH_VARIANT']
     assert variant in VARIANTS
     joined.OUT = cold.OUT = OUT/variant
     if opts.job=='appearance':
         if variant=='DENSE':
-            raw.canonical.appearance(direction,'F25')
+            raw.canonical.appearance(direction,mode)
         else:
-            refresh_features(direction)
+            refresh_features(direction,mode)
     else:
-        held = joined.dest_for(direction,'F25')/'held_margin.npy' if variant=='REFRESH' else None
+        held = joined.dest_for(direction,mode)/'held_margin.npy' if variant=='REFRESH' else None
         readout = None
         if direction=='C3':
             from scripts.a800_face_sports_uniform_cold import scene_readout
 
             readout = scene_readout
-        raw.arm(direction,'F25',opts.preload,held_margin=held,readout=readout)
+        raw.arm(direction,mode,opts.preload,held_margin=held,readout=readout)
 
 
 if __name__=='__main__':

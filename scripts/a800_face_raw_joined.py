@@ -68,7 +68,7 @@ def arm(direction, mode, *, held_margin=None, owner=None, readout=None):
     if held_margin is None:
         assert source['hashes'] == reference['hashes']
     else:
-        assert source['student4'] and mode=='F25'
+        assert source['student4'] and mode in cold.primary.TAGS
     folder = Path(source['asset'])
     features = Path(applied['asset'])
     pair = gaze.PAIRS[direction]
