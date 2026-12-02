@@ -1,0 +1,251 @@
+"""Audit the real FACE budgets and render the final paired comparison when all seals exist."""
+from argparse import ArgumentParser
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from scripts import a800_face_causal_pareto as face
+from scripts import a800_face_causal_pareto_counts as counts
+from scripts import a800_face_causal_pareto_kd as kd
+from scripts import a800_face_causal_f25_independent as f25
+from scripts import a800_face_raw_joined as joined
+from scripts.a800_face_f25_ledger_provenance import by_frame, frozen_batch
+from scripts.a800_face_measurement_tables import table
+import numpy as np
+
+read, sha, write = face.read, face.sha, face.write
+NAME = 'face_route1_fair_synthesis_20261202'
+OPPONENTS = counts.OPPONENTS
+INDEP_COUNTS = f25.OUT.with_name('face_causal_f25_independent_counts_20261202')
+
+
+def independent_cost(row, book):
+    if row['kind'] == 'FRESH':
+        return row['cost']
+    parent=read(book.parent / 'sealed.json')
+    if 'tokens' in parent['cost']:
+        return parent['cost']
+    # Older paired arms store the actual visual tokens per physical batch.
+    # These units passed the provenance gate: every consumed answer was measured.
+    assert row['kind']=='IDENTICAL_REUSE' and not parent['cost']['restored']
+    total=Counter()
+    for frame, actions in by_frame(read(book)).items():
+        batch=frozen_batch(book.parent / 'fresh' / 'batches',parent['fresh_files'],frame)
+        assert [a['key'] for a in actions] == [x['request_id'] for x in batch['answers']]
+        assert len(batch['tokens'])==len(actions)
+        total.update(calls=len(actions),tokens=sum(batch['tokens']),forward=batch['seconds'])
+    assert total['calls']==parent['cost']['new_physical']
+    return total
+
+
+def costs_and_inputs():
+    """Read only the sealed evidence already available for every primary unit."""
+    plan = read(face.OUT / 'plan.json')
+    current, independent = (read(p / 'before_GT.json') for p in (face.OUT, f25.OUT))
+    assert len(plan['units']) == 148
+    assert not current['GT_open_attempts'] and not independent['GT_open_attempts']
+    inputs = defaultdict(Counter)
+    for unit in plan['units']:
+        d, v = (unit['case'][k] for k in ('pair', 'evaluated_video'))
+        for tag in face.TAGS:
+            root = f25.OUT / 'units' / d / v if tag == 'F25' else face.OUT / 'units' / tag / d / v
+            seal = root / 'sealed.json'
+            assert sha(seal) == (independent if tag == 'F25' else current)['units'][str(root)]
+            row = read(seal)
+            assert not row['GT_open_attempts']
+            if tag == 'F25':
+                book = Path(row['book'])
+                assert sha(book) == row['answers_sha']
+                assert row['calls'] == row['old_calls']
+                cost = independent_cost(row, book)
+                kind = row['kind']
+            else:
+                assert sha(root / 'actions.json') == row['book'] and sha(root / 'batches.json') == row['batches_sha']
+                cost, kind = row['cost'], 'BUDGET_FRESH'
+            assert row['calls'] == cost['calls']
+            inputs[tag, d].update(calls=row['calls'], queries=row['queries'], videos=1,
+                                  tokens=cost['tokens'], forward_seconds=cost['forward'], **{kind:1})
+    assert all(sum(inputs[tag, d]['queries'] for d in face.gaze.PAIRS) == 3506 for tag in face.TAGS)
+    for tag in face.TAGS:
+        for d in face.gaze.PAIRS:
+            assert inputs[tag,d]['calls'] and inputs[tag,d]['tokens']
+    return inputs
+
+
+def deadlines():
+    """Compare existing complete predictions at the same observed completion limits."""
+    p = joined.OUT / 'before_GT.json'
+    j = read(face.PUBLIC / (joined.NAME + '.json'))
+    assert sha(p) == j['seal'] and len(read(p)['units']) == 15
+    assert j['official']['status'] == 'PASS_FAST_BATCH_OFFICIAL_EVALUATION'
+    assert j['official']['total_tasks'] == 15 and j['uniform_request_addresses_equal']
+    rows = []
+    for d, arms in j['by'].items():
+        for mode in joined.cold.ARMS[:3]:
+            method = arms[mode]
+            for control in joined.cold.ARMS[-2:]:
+                other = arms[control]
+                assert method['wall']['before']['index'] == other['wall']['before']['index']
+                assert not method['receipt']['teacher']['cache_hits'] and not other['receipt']['teacher']['cache_hits']
+                elapsed, limit = (row['wall']['wall_seconds'] for row in (method, other))
+                rows.append(dict(direction=d, arm=mode, control=control, deadline=limit, wall=elapsed,
+                                 complete_at_deadline=elapsed<=limit, spare=limit-elapsed,
+                                 both_save_for_2x_seconds=max(0., 2*elapsed-limit),
+                                 calls=method['receipt']['calls'], control_calls=other['receipt']['calls'],
+                                 HOTA=method['metrics']['HOTA'], control_HOTA=other['metrics']['HOTA'],
+                                 HOTA_difference=method['metrics']['HOTA']-other['metrics']['HOTA']))
+    assert len(rows) == 18
+    return rows, sha(p)
+
+
+def primary_metrics():
+    p, q = (face.PUBLIC / (x.NAME + '.json') for x in (face, f25))
+    historical, independent = read(p), read(q)
+    assert historical['seal'] == sha(face.OUT / 'before_GT.json')
+    assert independent['source'] == sha(f25.OUT / 'before_GT.json')
+    return {(tag, d): (independent['results'][d]['independent'] if tag == 'F25'
+                       else historical['results'][tag][d]['metrics'])
+            for tag in face.TAGS for d in face.gaze.PAIRS}
+
+
+def prepare(primary, inputs):
+    time_rows, digest = deadlines()
+    rows = []
+    for tag in face.TAGS:
+        values = [primary[tag, d]['HOTA'] for d in face.gaze.PAIRS]
+        cost = sum((inputs[tag,d] for d in face.gaze.PAIRS), Counter())
+        rows.append([tag, float(np.mean(values)), cost['calls'], cost['tokens'], cost['forward_seconds']])
+    clock = [[r['direction'],r['arm'],r['control'],r['deadline'],r['wall'],r['spare'],
+              r['calls'],r['control_calls'],r['HOTA_difference'],r['both_save_for_2x_seconds']] for r in time_rows]
+    name = NAME + '_INPUTS'
+    write(face.PUBLIC / (name + '.json'), dict(primary={f'{tag}_{d}':v for (tag,d),v in primary.items()},
+          costs={f'{tag}_{d}':v for (tag,d),v in inputs.items()}, deadlines=time_rows, timing_seal=digest))
+    (face.PUBLIC / (name + '.md')).write_text('\n\n'.join((
+        '# 独立 F25 合入后的主预算与共同截止时刻',
+        '主方法的五档各有 148 个方向–视频及 3,506 条表达。只有 F25 换成独立答复口径，其余档保留现行封存版本。'
+        '使用每单元真实计量的逻辑视觉 token。F25 的教师秒含 113 个已核验历史单元和 1 个旧冷测，不能与其他档的物理时长视作同一次计时。',
+        table(['档位','六向等权 HOTA','调用','视觉 token','教师累计秒'],rows),
+        '## 三个指定计时视频的实际共同截止时刻',
+        '对每个视频、每个满预算控制，以该控制实际封存的墙钟为同一截止时刻。'
+        '使用已完整封存输出，先按是否按时完成验证资格，然后报告实测 HOTA 及余量。每个原协议预先固定的主档都保留。'
+        '这表示两者在相同截止前可以交付的结果，保留各自实耗。没有把先完成的一方空等算成成本，也没有对时间做插值。'
+        '最后一列是两方法各缩短相同秒数、其它部分不变时，要达到 2 倍需节省的秒数，仅为条件算式。',
+        table(['方向','主档','满额对照','共同截止秒','主实耗秒','余量秒','主问答','对照问答','HOTA 差','距 2× 共同需省秒'],clock),
+        '三个视频属于 DEV，硬件为同型号同一配对板卡，原实验正常共享其他作业。此表不证明硬截停系统的时延稳定性，'
+        '六方向的成对一般化、双向固定人数和整矩阵验收待全量新对照封存。',
+        '[原图计时与全部指标](face_causal_raw_joined_20261202.md) · [独立 F25](face_causal_f25_independent_20261202.md)'
+    ))+'\n', encoding='utf-8')
+
+
+def completions():
+    sources = (kd.OUT, counts.OUT, INDEP_COUNTS)
+    expected = (3552, 5920, 1184)
+    gates = {}
+    for src, tasks in zip(sources, expected, strict=True):
+        seal = src / 'before_GT.json'
+        official = read(src / 'official.json')
+        run = read(seal)
+        assert not run['GT_open_attempts'] and len(run['tasks']) == tasks
+        assert official['seal'] == sha(seal) and official['official']['total_tasks'] == tasks
+        assert official['official']['status'] == 'PASS_FAST_BATCH_OFFICIAL_EVALUATION'
+        gates[src.name] = dict(seal=sha(seal), official=official['official'])
+    return gates
+
+
+def full(primary, input_costs):
+    gates = completions()
+    control = read(face.PUBLIC / (kd.NAME + '.json'))
+    assert control['seal'] == gates[kd.OUT.name]['seal'] and not control['GT_open_attempts']
+    source = dict()
+    for slot, dirname in (('historical',counts.OUT.name),('independent',INDEP_COUNTS.name)):
+        result = read(face.PUBLIC / (dirname + '.json'))
+        assert result['seal'] == gates[dirname]['seal']
+        source[slot] = result['directions']
+
+    agg = defaultdict(Counter)
+    control_seal = read(kd.OUT / 'before_GT.json')
+    for p, h in control_seal['units'].items():
+        root = Path(p)
+        tag, d, _ = root.parts[-3:]
+        receipt = root / 'sealed.json'
+        assert sha(receipt) == h
+        row = read(receipt)
+        assert not row['GT_open_attempts']
+        for view, detail in row['outputs'].items():
+            assert detail['steps'] == 4800 and detail['features'] == 9352
+            assert detail['actual_calls'] == row['calls'] == detail['cost']['samples']
+            agg[tag,d,view].update(calls=row['calls'], videos=1, steps=4800,
+                                   tokens=detail['cost']['visual_tokens'],
+                                   worker_seconds=detail['wall_seconds'],
+                                   fit_seconds=detail['cost']['fit_seconds'],
+                                   teacher_forward_seconds=detail['cost']['forward_seconds'])
+    method_rows, ranking_rows, cost_rows, summary, detailed = [], [], [], [], {}
+    for tag in face.TAGS:
+        deltas, full_deltas, result_by_d = [], [], {}
+        matrix = source['independent' if tag == 'F25' else 'historical'][tag]
+        for d in face.gaze.PAIRS:
+            p = primary[tag,d]['HOTA']
+            actual = matrix[d]
+            assert actual['metrics']['P']['HOTA'] == p
+            same_scores, full_scores = {}, {}
+            for opponent in OPPONENTS:
+                view = opponent.split('_',1)[0]
+                assert agg[tag,d,view]['calls'] == input_costs[tag,d]['calls']
+                s, f = (control['results'][d][f'{budget}_{opponent}'] for budget in (tag,'FULL'))
+                assert s['error']==f['error']==0.
+                same_scores[opponent],full_scores[opponent] = s['scores'],f['scores']
+                assert actual['metrics'][opponent] == s['scores']
+                for left,right in (('P',opponent), ('P_AT_'+opponent,opponent), ('P',opponent+'_AT_P')):
+                    effect = actual['effects'][left+'-'+right]
+                    ci = effect['ci']
+                    ranking_rows.append([tag,d,left,right,effect['point'],
+                                         f'[{ci[0]:+.3f}, {ci[1]:+.3f}]' if ci else '点估计'])
+            a=max(same_scores,key=lambda k:same_scores[k]['HOTA'])
+            b=max(full_scores,key=lambda k:full_scores[k]['HOTA'])
+            x,y=p-same_scores[a]['HOTA'],p-full_scores[b]['HOTA']
+            deltas.append(x); full_deltas.append(y)
+            method_rows.append([tag,d,p,a,same_scores[a]['HOTA'],x,b,full_scores[b]['HOTA'],y])
+            result_by_d[d] = dict(primary=primary[tag,d], same=same_scores, full=full_scores,
+                                  delta_best_same=x, delta_best_full=y, paired=actual)
+            for view in kd.VIEWS:
+                z=agg[tag,d,view]
+                cost_rows.append([tag,d,view,input_costs[tag,d]['calls'],input_costs[tag,d]['tokens'],
+                                  z['calls'],z['tokens'],z['teacher_forward_seconds'],z['fit_seconds'],z['worker_seconds']])
+        macro=float(np.mean([primary[tag,d]['HOTA'] for d in face.gaze.PAIRS]))
+        summary.append([tag,macro,np.mean(deltas),sum(x>0 for x in deltas),np.mean(full_deltas),sum(x>0 for x in full_deltas)])
+        detailed[tag]=result_by_d
+    full_costs=[['FULL',d,view, z['calls'],z['tokens'],z['steps'],z['fit_seconds'],z['worker_seconds']]
+                for (tag,d,view),z in agg.items() if tag=='FULL']
+    write(face.PUBLIC / (NAME + '.json'), dict(gates=gates, summary=summary, results=detailed,
+          control_costs={f'{t}_{d}_{v}':x for (t,d,v),x in agg.items()}))
+    (face.PUBLIC / (NAME + '.md')).write_text('\n\n'.join((
+        '# 六方向五档公平检验和双向固定人数',
+        '每档 148 个方向–视频、3,506 条表达。F25 统一引用独立答复。普通对照原 9,352 维、4,800 步，'
+        '单框、双视野、两种池化均报告。生成 GT 打开 0，官评在预测封存之后完成。'
+        '每方向选较高的对照仅作点估计，不为该选择提供配对显著性。',
+        table(['档','主宏 HOTA','减逐方向最强同量','正向数/6','减逐方向最强满量','正向数/6'],summary),
+        table(['档','方向','HOTA','同量最高','同量 HOTA','差','满量最高','满量 HOTA','差'],method_rows),
+        '## 与四项固定对照的成对差值',
+        '固定人数 P@O 表示主排序与普通对照的数量，O@P 表示对照排序与主数量。'
+        '方向内配对区间以上游合格的 2,000 次簇抽样为准，KITTI 仅点估计。完整方向指标及两类公平差值见机器表。',
+        table(['档','方向','被比较方法','参照','差','95% CI'],ranking_rows),
+        '## 同量与满量成本',
+        '此处工作进程时间含图、特征准备及普通拟合阶段的实际工作段。前端资产可能已缓存，工程端到端时延另见原图报告。',
+        table(['档','方向','教师视野','主问答','主视觉 token','对照问答','对照视觉 token','对照教师秒','拟合秒','worker 秒'],cost_rows),
+        table(['档','方向','视野','问答','视觉 token','优化步','拟合秒','worker 秒'],full_costs),
+        '[共同截止与主成本](face_route1_fair_synthesis_20261202_INPUTS.md) · [原图实测](face_causal_raw_joined_20261202.md) · [机器表](face_route1_fair_synthesis_20261202.json)',
+    ))+'\n', encoding='utf-8')
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('phase', choices=('prepare','full'))
+    phase=parser.parse_args().phase
+    inputs, metrics = costs_and_inputs(), primary_metrics()
+    if phase=='prepare':
+        prepare(metrics, inputs)
+    else:
+        full(metrics, inputs)
+
+
+if __name__ == '__main__':
+    main()

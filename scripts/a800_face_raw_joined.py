@@ -54,7 +54,7 @@ def appearance(direction, mode):
     write(base / 'appearance.json', dict(GT_open_attempts=0, **features))
 
 
-def arm(direction, mode):
+def arm(direction, mode, *, held_margin=None):
     from flex_uda.active.causal_full_features import CausalFullFeatures
     from scripts import a800_face_chromatic as colour
     from scripts import a800_face_prefix_pilot as stream
@@ -65,7 +65,10 @@ def arm(direction, mode):
     applied = read(base / 'appearance.json')
     assert not source['GT_open_attempts'] and not applied['GT_open_attempts']
     reference = read(raw.OUT / 'units' / direction / 'SOURCE/sealed.json')
-    assert source['hashes'] == reference['hashes']
+    if held_margin is None:
+        assert source['hashes'] == reference['hashes']
+    else:
+        assert source['student4'] and mode=='F25'
     folder = Path(source['asset'])
     features = Path(applied['asset'])
     pair = gaze.PAIRS[direction]
@@ -75,7 +78,7 @@ def arm(direction, mode):
         student.parent.mkdir(parents=True)
         student.symlink_to(features, target_is_directory=True)
         episodes = [e for e in gaze.metadata(pair[1])['episodes'] if e['video_id'] == video]
-        fresh = VideoMargins(episodes, np.load(folder / 'margin.npy', mmap_mode='r'))
+        fresh = VideoMargins(episodes, np.load(held_margin or folder / 'margin.npy', mmap_mode='r'))
 
         def margin(target, name):
             assert (name, target) == pair
@@ -105,11 +108,11 @@ def arm(direction, mode):
             cold.arm(direction, mode)
 
 
-def run_video(job):
+def run_video(job, *, modes=cold.ARMS, source_args=(), module=MODULE, process_env=None):
     order, (direction, gpu) = job
     paths = {}
     video = dict(cold.WATCH)[direction]
-    for mode in cold.ARMS[order:] + cold.ARMS[:order]:
+    for mode in modes[order:] + modes[:order]:
         base = dest_for(direction, mode)
         clock = base / 'wall.json'
         if clock.exists():
@@ -124,14 +127,15 @@ def run_video(job):
         assert cold.admitted(before), before
         env = dict(os.environ, CUDA_VISIBLE_DEVICES=gpu, PYTHONDONTWRITEBYTECODE='1',
                    OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1')
+        env.update(process_env or {})
         source_path = base / 'source'
         compat = Path(__file__).resolve().parents[1] / 'compat'
         source_env = dict(env, PYTHONPATH=os.pathsep.join((str(compat), raw.SOURCE_PYDEPS)))
         commands = (
             ('source', raw.SOURCE_PYTHON, ['scripts.a800_face_raw_source', direction, video,
-                                         str(source_path), '--packed-transfer'], source_env),
-            ('appearance', sys.executable, [MODULE, 'appearance', direction, mode], env),
-            ('method', sys.executable, [MODULE, 'arm', direction, mode], env),
+                                         str(source_path), '--packed-transfer', *source_args], source_env),
+            ('appearance', sys.executable, [module, 'appearance', direction, mode], env),
+            ('method', sys.executable, [module, 'arm', direction, mode], env),
         )
         wall_start = perf_counter()
         stages = {}

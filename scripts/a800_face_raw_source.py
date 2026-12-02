@@ -39,7 +39,7 @@ class SourceProfile:
         setattr(owner, name, timed)
 
 
-def extract(direction, video, dest, *, packed_transfer=False, profile=False, reuse_language=False):
+def extract(direction, video, dest, *, packed_transfer=False, profile=False, reuse_language=False, student4=False):
     from flex_uda.a100.runtime import load_student
     from flex_uda.active.deterministic_observation_runtime import configure_before_cuda
     from scripts import multidomain_kitti_scores, multidomain_sports_smoke
@@ -60,7 +60,19 @@ def extract(direction, video, dest, *, packed_transfer=False, profile=False, reu
     vendor_config = file_sha(FLEXHOOK / 'config.py')
     model_name, target = PAIRS[direction]
     bank = metadata(target)
-    frames = sorted({int(f) for f, _ in bank['videos'][video]['observations']})
+    all_observations = bank['videos'][video]['observations']
+    frames = sorted({int(f) for f, _ in all_observations})
+    if student4:
+        import numpy as np
+        from scripts.a800_face_student_refresh import schedule
+
+        observations = np.asarray(all_observations)
+        # Reuse the registered online schedule and confirm prefix invariance.
+        frames = schedule(observations)
+        cutoff = int(observations[len(observations)//2, 0])
+        assert [f for f in frames if f <= cutoff] == schedule(observations[observations[:, 0] <= cutoff])
+        atomic_json(dest.parent / 'refresh_plan.json', dict(frames=frames, video=video,
+                    policy='STUDENT4', GT_open_attempts=len(guard)))
     dest.mkdir(exist_ok=False, parents=True)
     load_at = perf_counter()
     model, tokenizer, transform, loaded = load_student(dest / 'load', device, model_name=model_name, target=target)
@@ -86,7 +98,9 @@ def extract(direction, video, dest, *, packed_transfer=False, profile=False, reu
                 vendor=str(FLEXHOOK), vendor_config_sha256=vendor_config, torch_version=torch.__version__,
                 asset=exported['path'], hashes=exported['files_sha256'], phase='SOURCE',
                 direction=direction, video=video, GT_open_attempts=0, teacher_calls=0,
-                packed_transfer=packed_transfer, physical_gpu=os.environ.get('CUDA_VISIBLE_DEVICES'),
+                packed_transfer=packed_transfer, student4=student4,
+                refresh_plan_sha256=file_sha(dest.parent / 'refresh_plan.json') if student4 else None,
+                physical_gpu=os.environ.get('CUDA_VISIBLE_DEVICES'),
                 language_cache=(dict(hits=decoder.hits, misses=decoder.misses, peak_bytes=decoder.peak_bytes)
                                 if reuse_language else None),
                 profile_seconds=dict(timings.seconds) if timings else None,
@@ -103,6 +117,7 @@ if __name__ == '__main__':
     p.add_argument('--packed-transfer', action='store_true')
     p.add_argument('--profile', action='store_true')
     p.add_argument('--reuse-language', action='store_true')
+    p.add_argument('--student4', action='store_true')
     opts = p.parse_args()
     extract(opts.direction, opts.video, opts.out, packed_transfer=opts.packed_transfer, profile=opts.profile,
-            reuse_language=opts.reuse_language)
+            reuse_language=opts.reuse_language, student4=opts.student4)

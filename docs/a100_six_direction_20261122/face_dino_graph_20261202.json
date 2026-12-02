@@ -1,0 +1,414 @@
+{
+  "results": {
+    "C1": {
+      "EAGER": {
+        "wall": {
+          "seconds": 56.631159676006064,
+          "before": {
+            "index": "2",
+            "uuid": "GPU-c2484ded-5f87-237c-bbf0-d23fcb74fdb2",
+            "name": "NVIDIA A800-SXM4-80GB",
+            "memory.free": "71735",
+            "utilization.gpu": "27",
+            "clocks.sm": "1140",
+            "clocks.mem": "1593",
+            "jobs": [
+              {
+                "gpu_uuid": "GPU-c2484ded-5f87-237c-bbf0-d23fcb74fdb2",
+                "pid": "1702239",
+                "used_gpu_memory": "9410"
+              }
+            ]
+          },
+          "after": {
+            "index": "2",
+            "uuid": "GPU-c2484ded-5f87-237c-bbf0-d23fcb74fdb2",
+            "name": "NVIDIA A800-SXM4-80GB",
+            "memory.free": "71735",
+            "utilization.gpu": "21",
+            "clocks.sm": "1410",
+            "clocks.mem": "1593",
+            "jobs": [
+              {
+                "gpu_uuid": "GPU-c2484ded-5f87-237c-bbf0-d23fcb74fdb2",
+                "pid": "1702239",
+                "used_gpu_memory": "9410"
+              }
+            ]
+          },
+          "receipt": "76b5994a39df8d3a7efbc1ed8498f8bb1d3d1ba2dd712b8d8202e3693d3ca73b"
+        },
+        "seconds": 50.71220531500876,
+        "load_seconds": 1.7966523709474131,
+        "frames": 1203,
+        "elements": 4371,
+        "decode_seconds": 9.756523988791741,
+        "crop_hist_seconds": 13.459327868651599,
+        "forward_seconds": 23.734290977939963,
+        "hashes": {
+          "features.npy": "2c1ea0864c8055d9e73bd998bf72edf605b35fc361eead7777632e685c5dbfd7",
+          "valid.npy": "b2853e92ae95e548561b081e6b4c7a7bdabe253fb64413ace64355261a965f1c",
+          "observations.npy": "8fbf98e2e2a4082b945aa0ceee4187856050b653e4e366ddad8fbdc041e0f799"
+        },
+        "asset": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_dino_graph_20261202/C1/EAGER",
+        "weight_sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73",
+        "peak_gpu_bytes": 428560384,
+        "graph": null,
+        "direction": "C1",
+        "video": "dancetrack0004",
+        "mode": "EAGER",
+        "byte_exact": true,
+        "reference_sha256": "1caf436a8493691b7c78f748dee7bf1296b9faf77e48c6c201c73aad3017ae76",
+        "GT_open_attempts": 0,
+        "teacher_calls": 0
+      },
+      "GRAPH": {
+        "wall": {
+          "seconds": 56.186914546997286,
+          "before": {
+            "index": "2",
+            "uuid": "GPU-c2484ded-5f87-237c-bbf0-d23fcb74fdb2",
+            "name": "NVIDIA A800-SXM4-80GB",
+            "memory.free": "71735",
+            "utilization.gpu": "8",
+            "clocks.sm": "1410",
+            "clocks.mem": "1593",
+            "jobs": [
+              {
+                "gpu_uuid": "GPU-c2484ded-5f87-237c-bbf0-d23fcb74fdb2",
+                "pid": "1702239",
+                "used_gpu_memory": "9410"
+              }
+            ]
+          },
+          "after": {
+            "index": "2",
+            "uuid": "GPU-c2484ded-5f87-237c-bbf0-d23fcb74fdb2",
+            "name": "NVIDIA A800-SXM4-80GB",
+            "memory.free": "71735",
+            "utilization.gpu": "14",
+            "clocks.sm": "1410",
+            "clocks.mem": "1593",
+            "jobs": [
+              {
+                "gpu_uuid": "GPU-c2484ded-5f87-237c-bbf0-d23fcb74fdb2",
+                "pid": "1702239",
+                "used_gpu_memory": "9410"
+              }
+            ]
+          },
+          "receipt": "702a84b5d21ee66689bf94f16ab5be03b2a9f56c3bb048919a141afa9f5ce1ae"
+        },
+        "seconds": 50.631261661066674,
+        "load_seconds": 1.7634230529656634,
+        "frames": 1203,
+        "elements": 4371,
+        "decode_seconds": 9.675708117312752,
+        "crop_hist_seconds": 13.539526176289655,
+        "forward_seconds": 24.079675266868435,
+        "hashes": {
+          "features.npy": "2c1ea0864c8055d9e73bd998bf72edf605b35fc361eead7777632e685c5dbfd7",
+          "valid.npy": "b2853e92ae95e548561b081e6b4c7a7bdabe253fb64413ace64355261a965f1c",
+          "observations.npy": "8fbf98e2e2a4082b945aa0ceee4187856050b653e4e366ddad8fbdc041e0f799"
+        },
+        "asset": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_dino_graph_20261202/C1/GRAPH",
+        "weight_sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73",
+        "peak_gpu_bytes": 578495488,
+        "graph": {
+          "shapes": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "seconds": 1.4605320749105886,
+          "replays": 1203,
+          "eager": 0
+        },
+        "direction": "C1",
+        "video": "dancetrack0004",
+        "mode": "GRAPH",
+        "byte_exact": true,
+        "reference_sha256": "1caf436a8493691b7c78f748dee7bf1296b9faf77e48c6c201c73aad3017ae76",
+        "GT_open_attempts": 0,
+        "teacher_calls": 0
+      }
+    },
+    "C2": {
+      "GRAPH": {
+        "wall": {
+          "seconds": 21.279313256964087,
+          "before": {
+            "index": "7",
+            "uuid": "GPU-0322c0e7-ffbf-e068-5bdd-587b8216a9d9",
+            "name": "NVIDIA A800-SXM4-80GB",
+            "memory.free": "71927",
+            "utilization.gpu": "0",
+            "clocks.sm": "1140",
+            "clocks.mem": "1593",
+            "jobs": [
+              {
+                "gpu_uuid": "GPU-0322c0e7-ffbf-e068-5bdd-587b8216a9d9",
+                "pid": "1702249",
+                "used_gpu_memory": "9218"
+              }
+            ]
+          },
+          "after": {
+            "index": "7",
+            "uuid": "GPU-0322c0e7-ffbf-e068-5bdd-587b8216a9d9",
+            "name": "NVIDIA A800-SXM4-80GB",
+            "memory.free": "71927",
+            "utilization.gpu": "9",
+            "clocks.sm": "1410",
+            "clocks.mem": "1593",
+            "jobs": [
+              {
+                "gpu_uuid": "GPU-0322c0e7-ffbf-e068-5bdd-587b8216a9d9",
+                "pid": "1702249",
+                "used_gpu_memory": "9218"
+              }
+            ]
+          },
+          "receipt": "a9b377e01f9f48e25cd7a8ed8aa28179fb3b5402eedd829c138f9b349385e462"
+        },
+        "seconds": 15.628359157009982,
+        "load_seconds": 1.8020677859894931,
+        "frames": 297,
+        "elements": 1064,
+        "decode_seconds": 3.3815919732442126,
+        "crop_hist_seconds": 1.6046863258816302,
+        "forward_seconds": 8.001625219127163,
+        "hashes": {
+          "features.npy": "8a2fc48d49b3359891e0608cdeb7f5b11fd3046dfa04e6219648af94ba6983db",
+          "valid.npy": "b9b05b51e50b940c00563a09b2f9e10b980c0e26db80db0d1debf184c45b197e",
+          "observations.npy": "d4e4a4d62c0f80522c17c7adfa087697a9a84c5f8289a58223cdd278af212e59"
+        },
+        "asset": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_dino_graph_20261202/C2/GRAPH",
+        "weight_sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73",
+        "peak_gpu_bytes": 824820736,
+        "graph": {
+          "shapes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "seconds": 2.0990636229980737,
+          "replays": 297,
+          "eager": 0
+        },
+        "direction": "C2",
+        "video": "0005",
+        "mode": "GRAPH",
+        "byte_exact": true,
+        "reference_sha256": "7f96201e178539cafa44cf8cf879f46247924350556e128090965957100c54ca",
+        "GT_open_attempts": 0,
+        "teacher_calls": 0
+      },
+      "EAGER": {
+        "wall": {
+          "seconds": 18.917972647002898,
+          "before": {
+            "index": "7",
+            "uuid": "GPU-0322c0e7-ffbf-e068-5bdd-587b8216a9d9",
+            "name": "NVIDIA A800-SXM4-80GB",
+            "memory.free": "71927",
+            "utilization.gpu": "16",
+            "clocks.sm": "1410",
+            "clocks.mem": "1593",
+            "jobs": [
+              {
+                "gpu_uuid": "GPU-0322c0e7-ffbf-e068-5bdd-587b8216a9d9",
+                "pid": "1702249",
+                "used_gpu_memory": "9218"
+              }
+            ]
+          },
+          "after": {
+            "index": "7",
+            "uuid": "GPU-0322c0e7-ffbf-e068-5bdd-587b8216a9d9",
+            "name": "NVIDIA A800-SXM4-80GB",
+            "memory.free": "71927",
+            "utilization.gpu": "9",
+            "clocks.sm": "1410",
+            "clocks.mem": "1593",
+            "jobs": [
+              {
+                "gpu_uuid": "GPU-0322c0e7-ffbf-e068-5bdd-587b8216a9d9",
+                "pid": "1702249",
+                "used_gpu_memory": "9218"
+              }
+            ]
+          },
+          "receipt": "265409d113c688ae15f32b5f7a8cc9b4bc6bb8a55313cb6744a08f003fcca584"
+        },
+        "seconds": 13.495438975980505,
+        "load_seconds": 1.9045529189752415,
+        "frames": 297,
+        "elements": 1064,
+        "decode_seconds": 3.4082117123762146,
+        "crop_hist_seconds": 1.622232056572102,
+        "forward_seconds": 6.196994071593508,
+        "hashes": {
+          "features.npy": "8a2fc48d49b3359891e0608cdeb7f5b11fd3046dfa04e6219648af94ba6983db",
+          "valid.npy": "b9b05b51e50b940c00563a09b2f9e10b980c0e26db80db0d1debf184c45b197e",
+          "observations.npy": "d4e4a4d62c0f80522c17c7adfa087697a9a84c5f8289a58223cdd278af212e59"
+        },
+        "asset": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_dino_graph_20261202/C2/EAGER",
+        "weight_sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73",
+        "peak_gpu_bytes": 465623040,
+        "graph": null,
+        "direction": "C2",
+        "video": "0005",
+        "mode": "EAGER",
+        "byte_exact": true,
+        "reference_sha256": "7f96201e178539cafa44cf8cf879f46247924350556e128090965957100c54ca",
+        "GT_open_attempts": 0,
+        "teacher_calls": 0
+      }
+    },
+    "C3": {
+      "EAGER": {
+        "wall": {
+          "seconds": 86.02539068495389,
+          "before": {
+            "index": "4",
+            "uuid": "GPU-44f62835-4095-23ec-d3dd-5af16a00705c",
+            "name": "NVIDIA A800-SXM4-80GB",
+            "memory.free": "70885",
+            "utilization.gpu": "10",
+            "clocks.sm": "1140",
+            "clocks.mem": "1593",
+            "jobs": [
+              {
+                "gpu_uuid": "GPU-44f62835-4095-23ec-d3dd-5af16a00705c",
+                "pid": "1702243",
+                "used_gpu_memory": "10260"
+              }
+            ]
+          },
+          "after": {
+            "index": "4",
+            "uuid": "GPU-44f62835-4095-23ec-d3dd-5af16a00705c",
+            "name": "NVIDIA A800-SXM4-80GB",
+            "memory.free": "70885",
+            "utilization.gpu": "8",
+            "clocks.sm": "1410",
+            "clocks.mem": "1593",
+            "jobs": [
+              {
+                "gpu_uuid": "GPU-44f62835-4095-23ec-d3dd-5af16a00705c",
+                "pid": "1702243",
+                "used_gpu_memory": "10260"
+              }
+            ]
+          },
+          "receipt": "0bd3ad5d4766da9f6f3a0d3b07b80009b54c3ff3b2288782c2a81ecea8882dd8"
+        },
+        "seconds": 80.24515069299378,
+        "load_seconds": 1.7859876700676978,
+        "frames": 1162,
+        "elements": 11168,
+        "decode_seconds": 7.808630238985643,
+        "crop_hist_seconds": 19.101238426053897,
+        "forward_seconds": 49.795783082721755,
+        "hashes": {
+          "features.npy": "4e07b82605bdee7f84d38db5432f7cf9f208cb58bdc4595de8ec5e05e697ed51",
+          "valid.npy": "5dc801e490554058d5a6b7387eca5b42b93e5fe708282e2c76c89d5a3fe3fa9a",
+          "observations.npy": "6ca25495b8399cea84a89e72c8783613b845caf7ea43ee72a6b413ec69f8a579"
+        },
+        "asset": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_dino_graph_20261202/C3/EAGER",
+        "weight_sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73",
+        "peak_gpu_bytes": 484147200,
+        "graph": null,
+        "direction": "C3",
+        "video": "v_00HRwkvvjtQ_c001",
+        "mode": "EAGER",
+        "byte_exact": true,
+        "reference_sha256": "7d0742b6c9c6e692097bd574444b97de7c648a6cb00b8160ff703d9486ab5856",
+        "GT_open_attempts": 0,
+        "teacher_calls": 0
+      },
+      "GRAPH": {
+        "wall": {
+          "seconds": 86.25902474299073,
+          "before": {
+            "index": "4",
+            "uuid": "GPU-44f62835-4095-23ec-d3dd-5af16a00705c",
+            "name": "NVIDIA A800-SXM4-80GB",
+            "memory.free": "70885",
+            "utilization.gpu": "8",
+            "clocks.sm": "1410",
+            "clocks.mem": "1593",
+            "jobs": [
+              {
+                "gpu_uuid": "GPU-44f62835-4095-23ec-d3dd-5af16a00705c",
+                "pid": "1702243",
+                "used_gpu_memory": "10260"
+              }
+            ]
+          },
+          "after": {
+            "index": "4",
+            "uuid": "GPU-44f62835-4095-23ec-d3dd-5af16a00705c",
+            "name": "NVIDIA A800-SXM4-80GB",
+            "memory.free": "70885",
+            "utilization.gpu": "14",
+            "clocks.sm": "1410",
+            "clocks.mem": "1593",
+            "jobs": [
+              {
+                "gpu_uuid": "GPU-44f62835-4095-23ec-d3dd-5af16a00705c",
+                "pid": "1702243",
+                "used_gpu_memory": "10260"
+              }
+            ]
+          },
+          "receipt": "a5b226801684022a4681e71b30fada5490780c6583117f890859fc14eb01040a"
+        },
+        "seconds": 80.70448451198172,
+        "load_seconds": 1.7710818540072069,
+        "frames": 1162,
+        "elements": 11168,
+        "decode_seconds": 7.584471703507006,
+        "crop_hist_seconds": 19.0589922912186,
+        "forward_seconds": 50.923796591348946,
+        "hashes": {
+          "features.npy": "4e07b82605bdee7f84d38db5432f7cf9f208cb58bdc4595de8ec5e05e697ed51",
+          "valid.npy": "5dc801e490554058d5a6b7387eca5b42b93e5fe708282e2c76c89d5a3fe3fa9a",
+          "observations.npy": "6ca25495b8399cea84a89e72c8783613b845caf7ea43ee72a6b413ec69f8a579"
+        },
+        "asset": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_dino_graph_20261202/C3/GRAPH",
+        "weight_sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73",
+        "peak_gpu_bytes": 705858560,
+        "graph": {
+          "shapes": [
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "seconds": 1.7966495220316574,
+          "replays": 1162,
+          "eager": 0
+        },
+        "direction": "C3",
+        "video": "v_00HRwkvvjtQ_c001",
+        "mode": "GRAPH",
+        "byte_exact": true,
+        "reference_sha256": "7d0742b6c9c6e692097bd574444b97de7c648a6cb00b8160ff703d9486ab5856",
+        "GT_open_attempts": 0,
+        "teacher_calls": 0
+      }
+    }
+  },
+  "seal": "fcf82549955402975caf0b3d99af757298ba51458be744510085be628c6c3525"
+}
