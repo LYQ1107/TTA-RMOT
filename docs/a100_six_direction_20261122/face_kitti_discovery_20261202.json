@@ -1,0 +1,2042 @@
+{
+  "official": {
+    "status": "PASS_FAST_BATCH_OFFICIAL_EVALUATION",
+    "total_tasks": 40,
+    "evaluated_tasks": 40,
+    "unique_episodes": 8057,
+    "cache_hits": 516,
+    "unique_computed": 7541,
+    "eval_phase_seconds": 68.979,
+    "total_wall_seconds": 73.403,
+    "max_workers": 18
+  },
+  "official_inputs": {
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/units/C2/0005/DISCOVERY/predictions/results/pedestrian_detailed.csv": "626031097095300a4525271dd5d70da8eae8a5ec9292ee34d9e6a7a52f0479e3",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/units/C2/0011/DISCOVERY/predictions/results/pedestrian_detailed.csv": "2d6362741c3d52b4f6c287aee62e9a55cabb97877311602c0a4cd24cd001eaf1",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/units/C2/0013/DISCOVERY/predictions/results/pedestrian_detailed.csv": "ac6e8904be452a7306606b03c60434dba0ba45a3af0c67390eaf22351066a999",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/units/C2/0019/DISCOVERY/predictions/results/pedestrian_detailed.csv": "ba04c9aa89767d93f5803b1c531188de00c920fc954d565669a5120de9686e9e",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/units/C5/0005/DISCOVERY/predictions/results/pedestrian_detailed.csv": "0a15dd08c1b9048ee96ae6211b92a7ce67c259d2a8a11aae486ef5a2b2aa713d",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/units/C5/0011/DISCOVERY/predictions/results/pedestrian_detailed.csv": "d2f1df4d64ef6b528b55774a821671d8e2a5c0b3ef26584d98fc373f1522b8c1",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/units/C5/0013/DISCOVERY/predictions/results/pedestrian_detailed.csv": "8bdfcac50ab8e622ca5b88d58125c3abcee5d25cc1e7ae4dc883fc75de24c348",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/units/C5/0019/DISCOVERY/predictions/results/pedestrian_detailed.csv": "a26f7043bb0a78a294c68c8c3e4812ce4ccb621a8dd0b4b3bb2acb784278eaba",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C2/0005/DISCOVERY_at_P/results/pedestrian_detailed.csv": "06d3dd0a719ae265abfe03bcbd1f02fbeaa1d49b527edf0766e57e703a88842c",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C2/0005/P_at_DISCOVERY/results/pedestrian_detailed.csv": "49894f9e1f2d8a87873821b4c04218423ab1cfe70239d68f2dc8c694a0f3a2b5",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C2/0005/DISCOVERY_at_STATIC/results/pedestrian_detailed.csv": "de3580a2956a8ea331441122162bec07326c8760ea0e25403809c74423e5ae3c",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C2/0005/STATIC_at_DISCOVERY/results/pedestrian_detailed.csv": "0e5e5c4a0f5c73373b975092ee30ce0165d2f224706dae7af39a27d917616819",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C2/0011/DISCOVERY_at_P/results/pedestrian_detailed.csv": "21cbd0d7cd64a9ad6b7cdad08576d2ccb9d6020c11a19447e76fa4d1fe8b21c3",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C2/0011/P_at_DISCOVERY/results/pedestrian_detailed.csv": "023d2384c3b8843a8db369e9b6b3b7d5100c7ad99ef72d0a27c2b95a4d49bb3b",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C2/0011/DISCOVERY_at_STATIC/results/pedestrian_detailed.csv": "7b954ed5c7b619997a99ec721decb390a5d7bdb3bee80f2663faf29165c8881e",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C2/0011/STATIC_at_DISCOVERY/results/pedestrian_detailed.csv": "6a8fd16a04864e8497163dfb67d7495c3a5a66a29def1430c6f4e0406eebfafd",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C2/0013/DISCOVERY_at_P/results/pedestrian_detailed.csv": "a7c1ed881e5153a5eb6be5fba22a03a14a2cc07597de4fba5d9db28db66c5b05",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C2/0013/P_at_DISCOVERY/results/pedestrian_detailed.csv": "96186ce38bc86f716564709141d7d721877bc3e7ff7ecf82e9208b852d04c88b",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C2/0013/DISCOVERY_at_STATIC/results/pedestrian_detailed.csv": "488ee30a557f5704ab182b0760465de23cbaea7c6f3eb814c74680676110084c",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C2/0013/STATIC_at_DISCOVERY/results/pedestrian_detailed.csv": "e2e38363accfef27cd032fcae584e8ee7aa968371120e2c460c8dfa621884b4e",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C2/0019/DISCOVERY_at_P/results/pedestrian_detailed.csv": "991f2c90a8aa12a9f82e563fbf9d5b98f9ef29277410a499e21ac55a90a0d9b1",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C2/0019/P_at_DISCOVERY/results/pedestrian_detailed.csv": "f81057198d6e88c26ba8e5e5fcc9a12633adda2526501f1a778d49199647cb06",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C2/0019/DISCOVERY_at_STATIC/results/pedestrian_detailed.csv": "2017b1a23e4bdc93450221c08557a3b6bb1a31579f3acf4e0cfa2fc65ebb01f9",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C2/0019/STATIC_at_DISCOVERY/results/pedestrian_detailed.csv": "623015b76ca2ff916215fb1b9cf4aecc76a0bc2319525ab4a924871c3b2020ed",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C5/0005/DISCOVERY_at_P/results/pedestrian_detailed.csv": "d3fa3f947532dab1cb4cec9e59270aa41b6dea1ae36f371c7ec5dc4e9a9cf80a",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C5/0005/P_at_DISCOVERY/results/pedestrian_detailed.csv": "64aa89fd1b6d4e172e31211a6d019ca3510a2302580b446fcbdab33c717d33f2",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C5/0005/DISCOVERY_at_STATIC/results/pedestrian_detailed.csv": "9d175098f4c5192178a44ac2038d6f15367a0fe79ed0921949edb0b0a699bc96",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C5/0005/STATIC_at_DISCOVERY/results/pedestrian_detailed.csv": "248c7b32731b271adb561ce499213bd269a61f4b6acad6788893200adc17606b",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C5/0011/DISCOVERY_at_P/results/pedestrian_detailed.csv": "9b3783975c47364cb920e6cd2daef5b596bb50818bb2f69f13d8332af338d4ca",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C5/0011/P_at_DISCOVERY/results/pedestrian_detailed.csv": "cbc5ab1b987cb8f7e13f6a936d8d439fe79a7af3ff2f333298e3c7353fcbfc00",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C5/0011/DISCOVERY_at_STATIC/results/pedestrian_detailed.csv": "c9a401135eeb6ce23f8cdeededc042c9d874af033de15f04b64b8f876d9cdaf4",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C5/0011/STATIC_at_DISCOVERY/results/pedestrian_detailed.csv": "cf23cce0ac1be84fb4a98240e66564177e9c71ce61290aa59a6e284717a89e12",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C5/0013/DISCOVERY_at_P/results/pedestrian_detailed.csv": "9f94c3e446af11796e090cea0b1da030021f795a76264b3fa6c670b5563bb19b",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C5/0013/P_at_DISCOVERY/results/pedestrian_detailed.csv": "f93d2f19c95bc7d7e8a3ce12dd3a02a0ad0be8a2d85cd96b26bc952faf8e88de",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C5/0013/DISCOVERY_at_STATIC/results/pedestrian_detailed.csv": "7ceda2c0487cce0224924e874d1513a6898a08534ec6cfce29064a3b35e69bd5",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C5/0013/STATIC_at_DISCOVERY/results/pedestrian_detailed.csv": "3a350a7b5533283dd3ed6a1d72af84a6031706b26208b745bd8b09f5e34062b7",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C5/0019/DISCOVERY_at_P/results/pedestrian_detailed.csv": "75cebbf05061cecea61484c4f065e74e022f039e39dba286d679221aed01fcd7",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C5/0019/P_at_DISCOVERY/results/pedestrian_detailed.csv": "bde75029561bb861210dc3fe0483c382d2dff62f189e5bb1bc9cbba70c8ac3e4",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C5/0019/DISCOVERY_at_STATIC/results/pedestrian_detailed.csv": "69c3e046a66cefd60fbf9d119dc0631426cdcf873404af308e511afb0527649a",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/projections/C5/0019/STATIC_at_DISCOVERY/results/pedestrian_detailed.csv": "286817ee1fd39b6d0b45c4162ea73f33cf8f0833216e19660870618511216b9b",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_joint_clock_20261202/units/C2/0005/STATIC/predictions/results/pedestrian_detailed.csv": "fbbcfa63f213dd9802ca050ba2cefd81609c46fc15c256dcbda9f3c5c205a95b",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_cold_20261202/units/C2/F25/predictions/results/pedestrian_detailed.csv": "c8225b135c8ed96064b7f112d6d46bd61f43e61fcc8f922740b2e3d25ddf6654",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_joint_clock_20261202/units/C2/0011/STATIC/predictions/results/pedestrian_detailed.csv": "4c2eea10ca35f3853e7df912bb394c5e8db46beb4cee399cad2cfc6a87efc4f3",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C2/0011/predictions/results/pedestrian_detailed.csv": "e8cb2ae1ca06dfb4ea2cb92e6fe69d80b0a8b789b833ccd78b39828f053c5190",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_joint_clock_20261202/units/C2/0013/STATIC/predictions/results/pedestrian_detailed.csv": "4a407e0d7fcfa726f2f07aa9e38e67a2d212eb6826e0e3b4b29fc62f5b8321a1",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C2/0013/predictions/results/pedestrian_detailed.csv": "0f9d4ae8ec16da2b71763530d654c189c0abedb2db7da6152f3356739c7705bc",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_joint_clock_20261202/units/C2/0019/STATIC/predictions/results/pedestrian_detailed.csv": "0fa5b9363b2f581bb49624396a5a162bf64e0a41120ae7c90d415bb589209e98",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C2/0019/predictions/results/pedestrian_detailed.csv": "b52db29ccf849073195ecdd49bb2285e424b986331dfa1e4c4b41e7f1ea8ec56",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_joint_clock_20261202/units/C5/0005/STATIC/predictions/results/pedestrian_detailed.csv": "0af8f8df92886c3125e0e508c2ae011ed3eda7aaf232049a6d96316f68012adf",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C5/0005/predictions/results/pedestrian_detailed.csv": "a5e283aacb5e425065fdace36f6baa94e3deb97f1d1f8bc3615ec555b7baef94",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_joint_clock_20261202/units/C5/0011/STATIC/predictions/results/pedestrian_detailed.csv": "bb7bbbbf2ffcf6be911986b6483f23517926b094e34e1e0dda4aea9b2eca1de8",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C5/0011/predictions/results/pedestrian_detailed.csv": "96f434eed1882a3bb81ce08449f281a3b9e78855cc45f65445dd28273398d071",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_joint_clock_20261202/units/C5/0013/STATIC/predictions/results/pedestrian_detailed.csv": "0c90056a3820275e783e6382d89bf0daef1937d17c9998bb836ebebf18173fc3",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C5/0013/predictions/results/pedestrian_detailed.csv": "ba558a6cfc400aca0ac287b1c86d5915b2593d5e4647b549ec19d2444a735dbe",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_joint_clock_20261202/units/C5/0019/STATIC/predictions/results/pedestrian_detailed.csv": "40e8df0606adf896a8e73d7ba60a7ef32624ce247e93aaa8fce43ffa1a171283",
+    "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C5/0019/predictions/results/pedestrian_detailed.csv": "107765571317d7f67a5d687c403119797933275878cd7f8a5e7e3f7e110a41ce"
+  },
+  "metrics": {
+    "C2": {
+      "DISCOVERY": {
+        "HOTA": 31.07216874361054,
+        "DetA": 19.880504788283172,
+        "AssA": 48.711283729070914,
+        "IDF1": 32.80588875865566,
+        "IDSW": 1958,
+        "DetRe": 32.215954389950156,
+        "rows": 471090,
+        "TP50": 171140,
+        "FP50": 299950,
+        "FN50": 320146,
+        "car": {
+          "expressions": 481,
+          "HOTA": 32.14844813913681,
+          "DetA": 18.850635740540678,
+          "AssA": 54.85367215962512,
+          "DetPr": 31.075294388159275,
+          "DetRe": 32.19133250542134
+        },
+        "pedestrian": {
+          "expressions": 381,
+          "HOTA": 30.353339916798227,
+          "DetA": 20.45124313511155,
+          "AssA": 45.14051287233934,
+          "DetPr": 34.98321042330163,
+          "DetRe": 32.22799000142909
+        },
+        "moving": {
+          "expressions": 95,
+          "HOTA": 29.878726072989014,
+          "DetA": 17.50649978204226,
+          "AssA": 51.08448052045277,
+          "DetPr": 24.975548122339443,
+          "DetRe": 36.37946856351939
+        },
+        "still": {
+          "expressions": 95,
+          "HOTA": 24.86360978307742,
+          "DetA": 15.01230780754339,
+          "AssA": 41.22635761945629,
+          "DetPr": 44.0886797851881,
+          "DetRe": 18.448620095288746
+        },
+        "side": {
+          "expressions": 337,
+          "HOTA": 29.080096039182905,
+          "DetA": 18.73444235769173,
+          "AssA": 45.23244110769756,
+          "DetPr": 34.40501389906354,
+          "DetRe": 28.774662118238894
+        }
+      },
+      "DISCOVERY_at_P": {
+        "HOTA": 30.354969078278778,
+        "DetA": 19.13195729080053,
+        "AssA": 48.30139530070361,
+        "IDF1": 31.838273556861253,
+        "IDSW": 1972,
+        "DetRe": 32.53480607394085,
+        "rows": 511840,
+        "TP50": 172468,
+        "FP50": 339372,
+        "FN50": 318818,
+        "car": {
+          "expressions": 481,
+          "HOTA": 32.29446753440537,
+          "DetA": 19.19351954987733,
+          "AssA": 54.3676821230869,
+          "DetPr": 29.157298325384296,
+          "DetRe": 35.699984794785074
+        },
+        "pedestrian": {
+          "expressions": 381,
+          "HOTA": 29.082655132130807,
+          "DetA": 19.12040647149707,
+          "AssA": 44.323942410102255,
+          "DetPr": 32.52948463771639,
+          "DetRe": 30.987610882569104
+        },
+        "moving": {
+          "expressions": 95,
+          "HOTA": 27.68828179817871,
+          "DetA": 16.235981038412127,
+          "AssA": 47.28332793859719,
+          "DetPr": 22.827195402711446,
+          "DetRe": 35.46560264450742
+        },
+        "still": {
+          "expressions": 95,
+          "HOTA": 26.16508109417145,
+          "DetA": 16.175356552265953,
+          "AssA": 42.3555635111323,
+          "DetPr": 38.17351241605497,
+          "DetRe": 21.779967086119083
+        },
+        "side": {
+          "expressions": 337,
+          "HOTA": 29.19753095924197,
+          "DetA": 18.304414590119855,
+          "AssA": 46.66694575186136,
+          "DetPr": 29.660766422652852,
+          "DetRe": 31.89053106908603
+        }
+      },
+      "P_at_DISCOVERY": {
+        "HOTA": 30.304914763506254,
+        "DetA": 19.45152130098923,
+        "AssA": 47.330635365592464,
+        "IDF1": 32.477742587096934,
+        "IDSW": 1993,
+        "DetRe": 31.632544619202406,
+        "rows": 471090,
+        "TP50": 168370,
+        "FP50": 302720,
+        "FN50": 322916,
+        "car": {
+          "expressions": 481,
+          "HOTA": 29.748340944168522,
+          "DetA": 17.445805092701523,
+          "AssA": 50.749289011101304,
+          "DetPr": 29.103047273769565,
+          "DetRe": 30.148254108507803
+        },
+        "pedestrian": {
+          "expressions": 381,
+          "HOTA": 30.486806067697046,
+          "DetA": 20.548821899433438,
+          "AssA": 45.31885167668974,
+          "DetPr": 35.12443504524399,
+          "DetRe": 32.35809200318485
+        },
+        "moving": {
+          "expressions": 95,
+          "HOTA": 28.311903240047233,
+          "DetA": 16.771171005840124,
+          "AssA": 47.846125346730226,
+          "DetPr": 24.079095297930028,
+          "DetRe": 35.07369232251229
+        },
+        "still": {
+          "expressions": 95,
+          "HOTA": 22.673505952292068,
+          "DetA": 13.88694167454867,
+          "AssA": 37.09555458735645,
+          "DetPr": 41.18159857856806,
+          "DetRe": 17.232170951690108
+        },
+        "side": {
+          "expressions": 337,
+          "HOTA": 29.948592208427176,
+          "DetA": 19.55784249358981,
+          "AssA": 45.95907064208111,
+          "DetPr": 35.64913095522737,
+          "DetRe": 29.815180457562295
+        }
+      },
+      "DISCOVERY_at_STATIC": {
+        "HOTA": 31.402250841818073,
+        "DetA": 20.051630077895403,
+        "AssA": 49.32923035884663,
+        "IDF1": 33.04131076892174,
+        "IDSW": 2214,
+        "DetRe": 36.92649174015264,
+        "rows": 603949,
+        "TP50": 195991,
+        "FP50": 407958,
+        "FN50": 295295,
+        "car": {
+          "expressions": 481,
+          "HOTA": 33.11397479836876,
+          "DetA": 19.659604134816792,
+          "AssA": 55.80442043469057,
+          "DetPr": 28.4370034881385,
+          "DetRe": 38.61390435332481
+        },
+        "pedestrian": {
+          "expressions": 381,
+          "HOTA": 30.29888133097895,
+          "DetA": 20.28968457208007,
+          "AssA": 45.337709816868234,
+          "DetPr": 30.949125719440175,
+          "DetRe": 36.101654689477776
+        },
+        "moving": {
+          "expressions": 95,
+          "HOTA": 28.00856598996045,
+          "DetA": 14.986090464773042,
+          "AssA": 52.437142696523374,
+          "DetPr": 19.651823873067325,
+          "DetRe": 38.116701058107175
+        },
+        "still": {
+          "expressions": 95,
+          "HOTA": 27.319788362817054,
+          "DetA": 17.70474515200431,
+          "AssA": 42.204428101735466,
+          "DetPr": 39.838873499538316,
+          "DetRe": 24.02852536345891
+        },
+        "side": {
+          "expressions": 337,
+          "HOTA": 29.39930670106716,
+          "DetA": 18.577597916876098,
+          "AssA": 46.61527832009968,
+          "DetPr": 28.459550295356305,
+          "DetRe": 34.312412333143484
+        }
+      },
+      "STATIC_at_DISCOVERY": {
+        "HOTA": 30.459580707660987,
+        "DetA": 19.700631109454424,
+        "AssA": 47.23600109984527,
+        "IDF1": 32.679742636973494,
+        "IDSW": 1947,
+        "DetRe": 31.988795464192044,
+        "rows": 471090,
+        "TP50": 169678,
+        "FP50": 301412,
+        "FN50": 321608,
+        "car": {
+          "expressions": 481,
+          "HOTA": 32.23626702387174,
+          "DetA": 19.27751104624808,
+          "AssA": 53.92404172043662,
+          "DetPr": 31.674008324920738,
+          "DetRe": 32.81154865440374
+        },
+        "pedestrian": {
+          "expressions": 381,
+          "HOTA": 29.353125748373426,
+          "DetA": 19.94909702177666,
+          "AssA": 43.280376537252195,
+          "DetPr": 34.28700783686712,
+          "DetRe": 31.58661919174391
+        },
+        "moving": {
+          "expressions": 95,
+          "HOTA": 28.409125746983754,
+          "DetA": 16.436665310539425,
+          "AssA": 49.18276525085511,
+          "DetPr": 23.682644213867775,
+          "DetRe": 34.49622032153884
+        },
+        "still": {
+          "expressions": 95,
+          "HOTA": 24.84442422697431,
+          "DetA": 15.763718719313562,
+          "AssA": 39.18078744418247,
+          "DetPr": 46.017195599949424,
+          "DetRe": 19.25559494206656
+        },
+        "side": {
+          "expressions": 337,
+          "HOTA": 27.772226034615016,
+          "DetA": 17.699394029513087,
+          "AssA": 43.66630036765113,
+          "DetPr": 32.8218803878446,
+          "DetRe": 27.450607083497978
+        }
+      },
+      "STATIC": {
+        "HOTA": 32.76365400457685,
+        "DetA": 21.150632407658883,
+        "AssA": 50.9036603453992,
+        "IDF1": 34.71821116016197,
+        "IDSW": 2209,
+        "DetRe": 38.59554848210401,
+        "rows": 603949,
+        "TP50": 204847,
+        "FP50": 399102,
+        "FN50": 286439,
+        "car": {
+          "expressions": 481,
+          "HOTA": 35.23130229888225,
+          "DetA": 21.366926525196185,
+          "AssA": 58.11437843854556,
+          "DetPr": 30.468250634622056,
+          "DetRe": 41.372084661070545
+        },
+        "pedestrian": {
+          "expressions": 381,
+          "HOTA": 31.23031529449544,
+          "DetA": 21.063750615557986,
+          "AssA": 46.40033676205667,
+          "DetPr": 31.92357037308681,
+          "DetRe": 37.23832862071782
+        },
+        "moving": {
+          "expressions": 95,
+          "HOTA": 28.94004327241927,
+          "DetA": 15.622397666434185,
+          "AssA": 53.692513260567274,
+          "DetPr": 20.372355024636335,
+          "DetRe": 39.51424414035764
+        },
+        "still": {
+          "expressions": 95,
+          "HOTA": 29.543462467825048,
+          "DetA": 20.14659626634548,
+          "AssA": 43.36202739026655,
+          "DetPr": 44.41689750692521,
+          "DetRe": 26.789727082109273
+        },
+        "side": {
+          "expressions": 337,
+          "HOTA": 30.69925273315663,
+          "DetA": 19.559028325328953,
+          "AssA": 48.280624313846246,
+          "DetPr": 29.728754416434498,
+          "DetRe": 35.84263521739145
+        }
+      },
+      "P": {
+        "HOTA": 32.155159712764366,
+        "DetA": 20.37640685321082,
+        "AssA": 50.84976872534684,
+        "IDF1": 33.8539724820212,
+        "IDSW": 1872,
+        "DetRe": 34.27273683653449,
+        "rows": 511840,
+        "TP50": 182225,
+        "FP50": 329615,
+        "FN50": 309061,
+        "car": {
+          "expressions": 481,
+          "HOTA": 33.000512062797135,
+          "DetA": 19.771766585155763,
+          "AssA": 55.103422891381534,
+          "DetPr": 29.875763602538395,
+          "DetRe": 36.57966847410774
+        },
+        "pedestrian": {
+          "expressions": 381,
+          "HOTA": 31.56201186041372,
+          "DetA": 20.739496715996278,
+          "AssA": 48.11428264283603,
+          "DetPr": 34.79429192080994,
+          "DetRe": 33.14506795863787
+        },
+        "moving": {
+          "expressions": 95,
+          "HOTA": 30.21656748371392,
+          "DetA": 17.76566263148177,
+          "AssA": 51.43675005564784,
+          "DetPr": 24.63602351509179,
+          "DetRe": 38.2758987826951
+        },
+        "still": {
+          "expressions": 95,
+          "HOTA": 28.55296553288334,
+          "DetA": 18.210292160049907,
+          "AssA": 44.82528304988864,
+          "DetPr": 42.20238560049977,
+          "DetRe": 24.07864802474945
+        },
+        "side": {
+          "expressions": 337,
+          "HOTA": 32.59984362972163,
+          "DetA": 21.002616201963495,
+          "AssA": 50.700738111762355,
+          "DetPr": 33.24440926699889,
+          "DetRe": 35.74357626150031
+        }
+      }
+    },
+    "C5": {
+      "DISCOVERY": {
+        "HOTA": 31.475941269128537,
+        "DetA": 20.742720868782865,
+        "AssA": 47.90369897412205,
+        "IDF1": 34.119230866925754,
+        "IDSW": 2067,
+        "DetRe": 34.11770869021088,
+        "rows": 492939,
+        "TP50": 181662,
+        "FP50": 311277,
+        "FN50": 309624,
+        "car": {
+          "expressions": 481,
+          "HOTA": 32.255435829978545,
+          "DetA": 20.059088118897932,
+          "AssA": 51.91760170928269,
+          "DetPr": 32.54490609141646,
+          "DetRe": 34.06297699836005
+        },
+        "pedestrian": {
+          "expressions": 381,
+          "HOTA": 30.959701669999866,
+          "DetA": 21.114213440234742,
+          "AssA": 45.48896861251611,
+          "DetPr": 34.76295710381711,
+          "DetRe": 34.14446250663509
+        },
+        "moving": {
+          "expressions": 95,
+          "HOTA": 29.097404068594006,
+          "DetA": 17.827855184799617,
+          "AssA": 47.57227342076325,
+          "DetPr": 27.08513308666525,
+          "DetRe": 33.69921770035338
+        },
+        "still": {
+          "expressions": 95,
+          "HOTA": 26.63947415490839,
+          "DetA": 18.85446990771751,
+          "AssA": 37.71734103000413,
+          "DetPr": 46.761732723729985,
+          "DetRe": 23.823718600241143
+        },
+        "side": {
+          "expressions": 337,
+          "HOTA": 26.944862952449782,
+          "DetA": 16.648030613588585,
+          "AssA": 43.72872186772215,
+          "DetPr": 30.588222693485857,
+          "DetRe": 26.456535607078706
+        }
+      },
+      "DISCOVERY_at_P": {
+        "HOTA": 30.52596981924515,
+        "DetA": 19.98995451540222,
+        "AssA": 46.759399260306836,
+        "IDF1": 33.03629904538869,
+        "IDSW": 2150,
+        "DetRe": 33.891824614111584,
+        "rows": 516454,
+        "TP50": 180098,
+        "FP50": 336356,
+        "FN50": 311188,
+        "car": {
+          "expressions": 481,
+          "HOTA": 32.1758375285814,
+          "DetA": 19.900053680676695,
+          "AssA": 52.072389358436396,
+          "DetPr": 29.840270362212333,
+          "DetRe": 37.06493018326526
+        },
+        "pedestrian": {
+          "expressions": 381,
+          "HOTA": 29.45330530646679,
+          "DetA": 20.06021467424462,
+          "AssA": 43.34368637827891,
+          "DetPr": 33.761358242029765,
+          "DetRe": 32.3407546394594
+        },
+        "moving": {
+          "expressions": 95,
+          "HOTA": 26.763056359627445,
+          "DetA": 16.444207547878644,
+          "AssA": 43.628075483781195,
+          "DetPr": 25.15248166296069,
+          "DetRe": 31.685924183351162
+        },
+        "still": {
+          "expressions": 95,
+          "HOTA": 27.963014942335608,
+          "DetA": 18.896628252527037,
+          "AssA": 41.46595177046293,
+          "DetPr": 40.25074346600514,
+          "DetRe": 26.02424266051086
+        },
+        "side": {
+          "expressions": 337,
+          "HOTA": 27.23034976312666,
+          "DetA": 16.9995504854624,
+          "AssA": 43.728994362263066,
+          "DetPr": 27.987750463659218,
+          "DetRe": 29.825051214534355
+        }
+      },
+      "P_at_DISCOVERY": {
+        "HOTA": 30.657423383660475,
+        "DetA": 20.483694200945067,
+        "AssA": 46.03085357553257,
+        "IDF1": 33.576265589677156,
+        "IDSW": 2449,
+        "DetRe": 33.756701263301025,
+        "rows": 492939,
+        "TP50": 179822,
+        "FP50": 313117,
+        "FN50": 311464,
+        "car": {
+          "expressions": 481,
+          "HOTA": 30.85816089988494,
+          "DetA": 19.31638567980455,
+          "AssA": 49.35537722725261,
+          "DetPr": 31.534242356035207,
+          "DetRe": 33.00517042566118
+        },
+        "pedestrian": {
+          "expressions": 381,
+          "HOTA": 30.44573444751235,
+          "DetA": 21.106764969620983,
+          "AssA": 44.01377967031575,
+          "DetPr": 34.74218786917558,
+          "DetRe": 34.124062793475154
+        },
+        "moving": {
+          "expressions": 95,
+          "HOTA": 27.031514952887868,
+          "DetA": 16.534321465203284,
+          "AssA": 44.25402392490454,
+          "DetPr": 25.40423138987139,
+          "DetRe": 31.60784631842587
+        },
+        "still": {
+          "expressions": 95,
+          "HOTA": 25.1235781507332,
+          "DetA": 16.995270597407988,
+          "AssA": 37.24778293240353,
+          "DetPr": 42.820444850117916,
+          "DetRe": 21.815749097095946
+        },
+        "side": {
+          "expressions": 337,
+          "HOTA": 28.009796812108352,
+          "DetA": 18.153951756488524,
+          "AssA": 43.35772516448855,
+          "DetPr": 32.89505077163879,
+          "DetRe": 28.451770171722423
+        }
+      },
+      "DISCOVERY_at_STATIC": {
+        "HOTA": 31.323802610077898,
+        "DetA": 20.7216414883896,
+        "AssA": 47.48960612937601,
+        "IDF1": 33.9584641826914,
+        "IDSW": 2364,
+        "DetRe": 36.83632023109275,
+        "rows": 572278,
+        "TP50": 196034,
+        "FP50": 376244,
+        "FN50": 295252,
+        "car": {
+          "expressions": 481,
+          "HOTA": 31.838438599290114,
+          "DetA": 19.693840159374947,
+          "AssA": 51.519706570379384,
+          "DetPr": 29.237560904871646,
+          "DetRe": 37.30126359904174
+        },
+        "pedestrian": {
+          "expressions": 381,
+          "HOTA": 30.936491502279452,
+          "DetA": 21.296004575878726,
+          "AssA": 45.035656508360574,
+          "DetPr": 32.9625172924699,
+          "DetRe": 36.60904771140419
+        },
+        "moving": {
+          "expressions": 95,
+          "HOTA": 29.186683597712598,
+          "DetA": 17.405355203382637,
+          "AssA": 49.0206991567867,
+          "DetPr": 24.361627793111804,
+          "DetRe": 37.2089191285699
+        },
+        "still": {
+          "expressions": 95,
+          "HOTA": 26.86266397554761,
+          "DetA": 18.859134844025107,
+          "AssA": 38.34770731702699,
+          "DetPr": 41.854680380518,
+          "DetRe": 25.34842211077666
+        },
+        "side": {
+          "expressions": 337,
+          "HOTA": 27.62875565940728,
+          "DetA": 17.313132248063443,
+          "AssA": 44.1989996077835,
+          "DetPr": 28.474086657935942,
+          "DetRe": 30.240485500688557
+        }
+      },
+      "STATIC_at_DISCOVERY": {
+        "HOTA": 30.514403040511066,
+        "DetA": 20.30608500865004,
+        "AssA": 45.99865624874106,
+        "IDF1": 33.38037542228657,
+        "IDSW": 2178,
+        "DetRe": 33.523168089248905,
+        "rows": 492939,
+        "TP50": 178389,
+        "FP50": 314550,
+        "FN50": 312897,
+        "car": {
+          "expressions": 481,
+          "HOTA": 30.78138831942252,
+          "DetA": 19.319577463146924,
+          "AssA": 49.09130354430849,
+          "DetPr": 31.544093669782715,
+          "DetRe": 33.01548125810429
+        },
+        "pedestrian": {
+          "expressions": 381,
+          "HOTA": 30.27544425857462,
+          "DetA": 20.83423992476875,
+          "AssA": 44.1033469431405,
+          "DetPr": 34.383070102094024,
+          "DetRe": 33.77133436772692
+        },
+        "moving": {
+          "expressions": 95,
+          "HOTA": 28.361447511763373,
+          "DetA": 17.521085064092006,
+          "AssA": 45.96028822295821,
+          "DetPr": 26.697201349611248,
+          "DetRe": 33.21655453536065
+        },
+        "still": {
+          "expressions": 95,
+          "HOTA": 25.972003318870883,
+          "DetA": 18.199424409398443,
+          "AssA": 37.155031081666735,
+          "DetPr": 45.410894701315314,
+          "DetRe": 23.135506614798988
+        },
+        "side": {
+          "expressions": 337,
+          "HOTA": 26.704238986597247,
+          "DetA": 16.598942037250485,
+          "AssA": 43.07576086866569,
+          "DetPr": 30.517533149112104,
+          "DetRe": 26.395394413407107
+        }
+      },
+      "STATIC": {
+        "HOTA": 32.26017552449485,
+        "DetA": 21.38196939945598,
+        "AssA": 48.8172210167847,
+        "IDF1": 34.896442527200996,
+        "IDSW": 2236,
+        "DetRe": 37.79525357402495,
+        "rows": 572278,
+        "TP50": 201132,
+        "FP50": 371146,
+        "FN50": 290154,
+        "car": {
+          "expressions": 481,
+          "HOTA": 33.14598303207099,
+          "DetA": 20.62945995230903,
+          "AssA": 53.301593697574624,
+          "DetPr": 30.382576328180804,
+          "DetRe": 38.76207362586948
+        },
+        "pedestrian": {
+          "expressions": 381,
+          "HOTA": 31.674876644307087,
+          "DetA": 21.807273133471572,
+          "AssA": 46.11437744671439,
+          "DetPr": 33.605043936839635,
+          "DetRe": 37.322654878322645
+        },
+        "moving": {
+          "expressions": 95,
+          "HOTA": 29.887143475915355,
+          "DetA": 18.04916658514803,
+          "AssA": 49.55293905406557,
+          "DetPr": 25.123442139453523,
+          "DetRe": 38.37248211560594
+        },
+        "still": {
+          "expressions": 95,
+          "HOTA": 28.543441363889894,
+          "DetA": 20.25868334898427,
+          "AssA": 40.31378976589048,
+          "DetPr": 44.4370623422363,
+          "DetRe": 26.91238837265642
+        },
+        "side": {
+          "expressions": 337,
+          "HOTA": 29.245678348884223,
+          "DetA": 18.464299594911935,
+          "AssA": 46.43302837010385,
+          "DetPr": 30.069408642934103,
+          "DetRe": 31.934773782375043
+        }
+      },
+      "P": {
+        "HOTA": 31.876365851424353,
+        "DetA": 20.845350761217706,
+        "AssA": 48.89165706610534,
+        "IDF1": 34.26836287137555,
+        "IDSW": 2151,
+        "DetRe": 35.072496093496405,
+        "rows": 516454,
+        "TP50": 186656,
+        "FP50": 329798,
+        "FN50": 304630,
+        "car": {
+          "expressions": 481,
+          "HOTA": 33.24948912484801,
+          "DetA": 20.648859734912282,
+          "AssA": 53.59799782428163,
+          "DetPr": 30.76063671194157,
+          "DetRe": 38.20812741578563
+        },
+        "pedestrian": {
+          "expressions": 381,
+          "HOTA": 30.964384409423186,
+          "DetA": 20.977092629835735,
+          "AssA": 45.80073954107422,
+          "DetPr": 35.013014743382364,
+          "DetRe": 33.53974419174391
+        },
+        "moving": {
+          "expressions": 95,
+          "HOTA": 26.740257477297575,
+          "DetA": 15.80692126832425,
+          "AssA": 45.31327582102073,
+          "DetPr": 24.304701727555365,
+          "DetRe": 30.617930530980182
+        },
+        "still": {
+          "expressions": 95,
+          "HOTA": 28.864087934435023,
+          "DetA": 19.112295560363027,
+          "AssA": 43.70672607992422,
+          "DetPr": 40.62479138806879,
+          "DetRe": 26.266084501237756
+        },
+        "side": {
+          "expressions": 337,
+          "HOTA": 30.676464303525925,
+          "DetA": 20.0268529371859,
+          "AssA": 47.117776085426456,
+          "DetPr": 32.09478042772057,
+          "DetRe": 34.20169374523033
+        }
+      }
+    }
+  },
+  "details": {
+    "C2/0005": {
+      "address": {
+        "DISCOVERY": {
+          "calls": 473,
+          "target_seen": 99,
+          "old_missed": 51,
+          "old_false_positive": 60,
+          "true_yes": 80,
+          "false_yes": 85,
+          "true_no": 289,
+          "false_no": 19,
+          "brier": 70.60773376324869,
+          "first_ask": 462,
+          "repeat_ask": 11,
+          "first_missed": 51,
+          "repeat_missed": 0,
+          "distinct_query_runs": 462,
+          "oracle_net_rows": 3319
+        },
+        "STATIC": {
+          "calls": 473,
+          "target_seen": 181,
+          "old_missed": 95,
+          "old_false_positive": 80,
+          "true_yes": 147,
+          "false_yes": 101,
+          "true_no": 191,
+          "false_no": 34,
+          "brier": 97.30620776984142,
+          "first_ask": 394,
+          "repeat_ask": 79,
+          "first_missed": 80,
+          "repeat_missed": 15,
+          "distinct_query_runs": 394,
+          "oracle_net_rows": 4994
+        },
+        "P": {
+          "calls": 473,
+          "target_seen": 115,
+          "old_missed": 17,
+          "old_false_positive": 168,
+          "true_yes": 98,
+          "false_yes": 166,
+          "true_no": 192,
+          "false_no": 17,
+          "brier": 125.33045649756968,
+          "first_ask": 463,
+          "repeat_ask": 10,
+          "first_missed": 17,
+          "repeat_missed": 0,
+          "distinct_query_runs": 463,
+          "oracle_net_rows": 4204
+        }
+      },
+      "new": {
+        "tasks": [
+          {
+            "pair": "C2",
+            "video": "0005",
+            "method": "DISCOVERY",
+            "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/units/C2/0005/DISCOVERY/predictions"
+          }
+        ],
+        "calls": 473,
+        "cost": {
+          "wall": 41.10869985399768,
+          "forward": 19.99248791730497,
+          "tokens": 120142,
+          "calls": 473,
+          "batches": 121,
+          "peak": 4769906688
+        },
+        "original_cost": {
+          "wall": 43.69797633588314,
+          "forward": 23.4912330043735,
+          "tokens": 120142,
+          "calls": 473,
+          "batches": 121,
+          "peak": 4769710080,
+          "max_batch": 4
+        },
+        "teacher": {
+          "logical_calls": 473,
+          "new_calls": 473,
+          "cache_hits": 0,
+          "forward_seconds": 19.99248791730497,
+          "equivalent_forward_seconds": 19.99248791730497,
+          "batches": 121,
+          "cache": {
+            "complete_raw_responses": 0,
+            "pending_leases": 0,
+            "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/units/C2/0005/DISCOVERY/teacher.sqlite"
+          },
+          "teacher_weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+          "backend_unmodified": true,
+          "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "model_load_seconds": 9.849700149032287,
+          "peak_allocated_bytes": 4769906688
+        },
+        "actions": "b56711b55b37f6c1fbeaf1d616847b75cf68dd40875d83486cb88ed6631c7919",
+        "batches": "be6e2153332aa0986ab7fa4a7578194994310e9dbd23dc37063322c55bd9d210",
+        "order": "f91abd495a7355f7d818039976aab581e554d3fe2128db254b315e4e6cf451ba",
+        "parent": "cf61e1b6e145e708b8a695854c1436f548e7e9b5508ead74aaf478fecbadd819",
+        "original": {
+          "pair": "C2",
+          "video": "0005",
+          "method": "F25_INDEPENDENT",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_cold_20261202/units/C2/F25/predictions"
+        },
+        "GT_open_attempts": 0,
+        "seconds": 45.269567935029045,
+        "audit": {
+          "first_on_run": 462,
+          "first_rescue": 447,
+          "targeted": 354,
+          "query_changed": 470,
+          "track_changed": 395,
+          "audits": 119,
+          "source_sq": 33.15960087017088,
+          "feedback_sq": 20.007968467533,
+          "contradiction": 43.334659576416016
+        },
+        "stats": {
+          "frames": 297,
+          "observed_queries": 197,
+          "actual_calls": 473,
+          "calls_cap": null,
+          "adapt_and_emit_sec": 3.7478795934002846,
+          "teacher_path_sec": 41.11401443113573
+        }
+      },
+      "discovery_seal": "87835241faac7db23e419f97b9797419134e92d7c7f47ba710e954fe74545ade"
+    },
+    "C2/0011": {
+      "address": {
+        "DISCOVERY": {
+          "calls": 975,
+          "target_seen": 132,
+          "old_missed": 55,
+          "old_false_positive": 201,
+          "true_yes": 99,
+          "false_yes": 182,
+          "true_no": 661,
+          "false_no": 33,
+          "brier": 152.97269487220183,
+          "first_ask": 951,
+          "repeat_ask": 24,
+          "first_missed": 54,
+          "repeat_missed": 1,
+          "distinct_query_runs": 951,
+          "oracle_net_rows": 11116
+        },
+        "STATIC": {
+          "calls": 975,
+          "target_seen": 192,
+          "old_missed": 71,
+          "old_false_positive": 211,
+          "true_yes": 174,
+          "false_yes": 194,
+          "true_no": 589,
+          "false_no": 18,
+          "brier": 156.8554657508414,
+          "first_ask": 906,
+          "repeat_ask": 69,
+          "first_missed": 64,
+          "repeat_missed": 7,
+          "distinct_query_runs": 906,
+          "oracle_net_rows": 10965
+        },
+        "P": {
+          "calls": 975,
+          "target_seen": 141,
+          "old_missed": 28,
+          "old_false_positive": 250,
+          "true_yes": 113,
+          "false_yes": 235,
+          "true_no": 599,
+          "false_no": 28,
+          "brier": 186.71498589979183,
+          "first_ask": 935,
+          "repeat_ask": 40,
+          "first_missed": 26,
+          "repeat_missed": 2,
+          "distinct_query_runs": 935,
+          "oracle_net_rows": 10416
+        }
+      },
+      "new": {
+        "tasks": [
+          {
+            "pair": "C2",
+            "video": "0011",
+            "method": "DISCOVERY",
+            "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/units/C2/0011/DISCOVERY/predictions"
+          }
+        ],
+        "calls": 975,
+        "cost": {
+          "wall": 66.8450278765522,
+          "forward": 36.770916906767525,
+          "tokens": 234098,
+          "calls": 975,
+          "batches": 252,
+          "peak": 4769513472
+        },
+        "original_cost": {
+          "wall": 78.92340860515833,
+          "forward": 48.89330955746118,
+          "tokens": 234098,
+          "calls": 975,
+          "batches": 252,
+          "peak": 4765541376
+        },
+        "teacher": {
+          "logical_calls": 975,
+          "new_calls": 975,
+          "cache_hits": 0,
+          "forward_seconds": 36.770916906767525,
+          "equivalent_forward_seconds": 36.770916906767525,
+          "batches": 252,
+          "cache": {
+            "complete_raw_responses": 0,
+            "pending_leases": 0,
+            "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/units/C2/0011/DISCOVERY/teacher.sqlite"
+          },
+          "teacher_weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+          "backend_unmodified": true,
+          "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "model_load_seconds": 9.808935465058312,
+          "peak_allocated_bytes": 4769513472
+        },
+        "actions": "502cc41f258f5e39a7b8b4351ed712d5c4220928800305d96793b3d3fee3febc",
+        "batches": "81dd73e34c3b58dce1454a992be0037840aa73c4b11be7e789b85dd457f7cd98",
+        "order": "c28bbf653d193d2d6cc21c8525e6b50ccff6624eeee0cbbdf6dff4fa237949ec",
+        "parent": "dc23f344175848decf6cb72d600daa8dab92d2c1ee4d2bdcca9108531f87f842",
+        "original": {
+          "pair": "C2",
+          "video": "0011",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C2/0011/predictions",
+          "method": "F25_INDEPENDENT"
+        },
+        "GT_open_attempts": 0,
+        "seconds": 78.78395368903875,
+        "audit": {
+          "first_on_run": 951,
+          "first_rescue": 911,
+          "targeted": 731,
+          "query_changed": 968,
+          "track_changed": 857,
+          "audits": 244,
+          "source_sq": 47.78264202419441,
+          "feedback_sq": 31.69210948584222,
+          "contradiction": 87.7963981628418
+        },
+        "stats": {
+          "frames": 373,
+          "observed_queries": 228,
+          "actual_calls": 975,
+          "calls_cap": null,
+          "adapt_and_emit_sec": 11.502605227869935,
+          "teacher_path_sec": 66.85660805401858
+        }
+      },
+      "discovery_seal": "80501292f7fa4d219d21935eef0974c098341c0577e5da2ce20eda5ab7a06207"
+    },
+    "C2/0013": {
+      "address": {
+        "DISCOVERY": {
+          "calls": 796,
+          "target_seen": 163,
+          "old_missed": 98,
+          "old_false_positive": 105,
+          "true_yes": 124,
+          "false_yes": 139,
+          "true_no": 494,
+          "false_no": 39,
+          "brier": 127.54707679024818,
+          "first_ask": 784,
+          "repeat_ask": 12,
+          "first_missed": 95,
+          "repeat_missed": 3,
+          "distinct_query_runs": 784,
+          "oracle_net_rows": 2965
+        },
+        "STATIC": {
+          "calls": 796,
+          "target_seen": 253,
+          "old_missed": 132,
+          "old_false_positive": 193,
+          "true_yes": 195,
+          "false_yes": 191,
+          "true_no": 352,
+          "false_no": 58,
+          "brier": 182.97052444908968,
+          "first_ask": 754,
+          "repeat_ask": 42,
+          "first_missed": 121,
+          "repeat_missed": 11,
+          "distinct_query_runs": 754,
+          "oracle_net_rows": 3633
+        },
+        "P": {
+          "calls": 796,
+          "target_seen": 172,
+          "old_missed": 64,
+          "old_false_positive": 224,
+          "true_yes": 107,
+          "false_yes": 220,
+          "true_no": 404,
+          "false_no": 65,
+          "brier": 201.4934452962982,
+          "first_ask": 788,
+          "repeat_ask": 8,
+          "first_missed": 63,
+          "repeat_missed": 1,
+          "distinct_query_runs": 788,
+          "oracle_net_rows": 4420
+        }
+      },
+      "new": {
+        "tasks": [
+          {
+            "pair": "C2",
+            "video": "0013",
+            "method": "DISCOVERY",
+            "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/units/C2/0013/DISCOVERY/predictions"
+          }
+        ],
+        "calls": 796,
+        "cost": {
+          "wall": 53.44446336955298,
+          "forward": 28.211674223071896,
+          "tokens": 160604,
+          "calls": 796,
+          "batches": 203,
+          "peak": 4763139072
+        },
+        "original_cost": {
+          "wall": 48.22263375658076,
+          "forward": 33.57621637871489,
+          "tokens": 160604,
+          "calls": 796,
+          "batches": 203,
+          "peak": 4765541376
+        },
+        "teacher": {
+          "logical_calls": 796,
+          "new_calls": 796,
+          "cache_hits": 0,
+          "forward_seconds": 28.211674223071896,
+          "equivalent_forward_seconds": 28.211674223071896,
+          "batches": 203,
+          "cache": {
+            "complete_raw_responses": 0,
+            "pending_leases": 0,
+            "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/units/C2/0013/DISCOVERY/teacher.sqlite"
+          },
+          "teacher_weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+          "backend_unmodified": true,
+          "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "model_load_seconds": 9.900749788968824,
+          "peak_allocated_bytes": 4763139072
+        },
+        "actions": "d1525288fbcd3131a1696030f506d822def6aaf3042e7b40f0902196b07f5db3",
+        "batches": "c9f8052301993d72375deb2c3eddb16a186287e5a8b91c2601c64ace6489c1af",
+        "order": "eb8283ea6fe7f51c9ef5068fbaf1bb22b283b01dc466eff8bc9c9086d079535e",
+        "parent": "17d66908e1ce147f75199558cbf4010084ce6fb761ca914317c66de6ebc7b97d",
+        "original": {
+          "pair": "C2",
+          "video": "0013",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C2/0013/predictions",
+          "method": "F25_INDEPENDENT"
+        },
+        "GT_open_attempts": 0,
+        "seconds": 60.490454373066314,
+        "audit": {
+          "first_on_run": 784,
+          "first_rescue": 750,
+          "targeted": 597,
+          "query_changed": 786,
+          "track_changed": 566,
+          "audits": 199,
+          "source_sq": 51.49707857161984,
+          "feedback_sq": 34.823331855995605,
+          "contradiction": 61.087738037109375
+        },
+        "stats": {
+          "frames": 292,
+          "observed_queries": 207,
+          "actual_calls": 796,
+          "calls_cap": null,
+          "adapt_and_emit_sec": 6.700896824826486,
+          "teacher_path_sec": 53.453042027773336
+        }
+      },
+      "discovery_seal": "c99f1bed06eabcc69191a1191805e0320575e8a76355845127b5c42bd9af40e5"
+    },
+    "C2/0019": {
+      "address": {
+        "DISCOVERY": {
+          "calls": 2984,
+          "target_seen": 627,
+          "old_missed": 274,
+          "old_false_positive": 766,
+          "true_yes": 470,
+          "false_yes": 580,
+          "true_no": 1777,
+          "false_no": 157,
+          "brier": 558.7620740404438,
+          "first_ask": 2837,
+          "repeat_ask": 147,
+          "first_missed": 258,
+          "repeat_missed": 16,
+          "distinct_query_runs": 2837,
+          "oracle_net_rows": 32392
+        },
+        "STATIC": {
+          "calls": 2984,
+          "target_seen": 792,
+          "old_missed": 391,
+          "old_false_positive": 630,
+          "true_yes": 682,
+          "false_yes": 701,
+          "true_no": 1491,
+          "false_no": 110,
+          "brier": 637.0575436122313,
+          "first_ask": 2419,
+          "repeat_ask": 565,
+          "first_missed": 301,
+          "repeat_missed": 90,
+          "distinct_query_runs": 2419,
+          "oracle_net_rows": 31078
+        },
+        "P": {
+          "calls": 2984,
+          "target_seen": 641,
+          "old_missed": 127,
+          "old_false_positive": 732,
+          "true_yes": 508,
+          "false_yes": 716,
+          "true_no": 1627,
+          "false_no": 133,
+          "brier": 636.900762540248,
+          "first_ask": 2891,
+          "repeat_ask": 93,
+          "first_missed": 124,
+          "repeat_missed": 3,
+          "distinct_query_runs": 2891,
+          "oracle_net_rows": 28068
+        }
+      },
+      "new": {
+        "tasks": [
+          {
+            "pair": "C2",
+            "video": "0019",
+            "method": "DISCOVERY",
+            "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/units/C2/0019/DISCOVERY/predictions"
+          }
+        ],
+        "calls": 2984,
+        "cost": {
+          "wall": 140.53110634256154,
+          "forward": 89.63587065879256,
+          "tokens": 451322,
+          "calls": 2984,
+          "batches": 764,
+          "peak": 4762042368
+        },
+        "original_cost": {
+          "wall": 167.44510062562767,
+          "forward": 113.47589074273128,
+          "tokens": 451322,
+          "calls": 2984,
+          "batches": 764,
+          "peak": 4763335680
+        },
+        "teacher": {
+          "logical_calls": 2984,
+          "new_calls": 2984,
+          "cache_hits": 0,
+          "forward_seconds": 89.63587065879256,
+          "equivalent_forward_seconds": 89.63587065879256,
+          "batches": 764,
+          "cache": {
+            "complete_raw_responses": 0,
+            "pending_leases": 0,
+            "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/units/C2/0019/DISCOVERY/teacher.sqlite"
+          },
+          "teacher_weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+          "backend_unmodified": true,
+          "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "model_load_seconds": 9.789732374018058,
+          "peak_allocated_bytes": 4762042368
+        },
+        "actions": "e0dab30f0f9c7c8c8f364f560c86e3c6fd2837ddc68a28fd3b7d94c5addcc2f1",
+        "batches": "f2a5dce2226175667f072cb80f3b0200aaca9b8a63ee06b548bd86430d7ba484",
+        "order": "982d6974fcf0e7e764d7404c9d952f6ec6ddff716112d87058b14d498a1736b4",
+        "parent": "cec1eb18092213db756239eb0335ab18ba24a839d4a72298b25cec9a5253e343",
+        "original": {
+          "pair": "C2",
+          "video": "0019",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C2/0019/predictions",
+          "method": "F25_INDEPENDENT"
+        },
+        "GT_open_attempts": 0,
+        "seconds": 269.6692008259706,
+        "audit": {
+          "first_on_run": 2837,
+          "first_rescue": 2610,
+          "targeted": 2211,
+          "query_changed": 2953,
+          "track_changed": 2422,
+          "audits": 746,
+          "source_sq": 226.3923457448763,
+          "feedback_sq": 110.53096224666866,
+          "contradiction": 265.0753335952759
+        },
+        "stats": {
+          "frames": 1056,
+          "observed_queries": 230,
+          "actual_calls": 2984,
+          "calls_cap": null,
+          "adapt_and_emit_sec": 128.00634158798493,
+          "teacher_path_sec": 140.56182035733946
+        }
+      },
+      "discovery_seal": "75a5e3e9a23c055a77fe4b944aa3b6ea3f7043d37eca510c9377941fa0f418ff"
+    },
+    "C5/0005": {
+      "address": {
+        "DISCOVERY": {
+          "calls": 473,
+          "target_seen": 96,
+          "old_missed": 46,
+          "old_false_positive": 60,
+          "true_yes": 81,
+          "false_yes": 92,
+          "true_no": 285,
+          "false_no": 15,
+          "brier": 77.8995302762487,
+          "first_ask": 459,
+          "repeat_ask": 14,
+          "first_missed": 46,
+          "repeat_missed": 0,
+          "distinct_query_runs": 459,
+          "oracle_net_rows": 4030
+        },
+        "STATIC": {
+          "calls": 473,
+          "target_seen": 150,
+          "old_missed": 74,
+          "old_false_positive": 71,
+          "true_yes": 131,
+          "false_yes": 129,
+          "true_no": 194,
+          "false_no": 19,
+          "brier": 106.83120628399774,
+          "first_ask": 415,
+          "repeat_ask": 58,
+          "first_missed": 68,
+          "repeat_missed": 6,
+          "distinct_query_runs": 415,
+          "oracle_net_rows": 2404
+        },
+        "P": {
+          "calls": 473,
+          "target_seen": 130,
+          "old_missed": 16,
+          "old_false_positive": 150,
+          "true_yes": 112,
+          "false_yes": 141,
+          "true_no": 202,
+          "false_no": 18,
+          "brier": 107.77301829746284,
+          "first_ask": 465,
+          "repeat_ask": 8,
+          "first_missed": 16,
+          "repeat_missed": 0,
+          "distinct_query_runs": 465,
+          "oracle_net_rows": 3569
+        }
+      },
+      "new": {
+        "tasks": [
+          {
+            "pair": "C5",
+            "video": "0005",
+            "method": "DISCOVERY",
+            "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/units/C5/0005/DISCOVERY/predictions"
+          }
+        ],
+        "calls": 473,
+        "cost": {
+          "wall": 37.797671407694,
+          "forward": 17.438654730678536,
+          "tokens": 120142,
+          "calls": 473,
+          "batches": 121,
+          "peak": 9051984896
+        },
+        "original_cost": {
+          "wall": 32.814830090268515,
+          "forward": 21.23859648150392,
+          "tokens": 120142,
+          "calls": 473,
+          "batches": 121,
+          "peak": 4770469888
+        },
+        "teacher": {
+          "logical_calls": 473,
+          "new_calls": 473,
+          "cache_hits": 0,
+          "forward_seconds": 17.438654730678536,
+          "equivalent_forward_seconds": 17.438654730678536,
+          "batches": 121,
+          "cache": {
+            "complete_raw_responses": 0,
+            "pending_leases": 0,
+            "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/units/C5/0005/DISCOVERY/teacher.sqlite"
+          },
+          "teacher_weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+          "backend_unmodified": true,
+          "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "model_load_seconds": 9.59479552297853,
+          "peak_allocated_bytes": 9051984896
+        },
+        "actions": "6266bb33c729f08b727a0b78b4b96bd31acdaad5a72a779bf764b07fb79fa289",
+        "batches": "572f98324fb5f0f89902626bddd10a2e53985deca960f77815dfd05f567ecc27",
+        "order": "aeb7c9095ec69b41fc087486cbeee0cc99e033d1f7392a7a906720deeb8964f3",
+        "parent": "fc9cfe6543ea31d1689e9ec1a6201f2c3b01bc18426b4d5017c45c3f7bc7bf48",
+        "original": {
+          "pair": "C5",
+          "video": "0005",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C5/0005/predictions",
+          "method": "F25_INDEPENDENT"
+        },
+        "GT_open_attempts": 0,
+        "seconds": 41.818983999080956,
+        "audit": {
+          "first_on_run": 459,
+          "first_rescue": 445,
+          "targeted": 354,
+          "query_changed": 471,
+          "track_changed": 383,
+          "audits": 119,
+          "source_sq": 34.38262221583502,
+          "feedback_sq": 19.269743884659885,
+          "contradiction": 47.63552474975586
+        },
+        "stats": {
+          "frames": 297,
+          "observed_queries": 197,
+          "actual_calls": 473,
+          "calls_cap": null,
+          "adapt_and_emit_sec": 3.77865431655664,
+          "teacher_path_sec": 37.80313481180929
+        }
+      },
+      "discovery_seal": "c046f783c0c86500d034640cc047c597f0d1df5177101467c56f1ce81bddd5d8"
+    },
+    "C5/0011": {
+      "address": {
+        "DISCOVERY": {
+          "calls": 975,
+          "target_seen": 134,
+          "old_missed": 56,
+          "old_false_positive": 238,
+          "true_yes": 104,
+          "false_yes": 171,
+          "true_no": 670,
+          "false_no": 30,
+          "brier": 141.90839741063246,
+          "first_ask": 943,
+          "repeat_ask": 32,
+          "first_missed": 55,
+          "repeat_missed": 1,
+          "distinct_query_runs": 943,
+          "oracle_net_rows": 13600
+        },
+        "STATIC": {
+          "calls": 975,
+          "target_seen": 185,
+          "old_missed": 107,
+          "old_false_positive": 205,
+          "true_yes": 146,
+          "false_yes": 179,
+          "true_no": 611,
+          "false_no": 39,
+          "brier": 158.25159666599666,
+          "first_ask": 862,
+          "repeat_ask": 113,
+          "first_missed": 83,
+          "repeat_missed": 24,
+          "distinct_query_runs": 862,
+          "oracle_net_rows": 10523
+        },
+        "P": {
+          "calls": 975,
+          "target_seen": 136,
+          "old_missed": 36,
+          "old_false_positive": 257,
+          "true_yes": 100,
+          "false_yes": 250,
+          "true_no": 589,
+          "false_no": 36,
+          "brier": 193.59344635965522,
+          "first_ask": 945,
+          "repeat_ask": 30,
+          "first_missed": 34,
+          "repeat_missed": 2,
+          "distinct_query_runs": 945,
+          "oracle_net_rows": 11304
+        }
+      },
+      "new": {
+        "tasks": [
+          {
+            "pair": "C5",
+            "video": "0011",
+            "method": "DISCOVERY",
+            "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/units/C5/0011/DISCOVERY/predictions"
+          }
+        ],
+        "calls": 975,
+        "cost": {
+          "wall": 65.46318214805797,
+          "forward": 37.00359160383232,
+          "tokens": 220700,
+          "calls": 975,
+          "batches": 252,
+          "peak": 4766032896
+        },
+        "original_cost": {
+          "wall": 73.5707013226347,
+          "forward": 42.98808565561194,
+          "tokens": 220700,
+          "calls": 975,
+          "batches": 252,
+          "peak": 4769906688
+        },
+        "teacher": {
+          "logical_calls": 975,
+          "new_calls": 975,
+          "cache_hits": 0,
+          "forward_seconds": 37.00359160383232,
+          "equivalent_forward_seconds": 37.00359160383232,
+          "batches": 252,
+          "cache": {
+            "complete_raw_responses": 0,
+            "pending_leases": 0,
+            "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/units/C5/0011/DISCOVERY/teacher.sqlite"
+          },
+          "teacher_weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+          "backend_unmodified": true,
+          "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "model_load_seconds": 9.109689697972499,
+          "peak_allocated_bytes": 4766032896
+        },
+        "actions": "0d98057d4a325bf9cb52a2af7a377516de615f4accecbacec0537d3eaf5695ef",
+        "batches": "aa4413f916ab31e0ef09e1db4e1523e0d22312be21561a0b6735dc367c9b8fd7",
+        "order": "f9223db123b1fc80e6e99338a135b337c918d6f5645b19a57cc67d7a2bc934f2",
+        "parent": "dec6ac7571e0132f7601a0dc82d0068ede1a4c0eef7665b90a95a1e7195f1188",
+        "original": {
+          "pair": "C5",
+          "video": "0011",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C5/0011/predictions",
+          "method": "F25_INDEPENDENT"
+        },
+        "GT_open_attempts": 0,
+        "seconds": 77.15247088798787,
+        "audit": {
+          "first_on_run": 943,
+          "first_rescue": 896,
+          "targeted": 731,
+          "query_changed": 965,
+          "track_changed": 853,
+          "audits": 244,
+          "source_sq": 46.517337919167495,
+          "feedback_sq": 31.55111271596808,
+          "contradiction": 83.7885627746582
+        },
+        "stats": {
+          "frames": 373,
+          "observed_queries": 228,
+          "actual_calls": 975,
+          "calls_cap": null,
+          "adapt_and_emit_sec": 11.26412516052369,
+          "teacher_path_sec": 65.47415320959408
+        }
+      },
+      "discovery_seal": "121cb84484ac7ce973cf1dbcf6c5d263e631fabcce9eddff5d9d4287530d3028"
+    },
+    "C5/0013": {
+      "address": {
+        "DISCOVERY": {
+          "calls": 796,
+          "target_seen": 161,
+          "old_missed": 89,
+          "old_false_positive": 111,
+          "true_yes": 114,
+          "false_yes": 111,
+          "true_no": 524,
+          "false_no": 47,
+          "brier": 111.81687695305165,
+          "first_ask": 780,
+          "repeat_ask": 16,
+          "first_missed": 88,
+          "repeat_missed": 1,
+          "distinct_query_runs": 780,
+          "oracle_net_rows": 2364
+        },
+        "STATIC": {
+          "calls": 796,
+          "target_seen": 213,
+          "old_missed": 119,
+          "old_false_positive": 151,
+          "true_yes": 176,
+          "false_yes": 163,
+          "true_no": 420,
+          "false_no": 37,
+          "brier": 149.22629171928952,
+          "first_ask": 752,
+          "repeat_ask": 44,
+          "first_missed": 110,
+          "repeat_missed": 9,
+          "distinct_query_runs": 752,
+          "oracle_net_rows": 3044
+        },
+        "P": {
+          "calls": 796,
+          "target_seen": 134,
+          "old_missed": 42,
+          "old_false_positive": 187,
+          "true_yes": 90,
+          "false_yes": 186,
+          "true_no": 476,
+          "false_no": 44,
+          "brier": 165.68449264478113,
+          "first_ask": 776,
+          "repeat_ask": 20,
+          "first_missed": 40,
+          "repeat_missed": 2,
+          "distinct_query_runs": 776,
+          "oracle_net_rows": 3185
+        }
+      },
+      "new": {
+        "tasks": [
+          {
+            "pair": "C5",
+            "video": "0013",
+            "method": "DISCOVERY",
+            "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/units/C5/0013/DISCOVERY/predictions"
+          }
+        ],
+        "calls": 796,
+        "cost": {
+          "wall": 53.74108424014412,
+          "forward": 29.888035580865107,
+          "tokens": 161990,
+          "calls": 796,
+          "batches": 203,
+          "peak": 4763335680
+        },
+        "original_cost": {
+          "wall": 47.983911040239036,
+          "forward": 32.74685575964395,
+          "tokens": 161990,
+          "calls": 796,
+          "batches": 203,
+          "peak": 4769906688
+        },
+        "teacher": {
+          "logical_calls": 796,
+          "new_calls": 796,
+          "cache_hits": 0,
+          "forward_seconds": 29.888035580865107,
+          "equivalent_forward_seconds": 29.888035580865107,
+          "batches": 203,
+          "cache": {
+            "complete_raw_responses": 0,
+            "pending_leases": 0,
+            "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/units/C5/0013/DISCOVERY/teacher.sqlite"
+          },
+          "teacher_weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+          "backend_unmodified": true,
+          "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "model_load_seconds": 8.325351392966695,
+          "peak_allocated_bytes": 4763335680
+        },
+        "actions": "9260ca2c1ae267cffe456a983060b1d94c4410a504bf8d26a67517d620f65a30",
+        "batches": "6189d1ae0a2278b6794b426aa106321f2d093f776595b198c7b7280c939c7ba6",
+        "order": "2385cce4f20f80fe69a0f8a716082f82a651ad7f480861e3011a8cdc0bf8eee3",
+        "parent": "02887d148d63e62728b7391bcc3a4d2d08f86ca54e78c2b83c277ad00931f786",
+        "original": {
+          "pair": "C5",
+          "video": "0013",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C5/0013/predictions",
+          "method": "F25_INDEPENDENT"
+        },
+        "GT_open_attempts": 0,
+        "seconds": 60.81372808595188,
+        "audit": {
+          "first_on_run": 780,
+          "first_rescue": 755,
+          "targeted": 597,
+          "query_changed": 785,
+          "track_changed": 582,
+          "audits": 199,
+          "source_sq": 43.82343406013774,
+          "feedback_sq": 33.75751231590545,
+          "contradiction": 51.6332049369812
+        },
+        "stats": {
+          "frames": 292,
+          "observed_queries": 207,
+          "actual_calls": 796,
+          "calls_cap": null,
+          "adapt_and_emit_sec": 6.725684743374586,
+          "teacher_path_sec": 53.75045654526912
+        }
+      },
+      "discovery_seal": "2939e7b33986d3faa4e2b5028dacd835ac90a946da51f0f4764cc3c39f8c6908"
+    },
+    "C5/0019": {
+      "address": {
+        "DISCOVERY": {
+          "calls": 2984,
+          "target_seen": 684,
+          "old_missed": 285,
+          "old_false_positive": 763,
+          "true_yes": 539,
+          "false_yes": 572,
+          "true_no": 1728,
+          "false_no": 145,
+          "brier": 551.1192257783359,
+          "first_ask": 2833,
+          "repeat_ask": 151,
+          "first_missed": 268,
+          "repeat_missed": 17,
+          "distinct_query_runs": 2833,
+          "oracle_net_rows": 36035
+        },
+        "STATIC": {
+          "calls": 2984,
+          "target_seen": 835,
+          "old_missed": 447,
+          "old_false_positive": 563,
+          "true_yes": 727,
+          "false_yes": 631,
+          "true_no": 1518,
+          "false_no": 108,
+          "brier": 576.7496788732267,
+          "first_ask": 2502,
+          "repeat_ask": 482,
+          "first_missed": 346,
+          "repeat_missed": 101,
+          "distinct_query_runs": 2502,
+          "oracle_net_rows": 31801
+        },
+        "P": {
+          "calls": 2984,
+          "target_seen": 671,
+          "old_missed": 141,
+          "old_false_positive": 692,
+          "true_yes": 526,
+          "false_yes": 679,
+          "true_no": 1634,
+          "false_no": 145,
+          "brier": 632.9537271745112,
+          "first_ask": 2908,
+          "repeat_ask": 76,
+          "first_missed": 137,
+          "repeat_missed": 4,
+          "distinct_query_runs": 2908,
+          "oracle_net_rows": 27775
+        }
+      },
+      "new": {
+        "tasks": [
+          {
+            "pair": "C5",
+            "video": "0019",
+            "method": "DISCOVERY",
+            "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/units/C5/0019/DISCOVERY/predictions"
+          }
+        ],
+        "calls": 2984,
+        "cost": {
+          "wall": 143.56858821341302,
+          "forward": 92.63536895252764,
+          "tokens": 458868,
+          "calls": 2984,
+          "batches": 764,
+          "peak": 4761845760
+        },
+        "original_cost": {
+          "wall": 165.9248699102318,
+          "forward": 111.62127024156507,
+          "tokens": 458868,
+          "calls": 2984,
+          "batches": 764,
+          "peak": 4761845760
+        },
+        "teacher": {
+          "logical_calls": 2984,
+          "new_calls": 2984,
+          "cache_hits": 0,
+          "forward_seconds": 92.63536895252764,
+          "equivalent_forward_seconds": 92.63536895252764,
+          "batches": 764,
+          "cache": {
+            "complete_raw_responses": 0,
+            "pending_leases": 0,
+            "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_discovery_20261202/units/C5/0019/DISCOVERY/teacher.sqlite"
+          },
+          "teacher_weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+          "backend_unmodified": true,
+          "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "model_load_seconds": 8.712613804964349,
+          "peak_allocated_bytes": 4761845760
+        },
+        "actions": "7db80a886d170245b3d489e5e4921ff76d29a9e9376c43ad85182dcdc387b965",
+        "batches": "6c9d6f1ee5c3ef7fe18d24a14a2d62a795a789848990c403438f9cfc40e392c9",
+        "order": "e21d390a33def681ae9396ffa7ca347b1ecf143e39d421434911fba700b2fc9b",
+        "parent": "c07c70b61e83f585d0360a7270e5d1d0d6c7abd71521bea968bc5bca53b3ccad",
+        "original": {
+          "pair": "C5",
+          "video": "0019",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_f25_independent_20261202/units/C5/0019/predictions",
+          "method": "F25_INDEPENDENT"
+        },
+        "GT_open_attempts": 0,
+        "seconds": 268.84339339798316,
+        "audit": {
+          "first_on_run": 2833,
+          "first_rescue": 2616,
+          "targeted": 2221,
+          "query_changed": 2953,
+          "track_changed": 2428,
+          "audits": 746,
+          "source_sq": 211.14316120637363,
+          "feedback_sq": 118.58344506475346,
+          "contradiction": 287.87749564647675
+        },
+        "stats": {
+          "frames": 1056,
+          "observed_queries": 230,
+          "actual_calls": 2984,
+          "calls_cap": null,
+          "adapt_and_emit_sec": 124.26470317936037,
+          "teacher_path_sec": 143.60123208432924
+        }
+      },
+      "discovery_seal": "35d32b0ffe4c57157f1083ef59d242270800517b6d405f9488523bb32068b0b5"
+    }
+  },
+  "comparisons": [
+    [
+      "C2",
+      "DISCOVERY",
+      "P",
+      -1.0829909691538262,
+      -1.8001906344855882,
+      0.7672539801042859
+    ],
+    [
+      "C2",
+      "DISCOVERY",
+      "STATIC",
+      -1.69148526096631,
+      -1.3614031627587764,
+      0.6125880359495532
+    ],
+    [
+      "C5",
+      "DISCOVERY",
+      "P",
+      -0.4004245822958161,
+      -1.3503960321792015,
+      0.8185178854680615
+    ],
+    [
+      "C5",
+      "DISCOVERY",
+      "STATIC",
+      -0.7842342553663109,
+      -0.9363729144169497,
+      0.9615382286174707
+    ]
+  ],
+  "requests": {
+    "C2": {
+      "DISCOVERY": {
+        "calls": 5228,
+        "target_seen": 1021,
+        "old_missed": 478,
+        "old_false_positive": 1132,
+        "true_yes": 773,
+        "false_yes": 986,
+        "true_no": 3221,
+        "false_no": 248,
+        "brier": 909.8895794661425,
+        "first_ask": 5034,
+        "repeat_ask": 194,
+        "first_missed": 458,
+        "repeat_missed": 20,
+        "distinct_query_runs": 5034,
+        "oracle_net_rows": 49792
+      },
+      "STATIC": {
+        "calls": 5228,
+        "target_seen": 1418,
+        "old_missed": 689,
+        "old_false_positive": 1114,
+        "true_yes": 1198,
+        "false_yes": 1187,
+        "true_no": 2623,
+        "false_no": 220,
+        "brier": 1074.1897415820038,
+        "first_ask": 4473,
+        "repeat_ask": 755,
+        "first_missed": 566,
+        "repeat_missed": 123,
+        "distinct_query_runs": 4473,
+        "oracle_net_rows": 50670
+      },
+      "P": {
+        "calls": 5228,
+        "target_seen": 1069,
+        "old_missed": 236,
+        "old_false_positive": 1374,
+        "true_yes": 826,
+        "false_yes": 1337,
+        "true_no": 2822,
+        "false_no": 243,
+        "brier": 1150.4396502339077,
+        "first_ask": 5077,
+        "repeat_ask": 151,
+        "first_missed": 230,
+        "repeat_missed": 6,
+        "distinct_query_runs": 5077,
+        "oracle_net_rows": 47108
+      }
+    },
+    "C5": {
+      "DISCOVERY": {
+        "calls": 5228,
+        "target_seen": 1075,
+        "old_missed": 476,
+        "old_false_positive": 1172,
+        "true_yes": 838,
+        "false_yes": 946,
+        "true_no": 3207,
+        "false_no": 237,
+        "brier": 882.7440304182687,
+        "first_ask": 5015,
+        "repeat_ask": 213,
+        "first_missed": 457,
+        "repeat_missed": 19,
+        "distinct_query_runs": 5015,
+        "oracle_net_rows": 56029
+      },
+      "STATIC": {
+        "calls": 5228,
+        "target_seen": 1383,
+        "old_missed": 747,
+        "old_false_positive": 990,
+        "true_yes": 1180,
+        "false_yes": 1102,
+        "true_no": 2743,
+        "false_no": 203,
+        "brier": 991.0587735425106,
+        "first_ask": 4531,
+        "repeat_ask": 697,
+        "first_missed": 607,
+        "repeat_missed": 140,
+        "distinct_query_runs": 4531,
+        "oracle_net_rows": 47772
+      },
+      "P": {
+        "calls": 5228,
+        "target_seen": 1071,
+        "old_missed": 235,
+        "old_false_positive": 1286,
+        "true_yes": 828,
+        "false_yes": 1256,
+        "true_no": 2901,
+        "false_no": 243,
+        "brier": 1100.0046844764104,
+        "first_ask": 5094,
+        "repeat_ask": 134,
+        "first_missed": 227,
+        "repeat_missed": 8,
+        "distinct_query_runs": 5094,
+        "oracle_net_rows": 45833
+      }
+    }
+  },
+  "cost": {
+    "C2": {
+      "wall": 301.9292974426644,
+      "forward": 174.61094970593695,
+      "tokens": 966166,
+      "calls": 5228,
+      "batches": 1340,
+      "peak": 19064601600,
+      "seconds": 454.21317682310473
+    },
+    "C5": {
+      "wall": 300.5705260093091,
+      "forward": 176.9656508679036,
+      "tokens": 961700,
+      "calls": 5228,
+      "batches": 1340,
+      "peak": 23343199232,
+      "seconds": 448.6285763710039
+    }
+  },
+  "gates": {
+    "C2": {
+      "native": false,
+      "both_count": false,
+      "discovery": false
+    },
+    "C5": {
+      "native": false,
+      "both_count": false,
+      "discovery": false
+    }
+  },
+  "passed": false,
+  "GT_open_attempts": 0,
+  "seal": "3a56a6f9eede64019ead4212896c363411aa7a5ebdf785f27a77fe2dccbacce5",
+  "exact_reconstruction": true
+}

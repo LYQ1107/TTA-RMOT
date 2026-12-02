@@ -47,3 +47,5 @@ SportsMOT 专项角色的当帧位置在固定每句每帧人数时，C3/C4 的�
 KITTI 两路独占证据的并集在两套实际问答中均提高 HOTA、AssA 和 DetRe。明确屏幕方位反证仅作用于新增成员，两套账本两方向均保持 TP50 并降低 FP50。原址更新后的组合点估计为 43.938 HOTA，较满额单框 +10.118。这里复评八个受影响单元，其余 140 单元用旧官评。新增组合的端到端与双向固定人数尚待验证。 [互补覆盖](face_kitti_complementary_recall_20261202.md) · [方位复核与六向组合](face_kitti_complementary_side_20261202.md)
 
 冷启动让冻结教师加载与前端抽取重叠，教师在两份输入封存后才看帧。F25 三段原图墙钟为 82.004／95.216／89.706 秒，15 臂的教师提问、答复和预测与上轮一致。两类满额同样启用重叠。KITTI 的 F25 和 EARLY 对满额单框仍为 1.882× 和 1.863×。关闭缓存后独立复算 832 个唯一序列，HOTA 聚合差 0.0。此测速对应已封存 FACE 方法。 [冷启动配对](face_causal_raw_model_overlap_20261202.md) · [独立复算](face_causal_raw_model_overlap_20261202_OFFICIAL_AUDIT.json)
+
+同路由已有名额而未直接核验，是 KITTI 原提问中可匹配漏选的主要情况。等时刻等 token 的首问优先实测扩大了覆盖面，但在 C2/C5 较 STATIC 降低 1.691／0.784 HOTA。命中父漏选、真 Yes 和固定 STATIC 人数时的排序均下降，未过晋级条件。两方向各四个 DEV 视频，冻结教师共实际前向 10,456 个样本，生成 GT 打开为零。 [覆盖拆分](face_kitti_coverage_audit_20261202.md) · [完整官评](face_kitti_discovery_20261202.md)
