@@ -1,7 +1,7 @@
 """Cold paid comparison of representative Schur gaze on causal tracking streams."""
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from hashlib import sha256
 from pathlib import Path
 from time import perf_counter
@@ -258,6 +258,7 @@ def evaluate(scope):
         d,v=f.parts[-3:-1]
         group[d][v]=ref.read(f)
     output={}
+    draws=defaultdict(list)
     for d,sets in sorted(group.items()):
         methods={m:[a for r in sets.values() for a in r['tasks'] if a['method']==m] for m in
                  (*MODES,'DESIGN_AT_LOCAL','LOCAL_AT_DESIGN')}
@@ -279,7 +280,9 @@ def evaluate(scope):
         effects={}
         for l,r in (('DESIGN','LOCAL'),('DESIGN_AT_LOCAL','LOCAL'),('DESIGN','LOCAL_AT_DESIGN')):
             z=metric(l)-metric(r)
-            effects[l+'-'+r]=dict(delta=scored[l]['HOTA']-scored[r]['HOTA'],
+            contrast=l+'-'+r
+            draws[contrast].append(z)
+            effects[contrast]=dict(delta=scored[l]['HOTA']-scored[r]['HOTA'],
                         CI=None if d in ('C2','C5') else np.quantile(z,[.025,.975]).tolist())
         costs={}
         for m in MODES:
@@ -296,13 +299,75 @@ def evaluate(scope):
     delta=np.mean([x['effects']['DESIGN-LOCAL']['delta'] for x in output.values()])
     passed=delta>=.5 and sum(x['effects']['DESIGN-LOCAL']['delta']>0 for x in output.values())>=4 and (
         all(x['costs']['DESIGN']['tokens']<=1.03*x['costs']['LOCAL']['tokens'] for x in output.values()))
-    ref.atomic_json(ref.PUBLIC/(NAME+'_'+scope+'.json'),dict(passed=passed,delta=delta,results=output,seal=ref.file_sha(p),runtime=seal['wall']))
+    macro={k:dict(delta=float(np.mean([v['effects'][k]['delta'] for v in output.values()])),
+                  CI=np.quantile(np.mean(x,axis=0),[.025,.975]).tolist()) for k,x in draws.items()}
+    ref.atomic_json(ref.PUBLIC/(NAME+'_'+scope+'.json'),dict(passed=passed,delta=delta,macro=macro,results=output,
+                   seal=ref.file_sha(p),runtime=seal['wall'],GPU_seconds=seal['workers']))
     print('promotion',passed,'macro difference',float(delta),flush=True)
+
+
+def analyze_unit(job):
+    from scipy.special import expit
+    from scripts.a800_face_causal_count_transport import native_scores
+    from scripts.a800_face_proxy_risk import truth
+    from scripts.a800_face_temporal_coordinate import family
+
+    direction, video, path, expected = job
+    t = ref.PAIRS[direction][1]
+    root = Path(path)
+    assert ref.file_sha(root/'sealed.json')==expected
+    status = ref.read(root/'sealed.json')
+    md = ref.subset_metadata(t,video)
+    obs = md['videos'][video]['observations']
+    columns = {tuple(r):i for i,r in enumerate(obs)}
+    query_ids = {r['expression_id']:i for i,r in enumerate(md['episodes'])}
+    y = truth(md,t,video)
+    native = native_scores(direction,video,md)
+    result = defaultdict(Counter)
+    for m in MODES:
+        seen = set()
+        f = root/m/'actions.json'
+        assert ref.file_sha(f)==status['unit'][m]['artifacts']['actions.json']
+        for r in ref.read(f):
+            q = query_ids[r['query_id']]
+            f,tr = r['frame_id'],r['track_id']
+            col = columns[f,tr]
+            is_new = (q,tr) not in seen
+            category = family(t,r['query_text']) or 'other'
+            label = bool(y[q,col])
+            p = r['probability']
+            for name in ('all',category if category!='all' else 'alternate'):
+                k = result[m,name]
+                k.update(calls=1,true_addresses=int(label),unique_first=int(is_new),
+                         unique_first_true=int(is_new and label),answer_brier=(p-label)**2,
+                         source_brier=(float(expit(native[q,col]))-label)**2,
+                         positive_answers=int(p>=.5),high_yes_correct=int(label and p>=.9),
+                         high_yes_wrong=int(not label and p>=.9), misses=int(label and p<.5))
+            seen.add((q,tr))
+    return direction, result
+
+
+def analysis(scope):
+    root=OUT/scope
+    seal_file = root/'before_GT.json'
+    seal = ref.read(seal_file)
+    assert not seal['GT_open_attempts'] and (root/'official.json').is_file()
+    jobs = [(*Path(f).parts[-2:],f,h) for f,h in seal['units'].items()]
+    scores=defaultdict(Counter)
+    with ProcessPoolExecutor(8) as pool:
+        for d,rows in pool.map(analyze_unit,jobs):
+            for (m,k),stats in rows.items():
+                scores[d,m,k].update(stats)
+    output = [dict(key=k,**v) for k,v in sorted(scores.items())]
+    ref.atomic_json(ref.PUBLIC/(NAME+'_'+scope+'_audit.json'),dict(seal=ref.file_sha(seal_file),data=output))
+    for x in output:
+        if x['key'][-1]=='all':
+            print(x['key'][:2],x['calls'],x['true_addresses'],x['unique_first_true'],flush=True)
 
 
 if __name__=='__main__':
     ap=ArgumentParser(description=__doc__)
-    ap.add_argument('stage',choices=('contract','plan','launch','worker','evaluate'))
+    ap.add_argument('stage',choices=('contract','plan','launch','worker','evaluate','analysis'))
     ap.add_argument('scope',choices=('pilot','full'),nargs='?',default='pilot')
     ap.add_argument('--shard',type=int)
     a=ap.parse_args()
