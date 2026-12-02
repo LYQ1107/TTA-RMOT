@@ -151,6 +151,32 @@ def execute():
     print('sealed',len(all_results),'same-budget direction/video sequences',flush=True)
 
 
+def address_attribution(unit,result,truth):
+    """Separate the utility of the chosen address from the historical answer."""
+    frames = {f['t']:{r['id']:r for r in f['lists']} for f in unit['frames']}
+    scores = {}
+    for arm,events in result['results'].items():
+        stats = dict(potential_count_gain=0,actual_count_gain=0,wrong_teacher=0,
+                     predicted_opportunity=0,real_opportunity=0)
+        for event in events:
+            a,b = event['audit'],event['active']
+            row = frames[event['t']][b['id']]
+            base = np.asarray(row['base'],bool)
+            if a['id']==b['id']:
+                base[a['q_index']] = a['choice']
+            y = truth[b['id']]
+            j = b['q_index']
+            ideal,_,_ = review.edit(y,base,j,bool(y[j]))
+            actual,_,_ = review.edit(y,base,j,b['choice'])
+            stats['potential_count_gain'] += ideal
+            stats['actual_count_gain'] += actual
+            stats['wrong_teacher'] += int(b['choice']!=y[j])
+            stats['predicted_opportunity'] += int(b['predicted_conditional_sign']>0)
+            stats['real_opportunity'] += int(ideal>0)
+        scores[arm] = stats
+    return scores
+
+
 def evaluate():
     from scripts.a100_mechanism_offline import gt_root
     from scripts.analyze_pf_full_offline import load_eval_gt,matched_pairs,overlaps
@@ -164,7 +190,7 @@ def evaluate():
         assert bank.file_sha(Path(path))==digest
     raw = {x['list_id']:x for x in bank.runtime()}
     units = {(u['direction'],u['video']):u for u in bank.read(review.OUT/'inputs.json')}
-    results,truth,query_gt = {},{},{}
+    results,truth,query_gt,attribution = {},{},{},{}
     t0 = perf_counter()
     for receipt in bank.read(Path(pin['new'])):
         d,v = key = receipt['direction'],receipt['video']
@@ -184,6 +210,7 @@ def evaluate():
                 match = matched_pairs(overlaps(x,[b for _,b in gt]),list(range(len(x))))
                 truth[r['id']] = np.isin(np.arange(len(x)),list(match))
         results[key] = review.unit_stats(u,receipt,truth)
+        attribution[key] = address_attribution(u,receipt,truth)
     summary,boot = {},defaultdict(list)
     indexes = [review.METRICS.index(x) for x in ('frames','count_gain','member_gain')]
     for d in bank.PAIRS:
@@ -197,7 +224,7 @@ def evaluate():
         per = 100*aggregate[:,1:]/aggregate[:,0,None]
         compare = {}
         for a,b in [('COUNT','SCENE'),('COUNT','WRONG_SIGN'),('BALANCED','SCENE'),
-                    ('RECURSIVE_COUNT','COUNT')]:
+                    ('RECURSIVE_COUNT','COUNT'),('RECURSIVE_COUNT','SCENE')]:
             ai,bi = ARMS.index(a),ARMS.index(b)
             k = f'{a}-{b}'
             values = y[:,ai]-y[:,bi]
@@ -205,7 +232,10 @@ def evaluate():
             point = per[ai]-per[bi]
             compare[k] = dict(delta_per100=point.tolist(),
                               ci95=np.quantile(values,[.025,.975],axis=0).T.tolist() if n>4 else None)
-        summary[d] = dict(comparisons=compare,raw={a:list(map(int,aggregate[j])) for j,a in enumerate(ARMS)},videos=n)
+        reasons = {a:{k:sum(attribution[d,v][a][k] for v in videos) for k in attribution[d,videos[0]][a]}
+                   for a in ARMS}
+        assert all(reasons[a]['actual_count_gain']==aggregate[j,1] for j,a in enumerate(ARMS))
+        summary[d] = dict(comparisons=compare,address_attribution=reasons,raw={a:list(map(int,aggregate[j])) for j,a in enumerate(ARMS)},videos=n)
     macro = {}
     for k,rows in boot.items():
         point = np.mean([i['comparisons'][k]['delta_per100'] for i in summary.values()],axis=0)
