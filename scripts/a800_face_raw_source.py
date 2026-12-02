@@ -40,7 +40,8 @@ class SourceProfile:
 
 
 def extract(direction, video, dest, *, packed_transfer=False, profile=False, reuse_language=False,
-            graph_decode=False, student4=False, graph_visual=False, graph_query_shape=False, host_margin_check=False):
+            graph_decode=False, student4=False, graph_visual=False, graph_query_shape=False, host_margin_check=False,
+            shared_graph_pool=False):
     from flex_uda.a100.runtime import load_student
     from flex_uda.active.deterministic_observation_runtime import configure_before_cuda
     from scripts import multidomain_kitti_scores, multidomain_sports_smoke
@@ -81,6 +82,8 @@ def extract(direction, video, dest, *, packed_transfer=False, profile=False, reu
     load_seconds = perf_counter() - load_at
     assert not any(p.requires_grad for p in model.parameters())
     timings = SourceProfile() if profile else None
+    if shared_graph_pool:
+        assert graph_decode and not graph_query_shape
     if graph_query_shape:
         from flex_uda.presence.graph_query_shape import QueryShapeDecode
         assert graph_decode and reuse_language
@@ -88,7 +91,7 @@ def extract(direction, video, dest, *, packed_transfer=False, profile=False, reu
     elif graph_decode:
         from flex_uda.presence.graph_language_decode import GraphLanguageDecode
         assert reuse_language
-        context = GraphLanguageDecode(model)
+        context = GraphLanguageDecode(model, shared_graph_pool=shared_graph_pool)
     elif reuse_language:
         from flex_uda.presence.frozen_language_decode import FrozenLanguageDecode
         context = FrozenLanguageDecode(model)
@@ -118,6 +121,7 @@ def extract(direction, video, dest, *, packed_transfer=False, profile=False, reu
                 asset=exported['path'], hashes=exported['files_sha256'], phase='SOURCE',
                 direction=direction, video=video, GT_open_attempts=0, teacher_calls=0,
                 packed_transfer=packed_transfer, student4=student4, host_margin_check=host_margin_check,
+                shared_graph_pool=shared_graph_pool,
                 refresh_plan_sha256=file_sha(dest.parent / 'refresh_plan.json') if student4 else None,
                 physical_gpu=os.environ.get('CUDA_VISIBLE_DEVICES'),
                 language_cache=(dict(hits=decoder.hits, misses=decoder.misses, peak_bytes=decoder.peak_bytes)
@@ -142,9 +146,10 @@ if __name__ == '__main__':
     p.add_argument('--graph-visual', action='store_true')
     p.add_argument('--graph-query-shape', action='store_true')
     p.add_argument('--host-margin-check', action='store_true')
+    p.add_argument('--shared-graph-pool', action='store_true')
     p.add_argument('--student4', action='store_true')
     opts = p.parse_args()
     extract(opts.direction, opts.video, opts.out, packed_transfer=opts.packed_transfer, profile=opts.profile,
             reuse_language=opts.reuse_language, graph_decode=opts.graph_decode, student4=opts.student4,
             graph_visual=opts.graph_visual, graph_query_shape=opts.graph_query_shape,
-            host_margin_check=opts.host_margin_check)
+            host_margin_check=opts.host_margin_check, shared_graph_pool=opts.shared_graph_pool)

@@ -66,16 +66,18 @@ def run(out, unit):
                str(dest.absolute()), '--profile']
         if mode != 'legacy':
             cmd.append('--packed-transfer')
-        if mode in ('reuse_language', 'graph', 'graph_visual', 'graph_query_shape', 'host_margin_check'):
+        if mode in ('reuse_language', 'graph', 'graph_visual', 'graph_query_shape', 'host_margin_check', 'shared_graph_pool'):
             cmd.append('--reuse-language')
-        if mode in ('graph', 'graph_visual', 'graph_query_shape', 'host_margin_check'):
+        if mode in ('graph', 'graph_visual', 'graph_query_shape', 'host_margin_check', 'shared_graph_pool'):
             cmd.append('--graph-decode')
-        if mode in ('graph_visual', 'graph_query_shape', 'host_margin_check'):
+        if mode in ('graph_visual', 'graph_query_shape', 'host_margin_check', 'shared_graph_pool'):
             cmd.append('--graph-visual')
         if mode=='graph_query_shape':
             cmd.append('--graph-query-shape')
         if mode=='host_margin_check':
             cmd.append('--host-margin-check')
+        if mode=='shared_graph_pool':
+            cmd.append('--shared-graph-pool')
         start = time.perf_counter()
         with dest.with_suffix('.log').open('a') as log:
             subprocess.run(cmd, env=env, check=True, stderr=subprocess.STDOUT, stdout=log)
@@ -153,6 +155,35 @@ def report_host_margin(out, results):
     ))+'\n', encoding='utf-8')
 
 
+def report_graph_pool(out, results):
+    from scripts.a800_face_measurement_tables import PUBLIC, table
+
+    rows = []
+    for direction,trials in sorted(results.items()):
+        options = {t['job_mode']:t for t in trials}
+        a,b = options['graph_visual'],options['shared_graph_pool']
+        assert a['physical_gpu']==b['physical_gpu'] and a['hashes']==b['hashes']
+        assert a['byte_exact_to_reference'] and b['byte_exact_to_reference']
+        assert not a['shared_graph_pool'] and b['shared_graph_pool']
+        x,y = a['subprocess_seconds'],b['subprocess_seconds']
+        old,new = a['graph_decode'],b['graph_decode']
+        rows.append([direction,a['physical_gpu'],x,y,x-y,old['captures'],new['captures'],old['replays'],new['replays'],
+                     a['reserved_gpu_bytes']/2**30,b['reserved_gpu_bytes']/2**30])
+    names = ['方向','A800','原前端秒','共享池秒','节省秒','原图数','新图数','原重放','新重放','原保留显存 GiB','新保留显存 GiB']
+    dst = PUBLIC/out.name
+    passed = next(r[4] for r in rows if r[0]=='C2')>=13.2
+    atomic_json(dst.with_suffix('.json'),dict(rows=rows,columns=names,results=results,passed=passed,
+                GT_open_attempts=0,teacher_calls=0,paired_sha256=file_sha(out/'paired_results.json')))
+    dst.with_suffix('.md').write_text('\n\n'.join((
+        '# 同卡原图冻结解码的共享图内存池',
+        '三段固定 DEV 视频。两个条件的所有导出逐字节一致。沿用原 FP32 模型、原候选和原近零复判。',
+        table(names,rows),
+        f'KITTI 前端达到 13.2 秒改善目标为 {passed}。这些是组件壁钟，完整师生、外观和评测另计。',
+        '每卡两个配置串行，跨卡并行。生成期 GT 与教师调用为零。'
+        ' 图重放串行且输出先复制再被其他图使用。 [事前登记](face_shared_graph_pool_20261202_PROTOCOL.md)'
+    ))+'\n',encoding='utf-8')
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--language-pilot', action='store_true')
@@ -160,6 +191,7 @@ def main():
     parser.add_argument('--visual-graph-pilot', action='store_true')
     parser.add_argument('--query-shape-pilot', action='store_true')
     parser.add_argument('--host-margin-pilot', action='store_true')
+    parser.add_argument('--shared-graph-pool-pilot', action='store_true')
     opts = parser.parse_args()
     out = OUT
     units = UNITS
@@ -184,7 +216,12 @@ def main():
         units = (('C1', 'dancetrack0004', '3', ('graph_visual', 'host_margin_check')),
                  ('C2', '0005', '0', ('host_margin_check', 'graph_visual')),
                  ('C3', 'v_00HRwkvvjtQ_c001', '7', ('graph_visual', 'host_margin_check')))
-    out.mkdir(exist_ok=opts.visual_graph_pilot or opts.query_shape_pilot or opts.host_margin_pilot)
+    if opts.shared_graph_pool_pilot:
+        out = OUT.with_name('face_shared_graph_pool_20261202')
+        units = (('C1', 'dancetrack0004', '3', ('graph_visual', 'shared_graph_pool')),
+                 ('C2', '0005', '0', ('shared_graph_pool', 'graph_visual')),
+                 ('C3', 'v_00HRwkvvjtQ_c001', '7', ('graph_visual', 'shared_graph_pool')))
+    out.mkdir(exist_ok=opts.visual_graph_pilot or opts.query_shape_pilot or opts.host_margin_pilot or opts.shared_graph_pool_pilot)
     print('GPU assignments', [(u[0], u[2]) for u in units], flush=True)
     with ThreadPoolExecutor(len(units)) as pool:
         results = dict(pool.map(lambda unit: run(out, unit), units))
@@ -193,6 +230,8 @@ def main():
         report_visual(out,results)
     if opts.host_margin_pilot:
         report_host_margin(out,results)
+    if opts.shared_graph_pool_pilot:
+        report_graph_pool(out,results)
 
 
 if __name__ == '__main__':

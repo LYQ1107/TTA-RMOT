@@ -13,7 +13,7 @@ def input_signature(prepared, texts):
 
 
 class CapturedDecode:
-    def __init__(self, run, prepared, texts):
+    def __init__(self, run, prepared, texts, *, pool=None, stream=None):
         self.tpl = dict(prepared)
         inputs = self.tensors(prepared)
         static = tuple(x.clone(memory_format=torch.preserve_format) for x in inputs)
@@ -22,13 +22,13 @@ class CapturedDecode:
         self.tpl['positions'], self.tpl['boxes'] = static[-2:]
         self.graph = torch.cuda.CUDAGraph()
         current = torch.cuda.current_stream()
-        side = torch.cuda.Stream()
+        side = torch.cuda.Stream() if stream is None else stream
         side.wait_stream(current)
         with torch.cuda.stream(side):
             for _ in range(2):
                 run(self.tpl, texts)
         current.wait_stream(side)
-        with torch.cuda.graph(self.graph, stream=side):
+        with torch.cuda.graph(self.graph, pool=pool, stream=side):
             self.out = run(self.tpl, texts)
         current.wait_stream(side)
 
@@ -49,12 +49,15 @@ class GraphLanguageDecode(FrozenLanguageDecode):
     GRAPH_LIMIT = 2
     MIN_VISITS = 12
 
-    def __init__(self, model):
+    def __init__(self, model, *, shared_graph_pool=False):
         super().__init__(model)
         self.captures = {}
         self.visits = Counter()
         self.replays = 0
         self.eager = 0
+        self.limit = 12 if shared_graph_pool else self.GRAPH_LIMIT
+        self.pool = torch.cuda.graph_pool_handle() if shared_graph_pool else None
+        self.capture_stream = torch.cuda.Stream() if shared_graph_pool else None
 
     def __exit__(self, *exc):
         self.captures.clear()
@@ -66,9 +69,10 @@ class GraphLanguageDecode(FrozenLanguageDecode):
         # Single-query near-zero corrections keep the original eager path.
         if len(texts) > 1:
             self.visits[key] += 1
-            if key not in self.captures and len(self.captures) < self.GRAPH_LIMIT and self.visits[key] == self.MIN_VISITS:
+            if key not in self.captures and len(self.captures) < self.limit and self.visits[key] == self.MIN_VISITS:
                 eager = super().__call__
-                captured = CapturedDecode(lambda state, prompts: eager(model, state, prompts), prepared, texts)
+                captured = CapturedDecode(lambda state, prompts: eager(model, state, prompts), prepared, texts,
+                                          pool=self.pool, stream=self.capture_stream)
                 language_key, _ = key
                 # A graph may read these tensors after the ordinary LRU evicts
                 # them. Keep their storage alive for the graph's lifetime.
