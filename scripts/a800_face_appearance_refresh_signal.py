@@ -15,6 +15,7 @@ from scripts.a800_face_measurement_tables import table
 
 NAME = 'face_appearance_refresh_signal_20261202'
 THUMBNAIL = 'face_appearance_thumbnail_20261202'
+PCD = 'face_appearance_refresh_signal_pcd_20261202'
 
 
 def thumbnail_histograms(image_root, target, obs, boxes):
@@ -47,7 +48,7 @@ def colour_change(hist, valid, rows, old):
     return distance, int((~parts.any(axis=1)).sum())
 
 
-def evaluate_direction(direction, video, thumbnail=False):
+def evaluate_direction(direction, video, thumbnail=False, canonical=False):
     target = replay.gaze.PAIRS[direction][1]
     folder = replay.raw.OUT / 'units' / direction / 'KD_RGB_DINO'
     receipt_path = folder / 'sealed.json'
@@ -59,6 +60,16 @@ def evaluate_direction(direction, video, thumbnail=False):
         assert replay.sha(path) == receipt['hashes'][path.name]
         arrays[key] = np.load(path)
     obs = arrays['observations']
+    feature_pin = replay.sha(receipt_path)
+    if canonical:
+        pcd = replay.gaze.INPUT / 'student' / direction / target / video
+        pins = replay.read(pcd / 'sealed.json')
+        for key in ('features', 'valid', 'observations'):
+            path = pcd / (key+'.npy')
+            assert replay.sha(path) == pins[path.name]
+            arrays[key] = np.load(path)
+        np.testing.assert_array_equal(obs, arrays['observations'])
+        feature_pin = replay.sha(pcd / 'sealed.json')
     bank = replay.gaze.metadata(target)['videos'][video]
     np.testing.assert_array_equal(obs, bank['observations'])
     box = np.array([row.split(',')[2:6] for row in bank['lines']], dtype=float)
@@ -104,24 +115,30 @@ def evaluate_direction(direction, video, thumbnail=False):
     return dict(direction=direction, video=video, candidate_rows=len(obs), reused_valid=len(rows),
                 large_drifts=k, drift_p50_p90=np.quantile(drift, [.5, .9]).tolist(),
                 no_common_colour=missing, methods=outcomes, thumbnail=seconds,
+                feature_kind='FLEXHOOK_PCD_QUERY_MEAN' if canonical else 'DINO',
+                feature_manifest_sha256=feature_pin,
                 input_receipt=str(receipt_path), input_receipt_sha256=replay.sha(receipt_path))
 
 
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--thumbnail', action='store_true')
-    thumbnail = parser.parse_args().thumbnail
-    name = THUMBNAIL if thumbnail else NAME
+    parser.add_argument('--pcd', action='store_true')
+    args = parser.parse_args()
+    thumbnail = args.thumbnail or args.pcd
+    name = PCD if args.pcd else THUMBNAIL if thumbnail else NAME
     start = perf_counter()
     guard = replay.gaze.generation_guard()
     if thumbnail:
         directions, videos = zip(*replay.cold.WATCH)
         with ProcessPoolExecutor(3) as workers:
-            results = list(workers.map(evaluate_direction, directions, videos, [True]*len(directions)))
+            results = list(workers.map(evaluate_direction, directions, videos, [True]*len(directions), [args.pcd]*len(directions)))
     else:
         results = [evaluate_direction(d, v) for d, v in replay.cold.WATCH]
     assert not guard
-    if thumbnail:
+    if args.pcd:
+        passed = None
+    elif thumbnail:
         passed = all(r['methods']['SMALL_RGB']['auroc'] >= r['methods']['RGB']['auroc'] - .05
                      and r['methods']['SMALL_RGB']['auroc'] > r['methods']['GEOMETRY']['auroc']
                      for r in results)
@@ -137,7 +154,10 @@ def main():
             for r in results for m, v in r['methods'].items()]
     doc = '# 当前像素能否发现外观记忆失效\n\n'
     doc += table(['方向', '视频', '有效复用候选', '大漂移', '信号', 'AUROC', '前 10% 召回'], rows)
-    doc += f'\n\n三段共同筛查条件{"通过" if passed else "未通过"}。'
+    if args.pcd:
+        doc += '\n\n漂移参照取正式 PCD 句均值。这个表只对齐前后两类外观信号，不参与方法晋级。'
+    else:
+        doc += f'\n\n三段共同筛查条件{"通过" if passed else "未通过"}。'
     doc += '各视频只分析原 EVENT 规则准备复用的候选。0 GPU、0 新教师、0 GT。'
     doc += f' [事前口径]({name}_PROTOCOL.md)\n'
     if thumbnail:
