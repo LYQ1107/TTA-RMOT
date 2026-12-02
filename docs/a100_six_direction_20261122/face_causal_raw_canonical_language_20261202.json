@@ -1,0 +1,276 @@
+{
+  "numerical_seal": "945cda58dffb8891644a72929336da3c1026e0fe404e3b4c92eb75f8e3a47da0",
+  "official": {
+    "status": "PASS_FAST_BATCH_OFFICIAL_EVALUATION",
+    "total_tasks": 4,
+    "evaluated_tasks": 4,
+    "unique_episodes": 50,
+    "cache_hits": 50,
+    "unique_computed": 0,
+    "eval_phase_seconds": 0.0,
+    "total_wall_seconds": 3.866,
+    "max_workers": 18
+  },
+  "directions": {
+    "C1": {
+      "F25": {
+        "prior_wall": 128.07556983805262,
+        "wall": 114.47259137697984,
+        "prior_HOTA": 52.0423812698112,
+        "HOTA": 52.0423812698112,
+        "calls": 14,
+        "source_seconds": 79.00146434898488,
+        "source": {
+          "seconds": 75.3769133570604,
+          "load_seconds": 6.84523686603643,
+          "export_seconds": 66.84573574794922,
+          "frames": 1203,
+          "elements": 74307,
+          "checkpoint": {
+            "checkpoint": "/data3/user/FlexHook-TTA-A800/assets/official_checkpoints/refer-kitti-v2-best.pth",
+            "checkpoint_sha256": "71dbd691e7633a3d20facb1ebc405908863aff786e5af30899d4cb666250d613",
+            "strict_load": "<All keys matched successfully>",
+            "source_model": "V2-best",
+            "target": "Dance",
+            "model_load_seconds": 6.84276188199874,
+            "precision": "FP32",
+            "checkpoint_hash_verified_in_this_load": true,
+            "fused_window_process": false,
+            "fused_layernorm": false
+          },
+          "vendor": "/data2/user/FlexHook-TTA/vendor/FlexHook",
+          "vendor_config_sha256": "704653f29dce7e795c0b8f33c0b60129597ef410af650ebcf3423e3d4217e890",
+          "torch_version": "2.7.0+cu128",
+          "asset": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_raw_canonical_language_20261202/units/C1/F25/source/videos/dancetrack0004",
+          "hashes": {
+            "pcd.npy": "a289f75c79ef76a77adbd3e19ff0b6f18bf7a323b6c93559a37624f7a40f4e0d",
+            "margin.npy": "e8c206b77c313890b027df2d2888a6f77948bdac071053217a1ba051ea55cc72",
+            "sentence.npy": "eb772e909c2bcc0ae1ad56e0075c90bb67ad816fdc62e44a20ded945978931cd",
+            "boxes.npy": "f4b821af42ccb6ba7669dfd33ce497533e1c1a1de3065fa9a3e414a4efce7302",
+            "index.npy": "3693e980744fc0fe0a9e79e6fe05f06147be332c901d5edc07825cae563de4c4",
+            "observations.npy": "474604a1dbc67f7fd075086f449bc756cd28c4c3d881d685fe696f84ca2fc309",
+            "metadata.json": "1d6e67e2a7d244a3cce58e35d5b8d7f2d20b9812217d687edb4ec8ce0013181c"
+          },
+          "phase": "SOURCE",
+          "direction": "C1",
+          "video": "dancetrack0004",
+          "GT_open_attempts": 0,
+          "teacher_calls": 0,
+          "packed_transfer": true,
+          "student4": false,
+          "refresh_plan_sha256": null,
+          "physical_gpu": "3",
+          "language_cache": {
+            "hits": 4792,
+            "misses": 24,
+            "peak_bytes": 31825920
+          },
+          "profile_seconds": null,
+          "profile_calls": null,
+          "peak_gpu_bytes": 4467717120
+        },
+        "seal": "61fb6aa0a713063dab67b94b41345f63a966c9b02bb266dc8aee0d3d72183130"
+      },
+      "FULL_SINGLE": {
+        "prior_wall": 241.66257337795105,
+        "wall": 227.61918934294954,
+        "prior_HOTA": 32.59467746690607,
+        "HOTA": 32.59467746690607,
+        "calls": 56,
+        "source_seconds": 79.7425382459769,
+        "source": {
+          "seconds": 76.09474515600596,
+          "load_seconds": 6.90484990098048,
+          "export_seconds": 67.94261518598069,
+          "frames": 1203,
+          "elements": 74307,
+          "checkpoint": {
+            "checkpoint": "/data3/user/FlexHook-TTA-A800/assets/official_checkpoints/refer-kitti-v2-best.pth",
+            "checkpoint_sha256": "71dbd691e7633a3d20facb1ebc405908863aff786e5af30899d4cb666250d613",
+            "strict_load": "<All keys matched successfully>",
+            "source_model": "V2-best",
+            "target": "Dance",
+            "model_load_seconds": 6.902364864014089,
+            "precision": "FP32",
+            "checkpoint_hash_verified_in_this_load": true,
+            "fused_window_process": false,
+            "fused_layernorm": false
+          },
+          "vendor": "/data2/user/FlexHook-TTA/vendor/FlexHook",
+          "vendor_config_sha256": "704653f29dce7e795c0b8f33c0b60129597ef410af650ebcf3423e3d4217e890",
+          "torch_version": "2.7.0+cu128",
+          "asset": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_raw_canonical_language_20261202/units/C1/FULL_SINGLE/source/videos/dancetrack0004",
+          "hashes": {
+            "pcd.npy": "a289f75c79ef76a77adbd3e19ff0b6f18bf7a323b6c93559a37624f7a40f4e0d",
+            "margin.npy": "e8c206b77c313890b027df2d2888a6f77948bdac071053217a1ba051ea55cc72",
+            "sentence.npy": "eb772e909c2bcc0ae1ad56e0075c90bb67ad816fdc62e44a20ded945978931cd",
+            "boxes.npy": "f4b821af42ccb6ba7669dfd33ce497533e1c1a1de3065fa9a3e414a4efce7302",
+            "index.npy": "3693e980744fc0fe0a9e79e6fe05f06147be332c901d5edc07825cae563de4c4",
+            "observations.npy": "474604a1dbc67f7fd075086f449bc756cd28c4c3d881d685fe696f84ca2fc309",
+            "metadata.json": "1d6e67e2a7d244a3cce58e35d5b8d7f2d20b9812217d687edb4ec8ce0013181c"
+          },
+          "phase": "SOURCE",
+          "direction": "C1",
+          "video": "dancetrack0004",
+          "GT_open_attempts": 0,
+          "teacher_calls": 0,
+          "packed_transfer": true,
+          "student4": false,
+          "refresh_plan_sha256": null,
+          "physical_gpu": "3",
+          "language_cache": {
+            "hits": 4792,
+            "misses": 24,
+            "peak_bytes": 31825920
+          },
+          "profile_seconds": null,
+          "profile_calls": null,
+          "peak_gpu_bytes": 4467717120
+        },
+        "seal": "6938bb42acf75187f657b6f8818b98835a6d94e7d31059c01e5b75571586ae3a"
+      }
+    },
+    "C3": {
+      "F25": {
+        "prior_wall": 144.3731931860093,
+        "wall": 126.94102176104207,
+        "prior_HOTA": 65.43782546128367,
+        "HOTA": 65.43782546128367,
+        "calls": 11,
+        "source_seconds": 91.4844509260729,
+        "source": {
+          "seconds": 87.90556445904076,
+          "load_seconds": 6.676939785014838,
+          "export_seconds": 80.05568869307172,
+          "frames": 1162,
+          "elements": 89344,
+          "checkpoint": {
+            "checkpoint": "/data3/user/FlexHook-TTA-A800/assets/official_checkpoints/refer-kitti-v2-best.pth",
+            "checkpoint_sha256": "71dbd691e7633a3d20facb1ebc405908863aff786e5af30899d4cb666250d613",
+            "strict_load": "<All keys matched successfully>",
+            "source_model": "V2-best",
+            "target": "SportsMOT",
+            "model_load_seconds": 6.674396209069528,
+            "precision": "FP32",
+            "checkpoint_hash_verified_in_this_load": true,
+            "fused_window_process": false,
+            "fused_layernorm": false
+          },
+          "vendor": "/data2/user/FlexHook-TTA/vendor/FlexHook",
+          "vendor_config_sha256": "704653f29dce7e795c0b8f33c0b60129597ef410af650ebcf3423e3d4217e890",
+          "torch_version": "2.7.0+cu128",
+          "asset": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_raw_canonical_language_20261202/units/C3/F25/source/videos/v_00HRwkvvjtQ_c001",
+          "hashes": {
+            "pcd.npy": "bdfcf7d9fa44e850014208764aad59abf5a7c52743f6d1fa0b4372512a66491d",
+            "margin.npy": "17e7e35b36b470791ba4c9e5e67b53b468e8342cd63c2d68689fc4cd3d3b11f5",
+            "sentence.npy": "54138404c6007a8666a96d6c063333fd9cb0e01d09dabeb8feccdeff6e9e1ded",
+            "boxes.npy": "8f96d6bc078792565ec27be95a7a5d0e9ce263d3ca7752664f1d2ad790127b7b",
+            "index.npy": "9229c8e7a3a67b5da48712056a3b4c8c3bc9f75582879d181dab12493ebc1786",
+            "observations.npy": "f824c119e2d526a587935a247b5025cfac1c76870b3755756a1f7ce3bfc888f9",
+            "metadata.json": "598a8bc3d09bafa51b4af82ab8d58be31321dbac867871cba1c662ef78fc27aa"
+          },
+          "phase": "SOURCE",
+          "direction": "C3",
+          "video": "v_00HRwkvvjtQ_c001",
+          "GT_open_attempts": 0,
+          "teacher_calls": 0,
+          "packed_transfer": true,
+          "student4": false,
+          "refresh_plan_sha256": null,
+          "physical_gpu": "5",
+          "language_cache": {
+            "hits": 8840,
+            "misses": 40,
+            "peak_bytes": 25559040
+          },
+          "profile_seconds": null,
+          "profile_calls": null,
+          "peak_gpu_bytes": 4604283904
+        },
+        "seal": "dd372c983aa657ad80ad58a9e7aa6a8f8fe86825e13993549b5352f63c0d884c"
+      },
+      "FULL_SINGLE": {
+        "prior_wall": 278.8893674699357,
+        "wall": 246.40292725898325,
+        "prior_HOTA": 63.273355531863295,
+        "HOTA": 63.273355531863295,
+        "calls": 43,
+        "source_seconds": 94.43402854609303,
+        "source": {
+          "seconds": 90.80042618501466,
+          "load_seconds": 6.941310195950791,
+          "export_seconds": 82.29034117108677,
+          "frames": 1162,
+          "elements": 89344,
+          "checkpoint": {
+            "checkpoint": "/data3/user/FlexHook-TTA-A800/assets/official_checkpoints/refer-kitti-v2-best.pth",
+            "checkpoint_sha256": "71dbd691e7633a3d20facb1ebc405908863aff786e5af30899d4cb666250d613",
+            "strict_load": "<All keys matched successfully>",
+            "source_model": "V2-best",
+            "target": "SportsMOT",
+            "model_load_seconds": 6.938590141944587,
+            "precision": "FP32",
+            "checkpoint_hash_verified_in_this_load": true,
+            "fused_window_process": false,
+            "fused_layernorm": false
+          },
+          "vendor": "/data2/user/FlexHook-TTA/vendor/FlexHook",
+          "vendor_config_sha256": "704653f29dce7e795c0b8f33c0b60129597ef410af650ebcf3423e3d4217e890",
+          "torch_version": "2.7.0+cu128",
+          "asset": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_raw_canonical_language_20261202/units/C3/FULL_SINGLE/source/videos/v_00HRwkvvjtQ_c001",
+          "hashes": {
+            "pcd.npy": "bdfcf7d9fa44e850014208764aad59abf5a7c52743f6d1fa0b4372512a66491d",
+            "margin.npy": "17e7e35b36b470791ba4c9e5e67b53b468e8342cd63c2d68689fc4cd3d3b11f5",
+            "sentence.npy": "54138404c6007a8666a96d6c063333fd9cb0e01d09dabeb8feccdeff6e9e1ded",
+            "boxes.npy": "8f96d6bc078792565ec27be95a7a5d0e9ce263d3ca7752664f1d2ad790127b7b",
+            "index.npy": "9229c8e7a3a67b5da48712056a3b4c8c3bc9f75582879d181dab12493ebc1786",
+            "observations.npy": "f824c119e2d526a587935a247b5025cfac1c76870b3755756a1f7ce3bfc888f9",
+            "metadata.json": "598a8bc3d09bafa51b4af82ab8d58be31321dbac867871cba1c662ef78fc27aa"
+          },
+          "phase": "SOURCE",
+          "direction": "C3",
+          "video": "v_00HRwkvvjtQ_c001",
+          "GT_open_attempts": 0,
+          "teacher_calls": 0,
+          "packed_transfer": true,
+          "student4": false,
+          "refresh_plan_sha256": null,
+          "physical_gpu": "5",
+          "language_cache": {
+            "hits": 8840,
+            "misses": 40,
+            "peak_bytes": 25559040
+          },
+          "profile_seconds": null,
+          "profile_calls": null,
+          "peak_gpu_bytes": 4604283904
+        },
+        "seal": "b63d22ad3318bbe40a9caba4ce9e386c6b1262eb9580671544959cad7562a5c8"
+      }
+    }
+  },
+  "rows": [
+    [
+      "C1",
+      128.07556983805262,
+      241.66257337795105,
+      114.47259137697984,
+      227.61918934294954,
+      1.9884164987001702,
+      52.0423812698112,
+      32.59467746690607,
+      19.44770380290513
+    ],
+    [
+      "C3",
+      144.3731931860093,
+      278.8893674699357,
+      126.94102176104207,
+      246.40292725898325,
+      1.9410819594852498,
+      65.43782546128367,
+      63.273355531863295,
+      2.1644699294203704
+    ]
+  ]
+}
