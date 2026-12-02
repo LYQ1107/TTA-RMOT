@@ -24,6 +24,8 @@ PUBLIC = wardrobe.PUBLIC
 gaze, read, sha, write = wardrobe.gaze, wardrobe.read, wardrobe.sha, wardrobe.write
 ARMS = ('WHOLE', 'PART_TEXT', 'PART_FOVEA')
 CHOICES = 'ABCD'
+INITIAL_OUT = OUT
+CONFIRMATION = False
 
 
 def description(text):
@@ -62,13 +64,24 @@ def plan():
         path, digest = next(iter(unit['inputs'].items()))
         assert sha(Path(path)) == digest
         eligible[v].update(tuple(row[:3]) for row in read(Path(path))['paid'])
-    cases = {}
+    cases, excluded = {}, {}
+    previous_sha = None
+    if CONFIRMATION:
+        previous = INITIAL_OUT/'plan.json'
+        previous_sha = sha(previous)
+        assert previous_sha == read(INITIAL_OUT/'before_GT.json')['plan']
+        excluded = {v:{(r['t'],r['q'],r['track']) for r in rows}
+                    for v,rows in read(previous)['cases'].items()}
     for v in sorted(source):
         _, _, _, _, md, obs, _, _ = wardrobe.archive.bank(source[v])
         queries = md['episodes']
         parts = {i: description(q['query_text']) for i,q in enumerate(queries)}
         candidates = [item for item in eligible[v] if parts[item[1]] is not None]
-        chosen = addresses(candidates, int(queries[0]['frame_count']))
+        if CONFIRMATION:
+            assert excluded[v] <= set(candidates)
+            chosen = sorted(set(candidates) - excluded[v])
+        else:
+            chosen = addresses(candidates, int(queries[0]['frame_count']))
         metadata = md['videos'][v]
         boxes = {tuple(x): list(map(float, line.split(',')[2:6]))
                  for x,line in zip(obs, metadata['lines'], strict=True)}
@@ -83,9 +96,11 @@ def plan():
                              box=boxes[t,track], parts=list(parts[q]), text=queries[q]['query_text'],
                              permutation=permutation.tolist()))
         cases[v] = rows
-    assert len(cases) == 25 and all(cases.values()) and not guard
+    assert len(cases) == 25 and any(cases.values()) and not guard
     output = OUT/'plan.json'
     data = dict(input=sha(parent), cases=cases, GT_open_attempts=0, total=sum(map(len,cases.values())))
+    if CONFIRMATION:
+        data['excluded_plan_sha'] = previous_sha
     if output.exists():
         assert read(output) == data
     else:
@@ -246,8 +261,10 @@ def launch():
     def invoke(job):
         slot,gpu = job
         with (OUT/f'worker_{slot}.log').open('a') as log:
-            subprocess.run([sys.executable,'-m','scripts.a800_face_dance_garment_parts','worker',
-                            '--slot',str(slot)], stdout=log, stderr=subprocess.STDOUT, check=True,
+            cmd = [sys.executable,'-m','scripts.a800_face_dance_garment_parts','worker','--slot',str(slot)]
+            if CONFIRMATION:
+                cmd.append('--confirmation')
+            subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, check=True,
                            env=dict(os.environ,CUDA_VISIBLE_DEVICES=str(gpu)))
 
     if jobs:
@@ -291,6 +308,7 @@ def evaluate():
             collect[m]['p'].extend(predicted[m])
         data[v] = dict(y=yt,p=predicted)
     all_y = np.concatenate([row['y'] for row in data.values()]).astype(bool)
+    assert len(data) == 25 and len(all_y) and 0 < all_y.sum() < len(all_y)
     summary = {}
     for m in ARMS:
         raw = collect[m]['raw']
@@ -319,12 +337,13 @@ def evaluate():
     gate = bool(gate and summary['PART_FOVEA']['recall'] >= summary['WHOLE']['recall']-.05)
     before = read(OUT/'admission.json')
     final = dict(scores=summary, comparisons=differences, per_video=data, gate=gate, master=sha(master),
-                 gpus=before['gpus'], wall=seal['seconds'],
+                 gpus=before['gpus'], wall=seal['seconds'], confirmation=CONFIRMATION,
+                 excluded_plan_sha=read(OUT/'plan.json').get('excluded_plan_sha'),
                  load_seconds=[read(Path(a))['proof']['model_load_and_initial_hash_seconds']
                                for a in seal['receipts']], GT_open_attempts=0, sample_videos=25)
     write(PUBLIC/(NAME+'.json'),final)
     text = [
-        '# Dance 冻结教师的分部件小试',
+        '# Dance 冻结教师的分部件余集确认' if CONFIRMATION else '# Dance 冻结教师的分部件小试',
         '以同一张图的同一物理候选为单位，比较整句、分部件文本，以及分部件文本配局部双视野。'
         + ('达到预注册的观察层晋级条件。' if gate else '未达到预注册的观察层晋级条件。'),
         table(['方案','地址','真阳性候选数','Brier','AUROC','召回','TP','FP','视觉 token','文字 token',
@@ -338,6 +357,8 @@ def evaluate():
         '本小试只评估教师答复，正式 RMOT 全量预测不受影响。',
         f'封存和日志在 `{OUT}`。',
     ]
+    if CONFIRMATION:
+        text.append('与初始小试的物理地址完全不重叠，视频及部分物理轨迹重叠。')
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join(text)+'\n')
     print('RESULT',summary,differences,'GATE',gate,flush=True)
 
@@ -346,7 +367,12 @@ if __name__ == '__main__':
     parser = ArgumentParser()
     parser.add_argument('stage', choices=('contract','plan','launch','worker','evaluate'))
     parser.add_argument('--slot', type=int)
+    parser.add_argument('--confirmation', action='store_true')
     args = parser.parse_args()
+    if args.confirmation:
+        CONFIRMATION = True
+        NAME += '_CONFIRM'
+        OUT = INITIAL_OUT.with_name(NAME)
     if args.stage == 'worker':
         worker(args.slot)
     else:
