@@ -162,7 +162,7 @@ def benchmark(client,rows,frame):
                 yes_signs_same=all(np.array_equal(np.asarray(x)[:,2]>=.5,reference[:,2]>=.5) for x,_,_ in values['reuse']))
 
 
-def run():
+def run(*,output=OUT,measure=benchmark):
     from scripts.a800_face_causal_pareto_kd import configure
     from scripts.a800_face_causal_cold import snapshot
     from scripts.a800_face_prefix_pilot import ROOT
@@ -199,16 +199,16 @@ def run():
             if f not in frames:
                 continue
             if client is None:
-                client=PeripheralFovealTeacher(ROOT,[spec],OUT/'isolated.sqlite',pf_mode='FACE_V6')
+                client=PeripheralFovealTeacher(ROOT,[spec],output/'isolated.sqlite',pf_mode='FACE_V6')
             else:
                 client.set_videos([spec])
-            data.append(benchmark(client,groups[f],f))
+            data.append(measure(client,groups[f],f))
         assert len(data)==len(frames)
         out[d+'/'+v]=data
-        print(d,v,[x['images']-x['unique'] for x in data],flush=True)
+        print(d,v,len(data),'batches',flush=True)
     proof=client.close()
     assert not guard and proof['teacher_weight_sha256']==EXPECTED_WEIGHT_SHA and proof['backend_unmodified']
-    write(OUT/'sealed.json',dict(input=sha(path),units=out,GPU=gpu,device_start=head,device_end=snapshot()[gpu],
+    write(output/'sealed.json',dict(input=sha(path),units=out,GPU=gpu,device_start=head,device_end=snapshot()[gpu],
                                 seconds=perf_counter()-start,GT_open_attempts=0,checkpoint=proof))
 
 

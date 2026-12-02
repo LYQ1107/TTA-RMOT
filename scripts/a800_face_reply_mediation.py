@@ -198,7 +198,7 @@ def validated(plan,arm):
     return rec,read(p.parent/'actions.json')
 
 
-def stream(plan, mode, device, root, packets, *, journal=None, cutoff=None):
+def stream(plan, mode, device, root, packets, *, journal=None, cutoff=None, ranker=Controlled):
     root.mkdir(parents=True,exist_ok=True)
     c=plan['case']
     d,t,v=c['pair'],c['target'],c['evaluated_video']
@@ -212,8 +212,8 @@ def stream(plan, mode, device, root, packets, *, journal=None, cutoff=None):
     kinds = [prior.intent(q['query_text'])[0] if types is not None else 0 for q in values]
     models=[]
     def factory(*args):
-        r=Controlled(*args,case=c,times=plan['times'],ids=names,views=[x['view'] for x in values],
-                     kinds=kinds,classes=classes,root=root,packets=packets,mode=mode,device=device)
+        r=ranker(*args,case=c,times=plan['times'],ids=names,views=[x['view'] for x in values],
+                 kinds=kinds,classes=classes,root=root,packets=packets,mode=mode,device=device)
         models.append(r)
         return r
     output={}
