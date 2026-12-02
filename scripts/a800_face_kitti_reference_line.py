@@ -104,7 +104,7 @@ def reference_input(arm,row,images,prompt):
     return [guide(images[0],.5 if arm=='CENTER' else row['shifted']),images[1]],prompt+CONTEXT
 
 
-def worker(video, *, output=OUT, arms=ARMS, variant=reference_input):
+def worker(video, *, output=OUT, arms=ARMS, variant=reference_input, render=None, observe=None):
     from scripts.a800_face_causal_pareto_kd import configure
 
     guard = gaze.generation_guard()
@@ -132,6 +132,8 @@ def worker(video, *, output=OUT, arms=ARMS, variant=reference_input):
     if cache.exists():
         cache.rename(cache.with_name(f'prior_{cache.stat().st_mtime_ns}.sqlite'))
     te = T(full.run.cold.kd.ROOT,[],cache,pf_mode='FACE_V6')
+    if observe is not None:
+        observe(te.backend)
     te.set_videos([spec])
     old = 0
     values = []
@@ -153,7 +155,10 @@ def worker(video, *, output=OUT, arms=ARMS, variant=reference_input):
             arm_data = {}
             for arm in arms:
                 timer = perf_counter()
-                variants = [variant(arm,row,imgs,p) for _,imgs,p,_ in prepared]
+                if render is None:
+                    variants = [variant(arm,row,imgs,p) for _,imgs,p,_ in prepared]
+                else:
+                    variants = [render(arm,row,imgs,p,info,te) for _,imgs,p,info in prepared]
                 inputs,prompts = map(list,zip(*variants,strict=True))
                 answers = te.backend.forward(inputs,prompts)
                 assert len(answers)==len(batch)
@@ -166,7 +171,8 @@ def worker(video, *, output=OUT, arms=ARMS, variant=reference_input):
                 a_cost['forward']+=answers[0]['batch_forward_seconds']
                 a_cost['wall']+=perf_counter()-timer
                 arm_data[arm] = [dict(prob=a['yes_probability'],tokens=a['visual_tokens'],
-                                      visual=images_sha(imgs),prompt_sha256=digest(p))
+                                      visual=images_sha(imgs),prompt_sha256=digest(p),
+                                      **a.get('extra_evidence',{}))
                                  for a,imgs,p in zip(answers,inputs,prompts,strict=True)]
             for j,row_req in enumerate(batch):
                 key,imgs,p,info = prepared[j]
@@ -183,11 +189,11 @@ def worker(video, *, output=OUT, arms=ARMS, variant=reference_input):
     print(video,total,[round(cost[a]['forward'],2) for a in arms],flush=True)
 
 
-def launch(*, output=OUT, module=MODULE):
+def launch(*, output=OUT, module=MODULE, expected=4):
     guard = gaze.generation_guard()
     p = output/'plan.json'
     cases = read(p)['cases']
-    assert len(cases)==4
+    assert len(cases)==expected
     pending = [v for v in cases if not (output/v/'sealed.json').exists()]
     if pending:
         snapshot = full.run.cold.snapshot()
