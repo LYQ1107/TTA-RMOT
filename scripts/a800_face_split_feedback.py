@@ -119,6 +119,9 @@ def evaluate():
     f=OUT/'before_GT.json'
     seal=ref.read(f)
     assert not seal['GT_open_attempts']
+    old=study.OUT/'pilot'/'before_GT.json'
+    assert ref.file_sha(old)==seal['parent']
+    study.parent.official_part(old,old.with_name('official.json'))
     study.parent.official_part(f,OUT/'official.json')
     rows=defaultdict(list)
     for path,h in seal['units'].items():
