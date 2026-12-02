@@ -289,11 +289,12 @@ def generate():
     print(len(work),'changed sets submitted for TrackEval',flush=True)
 
 
-def evaluate():
-    path=OUT/'before_GT.json'
+def evaluate(*, out=OUT, destination=REPORT, modes=MODELS, primary='HISTORY',
+             at_parent='HISTORY_AT_PARENT', title='SportsMOT 比赛场地与因果名单'):
+    path=out/'before_GT.json'
     sealed=read(path)
     assert not sealed['GT_open_attempts']
-    completion=gaze.official_part(path,OUT/'official.json')['official']
+    completion=gaze.official_part(path,out/'official.json')['official']
     methods=defaultdict(lambda:defaultdict(list))
     rows=defaultdict(list)
     for p,h in sealed['units'].items():
@@ -322,7 +323,7 @@ def evaluate():
         draw=np.random.RandomState(0).randint(n,size=(2000,n))
         ref=sports.hota(weighted['PARENT'][draw].sum(1))
         signed={}
-        for name in ('PARENT',*MODELS):
+        for name in ('PARENT',*modes):
             score=values[name]
             ci=np.quantile(sports.hota(weighted[name][draw].sum(1))-ref,[.025,.975]).tolist()
             diff=score['HOTA']-values['PARENT']['HOTA']
@@ -331,23 +332,23 @@ def evaluate():
                               f'[{ci[0]:+.4f}, {ci[1]:+.4f}]',
                               sum(r['arms'].get(name,{}).get('added',0) for r in rows[d]),
                               sum(r['arms'].get(name,{}).get('dropped',0) for r in rows[d])])
-        decision[d]=(values['HISTORY']['HOTA']-values['PARENT']['HOTA']>=.5 and signed['HISTORY'][0]>0 and
-                     values['HISTORY_AT_PARENT']['HOTA']>=values['PARENT']['HOTA'])
+        decision[d]=(values[primary]['HOTA']-values['PARENT']['HOTA']>=.5 and signed[primary][0]>0 and
+                     values[at_parent]['HOTA']>=values['PARENT']['HOTA'])
         metrics[d]=dict(full=values,interval=signed,eligible=sum(len(r['scope']) for r in rows[d]),
                         generic=sum(len(r['generic']) for r in rows[d]),clusters=n)
-    acquisition=read(OUT/'observations.json')
+    acquisition=read(out/'observations.json')
     support={}
     for v,h in acquisition['units'].items():
-        p=OUT/'observations'/v/'sealed.json'
+        p=out/'observations'/v/'sealed.json'
         assert sha(p)==h
         support[v]=read(p)
-    report='# SportsMOT 比赛场地与因果名单\n\n'
+    report=f'# {title}\n\n'
     report+=sports.table(['方向','读出','HOTA','相对原 F25','DetA','AssA','IDF1','TP50','FP50','配对 95% CI','增行','减行'],table_rows)
     report+='\n\n'+sports.table(['方向','解析球员表达','泛称','原录像聚类'],
                  [[d,a['eligible'],a['generic'],a['clusters']] for d,a in metrics.items()])
-    report+=f"\n\n晋级门槛{'通过' if all(decision.values()) else '未通过'}。全部 90 个方向–剪辑。固定候选、原付费流和直接答复保护。生成 GT 打开、新教师和 GPU 都为零。场地证据用原始 RGB。实测口径为已有回答流上的替代读出。 [事前登记]({NAME}_PROTOCOL.md)\n"
-    REPORT.with_suffix('.md').write_text(report,encoding='utf-8')
-    write(REPORT.with_suffix('.json'),dict(metrics=metrics,phase=decision,official=completion,source=sha(path),
+    report+=f"\n\n晋级门槛{'通过' if all(decision.values()) else '未通过'}。全部 90 个方向–剪辑。固定候选、原付费流和直接答复保护。生成 GT 打开、新教师和 GPU 都为零。实测口径为已有回答流上的替代读出。 [事前登记]({destination.name}_PROTOCOL.md)\n"
+    destination.with_suffix('.md').write_text(report,encoding='utf-8')
+    write(destination.with_suffix('.json'),dict(metrics=metrics,phase=decision,official=completion,source=sha(path),
         units=rows,pixels=support,new_teacher=0,new_GPU=0,GT_open_attempts=0))
     print(decision,[(r[:4]) for r in table_rows],flush=True)
 
