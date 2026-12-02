@@ -18,9 +18,11 @@ from scripts.a800_face_chromatic import FPS
 from scripts.a800_face_count_full_clock import OUT as CLOCK
 from scripts.a800_face_first_identity_tracking import result
 from scripts.a800_face_identity_edge_full import official_part
+from scripts.a800_face_identity_witness_report import aggregates
 from scripts.a800_face_kitti_tracker_type import typed_candidates
 from scripts.a800_face_local_evidence_report import intervals
 from scripts.a800_face_measurement_tables import PUBLIC, ci, table
+from scripts.a800_face_raw_comparisons import full_metrics
 from scripts.a800_face_roster_choice import mask_from_seal
 from scripts.a800_face_stream25_report import official
 from scripts.a800_face_track_allocation import (
@@ -304,6 +306,67 @@ def collect():
     print('real RGB observations sealed',len(rows),flush=True)
 
 
+def cast_unit(entry):
+    guard=generation_guard()
+    location,pin=entry
+    source=Path(location)
+    assert file_sha(source)==pin
+    unit=read(source)
+    assert not unit['gt']
+    target,video=unit['target'],unit['video']
+    md=subset_metadata(target,video)['videos'][video]
+    obs=np.asarray(md['observations'])
+    boxes=np.asarray([line.split(',')[2:6] for line in md['lines']],float)
+    blocks=frame_index(obs)
+    outcomes=defaultdict(Counter)
+    for f in unit['frames'][:3]:
+        path=Path(md['image_root'])/f'{f:06d}{".jpg" if target=="SportsMOT" else ".png"}'
+        assert file_sha(path)==unit['images'][str(f)]
+        with Image.open(path) as handle:
+            image=np.asarray(handle.convert('RGB'))
+        ref,valid,_,estimated=parts(image,boxes[blocks[f]])
+        a=ref[:,valid].astype(float)
+        a/=a.sum(-1,keepdims=True)
+        for channel,gains in enumerate(((1.12,.92,1.),(.92,1.12,1.),(1.,.93,1.12))):
+            cast=np.clip(image*np.asarray(gains)+.5,0,255).astype(np.uint8)
+            other,same,_,cal=parts(cast,boxes[blocks[f]])
+            np.testing.assert_array_equal(same,valid)
+            b=other[:,same].astype(float)
+            b/=b.sum(-1,keepdims=True)
+            tv=.5*np.abs(a-b).sum(-1)
+            flip=a.argmax(-1)!=b.argmax(-1)
+            count=Counter(n=int(valid.sum()),raw_tv=tv[0].sum(),balanced_tv=tv[1].sum(),
+                          raw_flips=int(flip[0].sum()),balanced_flips=int(flip[1].sum()))
+            outcomes[channel,'all'].update(count)
+            if estimated and cal:
+                outcomes[channel,'both_valid'].update(count)
+    assert not guard
+    return target,len(unit['frames'][:3]),outcomes
+
+
+def cast():
+    guard=generation_guard()
+    seal=OUT/'observed.json'
+    source=read(seal)
+    assert not source['gt'] and len(source['units'])==74
+    with ProcessPoolExecutor(10) as pool:
+        measures=list(pool.map(cast_unit,source['units'].items()))
+    counts=Counter()
+    total=defaultdict(Counter)
+    for target,n,studies in measures:
+        counts[target]+=n
+        for (channel,scope),item in studies.items():
+            total[target,channel,scope].update(item)
+    rows=[]
+    for (target,channel,scope),v in sorted(total.items()):
+        n=v['n']
+        rows.append([target,channel,scope,n,*[v[k]/n if n else None
+                    for k in ('raw_tv','balanced_tv','raw_flips','balanced_flips')]])
+    assert not guard and sum(counts.values())==222
+    atomic_json(PUBLIC/(NAME+'_cast.json'),dict(gt=0,images=counts,source=file_sha(seal),rows=rows))
+    print('paired photo-perturbation diagnostic',dict(counts),rows,flush=True)
+
+
 def read_features(target,video,obs,first):
     provider=OUT/'pixels'/target/video/'sealed.json'
     master=read(OUT/'observed.json')
@@ -440,11 +503,17 @@ def attribution(pair):
     y=truth(md,target,v)
     ref=mask_from_seal(Path(unit['tasks'][0]['folder']),md)
     changes={}
+    touched=np.zeros_like(ref)
     for t in unit['tasks'][1:]:
         f=mask_from_seal(Path(t['folder']),md)
         changes[t['method']]=[int((f&y&~ref).sum()),int((ref&y&~f).sum()),
                               int((f&~y&~ref).sum()),int((ref&~y&~f).sum())]
-    return d,v,changes
+        if t['method'] in READOUTS:
+            touched|=f!=ref
+    missed=y&~ref
+    wrong=~y&ref
+    coverage=[int(k.sum()) for k in (missed,wrong,touched,touched&missed,touched&wrong)]
+    return d,v,changes,coverage
 
 
 def report():
@@ -456,6 +525,8 @@ def report():
     with ProcessPoolExecutor(10) as pool:
         effects=list(pool.map(attribution,master['units'].items()))
     measured=read(OUT/'observed.json')
+    cast_data=read(PUBLIC/(NAME+'_cast.json'))
+    assert not cast_data['gt'] and cast_data['source']==file_sha(OUT/'observed.json')
     geom=defaultdict(Counter)
     for f,h in measured['units'].items():
         file=Path(f)
@@ -468,6 +539,12 @@ def report():
     cuts=[]
     results={}
     scopes=[]
+    reference=[]
+    errors=[]
+    reach=[]
+    physical_feedback=[]
+    equal=read(PUBLIC/'face_parent_gaze_full_20261201.json')['results']
+    full=read(PUBLIC/'face_full_budget_fixed4800_20261201.json')['results']
     preds=('PARENT',*MODES)
     for d,(_,target) in PAIRS.items():
         unit=[read(Path(file)/'sealed.json') for file in master['units'] if Path(file).parent.name==d]
@@ -479,6 +556,7 @@ def report():
             tt=[t for t in tasks if t['method']==mode]
             assert len(tt)==len(unit)
             scores[mode]=result(tt)
+            errors.append(abs(scores[mode]['HOTA']-aggregates(tt)))
             table_rows.append([d,mode,*[scores[mode][x] for x in base_metrics]])
         for mode in ('PARENT','FIXED','ADAPT','SHAM'):
             for t in [z for z in tasks if z['method']==mode]:
@@ -486,25 +564,40 @@ def report():
                 cluster=vid.rsplit('_c',1)[0] if target=='SportsMOT' else vid
                 by_cluster[cluster][mode]+=official([t])
         for mode in MODES:
-            a=np.sum([s[mode] for p,_,s in effects if p==d],axis=0)
+            a=np.sum([s[mode] for p,_,s,_ in effects if p==d],axis=0)
             stats[mode]=a.tolist()
             cuts.append([d,mode,*a.tolist()])
+        reach.append([d,*np.sum([r for p,_,_,r in effects if p==d],axis=0).tolist()])
         assert scores['ADAPT_AT_PARENT']['rows']==scores['PARENT']['rows']
         assert scores['PARENT_AT_ADAPT']['rows']==scores['ADAPT']['rows']
         intervals_dir={m:intervals(by_cluster,'ADAPT',m,target=='KITTI-V2') for m in ('PARENT','FIXED','SHAM')}
         results[d]=dict(scores=scores,membership=stats,intervals=intervals_dir,
                         budget=sum(x['budget'] for x in unit),queries=sum(x['queries'] for x in unit))
+        same=equal[d]['metrics'][equal[d]['strongest']]['HOTA']
+        single=full[d]['metrics']['FIXED4800_SOFT_KD_SINGLE_FULL']['HOTA']
+        all_calls=max(full[d]['metrics'][m]['HOTA'] for m in ('FIXED4800_SOFT_KD_FACE_FULL','FIXED4800_POOLED_FACE_FULL',
+                                                            'FIXED4800_SOFT_KD_SINGLE_FULL'))
+        h=scores['ADAPT']['HOTA']
+        reference.append([d,same,h-same,single,h-single,all_calls,h-all_calls])
         scopes.append([d,len(unit),sum(z['queries'] for z in unit),sum(z['rules'] for z in unit),sum(z['simple'] for z in unit),
                         *np.sum([z['fit']['updates'] for z in unit],axis=0).tolist()])
+        forecasters=np.sum([z['fit']['brier_sums'] for z in unit],axis=0)
+        total=np.sum([z['fit']['updates'] for z in unit],axis=0)
+        for j,region in enumerate(('上区','下区','主体')):
+            n=int(total[j])
+            physical_feedback.append([d,region,n,*[float(x/n) if n else None for x in forecasters[:,j]]])
         diff.append([d,*[scores['ADAPT']['HOTA']-scores[m]['HOTA'] for m in ('PARENT','FIXED','SHAM')],
                      ci(intervals_dir['PARENT']['ci95']),
                      scores['ADAPT_AT_PARENT']['HOTA']-scores['PARENT']['HOTA']])
     assert sum(x['budget'] for x in results.values())==14038 and sum(x['queries'] for x in results.values())==3506
     mean={m:float(np.mean([row['scores'][m]['HOTA'] for row in results.values()])) for m in preds}
     passed=mean['ADAPT']-mean['PARENT']>=.5 and sum(r[1]>0 for r in diff)>=4 and mean['ADAPT']>max(mean['FIXED'],mean['SHAM'])
+    reference.append(['六向等权',*np.mean([r[1:] for r in reference],axis=0).tolist()])
     atomic_json(PUBLIC/(NAME+'.json'),dict(results=results,means=mean,advance=bool(passed),effects=diff,scope=scopes,
                 images=geom,gt=0,new_teacher=0,new_gpu=0,seal=file_sha(path),official=o['official'],
-                measurement_wall=measured['wall'],decode_wall=master['wall']))
+                measurement_wall=measured['wall'],decode_wall=master['wall'],controls=reference,
+                max_hota_reproduction_error=max(errors),counterfactual_member_reach=reach,
+                prior_photo_forecast=physical_feedback,cast_diagnostics=cast_data))
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join([
         '# 颜色恒常性是否提供了独立数字证据',
         '全 148 个方向–视频、3,506 条表达，74 个物理视频的过去与当前图像。'
@@ -512,10 +605,17 @@ def report():
         table(['方向','读出',*base_metrics],table_rows),
         table(['方法','六向平均 HOTA'],list(mean.items())),
         table(['方向','ADAPT − 父','ADAPT − FIXED','ADAPT − SHAM','相对父 95% CI','同父人数排序差'],diff),
+        table(['方向','同费最强','ADAPT − 同费','满费单框','ADAPT − 满费单框','满费最强','ADAPT − 满费最强'],reference),
         table(['方向','方法','真恢复','真损失','新增误选','消除误选'],cuts),
+        table(['方向','父漏选','父误选','四种独立读出覆盖单元','可触及漏选','可触及误选'],reach),
+        '覆盖集合取 RAW、NORMALIZED、FIXED 与 ADAPT 改动的并集，逐行检测旧错项。'
+        '它是完美选择这些变化时的候选成员修正容量，不给出 HOTA 上界。',
         table(['方向','单元','表达','可解析','可增选','上区反馈','下区反馈','主体反馈'],scopes),
         table(['目标','真实物理视频','实际采样帧','可校正帧','区域实际测量','CPU 工作者秒'],[
             [k,*[v[x] for x in ('videos','images','balanced','supports','seconds')]] for k,v in sorted(geom.items())]),
+        table(['方向','身体区','复核区域数','上一观测 Brier','固定历史 Brier','递归 Brier'],physical_feedback),
+        table(['目标','色偏','范围','区域','原像素 TV','白平衡 TV','原主色变化率','白平衡主色变化率'],[
+            r for r in cast_data['rows'] if r[2]=='all']),
         'Sports 按原录像聚类，KITTI 仅点估计。'
         '白平衡参考是场景像素近似，随后像素的验证仍受同一颜色词表影响。'
         '只在予以区别的衣着颜色或外观名词上测量，不把它当作运动、角色或身份的直接证据。',
@@ -524,7 +624,91 @@ def report():
     print('all directions evaluated',mean,diff,'advance',bool(passed),flush=True)
 
 
+def reach_oracle_unit(entry):
+    from scripts.a800_face_proxy_risk import truth
+
+    root,checksum=entry
+    source=Path(root)/'sealed.json'
+    assert file_sha(source)==checksum
+    z=read(source)
+    assert not z['gt']
+    d,v=source.parent.parent.name,source.parent.name
+    model,target=PAIRS[d]
+    md=subset_metadata(target,v)
+    tasks={q['method']:q for q in z['tasks']}
+    parent=Path(tasks['PARENT']['folder'])
+    assert file_sha(parent/'predictions_seal.json')==z['source']
+    base=mask_from_seal(parent,md)
+    reachable=np.zeros_like(base)
+    for m in READOUTS:
+        f=Path(tasks[m]['folder'])
+        verify_predictions(f)
+        reachable|=mask_from_seal(f,md)!=base
+    y=truth(md,target,v)
+    ideal=np.where(reachable,y,base)
+    count=int(np.count_nonzero(reachable&(y!=base)))
+    assert np.count_nonzero(ideal!=base)==count
+    folder=OUT/'oracle'/d/v
+    receipt=folder/'predictions_seal.json'
+    if receipt.exists():
+        got=read(receipt)
+        assert got['status']=='SEALED_ORACLE_AFTER_GT' and got['claim_sha']==checksum
+        np.testing.assert_array_equal(mask_from_seal(folder,md),ideal)
+    else:
+        seal_mask(folder,md,ideal.ravel(),target=target,model=model,method='EDIT_ORACLE',
+                  status='SEALED_ORACLE_AFTER_GT',GT_open_attempts=len(md['episodes']),
+                  extra=dict(offline_oracle_uses_GT=True,claim_sha=checksum))
+    return dict(pair=d,video=v,method='EDIT_ORACLE',folder=str(folder),prediction_sha=file_sha(receipt),fixed=count)
+
+
+def oracle():
+    from scripts.a800_face_delayed_oracle import oracle_evaluate
+
+    master=OUT/'before_GT.json'
+    begin=perf_counter()
+    base=read(master)
+    assert not base['gt'] and len(base['units'])==148
+    with ProcessPoolExecutor(12) as pool:
+        predictions=list(pool.map(reach_oracle_unit,base['units'].items()))
+    seal=OUT/'oracle'/'sealed.json'
+    atomic_json(seal,dict(tasks=predictions,source=file_sha(master),oracle_uses_GT=True,
+                          wall=perf_counter()-begin))
+    assert all(file_sha(Path(t['folder'])/'predictions_seal.json')==t['prediction_sha'] for t in predictions)
+    start=perf_counter()
+    with ProcessPoolExecutor(14) as pool:
+        graded=list(pool.map(oracle_evaluate,predictions))
+    official=OUT/'oracle'/'official.json'
+    atomic_json(official,dict(seal=file_sha(seal),outputs={f:file_sha(Path(f)/'official_completion.json') for f in graded},
+                              wall=perf_counter()-start,oracle_uses_GT=True))
+    reference=read(PUBLIC/(NAME+'.json'))
+    rows=[]
+    details={}
+    differences=[]
+    for d in PAIRS:
+        part=[q for q in predictions if q['pair']==d]
+        a=full_metrics(part)
+        err=abs(aggregates(part)-a['HOTA'])
+        assert err<1e-9
+        parent=reference['results'][d]['scores']['PARENT']['HOTA']
+        rows.append([d,parent,a['HOTA'],a['HOTA']-parent,a['DetA'],a['AssA'],sum(q['fixed'] for q in part)])
+        details[d]=dict(metrics=a,metric_error=err)
+        differences.append(a['HOTA']-parent)
+    atomic_json(PUBLIC/(NAME+'_oracle.json'),dict(rows=rows,metrics=details,oracle_uses_GT=True,
+                 seal=file_sha(seal),evaluation=file_sha(official),mean_delta=float(np.mean(differences))))
+    (PUBLIC/(NAME+'_oracle.md')).write_text('\n\n'.join([
+        '# 在已触及的候选上用完美编辑能补回多少',
+        '【ORACLE，仅诊断】六个方向的全部 148 个单元。只纠正四种物理读出实际改动的行。'
+        '保持其余父名单，固定 MOT 框与轨迹 ID。生成使用了事后 GT，随后封存才做官方 TrackEval。',
+        table(['方向','父 HOTA','理想编辑 HOTA','增量','DetA','AssA','修正成员'],rows+
+              [['六向等权',*np.mean([r[1:6] for r in rows],axis=0).tolist(),sum(r[6] for r in rows)]]),
+        '这是给定编辑范围内的成员错误最优读出，追踪 HOTA 仍由官方评测定义。'
+        '该诊断不能产生可部署的选择器，也不能改变物理方法的晋级规则。',
+        '[原方案及观察诊断](face_colour_constancy_20261202.md) · [预注册与补记](face_colour_constancy_protocol_20261202.md)',
+    ])+'\n')
+    print('fixed reach oracle',rows,'mean delta',float(np.mean(differences)),flush=True)
+
+
 if __name__=='__main__':
     parser=ArgumentParser(description=__doc__)
-    parser.add_argument('stage',choices=('contract','collect','decode','report'))
+    parser.add_argument('stage',choices=('contract','collect','cast','decode','report','oracle'))
     globals()[parser.parse_args().stage]()
