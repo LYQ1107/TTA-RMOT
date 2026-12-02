@@ -1,0 +1,431 @@
+{
+  "ledger": "P",
+  "metrics": {
+    "C2": {
+      "JOINT": {
+        "HOTA": 32.155159712764366,
+        "DetA": 20.37640685321082,
+        "AssA": 50.84976872534684,
+        "IDF1": 33.8539724820212,
+        "IDSW": 1872,
+        "DetRe": 34.27273683653449,
+        "rows": 511840,
+        "TP50": 182225,
+        "FP50": 329615,
+        "FN50": 309061
+      },
+      "ADD": {
+        "HOTA": 32.26128487270859,
+        "DetA": 20.394877099446113,
+        "AssA": 51.13991885523323,
+        "IDF1": 33.84688333420231,
+        "IDSW": 1883,
+        "DetRe": 34.75429790386862,
+        "rows": 525233,
+        "TP50": 184895,
+        "FP50": 340338,
+        "FN50": 306391
+      },
+      "ORACLE_ADD": {
+        "HOTA": 32.483511464417106,
+        "DetA": 20.65091502207293,
+        "AssA": 51.20413197905953,
+        "IDF1": 34.20746511725018,
+        "IDSW": 1884,
+        "DetRe": 34.74266356160427,
+        "rows": 514512,
+        "TP50": 184896,
+        "FP50": 329616,
+        "FN50": 306390
+      }
+    },
+    "C5": {
+      "JOINT": {
+        "HOTA": 31.876365851424353,
+        "DetA": 20.845350761217706,
+        "AssA": 48.89165706610534,
+        "IDF1": 34.26836287137555,
+        "IDSW": 2151,
+        "DetRe": 35.072496093496405,
+        "rows": 516454,
+        "TP50": 186656,
+        "FP50": 329798,
+        "FN50": 304630
+      },
+      "ADD": {
+        "HOTA": 32.48846590740124,
+        "DetA": 21.196960204099614,
+        "AssA": 49.944612008808505,
+        "IDF1": 34.72695151525592,
+        "IDSW": 2210,
+        "DetRe": 36.86611314622825,
+        "rows": 553620,
+        "TP50": 196332,
+        "FP50": 357288,
+        "FN50": 294954
+      },
+      "ORACLE_ADD": {
+        "HOTA": 33.02346510136333,
+        "DetA": 21.862777103914606,
+        "AssA": 50.03175478486762,
+        "IDF1": 35.63956054325614,
+        "IDSW": 2222,
+        "DetRe": 36.810941081162504,
+        "rows": 526061,
+        "TP50": 196220,
+        "FP50": 329841,
+        "FN50": 295066
+      }
+    }
+  },
+  "triage": {
+    "C2": {
+      "1": {
+        "rows": 2063,
+        "matching": 399
+      },
+      "2": {
+        "rows": 1332,
+        "matching": 252
+      },
+      "3\u20135": {
+        "rows": 2468,
+        "matching": 471
+      },
+      "6+": {
+        "rows": 7530,
+        "matching": 1550
+      }
+    },
+    "C5": {
+      "1": {
+        "rows": 9380,
+        "matching": 1876
+      },
+      "2": {
+        "rows": 5027,
+        "matching": 1054
+      },
+      "3\u20135": {
+        "rows": 7677,
+        "matching": 1726
+      },
+      "6+": {
+        "rows": 15082,
+        "matching": 4951
+      }
+    }
+  },
+  "audit": {
+    "C2": {
+      "audit_added": 0,
+      "audit_suppressed": 0,
+      "audited_prior_add_candidates": 54,
+      "calls": 5228
+    },
+    "C5": {
+      "audit_added": 0,
+      "audit_suppressed": 14839,
+      "audited_prior_add_candidates": 197,
+      "calls": 5228
+    }
+  },
+  "per_video_age": [
+    {
+      "pair": "C2",
+      "ages": {
+        "1": {
+          "rows": 228,
+          "matching": 32
+        },
+        "2": {
+          "rows": 176,
+          "matching": 23
+        },
+        "3\u20135": {
+          "rows": 364,
+          "matching": 39
+        },
+        "6+": {
+          "rows": 792,
+          "matching": 113
+        }
+      },
+      "task": {
+        "pair": "C2",
+        "video": "0005",
+        "method": "ORACLE_ADD",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_add_persistence_20261202_prior/oracle/C2/0005"
+      }
+    },
+    {
+      "pair": "C2",
+      "ages": {
+        "1": {
+          "rows": 644,
+          "matching": 48
+        },
+        "2": {
+          "rows": 418,
+          "matching": 44
+        },
+        "3\u20135": {
+          "rows": 795,
+          "matching": 74
+        },
+        "6+": {
+          "rows": 3162,
+          "matching": 197
+        }
+      },
+      "task": {
+        "pair": "C2",
+        "video": "0011",
+        "method": "ORACLE_ADD",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_add_persistence_20261202_prior/oracle/C2/0011"
+      }
+    },
+    {
+      "pair": "C2",
+      "ages": {
+        "1": {
+          "rows": 169,
+          "matching": 43
+        },
+        "2": {
+          "rows": 98,
+          "matching": 20
+        },
+        "3\u20135": {
+          "rows": 155,
+          "matching": 29
+        },
+        "6+": {
+          "rows": 77,
+          "matching": 18
+        }
+      },
+      "task": {
+        "pair": "C2",
+        "video": "0013",
+        "method": "ORACLE_ADD",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_add_persistence_20261202_prior/oracle/C2/0013"
+      }
+    },
+    {
+      "pair": "C2",
+      "ages": {
+        "1": {
+          "rows": 1022,
+          "matching": 276
+        },
+        "2": {
+          "rows": 640,
+          "matching": 165
+        },
+        "3\u20135": {
+          "rows": 1154,
+          "matching": 329
+        },
+        "6+": {
+          "rows": 3499,
+          "matching": 1222
+        }
+      },
+      "task": {
+        "pair": "C2",
+        "video": "0019",
+        "method": "ORACLE_ADD",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_add_persistence_20261202_prior/oracle/C2/0019"
+      }
+    },
+    {
+      "pair": "C5",
+      "ages": {
+        "1": {
+          "rows": 383,
+          "matching": 81
+        },
+        "2": {
+          "rows": 225,
+          "matching": 49
+        },
+        "3\u20135": {
+          "rows": 392,
+          "matching": 88
+        },
+        "6+": {
+          "rows": 855,
+          "matching": 196
+        }
+      },
+      "task": {
+        "pair": "C5",
+        "video": "0005",
+        "method": "ORACLE_ADD",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_add_persistence_20261202_prior/oracle/C5/0005"
+      }
+    },
+    {
+      "pair": "C5",
+      "ages": {
+        "1": {
+          "rows": 2072,
+          "matching": 272
+        },
+        "2": {
+          "rows": 1196,
+          "matching": 151
+        },
+        "3\u20135": {
+          "rows": 2014,
+          "matching": 264
+        },
+        "6+": {
+          "rows": 5324,
+          "matching": 1372
+        }
+      },
+      "task": {
+        "pair": "C5",
+        "video": "0011",
+        "method": "ORACLE_ADD",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_add_persistence_20261202_prior/oracle/C5/0011"
+      }
+    },
+    {
+      "pair": "C5",
+      "ages": {
+        "1": {
+          "rows": 1436,
+          "matching": 259
+        },
+        "2": {
+          "rows": 788,
+          "matching": 145
+        },
+        "3\u20135": {
+          "rows": 1136,
+          "matching": 239
+        },
+        "6+": {
+          "rows": 1552,
+          "matching": 358
+        }
+      },
+      "task": {
+        "pair": "C5",
+        "video": "0013",
+        "method": "ORACLE_ADD",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_add_persistence_20261202_prior/oracle/C5/0013"
+      }
+    },
+    {
+      "pair": "C5",
+      "ages": {
+        "1": {
+          "rows": 5489,
+          "matching": 1264
+        },
+        "2": {
+          "rows": 2818,
+          "matching": 709
+        },
+        "3\u20135": {
+          "rows": 4135,
+          "matching": 1135
+        },
+        "6+": {
+          "rows": 7351,
+          "matching": 3025
+        }
+      },
+      "task": {
+        "pair": "C5",
+        "video": "0019",
+        "method": "ORACLE_ADD",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_add_persistence_20261202_prior/oracle/C5/0019"
+      }
+    }
+  ],
+  "official": {
+    "status": "PASS_FAST_BATCH_OFFICIAL_EVALUATION",
+    "total_tasks": 8,
+    "evaluated_tasks": 8,
+    "unique_episodes": 1724,
+    "cache_hits": 943,
+    "unique_computed": 781,
+    "eval_phase_seconds": 9.416,
+    "total_wall_seconds": 13.181,
+    "max_workers": 18
+  },
+  "GT_open_attempts": 0,
+  "seal": "b01af5461a47b6cfa95d78db5f2afed8c640f1cd68250399fddbe1c5bf26a939",
+  "eligible": {},
+  "oracle": true,
+  "new_teacher_calls": 0,
+  "new_GPU_calls": 0,
+  "generation_seconds": 1.473633446963504,
+  "evaluation_seconds": 2.0959048219956458,
+  "dev_composition": {
+    "reference_sha256": "2d0d40ab1e6b062b9c9162316f988a4e31069b49b62b0bb55fd12c5b24d56ad0",
+    "directions": {
+      "C1": {
+        "F25": 34.66439776594988,
+        "KITTI_ADD": 34.66439776594988,
+        "delta": 0.0,
+        "vs_single_full": 17.36489813871658,
+        "vs_best_full": 16.148177592633807,
+        "vs_best_same": 20.091671518090614
+      },
+      "C2": {
+        "F25": 32.155159712764366,
+        "KITTI_ADD": 32.26128487270859,
+        "delta": 0.10612515994422722,
+        "vs_single_full": 5.328596871032801,
+        "vs_best_full": 1.9659236007253043,
+        "vs_best_same": 5.0494912446335185
+      },
+      "C3": {
+        "F25": 65.37944410002808,
+        "KITTI_ADD": 65.37944410002808,
+        "delta": 0.0,
+        "vs_single_full": 8.2106002816964,
+        "vs_best_full": 4.937108814426679,
+        "vs_best_same": 12.024223965207504
+      },
+      "C4": {
+        "F25": 65.15384007628907,
+        "KITTI_ADD": 65.15384007628907,
+        "delta": 0.0,
+        "vs_single_full": 9.505435123957355,
+        "vs_best_full": 7.050416702838049,
+        "vs_best_same": 13.261359224799321
+      },
+      "C5": {
+        "F25": 31.876365851424353,
+        "KITTI_ADD": 32.48846590740124,
+        "delta": 0.6121000559768888,
+        "vs_single_full": 3.250954117447307,
+        "vs_best_full": -1.028356481502236,
+        "vs_best_same": 2.2126465330631895
+      },
+      "C6": {
+        "F25": 32.67574400604252,
+        "KITTI_ADD": 32.67574400604252,
+        "delta": 0.0,
+        "vs_single_full": 16.043779578001278,
+        "vs_best_full": 15.998065431555592,
+        "vs_best_same": 18.75011964140883
+      }
+    },
+    "macro": {
+      "F25": 43.650825252083045,
+      "KITTI_ADD": 43.77052945473656,
+      "delta": 0.11970420265351933,
+      "vs_single_full": 9.950710685141953,
+      "vs_best_full": 7.511889276779533,
+      "vs_best_same": 11.898252021200497
+    }
+  }
+}
