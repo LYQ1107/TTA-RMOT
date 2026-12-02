@@ -11,6 +11,7 @@ from scripts import a800_face_sports_uniform_fair as fair
 from scripts.a800_face_measurement_tables import table
 
 NAME = 'face_sports_uniform_f10_fair_20261202'
+BUDGET = 'F10'
 OUT = low.OUT.with_name(NAME)
 REPORT = low.REPORT.with_name(NAME)
 gaze, read, write, sha = low.gaze, low.read, low.write, low.sha
@@ -25,7 +26,7 @@ def one(entry):
     assert sha(file) == primary_pin and not row['GT_open_attempts']
     parent, task = row['parent'], row['task']
     direction, video = task['pair'], task['video']
-    assert parent['method'] == 'F10'
+    assert parent['method'] == BUDGET
     root = OUT / 'units' / direction / video
     pin = root / 'sealed.json'
     if pin.exists():
@@ -44,7 +45,7 @@ def one(entry):
     primary = gaze.mask_from_seal(Path(task['folder']),meta)
     original = gaze.mask_from_seal(Path(parent['folder']),meta)
     source = low.sports.native_scores(direction,video,meta)
-    provider = low.PARETO/'units/F10'/direction/video
+    provider = low.PARETO/'units'/BUDGET/direction/video
     s = read(provider/'sealed.json')
     assert sha(provider/'sealed.json') == row['parent_sha'] and not s['GT_open_attempts']
     assert sha(provider/'actions.json') == s['book']
@@ -117,9 +118,9 @@ def generate():
     p, k = low.OUT/'before_GT.json', search.kd.OUT/'before_GT.json'
     parent, teachers = read(p),read(k)
     assert not parent['GT_open_attempts'] and not teachers['GT_open_attempts']
-    jobs = [(path,h,teachers['units']) for path,h in parent['units'].items() if Path(path).parts[-4]=='F10']
+    jobs = [(path,h,teachers['units']) for path,h in parent['units'].items() if Path(path).parts[-4]==BUDGET]
     assert len(jobs)==90
-    with ProcessPoolExecutor(max_workers=10) as pool:
+    with ProcessPoolExecutor(max_workers=10 if BUDGET == 'F10' else 6) as pool:
         units = dict(pool.map(one,jobs))
     assert not guard
     tasks = [t for f in units for t in read(Path(f)/'sealed.json')['tasks']]
@@ -167,19 +168,32 @@ def evaluate():
     write(REPORT.with_suffix('.json'),dict(comparisons=comparisons, costs=rows, official=official, seal=sha(pin),
           new_teacher=0, new_GPU=0, GT_open_attempts=0))
     REPORT.with_suffix('.md').write_text('\n\n'.join((
-        '# SportsMOT F10 的同信息、实际费用对照',
+        f'# SportsMOT {BUDGET} 的同信息、实际费用对照',
         '全部两方向 90 个 DEV 单元。逐视频两种视野的控制同时覆盖主方法调用数和视觉 token。'
         '四类对照继续使用 9,352D 和 4,800 步，也消费同一队服图式。无新增教师和 GPU。',
         table(['方向','方法','HOTA','DetA','AssA','IDF1','调用','视觉 token'],rows),
         table(['方向','方法','参照','HOTA','参照 HOTA','差值','95% 下界','95% 上界'],comparisons),
         '双向固定人数表沿用同一帧、同一表达的计数，配对区间按原录像聚类。预测先封存，全部聚合误差为 0.0。',
-        '首次评测调用使用收据文件作清单索引，评测器需要封存目录。修正索引后原 670 份预测完整复用。',
-        f'[事前登记]({NAME}_PROTOCOL.md)'
+        '首次评测调用使用收据文件作清单索引，评测器需要封存目录。修正索引后原 670 份预测完整复用。'
+        if BUDGET == 'F10' else '本轮复用各预算已封存且实际执行过的对照。',
+        '[事前登记](face_sports_uniform_f10_fair_20261202_PROTOCOL.md)' if BUDGET == 'F10' else
+        '[事前登记](face_sports_uniform_full_pareto_20261202_PROTOCOL.md)'
     ))+'\n',encoding='utf-8')
     print(comparisons,flush=True)
 
 
-if __name__ == '__main__':
+def main():
+    global BUDGET, NAME, OUT, REPORT
     p = ArgumentParser()
     p.add_argument('phase',choices=('generate','evaluate'))
-    globals()[p.parse_args().phase]()
+    p.add_argument('--budget',choices=('F10','F15','F20','EARLY'),default='F10')
+    args = p.parse_args()
+    BUDGET = args.budget
+    NAME = f'face_sports_uniform_{BUDGET.lower()}_fair_20261202'
+    OUT = low.OUT.with_name(NAME)
+    REPORT = low.REPORT.with_name(NAME)
+    globals()[args.phase]()
+
+
+if __name__ == '__main__':
+    main()
