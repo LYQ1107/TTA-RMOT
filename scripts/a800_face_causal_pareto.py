@@ -9,6 +9,7 @@ import sys
 from time import perf_counter
 
 import numpy as np
+from PIL import Image
 
 from scripts import a800_face_generic_reassign as gaze
 from scripts.a800_face_causal_count_transport import native_scores
@@ -107,7 +108,12 @@ def events(actions, ids):
 
 def masks(c, md, actions, output, learner, cutoff=None):
     d,v,t=c['pair'],c['evaluated_video'],c['target']
-    obs=np.asarray(md['videos'][v]['observations'])
+    bank=md['videos'][v]
+    obs=np.asarray(bank['observations'])
+    if 'width' not in bank:
+        ext='.jpg' if t=='SportsMOT' else '.png'
+        with Image.open(Path(bank['image_root'])/f'{int(obs[:,0].min()):06d}{ext}') as image:
+            bank['width']=image.width
     keep=np.ones(len(obs),bool) if cutoff is None else obs[:,0]<=cutoff
     x=obs[keep]
     ids={r['expression_id']:i for i,r in enumerate(md['episodes'])}
@@ -118,7 +124,10 @@ def masks(c, md, actions, output, learner, cutoff=None):
     if t=='KITTI-V2':
         texts=[q['query_text'] for q in read(Path(c['temporal_queries']))['queries']]
         types,_=typed_candidates(md['videos'][v])
-        cols={tr:np.flatnonzero(x[:,1]==tr) for tr in np.unique(x[:,1])}
+        cols={}
+        for tr in np.unique(x[:,1]):
+            ix=np.flatnonzero(x[:,1]==tr)
+            cols[tr]=ix[np.argsort(x[ix,0])]
         _,protect=gaze.live_masks(decoded['STRICT'],x,learner.calls,cols)
         return kitti_decode(decoded['HOLD'],protect,types[keep],[intent(q) for q in texts])['TYPE_GENERIC']
     q=SIGNALS/v/'sealed.json'
