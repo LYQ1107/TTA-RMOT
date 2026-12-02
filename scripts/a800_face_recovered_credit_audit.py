@@ -213,7 +213,7 @@ def prepare():
     print({d:dict(x) for d,x in sorted(by.items())}, flush=True)
 
 
-def fresh_replies(teacher, job, md, obs, queries):
+def fresh_replies(teacher, job, md, obs, queries, *, comparison=ARMS):
     from PIL import Image
 
     c = job['case']
@@ -238,7 +238,7 @@ def fresh_replies(teacher, job, md, obs, queries):
         with Image.open(root/f'{f:06d}{extension}') as a, Image.open(root/f'{t["released"]:06d}{extension}') as d:
             assert a.size==d.size
         result = {}
-        for name in (ARMS if t['serial']%2==0 else ARMS[::-1]):
+        for name in (comparison if t['serial']%2==0 else comparison[::-1]):
             choice = t['arms'][name]
             q = queries[choice['query']]
             request = dict(target=target, video_id=video, frame_id=f, track_id=choice['track'],
@@ -247,7 +247,7 @@ def fresh_replies(teacher, job, md, obs, queries):
             assert not answer['cache_hit'] and answer['clip']['route']==t['route']
             assert max(answer['clip']['causal_frames'])<=f
             result[name] = dict(choice, request=request, answer=answer)
-        assert result['FOCUS']['answer']['visual_tokens']==result['UNIFORM']['answer']['visual_tokens']
+        assert result[comparison[0]]['answer']['visual_tokens']==result[comparison[1]]['answer']['visual_tokens']
         ledger.append(dict(t, arms=result))
     assert len(ledger)==len(plan) and teacher.usage['calls']==2*len(plan)
     return ledger
