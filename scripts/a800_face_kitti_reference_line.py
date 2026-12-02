@@ -285,14 +285,23 @@ def report():
               **{s:metrics([a for a in cases if a['side']==s]) for s in ('left','right')}}
     rows = [[k,a,*[r[p] for p in ('Brier','macro_AUC','TP','FP','FN')],r['matches']['C2'],r['matches']['C5']]
             for k,g in groups.items() for a,r in g.items()]
+    ceilings = []
+    for d in ('C2','C5'):
+        allocated = sum(x['counts'][d] for x in cases)
+        available = sum(int(x['truth'].sum()) for x in cases)
+        hit_cap = sum(min(x['counts'][d],int(x['truth'].sum())) for x in cases)
+        ceilings.append([d,allocated,available,hit_cap,*[aggregate[a]['matches'][d] for a in ARMS]])
     out = full.run.PUBLIC/NAME
-    write(out.with_suffix('.json'),dict(before_GT=sha(pin),groups=groups,cost=costs,passed=passed,lists=len(cases)))
+    write(out.with_suffix('.json'),dict(before_GT=sha(pin),groups=groups,cost=costs,passed=passed,lists=len(cases),
+                                       fixed_count_matching_ceilings=ceilings))
     out.with_suffix('.md').write_text('\n\n'.join((
         '# 冻结教师的同地址参考线实验',
         '在 KITTI 四视频取相同候选、两图输入、批次、原有问题与因果轨迹。CENTER 与 SHIFTED 共用参考说明，只有线的位置不同。'
         '原版、真实参考线、错参考线各独立运行。全部分数封存后读取官方候选匹配。',
         table(['分组','输入','Brier','混合名单 AUROC','TP@.5','FP@.5','FN@.5','固定 C2 人数命中','固定 C5 人数命中'],rows),
         table(['视频','输入','真实调用','视觉 token','GPU 前向秒','干预与前向秒'],costs),
+        '事后容量核对使用官方匹配。在各名单保持原选人数时，上界取该人数与可匹配候选数的最小值。',
+        table(['人数来源','原总名额','存在的匹配候选','固定人数命中上界',*ARMS],ceilings),
         f'通过预登记门槛 {passed}。每臂 {len(cases)} 个完全相同的问题名单。'
         '本试验隔离视觉观察，对端到端 HOTA 和冷启动不下结论。',
         f'[预登记]({NAME}_PROTOCOL.md)'
