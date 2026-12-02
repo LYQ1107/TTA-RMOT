@@ -7,7 +7,7 @@ from scripts import a800_face_causal_pareto as face
 from scripts import a800_face_causal_pareto_counts as counts
 from scripts import a800_face_causal_pareto_kd as kd
 from scripts import a800_face_causal_f25_independent as f25
-from scripts import a800_face_raw_joined as joined
+from scripts import a800_face_raw_canonical as canonical
 from scripts.a800_face_f25_ledger_provenance import by_frame, frozen_batch
 from scripts.a800_face_measurement_tables import table
 import numpy as np
@@ -75,16 +75,19 @@ def costs_and_inputs(by_unit=None):
 
 def deadlines():
     """Compare existing complete predictions at the same observed completion limits."""
-    p = joined.OUT / 'before_GT.json'
-    j = read(face.PUBLIC / (joined.NAME + '.json'))
+    p = canonical.OUT / 'before_GT.json'
+    report = face.PUBLIC / (canonical.NAME + '.json')
+    if not report.is_file():
+        return [], None
+    j = read(report)
     assert sha(p) == j['seal'] and len(read(p)['units']) == 15
     assert j['official']['status'] == 'PASS_FAST_BATCH_OFFICIAL_EVALUATION'
     assert j['official']['total_tasks'] == 15 and j['uniform_request_addresses_equal']
     rows = []
     for d, arms in j['by'].items():
-        for mode in joined.cold.ARMS[:3]:
+        for mode in canonical.cold.ARMS[:3]:
             method = arms[mode]
-            for control in joined.cold.ARMS[-2:]:
+            for control in canonical.cold.ARMS[-2:]:
                 other = arms[control]
                 assert method['wall']['before']['index'] == other['wall']['before']['index']
                 assert not method['receipt']['teacher']['cache_hits'] and not other['receipt']['teacher']['cache_hits']
@@ -118,6 +121,8 @@ def prepare(primary, inputs):
         rows.append([tag, float(np.mean(values)), cost['calls'], cost['tokens'], cost['forward_seconds']])
     clock = [[r['direction'],r['arm'],r['control'],r['deadline'],r['wall'],r['spare'],
               r['calls'],r['control_calls'],r['HOTA_difference'],r['both_save_for_2x_seconds']] for r in time_rows]
+    timing = table(['方向','主档','满额对照','共同截止秒','主实耗秒','余量秒','主问答','对照问答',
+                    'HOTA 差','距 2× 共同需省秒'],clock) if digest else '使用正式 PCD 输入的原图计时仍在重新实测。'
     name = NAME + '_INPUTS'
     write(face.PUBLIC / (name + '.json'), dict(primary={f'{tag}_{d}':v for (tag,d),v in primary.items()},
           costs={f'{tag}_{d}':v for (tag,d),v in inputs.items()}, deadlines=time_rows, timing_seal=digest))
@@ -131,10 +136,11 @@ def prepare(primary, inputs):
         '使用已完整封存输出，先按是否按时完成验证资格，然后报告实测 HOTA 及余量。每个原协议预先固定的主档都保留。'
         '这表示两者在相同截止前可以交付的结果，保留各自实耗。没有把先完成的一方空等算成成本，也没有对时间做插值。'
         '最后一列是两方法各缩短相同秒数、其它部分不变时，要达到 2 倍需节省的秒数，仅为条件算式。',
-        table(['方向','主档','满额对照','共同截止秒','主实耗秒','余量秒','主问答','对照问答','HOTA 差','距 2× 共同需省秒'],clock),
+        timing,
         '三个视频属于 DEV，硬件为同型号同一配对板卡，原实验正常共享其他作业。此表不证明硬截停系统的时延稳定性，'
         '六方向的成对一般化、双向固定人数和整矩阵验收待全量新对照封存。',
-        '[原图计时与全部指标](face_causal_raw_joined_20261202.md) · [独立 F25](face_causal_f25_independent_20261202.md)'
+        ('[正式 PCD 原图计时](face_causal_raw_canonical_20261202.md)' if digest else
+         '[复测协议](face_causal_raw_canonical_20261202_PROTOCOL.md)') + ' · [独立 F25](face_causal_f25_independent_20261202.md)'
     ))+'\n', encoding='utf-8')
 
 
@@ -267,7 +273,7 @@ def full():
         table(['档','方向','教师视野','主问答','主视觉 token','对照问答','对照视觉 token',
                '同 token 视频','主较少视频','主较多视频','对照教师秒','拟合秒','worker 秒'],cost_rows),
         table(['档','方向','视野','问答','视觉 token','优化步','拟合秒','worker 秒'],full_costs),
-        '[共同截止与主成本](face_route1_fair_synthesis_20261202_INPUTS.md) · [原图实测](face_causal_raw_joined_20261202.md) · [机器表](face_route1_fair_synthesis_20261202.json)',
+        '[共同截止与主成本](face_route1_fair_synthesis_20261202_INPUTS.md) · [正式 PCD 原图复测协议](face_causal_raw_canonical_20261202_PROTOCOL.md) · [机器表](face_route1_fair_synthesis_20261202.json)',
     ))+'\n', encoding='utf-8')
 
 
