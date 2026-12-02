@@ -14,4 +14,4 @@
 
 与历史对照的结果按各自输入及因果口径保留。本轮最关键的差异是人数和排序的联合作用。固定当前独立 F25 的人数后，理想更换全部成员也至多 54.145 HOTA。C3/C5 以该人数相对新满额最高控制的增益上限为 +13.940/+12.783。绝对目标 58 及对应方向 +15 需要改变人数分配。在 C5，采用其他同帧人数仍不能恢复动静排序，运动与静止切面距离满额分别为 −7.021 和 −6.503。
 
-邻人屏蔽有软分差效应，在 148 单元的相同预算回放未产生实际 HOTA 收益。图像运动几何在完全相同的候选点中有可测量的新证据，先检验固定人数排序，再决定是否进入观察和闭环反馈。当前保持独立 F25 作为后续研究参照，所有数据为 DEV。 [三域同卡原图计时](face_causal_raw_canonical_20261202.md) · [当前名单上界](face_causal_fixed_cardinality_nonempty_20261202.md) · [实际预算的双向固定人数](face_visual_budget_dominance_counts_20261202.md) · [子集回放](face_group_scope_readout_20261202.md) · [动静实图证据](face_kitti_epipolar_motion_20261202.md)
+邻人屏蔽有软分差效应，在 148 单元的相同预算回放未产生实际 HOTA 收益。极线残差在同点上通过动静信号筛查。固定人数的全跟踪试验中，C5 运动组 +0.401，两方向静止组退化约 0.68–0.73 HOTA，整体均小幅下降，未采用这一读出。当前保持独立 F25 作为后续研究参照，所有数据为 DEV。 [三域同卡原图计时](face_causal_raw_canonical_20261202.md) · [当前名单上界](face_causal_fixed_cardinality_nonempty_20261202.md) · [实际预算的双向固定人数](face_visual_budget_dominance_counts_20261202.md) · [子集回放](face_group_scope_readout_20261202.md) · [动静实图证据](face_kitti_epipolar_motion_20261202.md) · [动静重排官评](face_kitti_epipolar_rerank_20261202.md)
