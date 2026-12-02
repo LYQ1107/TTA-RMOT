@@ -88,7 +88,7 @@ def schedule(obs, held, active, queries, old_orders, tickets, namespace):
     return result
 
 
-def emit(obs, hold, retime, queries, old_orders, audits):
+def emit(obs, hold, retime, queries, old_orders, audits, *, override=None):
     """Choose between the two causal prior rosters using already available audit replies."""
     old = book_index(old_orders, queries)
     audits_by_frame = {v['frame']: v for v in audits}
@@ -111,7 +111,7 @@ def emit(obs, hold, retime, queries, old_orders, audits):
                 state[q, tr] = (f, label)
         if f in audits_by_frame:
             for m, reply in audits_by_frame[f]['arms'].items():
-                p = reply['answer']['yes_probability']
+                p = reply['answer']['yes_probability'] if override is None else override
                 if p >= .8 or p <= .2:
                     remember[m][reply['query'], reply['track']] = (f, p >= .8)
     return masks
@@ -373,6 +373,7 @@ def evaluate():
     costs=defaultdict(Counter)
     retired=defaultdict(list)
     audit=defaultdict(lambda: defaultdict(Counter))
+    footprint=defaultdict(lambda: defaultdict(Counter))
     all_predictions=[]
     for f,h in master['units'].items():
         p=Path(f)
@@ -386,8 +387,12 @@ def evaluate():
             all_predictions.append(task)
         totals[d].update(r['cost'])
         totals[d]['episodes']+=r['episodes']
-        costs[d].update(r['fresh'])
-        retired[d].append((video, p.parent/'audits.json'))
+        for k, v in r['fresh'].items():
+            if k=='peak':
+                costs[d][k]=max(costs[d][k],v)
+            else:
+                costs[d][k]+=v
+        retired[d].append((video, p.parent/'audits.json', r))
     assert sum(x['episodes'] for x in totals.values())==3506
     assert sum(x['original'] for x in totals.values())==14038
     assert sum(x['original_spent'] for x in totals.values())==13937
@@ -399,6 +404,7 @@ def evaluate():
         write(official,dict(seal=sha(path),outcome=record))
     evaluation=read(official)
     assert evaluation['seal']==sha(path)
+    sources={(u['case']['pair'],u['case']['evaluated_video']):u for u in read(plan)['rows']}
     scores, stats = {}, {}
     for d,(_,target) in gaze.PAIRS.items():
         scores[d]={}
@@ -411,13 +417,33 @@ def evaluate():
                 cluster=recording(v) if target=='SportsMOT' else v
                 clusters[cluster][k]=clusters[cluster].get(k,0)+s
         stats[d]={r:intervals(clusters,'FOCUS',r,target=='KITTI-V2') for r in ('RETIME','UNIFORM')}
-        for v,file in retired[d]:
+        for v,file,rec in retired[d]:
             records=read(file)
             if not records:
                 continue
-            md=gaze.subset_metadata(target,v)
+            _,md,observations,queries,hold,original,paid,_=inputs(sources[d,v])
             y=truth(md,target,v)
-            obs={tuple(row):i for i,row in enumerate(md['videos'][v]['observations'])}
+            obs={tuple(row):i for i,row in enumerate(observations)}
+            false=emit(observations,hold,original,queries,paid,records,override=0.)
+            true=emit(observations,hold,original,queries,paid,records,override=1.)
+            for arm,task in rec['tasks'].items():
+                measured=gaze.mask_from_seal(Path(task['folder']),md)
+                plus,minus=measured & ~original,original & ~measured
+                footprint[d][arm].update(add_true=int((plus & y).sum()),add_false=int((plus & ~y).sum()),
+                    remove_true=int((minus & y).sum()),remove_false=int((minus & ~y).sum()))
+                changed=plus | minus
+                scope_bound=false[arm] != true[arm]
+                assert not (changed & ~scope_bound).any()
+                footprint[d][arm].update(potential_rows=int(scope_bound.sum()),
+                                         potentially_correctable_rows=int((scope_bound & (original!=y)).sum()))
+                for entry in records:
+                    at=entry['arms'][arm]
+                    scope=observations[:,1]==at['track']
+                    effect=bool(changed[at['query'],scope].any())
+                    footprint[d][arm]['changed_audits']+=int(effect)
+                    footprint[d][arm]['potential_audits']+=int(scope_bound[at['query'],scope].any())
+                    p=at['answer']['yes_probability']
+                    footprint[d][arm]['strong_audits']+=int(p>=.8 or p<=.2)
             for t in records:
                 audit[d]['common']['same_location']+=int(
                     base.prior.key(t['arms']['FOCUS']['request'])==base.prior.key(t['arms']['UNIFORM']['request']))
@@ -443,7 +469,7 @@ def evaluate():
               and all(stats[d]['RETIME']['delta']>0 for d in ('C3','C4')))
     dst=PUBLIC/NAME
     write(dst.with_suffix('.json'),dict(seal=sha(path),scores=scores,macro=macro,effects=stats,totals=totals,
-        costs=costs,audit=audit,coverage=coverage,gate=gate,official=evaluation['outcome'],wall=master['wall'],
+        costs=costs,audit=audit,footprint=footprint,coverage=coverage,gate=gate,official=evaluation['outcome'],wall=master['wall'],
         GT_open_attempts=0))
     dst.with_suffix('.md').write_text(
         '# 在已取消额度内实问下一次改判\n\n'
@@ -462,7 +488,11 @@ def evaluate():
                 '实际 Brier 合计','分歧方向教师软支持合计','两臂同址'],
             [[d,k,*[z[a] for a in ('samples','changed','correct','true_positive','pred_pos','brier','teacher','same_location')]]
              for d,m in audit.items() for k,z in m.items()])+'\n\n'
-        f'原 RETIME 问答完整保持。按真实语义路由匹配，新问答两臂实际视觉 token 逐项相等，'
+        +table(['方向','方案','强答','可能改动','实际改动','可及行','可及错误','新增真候选','新增误候选','误删真候选','删除误选'],
+            [[d,arm,*[m[k] for k in ('strong_audits','potential_audits','changed_audits','potential_rows',
+                                     'potentially_correctable_rows','add_true','add_false','remove_true','remove_false')]]
+             for d,v in footprint.items() for arm,m in v.items()])+'\n\n'
+        +f'原 RETIME 问答完整保持。按真实语义路由匹配，新问答两臂实际视觉 token 逐项相等，'
         f'调度生成墙钟 {master["wall"]:.2f} 秒。时间含缓存问答重放及新增真实视觉请求，'
         '原图端到端性能须另测。本轮为验证集 DEV。比较中的真成员只在封存后核验。\n\n'
         f'[预登记]({NAME}_PROTOCOL.md)\n',encoding='utf-8')
