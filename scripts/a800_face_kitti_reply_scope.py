@@ -137,6 +137,48 @@ def diagnose_answers(journal, md, obs, qids, moved, video):
     return altered, errors
 
 
+def revisit_capacity(row, pin):
+    """Count same-clock recheck opportunities using visible observations and past replies."""
+    from scripts.a800_face_observable_clock import blocks
+
+    guard = gaze.generation_guard()
+    saved, _, obs, setup, journal, _, _, qids = books(row,pin)
+    _, run_id, _ = blocks(obs)
+    by_frame = gaze.by_frame(obs)
+    replies = defaultdict(list)
+    for r in journal:
+        replies[r['frame_id']].append((qids[r['query_id']],r['track_id'],r['probability']))
+    routes = list(zip(setup['routes'],setup['views'],strict=True))
+    previous = {}
+    checked = set()
+    counts = Counter()
+    for t, batch in sorted(replies.items()):
+        visible = {int(obs[j,1]):run_id[j] for j in by_frame[t]}
+        reserved = {(q,tr) for q,tr,_ in batch}
+        recent = {}
+        eligible = defaultdict(list)
+        for (q,tr,run), (f,p,relocated) in previous.items():
+            if t-f > 20 or visible.get(tr) != run:
+                continue
+            pair = (q,tr,run)
+            recent[pair] = f,p,relocated
+            if relocated and t-f >= 3 and pair not in checked and (q,tr) not in reserved:
+                eligible[routes[q]].append((f,pair))
+        slots = Counter(routes[q] for q,_,_ in batch)
+        for route, n in slots.items():
+            chosen = sorted(eligible[route])[:n]
+            checked.update(pair for _,pair in chosen)
+            counts.update(alternate_slots=len(chosen))
+        for q,tr,p in batch:
+            pair = q,tr,visible[tr]
+            moved = (t,q,tr) in setup['moved']
+            counts.update(replaced=int(moved),previous_on_replaced=int(moved and pair in recent))
+            recent[pair] = t,p,moved
+        previous = recent
+    assert counts['replaced']==saved['audit']['replaced'] and not guard
+    return counts
+
+
 def run(job):
     oracle, arm, row, pin, prerequisite = job
     guard = None if oracle else gaze.generation_guard()
@@ -241,6 +283,20 @@ def oracle():
     phase(True)
 
 
+def opportunities():
+    columns = {}
+    source = parent.OUT/'before_GT.json'
+    master = read(source)
+    for row in joint.fixed.registration():
+        c = row['unit']['case']
+        d,v = c['pair'],c['evaluated_video']
+        p = parent.OUT/'units'/d/v/parent.ARM
+        columns[f'{d}/{v}'] = revisit_capacity(row,master['units'][str(p)])
+    assert len(columns)==8
+    write(OUT/'opportunities.json',dict(units=columns,source=sha(source),GT_open_attempts=0))
+    print(columns,flush=True)
+
+
 def evaluate():
     from flex_uda.a100.fast_evaluation_reuse import evaluate_many
     from scripts.a800_face_delayed_oracle import oracle_evaluate
@@ -298,15 +354,21 @@ def evaluate():
     h += '\n\n'+table(['方向','臂','换问','进入共享学习','离线翻转错答'],
                         [[d,a,r['moved'],r['moved_into_shared'],r['flipped']] for (d,a),r in sorted(changed.items())])
     h += '\n\nKITTI 仅四个物理录像。逐视频点估计和逐臂验收见机器记录。'
+    coverage = read(OUT/'opportunities.json')
+    assert coverage['source']==online['input'] and not coverage['GT_open_attempts']
+    h += '\n\n'+table(['单元','换问实际已有本段近期答复','同路由同看法可另安排复核的地址'],
+                        [[k,r['previous_on_replaced'],r['alternate_slots']] for k,r in sorted(coverage['units'].items())])
+    h += '\n\n复核容量在固定提问帧上，按最近一次回答来自换问、间隔 3–20 帧、同一连续可见段、与本帧原地址不同来计数。每条句–轨迹连续段最多分配一次复核。该计数用于定位可安排复核的范围，实际视觉 token 与回答内容需再测。'
     h += '\n\n'+f'[预登记]({NAME}_PROTOCOL.md) · [机器记录]({NAME}.json)\n'
     REPORT.with_suffix('.md').write_text(h,encoding='utf-8')
     write(REPORT.with_suffix('.json'),dict(metrics=values,effects=effects,gates=gates,passed=passed,cost=cost,
           by_video=by_video,real_official=evaluation,oracle_official=evaluated_oracles,source=online['input'],
+          revisit_coverage=coverage,
           seconds=dict(real=online['seconds'],oracle=offline['seconds']),new_teacher_calls=0,GPU_calls=0))
     print(effects,gates,passed,flush=True)
 
 
 if __name__=='__main__':
     ap = ArgumentParser(description=__doc__)
-    ap.add_argument('phase',choices=('contract','real','oracle','evaluate'))
+    ap.add_argument('phase',choices=('contract','real','oracle','opportunities','evaluate'))
     globals()[ap.parse_args().phase]()
