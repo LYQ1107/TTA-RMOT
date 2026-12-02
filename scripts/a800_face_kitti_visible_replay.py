@@ -87,7 +87,7 @@ def replanned(archived,settings,readings,seen,relocated):
     return rank,visible
 
 
-def kernel(case,md,journal,dest,*,cutoff=None,ranker=None):
+def kernel(case,md,journal,dest,*,cutoff=None,ranker=None,tag='F25'):
     schedule=defaultdict(list)
     qids={q['expression_id']:n for n,q in enumerate(md['episodes'])}
     for r in journal:
@@ -96,7 +96,7 @@ def kernel(case,md,journal,dest,*,cutoff=None,ranker=None):
     d,v=case['pair'],case['evaluated_video']
     dest.mkdir(parents=True,exist_ok=True)
     def build(*args):
-        a=(ranker or LedgerGaze)(*args,tag='F25',mode='KEEP',video=v,reader=gaze.Reader(case),
+        a=(ranker or LedgerGaze)(*args,tag=tag,mode='KEEP',video=v,reader=gaze.Reader(case),
                      dest=dest,record_order=True,schedule=schedule)
         selected.append(a)
         return a
