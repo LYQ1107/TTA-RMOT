@@ -116,12 +116,20 @@ def star(qmix, geom, color, obs, types, cols, old, residual, fps):
     return fixed, global_score, sham, weights > 0
 
 
+def held_weights(feedback, contributions, tracks):
+    global_state = np.array([f.state() for f in feedback])
+    zero = np.zeros((2, 2))
+    state = global_state - np.stack([contributions.get(int(t), zero) for t in tracks])
+    return np.clip(state[..., 0] / state[..., 1], 0, 1)
+
+
 def replay(obs, p, base, times, q_kernel, geom, color, types, fps):
     frames = frame_index(obs)
     out = {a: np.empty_like(p, dtype='float32') for a in ('BASE', *GRAPH)}
     history = {}
     seen = set()
     feedback = [ProperMixture(), ProperMixture()]
+    contributions = {}
     forecasts = []
     for frame, cols in frames.items():
         tracks = obs[cols, 1]
@@ -136,7 +144,8 @@ def replay(obs, p, base, times, q_kernel, geom, color, types, fps):
             residual = np.zeros(0)
             ai = aq = np.zeros(0, int)
         fixed, global_score, sham, connected = star(q_kernel[:, aq], geom, color, obs, types, cols, ai, residual, fps)
-        scale = np.where(fixed > 0, feedback[1].weight, feedback[0].weight)
+        weights = held_weights(feedback, contributions, tracks)
+        scale = np.where(fixed > 0, weights[:, 1], weights[:, 0])
         active = scale * fixed
         raw = {'FIXED': .5*fixed, 'GLOBAL': .5*global_score, 'ADAPT': active, 'SHAM': .5*sham}
         source = p[:, cols]
@@ -162,11 +171,15 @@ def replay(obs, p, base, times, q_kernel, geom, color, types, fps):
             forecasts.append([frame, q, track, i, answer, unique, exact, cross, informative, *guess])
             fresh.add(track)
             if unique and informative:
-                updates.append((int(fixed[q, j] > 0), s, float(np.clip(s+fixed[q,j], 0, 1)), answer))
+                updates.append((track, int(fixed[q, j] > 0), s, float(np.clip(s+fixed[q,j], 0, 1)), answer))
         for a, offset in raw.items():
             out[a][:, cols] = np.clip(baseline + np.where(protected, 0, offset), 0, 1)
-        for side, initial, candidate, answer in updates:
+        for track, side, initial, candidate, answer in updates:
+            before = np.array(feedback[side].state())
             feedback[side].observe(initial, candidate, answer)
+            own = np.zeros((2, 2))
+            own[side] = feedback[side].state() - before
+            contributions[track] = own
         for q, track, answer in current:
             i = int(cols[index[track]])
             history.pop((q, track), None)
@@ -195,6 +208,14 @@ def contract():
     np.testing.assert_allclose(mass, [[.7, 0.]])
     np.testing.assert_allclose(score, [[.34/1.7, 0.]])
     assert np.max(np.abs(score)) < 1
+    original = [ProperMixture(), ProperMixture()]
+    original[1].observe(.4,.7,.9)
+    own = np.array([[0.,0.],[.15,.09]])
+    held = held_weights(original, {7:own}, [7, 8])
+    np.testing.assert_allclose(held[0], [.5,.5])
+    assert held[1,1] > .5
+    qk, _, _, _ = build_v4_signed_query_kernel(['man in a blue shirt', 'person in black pants'], np.zeros(0))
+    assert qk.shape == (2,2)
     obs = np.array([(f, t) for f in range(4) for t in (1, 2, 3)])
     p = np.full((1, len(obs)), .4)
     base = p > .5
@@ -234,8 +255,8 @@ def generate_unit(job):
     assert file_sha(texts) == case['temporal_queries_sha256']
     text = read(texts)['queries']
     assert [r['query_id'] for r in text] == list(ids)
-    kq, _, _ = build_v4_signed_query_kernel([r['query_text'] for r in text], np.zeros(0))
-    kq[kq < .25] = 0
+    kq, conflict, _, _ = build_v4_signed_query_kernel([r['query_text'] for r in text], np.zeros(0))
+    kq[(kq < .25) | conflict] = 0
     mid = int((obs[:, 0].min()+obs[:, 0].max())//2)
     short = obs[:, 0] <= mid
     data, _, photo = read_features(target,v,obs,mid)
