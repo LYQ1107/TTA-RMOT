@@ -66,12 +66,14 @@ def run(out, unit):
                str(dest.absolute()), '--profile']
         if mode != 'legacy':
             cmd.append('--packed-transfer')
-        if mode in ('reuse_language', 'graph', 'graph_visual'):
+        if mode in ('reuse_language', 'graph', 'graph_visual', 'graph_query_shape'):
             cmd.append('--reuse-language')
-        if mode in ('graph', 'graph_visual'):
+        if mode in ('graph', 'graph_visual', 'graph_query_shape'):
             cmd.append('--graph-decode')
-        if mode=='graph_visual':
+        if mode in ('graph_visual', 'graph_query_shape'):
             cmd.append('--graph-visual')
+        if mode=='graph_query_shape':
+            cmd.append('--graph-query-shape')
         start = time.perf_counter()
         with dest.with_suffix('.log').open('a') as log:
             subprocess.run(cmd, env=env, check=True, stderr=subprocess.STDOUT, stdout=log)
@@ -126,6 +128,7 @@ def main():
     parser.add_argument('--language-pilot', action='store_true')
     parser.add_argument('--graph-pilot', action='store_true')
     parser.add_argument('--visual-graph-pilot', action='store_true')
+    parser.add_argument('--query-shape-pilot', action='store_true')
     opts = parser.parse_args()
     out = OUT
     units = UNITS
@@ -142,7 +145,10 @@ def main():
         units = (('C1', 'dancetrack0004', '3', ('graph', 'graph_visual')),
                  ('C2', '0005', '0', ('graph_visual', 'graph')),
                  ('C3', 'v_00HRwkvvjtQ_c001', '5', ('graph', 'graph_visual')))
-    out.mkdir(exist_ok=opts.visual_graph_pilot)
+    if opts.query_shape_pilot:
+        out = OUT.with_name('face_query_shape_graph_20261202')
+        units = (('C2', '0005', '2', ('graph_visual', 'graph_query_shape')),)
+    out.mkdir(exist_ok=opts.visual_graph_pilot or opts.query_shape_pilot)
     print('GPU assignments', [(u[0], u[2]) for u in units], flush=True)
     with ThreadPoolExecutor(len(units)) as pool:
         results = dict(pool.map(lambda unit: run(out, unit), units))

@@ -40,7 +40,7 @@ class SourceProfile:
 
 
 def extract(direction, video, dest, *, packed_transfer=False, profile=False, reuse_language=False,
-            graph_decode=False, student4=False, graph_visual=False):
+            graph_decode=False, student4=False, graph_visual=False, graph_query_shape=False):
     from flex_uda.a100.runtime import load_student
     from flex_uda.active.deterministic_observation_runtime import configure_before_cuda
     from scripts import multidomain_kitti_scores, multidomain_sports_smoke
@@ -81,7 +81,11 @@ def extract(direction, video, dest, *, packed_transfer=False, profile=False, reu
     load_seconds = perf_counter() - load_at
     assert not any(p.requires_grad for p in model.parameters())
     timings = SourceProfile() if profile else None
-    if graph_decode:
+    if graph_query_shape:
+        from flex_uda.presence.graph_query_shape import QueryShapeDecode
+        assert graph_decode and reuse_language
+        context = QueryShapeDecode(model)
+    elif graph_decode:
         from flex_uda.presence.graph_language_decode import GraphLanguageDecode
         assert reuse_language
         context = GraphLanguageDecode(model)
@@ -101,6 +105,8 @@ def extract(direction, video, dest, *, packed_transfer=False, profile=False, reu
                                 packed_transfer=packed_transfer, profile=timings, decode=decoder)
         graphs = (dict(captures=len(decoder.captures), replays=decoder.replays,
                        eager=decoder.eager) if graph_decode else None)
+        if graph_query_shape:
+            graphs['cross_query_replays'] = decoder.reused_across_queries
     torch.cuda.synchronize(device)
     timed = perf_counter() - begin
     assert tuple(p._version for p in model.parameters()) == versions and not guard
@@ -133,8 +139,9 @@ if __name__ == '__main__':
     p.add_argument('--reuse-language', action='store_true')
     p.add_argument('--graph-decode', action='store_true')
     p.add_argument('--graph-visual', action='store_true')
+    p.add_argument('--graph-query-shape', action='store_true')
     p.add_argument('--student4', action='store_true')
     opts = p.parse_args()
     extract(opts.direction, opts.video, opts.out, packed_transfer=opts.packed_transfer, profile=opts.profile,
             reuse_language=opts.reuse_language, graph_decode=opts.graph_decode, student4=opts.student4,
-            graph_visual=opts.graph_visual)
+            graph_visual=opts.graph_visual, graph_query_shape=opts.graph_query_shape)
