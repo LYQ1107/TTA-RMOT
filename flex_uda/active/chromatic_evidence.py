@@ -118,9 +118,10 @@ class ColorTrust:
 
 class ChromaticGaze(VerifiedGaze):
     appearance_for_frame=FastBalancedGaze.appearance_for_frame
+    schur_device = 'cpu'
 
     def __init__(self,texts,pcd,cap,*,reader,batches):
-        super().__init__(texts,pcd,cap,device='cpu')
+        super().__init__(texts,pcd,cap,device=self.schur_device)
         self.reader=reader;self.batches=batches
         self.rules=MeasuredQueries(texts)
         self.trust={k:ColorTrust() for k in ('REAL','SHAM')}
