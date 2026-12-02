@@ -347,6 +347,7 @@ def opportunities():
 def evaluate():
     from flex_uda.a100.fast_evaluation_reuse import evaluate_many
     from scripts.a800_face_delayed_oracle import oracle_evaluate
+    from scripts.a800_face_kitti_nomination_slices import complete_statistics
 
     online, offline = (read(OUT/name) for name in ('real_before_eval.json','oracle_before_eval.json'))
     assert not online['oracle'] and offline['oracle'] and offline['parent']==sha(OUT/'real_before_eval.json')
@@ -365,10 +366,17 @@ def evaluate():
                 groups[d]['P'].append(record['parent'])
             cost[f'{d}/{v}/{arm}'] = dict(pin=pin,path=str(p),seconds=record['seconds'],
                                          audit=record['audit'],intervention=record['intervention'])
-    evaluation = evaluate_many([t for t in online['tasks'] if not t['method'].startswith('FULL_')],
-                               max_workers=20,use_cache=False)
-    with ProcessPoolExecutor(16) as pool:
-        evaluated_oracles = list(pool.map(oracle_evaluate,offline['tasks']))
+    output = REPORT.with_suffix('.json')
+    if output.is_file():
+        published = read(output)
+        assert published['source']==online['input']
+        assert {k:r['pin'] for k,r in published['cost'].items()}=={k:r['pin'] for k,r in cost.items()}
+        evaluation, evaluated_oracles = published['real_official'], published['oracle_official']
+    else:
+        evaluation = evaluate_many([t for t in online['tasks'] if not t['method'].startswith('FULL_')],
+                                   max_workers=20,use_cache=False)
+        with ProcessPoolExecutor(16) as pool:
+            evaluated_oracles = list(pool.map(oracle_evaluate,offline['tasks']))
     assert len(evaluated_oracles)==32
     values = {}
     for d, methods in sorted(groups.items()):
@@ -401,6 +409,14 @@ def evaluate():
     h += '同一批 10,456 个已付费地址，4,718 个换问，新增教师和 GPU 均为 0。原臂名单和排序逐位复现。真实生成的 GT 打开为 0，通过半视频前缀核验。真值臂仅用于离线诊断。官方聚合复算误差均为 0.0。\n\n'
     h += table(['方向','臂','HOTA','DetA','AssA','IDF1','输出行'],rows)
     h += '\n\n'+table(['方向','人数','纠正共享误答','纠正局部误答','真实改为局部','真值改为局部','交互'],effects)
+    slice_stats, slice_pins = complete_statistics([t for m in groups.values() for ts in m.values() for t in ts])
+    for d in values:
+        for method, out in values[d].items():
+            assert abs(out['HOTA']-slice_stats[d,'ALL'][method]['HOTA']) < 1e-9
+    selected = ('P','FULL_REAL_AT_P','LOCAL_REAL_AT_P','FULL_ORACLE_AT_P','LOCAL_ORACLE_AT_P')
+    h += '\n\n'+table(['方向','固定人数切面','表达数',*selected],
+                        [[d,grp,stats['P']['expressions'],*[stats[a]['HOTA'] for a in selected]]
+                         for (d,grp),stats in sorted(slice_stats.items()) if grp!='ALL'])
     changed = defaultdict(Counter)
     for k,r in cost.items():
         d,_,arm = k.split('/')
@@ -435,7 +451,8 @@ def evaluate():
     REPORT.with_suffix('.md').write_text(h,encoding='utf-8')
     write(REPORT.with_suffix('.json'),dict(metrics=values,effects=effects,gates=gates,passed=passed,cost=cost,
           by_video=by_video,real_official=evaluation,oracle_official=evaluated_oracles,source=online['input'],
-          revisit_coverage=coverage,observed_repeat_errors=repeats,
+          revisit_coverage=coverage,observed_repeat_errors=repeats,official_detail_hashes=slice_pins,
+          slices={f'{d}/{grp}':r for (d,grp),r in slice_stats.items()},
           seconds=dict(real=online['seconds'],oracle=offline['seconds']),new_teacher_calls=0,GPU_calls=0))
     print(effects,gates,passed,flush=True)
 
