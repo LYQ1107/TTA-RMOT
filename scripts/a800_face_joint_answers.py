@@ -278,11 +278,11 @@ def worker(shard):
     print(shard,len(refs),'frames completed',flush=True)
 
 
-def launch():
+def launch(out=OUT, module='scripts.a800_face_joint_answers'):
     start = perf_counter()
     guard = ref.generation_guard()
-    source = OUT/'plan.json'
-    p = OUT/'admission.json'
+    source = out/'plan.json'
+    p = out/'admission.json'
     plan = ref.read(source)
     assert not plan['GT_open_attempts']
     cards,audit = ref.admit()
@@ -298,13 +298,13 @@ def launch():
         ref.atomic_json(p,dict(shards=shards, cards=cards, audit=audit, loads=loads, plan=ref.file_sha(source)))
     a = ref.read(p)
     assert a['plan']==ref.file_sha(source)
-    todo = [i for i in range(len(a['shards'])) if not (OUT/f'worker_{i}.json').is_file()]
+    todo = [i for i in range(len(a['shards'])) if not (out/f'worker_{i}.json').is_file()]
     assert len(cards)>=len(todo)
 
     def run(item):
         i,gpu = item
-        cmd = [sys.executable,'-m','scripts.a800_face_joint_answers','worker',str(i)]
-        with (OUT/f'worker_{i}.log').open('a') as f:
+        cmd = [sys.executable,'-m',module,'worker',str(i)]
+        with (out/f'worker_{i}.log').open('a') as f:
             subprocess.run(cmd,env=dict(os.environ,CUDA_VISIBLE_DEVICES=gpu),stdout=f,stderr=subprocess.STDOUT,check=True)
 
     if todo:
@@ -312,16 +312,16 @@ def launch():
             list(pool.map(run,zip(todo,cards)))
     valid, times = {}, {}
     for i,s in enumerate(a['shards']):
-        r = ref.read(OUT/f'worker_{i}.json')
+        r = ref.read(out/f'worker_{i}.json')
         assert r['admission']==ref.file_sha(p) and not r['GT_open_attempts'] and not r['cache_hits']
         assert r['proof']['final_parameter_sha256']==ref.EXPECTED_WEIGHT_SHA
-        assert set(r['files'])=={str(OUT/'answers'/f'{idx:03}.json') for idx in s}
+        assert set(r['files'])=={str(out/'answers'/f'{idx:03}.json') for idx in s}
         for f,h in r['files'].items():
             assert ref.file_sha(Path(f))==h
         valid.update(r['files'])
         times[r['gpu']] = r['seconds']
     assert len(valid)==len(plan['rows']) and not guard
-    ref.atomic_json(OUT/'before_GT.json',dict(plan=a['plan'], files=valid, wall=perf_counter()-start,
+    ref.atomic_json(out/'before_GT.json',dict(plan=a['plan'], files=valid, wall=perf_counter()-start,
                    GT_open_attempts=0, GPU_seconds=times))
     print(len(valid),'frames sealed',flush=True)
 
