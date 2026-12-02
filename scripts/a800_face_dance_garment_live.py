@@ -115,11 +115,11 @@ def harness():
     return cases, sha(path)
 
 
-def unit(u,t,arm):
+def unit(u,t,arm,*,run_root=OUT,replay=primary.replay_case,teacher_arm=None):
     guard = gaze.generation_guard()
     c = u['case']
     d,v = c['pair'],c['evaluated_video']
-    root = OUT/d/v/arm
+    root = run_root/d/v/arm
     seal = root/'sealed.json'
     if seal.exists():
         old = read(seal)
@@ -131,22 +131,25 @@ def unit(u,t,arm):
     md = gaze.subset_metadata('Dance',v)
     obs = np.asarray(md['videos'][v]['observations'])
     assert sha(Path(c['temporal_queries']))==c['temporal_queries_sha256'] and len(md['episodes'])==17
-    t.begin(arm,md['episodes'])
+    t.begin(arm if teacher_arm is None else teacher_arm,md['episodes'])
     start = perf_counter()
-    mask,actions,cost,_ = primary.replay_case(u,'F25',root,teacher=t)
+    mask,actions,cost,_ = replay(u,'F25',root,teacher=t)
     elapsed = perf_counter()-start
     assert len(actions)==cost['actual_calls']==t.usage['calls'] and t.usage['tokens']==len(actions)*100
     assert all(not a['cache_hit'] and a['causal_frames']==[a['frame_id']] for a in actions)
     assert max(len(b['keys']) for b in t.batches)<=4
     cut = (int(obs[0,0])+int(obs[-1,0]))//2
-    shorter,*_ = primary.replay_case(u,'F25',root,journal=actions,cutoff=cut)
+    shorter,*_ = replay(u,'F25',root,journal=actions,cutoff=cut)
     np.testing.assert_array_equal(mask[:,obs[:,0]<=cut],shorter)
     dest = root/'predictions'
     gaze.seal_mask(dest,md,mask.ravel(),target='Dance',model=gaze.PAIRS[d][0],method=arm,GT_open_attempts=0)
     assert not guard
     write(root/'actions.json',actions)
     write(root/'batches.json',t.batches)
-    paths = ('actions.json','batches.json','predictions/predictions_seal.json')
+    paths = ['actions.json','batches.json','predictions/predictions_seal.json']
+    if 'fixation_trace' in cost:
+        write(root/'fixation.json',cost.pop('fixation_trace'))
+        paths.append('fixation.json')
     write(seal,dict(task=dict(pair=d,video=v,method=arm,folder=str(dest)),calls=len(actions),
                     cost=dict(t.usage),stream_stats=cost,wall=elapsed,cut=cut,GT_open_attempts=0,
                     files={p:sha(root/p) for p in paths}))
