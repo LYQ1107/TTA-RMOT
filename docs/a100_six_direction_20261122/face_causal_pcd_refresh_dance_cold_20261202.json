@@ -1,0 +1,567 @@
+{
+  "before_GT": "813455af6f27b5e53bd04da12ef421139e738ff41eb4d122f0b0e57934e92228",
+  "results": {
+    "F15": {
+      "wall": {
+        "wall_seconds": 66.9311530230334,
+        "stages": {
+          "source": 44.97573791292962,
+          "appearance": 7.279104285989888,
+          "method": 14.674760720925406
+        },
+        "before": {
+          "index": "3",
+          "uuid": "GPU-6cb11599-704e-c3aa-9e28-5f15faa25c7c",
+          "name": "NVIDIA A800-SXM4-80GB",
+          "memory.free": "81151",
+          "utilization.gpu": "0",
+          "clocks.sm": "210",
+          "clocks.mem": "1593",
+          "jobs": []
+        },
+        "after": {
+          "index": "3",
+          "uuid": "GPU-6cb11599-704e-c3aa-9e28-5f15faa25c7c",
+          "name": "NVIDIA A800-SXM4-80GB",
+          "memory.free": "81151",
+          "utilization.gpu": "34",
+          "clocks.sm": "1140",
+          "clocks.mem": "1593",
+          "jobs": []
+        },
+        "unit": "1f6c51c7934586cc6f23eebe081d244943fcbe92846670c46eaddf2613f82771",
+        "fresh_source": "893820b4b1cecb8432de156c4b1b67e1ab6ebe3e1f5050a33b2cdc688676f9a2",
+        "fresh_appearance": "b89bcdba1a01fdcf131a9c43776782e4d5bfe1ee66cd919ba115ec2299635c6c",
+        "preload": {
+          "wall_seconds": 9.011722616036423,
+          "visual_inputs": 0,
+          "GT_open_attempts": 0,
+          "wait_started": 633980.321477286,
+          "weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956"
+        }
+      },
+      "receipt": {
+        "task": {
+          "pair": "C1",
+          "video": "dancetrack0004",
+          "method": "F15",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pcd_refresh_dance_cold_20261202/units/C1/F15/predictions"
+        },
+        "GT_open_attempts": 0,
+        "calls": 8,
+        "answers_sha": "d9a1963219bac9489d35acd19e12a180e1ae99126495ed719785da6b7b4c8800",
+        "cost": {
+          "wall": 1.295709032099694,
+          "forward": 1.1444519840879366,
+          "tokens": 800,
+          "calls": 8,
+          "batches": 7,
+          "peak": 4390689792,
+          "max_batch": 2
+        },
+        "teacher": {
+          "logical_calls": 8,
+          "new_calls": 8,
+          "cache_hits": 0,
+          "forward_seconds": 1.1444519840879366,
+          "equivalent_forward_seconds": 1.1444519840879366,
+          "batches": 7,
+          "cache": {
+            "complete_raw_responses": 0,
+            "pending_leases": 0,
+            "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pcd_refresh_dance_cold_20261202/units/C1/F15/untouched_answers.sqlite"
+          },
+          "teacher_weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+          "backend_unmodified": true,
+          "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "model_load_seconds": 8.460316324024461,
+          "peak_allocated_bytes": 4390689792
+        },
+        "optimizer": null,
+        "skip": 0,
+        "observed": {
+          "frames": 1203,
+          "observed_queries": 17,
+          "actual_calls": 8,
+          "calls_cap": null,
+          "adapt_and_emit_sec": 3.243684420012869,
+          "teacher_path_sec": 1.2959252150030807
+        },
+        "schur": {
+          "append_host_seconds": 0.00816883216612041,
+          "append_updates": 14,
+          "append_cuda_seconds": 0.0
+        },
+        "process_inner_seconds": 12.257734499056824,
+        "prior_rows": 4280
+      },
+      "adapt_seconds": 3.243684420012869,
+      "metrics": {
+        "HOTA": 51.95825571330233,
+        "DetA": 82.28109524203623,
+        "AssA": 32.852876639368795,
+        "IDF1": 50.32709226257613,
+        "IDSW": 26,
+        "DetRe": 86.2786053664471,
+        "rows": 4280,
+        "TP50": 4206,
+        "FP50": 74,
+        "FN50": 380
+      }
+    },
+    "F25": {
+      "wall": {
+        "wall_seconds": 65.12072101200465,
+        "stages": {
+          "source": 44.58332728908863,
+          "appearance": 7.075739815016277,
+          "method": 13.460050396970473
+        },
+        "before": {
+          "index": "3",
+          "uuid": "GPU-6cb11599-704e-c3aa-9e28-5f15faa25c7c",
+          "name": "NVIDIA A800-SXM4-80GB",
+          "memory.free": "81151",
+          "utilization.gpu": "0",
+          "clocks.sm": "1410",
+          "clocks.mem": "1593",
+          "jobs": []
+        },
+        "after": {
+          "index": "3",
+          "uuid": "GPU-6cb11599-704e-c3aa-9e28-5f15faa25c7c",
+          "name": "NVIDIA A800-SXM4-80GB",
+          "memory.free": "81151",
+          "utilization.gpu": "76",
+          "clocks.sm": "1410",
+          "clocks.mem": "1593",
+          "jobs": []
+        },
+        "unit": "b652d96e862c0f7d131124bc2e2c03b71f7efe19c523fefa85dee1cbf8ddf822",
+        "fresh_source": "1f10cf2aadde5cfd53f2d64902d29ef2b1989a287f4aa2569af5cb73b8947e77",
+        "fresh_appearance": "b5b17ab6afcc3be456c72d7b1478628798f1466326ba6a0718e94072a9a3456b",
+        "preload": {
+          "wall_seconds": 9.828599757980555,
+          "visual_inputs": 0,
+          "GT_open_attempts": 0,
+          "wait_started": 634241.660119027,
+          "weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956"
+        }
+      },
+      "receipt": {
+        "task": {
+          "pair": "C1",
+          "video": "dancetrack0004",
+          "method": "F25",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pcd_refresh_dance_cold_20261202/units/C1/F25/predictions"
+        },
+        "GT_open_attempts": 0,
+        "calls": 14,
+        "answers_sha": "d52ecd83841eca65a1537baf8632f17cc569235c34ddaa6bcfbce66d15546ee5",
+        "cost": {
+          "wall": 1.3617030358873308,
+          "forward": 1.179793702205643,
+          "tokens": 1400,
+          "calls": 14,
+          "batches": 9,
+          "peak": 4495050752,
+          "max_batch": 4
+        },
+        "teacher": {
+          "logical_calls": 14,
+          "new_calls": 14,
+          "cache_hits": 0,
+          "forward_seconds": 1.179793702205643,
+          "equivalent_forward_seconds": 1.179793702205643,
+          "batches": 9,
+          "cache": {
+            "complete_raw_responses": 0,
+            "pending_leases": 0,
+            "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pcd_refresh_dance_cold_20261202/units/C1/F25/untouched_answers.sqlite"
+          },
+          "teacher_weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+          "backend_unmodified": true,
+          "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "model_load_seconds": 9.406213685055263,
+          "peak_allocated_bytes": 4495050752
+        },
+        "optimizer": null,
+        "skip": 0,
+        "observed": {
+          "frames": 1203,
+          "observed_queries": 17,
+          "actual_calls": 14,
+          "calls_cap": null,
+          "adapt_and_emit_sec": 3.2240548591362312,
+          "teacher_path_sec": 1.3619690220803022
+        },
+        "schur": {
+          "append_host_seconds": 0.010108621092513204,
+          "append_updates": 18,
+          "append_cuda_seconds": 0.0
+        },
+        "process_inner_seconds": 11.230609448975883,
+        "prior_rows": 4288
+      },
+      "adapt_seconds": 3.2240548591362312,
+      "metrics": {
+        "HOTA": 52.056202701599666,
+        "DetA": 82.44962998536568,
+        "AssA": 32.90942721858403,
+        "IDF1": 50.281721884155964,
+        "IDSW": 26,
+        "DetRe": 86.44960635343264,
+        "rows": 4288,
+        "TP50": 4214,
+        "FP50": 74,
+        "FN50": 372
+      }
+    },
+    "EARLY": {
+      "wall": {
+        "wall_seconds": 66.26750423305202,
+        "stages": {
+          "source": 44.64845755393617,
+          "appearance": 7.1625177200185135,
+          "method": 14.454857005970553
+        },
+        "before": {
+          "index": "3",
+          "uuid": "GPU-6cb11599-704e-c3aa-9e28-5f15faa25c7c",
+          "name": "NVIDIA A800-SXM4-80GB",
+          "memory.free": "81151",
+          "utilization.gpu": "0",
+          "clocks.sm": "1410",
+          "clocks.mem": "1593",
+          "jobs": []
+        },
+        "after": {
+          "index": "3",
+          "uuid": "GPU-6cb11599-704e-c3aa-9e28-5f15faa25c7c",
+          "name": "NVIDIA A800-SXM4-80GB",
+          "memory.free": "81151",
+          "utilization.gpu": "4",
+          "clocks.sm": "1140",
+          "clocks.mem": "1593",
+          "jobs": []
+        },
+        "unit": "8c4e9906817e3dded445fa206509c694571246419501e442293a75c4c1dbb439",
+        "fresh_source": "dd4ff5ad7eb2511b8f1dd5baebd8438bddb83651498e0077c43402a4bcd04276",
+        "fresh_appearance": "6852adee95bd426a226a1a95dee48c6e71528c13c6bafc2e3820b0cb2e61dab6",
+        "preload": {
+          "wall_seconds": 10.358279510983266,
+          "visual_inputs": 0,
+          "GT_open_attempts": 0,
+          "wait_started": 634500.504955224,
+          "weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956"
+        }
+      },
+      "receipt": {
+        "task": {
+          "pair": "C1",
+          "video": "dancetrack0004",
+          "method": "EARLY",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pcd_refresh_dance_cold_20261202/units/C1/EARLY/predictions"
+        },
+        "GT_open_attempts": 0,
+        "calls": 14,
+        "answers_sha": "d52ecd83841eca65a1537baf8632f17cc569235c34ddaa6bcfbce66d15546ee5",
+        "cost": {
+          "wall": 1.505931229912676,
+          "forward": 1.3147781861480325,
+          "tokens": 1400,
+          "calls": 14,
+          "batches": 9,
+          "peak": 4495050752,
+          "max_batch": 4
+        },
+        "teacher": {
+          "logical_calls": 14,
+          "new_calls": 14,
+          "cache_hits": 0,
+          "forward_seconds": 1.3147781861480325,
+          "equivalent_forward_seconds": 1.3147781861480325,
+          "batches": 9,
+          "cache": {
+            "complete_raw_responses": 0,
+            "pending_leases": 0,
+            "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pcd_refresh_dance_cold_20261202/units/C1/EARLY/untouched_answers.sqlite"
+          },
+          "teacher_weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+          "backend_unmodified": true,
+          "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "model_load_seconds": 9.911906616995111,
+          "peak_allocated_bytes": 4495050752
+        },
+        "optimizer": null,
+        "skip": 0,
+        "observed": {
+          "frames": 1203,
+          "observed_queries": 17,
+          "actual_calls": 14,
+          "calls_cap": null,
+          "adapt_and_emit_sec": 3.2020041062496603,
+          "teacher_path_sec": 1.5061932479729876
+        },
+        "schur": {
+          "append_host_seconds": 0.010470520122908056,
+          "append_updates": 18,
+          "append_cuda_seconds": 0.0
+        },
+        "process_inner_seconds": 12.216283642919734,
+        "prior_rows": 4288
+      },
+      "adapt_seconds": 3.2020041062496603,
+      "metrics": {
+        "HOTA": 52.056202701599666,
+        "DetA": 82.44962998536568,
+        "AssA": 32.90942721858403,
+        "IDF1": 50.281721884155964,
+        "IDSW": 26,
+        "DetRe": 86.44960635343264,
+        "rows": 4288,
+        "TP50": 4214,
+        "FP50": 74,
+        "FN50": 372
+      }
+    },
+    "FULL_SINGLE": {
+      "wall": {
+        "wall_seconds": 192.07766439800616,
+        "stages": {
+          "source": 57.15141824807506,
+          "appearance": 81.03678922203835,
+          "method": 53.88771954202093
+        },
+        "before": {
+          "index": "3",
+          "uuid": "GPU-6cb11599-704e-c3aa-9e28-5f15faa25c7c",
+          "name": "NVIDIA A800-SXM4-80GB",
+          "memory.free": "81151",
+          "utilization.gpu": "0",
+          "clocks.sm": "1320",
+          "clocks.mem": "1593",
+          "jobs": []
+        },
+        "after": {
+          "index": "3",
+          "uuid": "GPU-6cb11599-704e-c3aa-9e28-5f15faa25c7c",
+          "name": "NVIDIA A800-SXM4-80GB",
+          "memory.free": "81151",
+          "utilization.gpu": "72",
+          "clocks.sm": "1410",
+          "clocks.mem": "1593",
+          "jobs": []
+        },
+        "unit": "e883feb3aea94b39e525d71235a55faafca15a803a5158561b34fc385d3c2113",
+        "fresh_source": "8b1594f5fc2808701a1495027c494531465e763eff0eae78bb351511a555763d",
+        "fresh_appearance": "00db858aa9f9d79c688fe89257b974be4f0b0eeae219176142180c0feb18994e",
+        "preload": {
+          "wall_seconds": 10.528786371927708,
+          "visual_inputs": 0,
+          "GT_open_attempts": 0,
+          "wait_started": 634049.940179545,
+          "weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956"
+        }
+      },
+      "receipt": {
+        "task": {
+          "pair": "C1",
+          "video": "dancetrack0004",
+          "method": "FULL_SINGLE",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pcd_refresh_dance_cold_20261202/units/C1/FULL_SINGLE/predictions"
+        },
+        "GT_open_attempts": 0,
+        "calls": 56,
+        "answers_sha": "468920678087b1378fdfb00e7a34b169a2193606c7a4cf77144ce45db397526b",
+        "cost": {
+          "teacher_seconds": 2.7349698261823505,
+          "samples": 56,
+          "batches": 20,
+          "forward_seconds": 2.453771690139547,
+          "visual_tokens": 5600,
+          "input_tokens": 8839,
+          "fit_seconds": 35.81298903597053,
+          "max_batch": 4
+        },
+        "teacher": {
+          "logical_calls": 0,
+          "new_calls": 0,
+          "cache_hits": 0,
+          "forward_seconds": 0.0,
+          "equivalent_forward_seconds": 0.0,
+          "batches": 0,
+          "cache": {
+            "complete_raw_responses": 0,
+            "pending_leases": 0,
+            "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pcd_refresh_dance_cold_20261202/units/C1/FULL_SINGLE/untouched_answers.sqlite"
+          },
+          "teacher_weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+          "backend_unmodified": true,
+          "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "model_load_seconds": 10.007412680075504,
+          "peak_allocated_bytes": 4572106240
+        },
+        "optimizer": {
+          "steps": 4800,
+          "width": 9352,
+          "budget_sha": "ab7a14c22ed771adae3f2d89f807905cc86a523d33b4426225e72779caa299c9",
+          "appearance_sha": "2c1ea0864c8055d9e73bd998bf72edf605b35fc361eead7777632e685c5dbfd7"
+        },
+        "skip": 0,
+        "observed": null,
+        "schur": {
+          "append_cuda_seconds": 0.0
+        },
+        "process_inner_seconds": 52.59395941195544,
+        "prior_rows": 2614
+      },
+      "adapt_seconds": null,
+      "metrics": {
+        "HOTA": 32.59467746690607,
+        "DetA": 36.68789926091744,
+        "AssA": 28.978355083714774,
+        "IDF1": 39.166666666666664,
+        "IDSW": 12,
+        "DetRe": 41.95377235063236,
+        "rows": 2614,
+        "TP50": 2031,
+        "FP50": 583,
+        "FN50": 2555
+      }
+    },
+    "FULL_FACE": {
+      "wall": {
+        "wall_seconds": 191.4578366279602,
+        "stages": {
+          "source": 57.92626866791397,
+          "appearance": 81.05655940703582,
+          "method": 52.47347591398284
+        },
+        "before": {
+          "index": "3",
+          "uuid": "GPU-6cb11599-704e-c3aa-9e28-5f15faa25c7c",
+          "name": "NVIDIA A800-SXM4-80GB",
+          "memory.free": "81151",
+          "utilization.gpu": "0",
+          "clocks.sm": "1410",
+          "clocks.mem": "1593",
+          "jobs": []
+        },
+        "after": {
+          "index": "3",
+          "uuid": "GPU-6cb11599-704e-c3aa-9e28-5f15faa25c7c",
+          "name": "NVIDIA A800-SXM4-80GB",
+          "memory.free": "81151",
+          "utilization.gpu": "1",
+          "clocks.sm": "1140",
+          "clocks.mem": "1593",
+          "jobs": []
+        },
+        "unit": "79321daacaf98aa54062b26a03918bbfc97e0140f44551cff0fe44d5de9e221d",
+        "fresh_source": "e813b424a3e65f62e477dad2d8307319bac2ea2e4b33ab9c783b0fa1744889a2",
+        "fresh_appearance": "514f04db6ad3d8fb7372e4a17354c29fe183fd5482ee4a91f9be14fc9b5291cc",
+        "preload": {
+          "wall_seconds": 8.723766532028094,
+          "visual_inputs": 0,
+          "GT_open_attempts": 0,
+          "wait_started": 634306.558603086,
+          "weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956"
+        }
+      },
+      "receipt": {
+        "task": {
+          "pair": "C1",
+          "video": "dancetrack0004",
+          "method": "FULL_FACE",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pcd_refresh_dance_cold_20261202/units/C1/FULL_FACE/predictions"
+        },
+        "GT_open_attempts": 0,
+        "calls": 56,
+        "answers_sha": "468920678087b1378fdfb00e7a34b169a2193606c7a4cf77144ce45db397526b",
+        "cost": {
+          "teacher_seconds": 2.645135206053965,
+          "samples": 56,
+          "batches": 20,
+          "forward_seconds": 2.3754766209749505,
+          "visual_tokens": 5600,
+          "input_tokens": 8839,
+          "fit_seconds": 35.34849590319209,
+          "max_batch": 4
+        },
+        "teacher": {
+          "logical_calls": 56,
+          "new_calls": 56,
+          "cache_hits": 0,
+          "forward_seconds": 2.3754766209749505,
+          "equivalent_forward_seconds": 2.3754766209749505,
+          "batches": 20,
+          "cache": {
+            "complete_raw_responses": 0,
+            "pending_leases": 0,
+            "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pcd_refresh_dance_cold_20261202/units/C1/FULL_FACE/untouched_answers.sqlite"
+          },
+          "teacher_weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+          "backend_unmodified": true,
+          "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "model_load_seconds": 8.304107106057927,
+          "peak_allocated_bytes": 4572106240
+        },
+        "optimizer": {
+          "steps": 4800,
+          "width": 9352,
+          "budget_sha": "ab7a14c22ed771adae3f2d89f807905cc86a523d33b4426225e72779caa299c9",
+          "appearance_sha": "2c1ea0864c8055d9e73bd998bf72edf605b35fc361eead7777632e685c5dbfd7"
+        },
+        "skip": 0,
+        "observed": null,
+        "schur": {
+          "append_cuda_seconds": 0.0
+        },
+        "process_inner_seconds": 51.144475289969705,
+        "prior_rows": 2614
+      },
+      "adapt_seconds": null,
+      "metrics": {
+        "HOTA": 32.59467746690607,
+        "DetA": 36.68789926091744,
+        "AssA": 28.978355083714774,
+        "IDF1": 39.166666666666664,
+        "IDSW": 12,
+        "DetRe": 41.95377235063236,
+        "rows": 2614,
+        "TP50": 2031,
+        "FP50": 583,
+        "FN50": 2555
+      }
+    }
+  },
+  "speed": {
+    "F15": {
+      "vs_single": 2.869779702314487,
+      "vs_dual": 2.8605190256034096,
+      "passed": true
+    },
+    "F25": {
+      "vs_single": 2.9495629257943516,
+      "vs_dual": 2.940044791467619,
+      "passed": true
+    },
+    "EARLY": {
+      "vs_single": 2.8985196684411156,
+      "vs_dual": 2.889166248884735,
+      "passed": true
+    }
+  },
+  "official": {
+    "status": "PASS_FAST_BATCH_OFFICIAL_EVALUATION",
+    "total_tasks": 5,
+    "evaluated_tasks": 5,
+    "unique_episodes": 35,
+    "cache_hits": 0,
+    "unique_computed": 35,
+    "eval_phase_seconds": 1.102,
+    "total_wall_seconds": 4.257,
+    "max_workers": 8
+  }
+}
