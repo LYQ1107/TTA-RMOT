@@ -1,6 +1,6 @@
 """Replay strictly visible yes/no evidence into the original causal tracking kernel."""
 from argparse import ArgumentParser
-from collections import defaultdict
+from collections import Counter,defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from time import perf_counter
@@ -270,7 +270,62 @@ def evaluate():
     print(summary,passed,flush=True)
 
 
+def audit():
+    """Separate direct paid-pair edits from changes elsewhere after official scoring."""
+    from scripts.a800_face_proxy_risk import truth
+    p=OUT/'before_GT.json'
+    z=read(p)
+    assert not z['GT_open_attempts']
+    assert all(sha(Path(f))==h for f,h in z['inputs'].items())
+    sensor_receipt=read(sensor.OUT/'before_GT.json')
+    prior_answers=read(sensor.witness.OUT/'before_GT.json')
+    totals=defaultdict(lambda:defaultdict(Counter))
+    rows=[]
+    for v,digest in sensor_receipt['pins'].items():
+        f=sensor.OUT/v/'sealed.json'
+        assert sha(f)==digest and sha(f.with_name('scores.json'))==read(f)['scores_sha']
+        src=sensor.witness.OUT/v/'sealed.json'
+        assert sha(src)==prior_answers['pins'][v] and sha(src.with_name('events.json'))==read(src)['events']
+        box={(r['frame_id'],r['query_id'],r['track_id']):r['arms']['VISIBLE_BINARY']['prob']
+             for r in read(f.with_name('scores.json'))}
+        md=gaze.subset_metadata(sensor.TARGET,v)
+        obs=np.asarray(md['videos'][v]['observations'])
+        ids={r['expression_id']:i for i,r in enumerate(md['episodes'])}
+        y=truth(md,sensor.TARGET,v)
+        for d,event in read(src.with_name('events.json')).items():
+            changed=[a for a in event if a['scoped'] and box[a['frame_id'],a['query_id'],a['track_id']]!=a['probability']]
+            touch=fair.paid_mask(changed,obs,ids)
+            study={t['method']:t for t in z['tasks'] if (t['pair'],t['video'])==(d,v)}
+            masks=[]
+            for arm in ('RANK','VISIBLE'):
+                folder=Path(study[arm]['folder'])
+                assert sha(folder/'predictions_seal.json')==z['pins'][str(folder)]
+                masks.append(gaze.mask_from_seal(folder,md))
+            rank,visible=masks
+            for a,subset in (('paid history',touch),('outside paid history',~touch)):
+                added=visible & ~rank & subset
+                removed=rank & ~visible & subset
+                r=dict(added_hit=int((added&y).sum()),added_false=int((added&~y).sum()),
+                       removed_hit=int((removed&y).sum()),removed_false=int((removed&~y).sum()))
+                totals[d][a].update(r)
+                rows.append([d,v,a,*r.values()])
+    doc=full.run.PUBLIC/(NAME+'_PROPAGATION')
+    header=['方向','视频','此次答复改动覆盖','补入匹配','补入误选','删掉匹配','删掉误选']
+    for d,arms in totals.items():
+        rows.extend([d,'合计',k,*r.values()] for k,r in arms.items())
+    write(doc.with_suffix('.json'),dict(predictions=sha(p),totals=totals,rows=rows))
+    doc.with_suffix('.md').write_text('\n\n'.join((
+        '# 严格二值回放改变了哪些候选行',
+        '封存后仅做 GT 归因。用同句、同跟踪 ID、且当前时刻之前始终可达的至少一次答复概率改变，标记直接覆盖。'
+        '分类包括受这次两种答复的历史差异覆盖的格与其余候选格。'
+        '补入和删掉行以固定候选逐帧匹配计数。官方 ID 重匹配统计另列。',
+        fair.table(header,rows),
+        f'[完整 TrackEval]({NAME}.md)'
+    ))+'\n',encoding='utf-8')
+    print(dict(totals),flush=True)
+
+
 if __name__=='__main__':
     p=ArgumentParser()
-    p.add_argument('phase',choices=('generate','evaluate'))
+    p.add_argument('phase',choices=('generate','evaluate','audit'))
     globals()[p.parse_args().phase]()
