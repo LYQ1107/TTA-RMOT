@@ -40,6 +40,32 @@ def addresses(obs, xywh, fps, policy):
     return np.asarray(picks)
 
 
+def pixel_addresses(obs, geometric, thumbnails, fps):
+    """Reallocate exactly the causal geometry budget within the current frame."""
+    from scripts.a800_face_appearance_refresh_signal import colour_change
+
+    last = {}
+    selected = np.empty(len(obs), dtype=int)
+    valid = thumbnails.sum(axis=2) > 0
+    for ids in gaze.by_frame(obs).values():
+        budget = int((geometric[ids] == ids).sum())
+        fresh = [i for i in ids if obs[i, 1] not in last]
+        current = np.asarray([i for i in ids if obs[i, 1] in last], dtype=int)
+        assert len(fresh) <= budget
+        if len(current):
+            past = np.asarray([last[obs[i, 1]] for i in current])
+            age = obs[current, 0] - obs[past, 0]
+            novelty, _ = colour_change(thumbnails, valid, current, past)
+            overdue = age >= fps
+            order = np.lexsort((current, -age, -np.where(overdue, age, novelty), ~overdue))
+            fresh.extend(current[order[:budget-len(fresh)]])
+        for i in fresh:
+            last[obs[i, 1]] = i
+        selected[ids] = [last[obs[i, 1]] for i in ids]
+        assert (selected[ids] == ids).sum() == budget
+    return selected
+
+
 def unit(item):
     (d, video), policy, scope = item
     guard = gaze.generation_guard()
@@ -61,10 +87,20 @@ def unit(item):
     feature = np.load(built / 'features.npy', mmap_mode='r')
     valid = np.load(built / 'valid.npy', mmap_mode='r')
     np.testing.assert_array_equal(obs, np.load(built / 'observations.npy'))
-    pick = addresses(obs, box, fps, policy)
-    assert np.array_equal(obs[pick, 1], obs[:, 1]) and (obs[pick, 0] <= obs[:, 0]).all()
     stop = np.searchsorted(obs[:, 0], np.unique(obs[:, 0])[len(np.unique(obs[:, 0])) // 2])
-    np.testing.assert_array_equal(pick[:stop], addresses(obs[:stop], box[:stop], fps, policy))
+    thumbnail_cost = None
+    if policy == 'PIXEL':
+        from scripts.a800_face_appearance_refresh_signal import thumbnail_histograms
+
+        hist, thumbnail_cost = thumbnail_histograms(bank['image_root'], target, obs, box)
+        geom = addresses(obs, box, fps, 'EVENT')
+        pick = pixel_addresses(obs, geom, hist, fps)
+        truncated = pixel_addresses(obs[:stop], geom[:stop], hist[:stop], fps)
+    else:
+        pick = addresses(obs, box, fps, policy)
+        truncated = addresses(obs[:stop], box[:stop], fps, policy)
+    assert np.array_equal(obs[pick, 1], obs[:, 1]) and (obs[pick, 0] <= obs[:, 0]).all()
+    np.testing.assert_array_equal(pick[:stop], truncated)
     fresh = pick == np.arange(len(obs))
     keep = valid & valid[pick]
     base, reused = feature[keep], feature[pick[keep]]
@@ -74,7 +110,7 @@ def unit(item):
     np.save(folder / 'observations.npy', obs)
     np.save(directory / 'addresses.npy', pick)
 
-    if scope == 'DANCE_FULL':
+    if scope in ('DANCE_FULL','PIXEL_PILOT'):
         independent = cold.OUT.with_name('face_causal_f25_independent_20261202')
         timing = independent / 'units' / d / video
         seal = timing / 'sealed.json'
@@ -122,7 +158,9 @@ def unit(item):
     receipt = dict(direction=d, video=video, policy=policy, rows=len(obs), selected_rows=int(sum(fresh)),
                    frames=int(len(np.unique(obs[:, 0]))), selected_frames=int(len(np.unique(obs[fresh, 0]))),
                    valid_changes=int(sum(valid[pick] != valid)),
-                   cosine=np.quantile(cos, [.05, .5]).tolist(), answers=used, reference_answers=len(replies),
+                   cosine=np.quantile(cos, [.05, .5]).tolist(), valid_pairs=int(keep.sum()),
+                   cosine_error_mean=float((1-cos).mean()), cosine_error_p95=float(np.quantile(1-cos,.95)),
+                   thumbnail_cost=thumbnail_cost, answers=used, reference_answers=len(replies),
                    bank=sha(built / 'features.npy'), book=sha(book), map=sha(directory / 'addresses.npy'),
                    GT_open_attempts=0, teacher_calls=0, **result)
     write(seal_path, receipt)
@@ -131,9 +169,15 @@ def unit(item):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('--dance-full', action='store_true')
+    scope_arg = parser.add_mutually_exclusive_group()
+    scope_arg.add_argument('--dance-full', action='store_true')
+    scope_arg.add_argument('--pixel-pilot', action='store_true')
     args = parser.parse_args()
-    if args.dance_full:
+    policies = POLICIES
+    if args.pixel_pilot:
+        units, scope, pool_size = cold.WATCH, 'PIXEL_PILOT', 3
+        policies = ('DENSE', 'EVENT', 'PIXEL')
+    elif args.dance_full:
         videos = sorted(gaze.metadata('Dance')['videos'])
         assert len(videos) == 25
         units = [(d, v) for d in ('C1', 'C6') for v in videos]
@@ -141,9 +185,12 @@ def main():
     else:
         units = cold.WATCH
         scope, pool_size = 'THREE_PILOT', 3
-    items = [(u, policy, scope) for u in units for policy in POLICIES]
+    items = [(u, policy, scope) for u in units for policy in policies]
     with ProcessPoolExecutor(pool_size) as pool:
         receipts = list(pool.map(unit, items))
+    if args.pixel_pilot:
+        write_pixel(receipts)
+        return
     if args.dance_full:
         write_dance(receipts)
         return
@@ -185,6 +232,32 @@ def write_dance(receipts):
     doc += table(['方向','策略','视频','逐行一致','问题分叉','问题相同但输出变动','重算候选','重算帧'], rows)
     doc += '\n\n结果只用于判断外观复用能否保持现行方法。零新教师、零 GPU、生成 GT 打开 0。\n'
     (cold.primary.PUBLIC / (name + '.md')).write_text(doc)
+    print(rows, flush=True)
+
+
+def write_pixel(receipts):
+    name = 'face_appearance_pixel_replay_20261202'
+    all_passed = True
+    for d, _ in cold.WATCH:
+        dense, geometry, pixel = (next(row for row in receipts if row['direction'] == d
+                                       and row['policy'] == method)
+                                  for method in ('DENSE', 'EVENT', 'PIXEL'))
+        assert dense['changed_prediction_rows'] == 0
+        assert geometry['selected_rows'] == pixel['selected_rows']
+        assert geometry['valid_pairs'] == pixel['valid_pairs']
+        all_passed &= pixel['cosine_error_mean'] < geometry['cosine_error_mean']
+        all_passed &= pixel['cosine_error_p95'] <= geometry['cosine_error_p95']
+    out = cold.primary.PUBLIC
+    write(out / (name + '.json'), dict(results=receipts, passed=all_passed, GT_open_attempts=0, GPU_hours=0))
+    rows = [[r['direction'], r['policy'], f"{r['selected_rows']}/{r['rows']}",
+             *(f"{r[k]:.5f}" for k in ('cosine_error_mean', 'cosine_error_p95')),
+             f"{r['answers']}/{r['reference_answers']}", r['changed_prediction_rows']] for r in receipts]
+    content = '# 固定刷新量的当前像素外观回放\n\n'
+    content += table(['方向','规则','刷新行','平均漂移','p95 漂移','可复用问答','预测行变化'], rows)
+    content += f'\n\n三域漂移共同门槛{"通过" if all_passed else "未通过"}。'
+    content += '预测行为空的试验已在第一个不同问答前终止。没有新教师、GPU 或 GT 读取。'
+    content += f' [事前口径]({name}_PROTOCOL.md)\n'
+    (out / (name+'.md')).write_text(content, encoding='utf-8')
     print(rows, flush=True)
 
 
