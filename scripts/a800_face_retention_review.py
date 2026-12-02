@@ -259,15 +259,18 @@ def launch():
 
 
 def summarize(samples, observed):
-    from sklearn.metrics import roc_auc_score
+    from scipy.stats import rankdata
 
     p, y = samples[:, 0], samples[:, 1].astype(bool)
     positive = p >= .5
-    return dict(queries=len(y), actual_matches=int(y.sum()), accepted=int(positive.sum()),
+    n_pos = int(y.sum())
+    n_neg = len(y)-n_pos
+    auc = (rankdata(p)[y].sum()-n_pos*(n_pos+1)/2)/(n_pos*n_neg) if n_pos and n_neg else None
+    return dict(queries=len(y), actual_matches=n_pos, accepted=int(positive.sum()),
                 true_accept=int((positive & y).sum()), false_accept=int((positive & ~y).sum()),
                 false_reject=int((~positive & y).sum()), true_reject=int((~positive & ~y).sum()),
                 exact_photo_key=sum(bool(x) for x in observed),
-                auroc=float(roc_auc_score(y, p)) if len(np.unique(y)) == 2 else None)
+                auroc=auc)
 
 
 def evaluate():
@@ -278,10 +281,12 @@ def evaluate():
     assert not sealed['GT_open_attempts'] and live.sha(OUT/'plan.json') == sealed['plan']
     plan = bank.read(OUT/'plan.json')
     photos = defaultdict(list)
+    costs = []
     for name, digest in sealed['files'].items():
         f = Path(name)
         assert live.sha(f) == digest
         data = bank.read(f)
+        costs.append({k: data[k] for k in ('gpu', 'peak_bytes', 'seconds', 'work', 'cache_hits')})
         for r in data['rows']:
             photos[r['pair'], r['video']].append(r)
     rows, groups = [], defaultdict(list)
@@ -306,18 +311,27 @@ def evaluate():
                                    track=a['track_id'])
             report['donor_key_matches'] = r['donor']['key'] == report['donor']['key']
             report['donor_p_original'] = r['donor']['probability']
+            report['same_language_tokens'] = r['answers']['donor']['language_tokens'] == r['answers']['review']['language_tokens']
             rows.append(report)
             groups[d].append(report)
             groups['all'].append(report)
     summary = {}
     for d, rr in sorted(groups.items()):
-        result = dict(videos=len({r['video'] for r in rr}), same_query=sum(r['same_query'] for r in rr))
+        true_records = {(r['video'], bank.PAIRS[r['pair']][1]) for r in rr}
+        result = dict(videos=len(true_records), same_query=sum(r['same_query'] for r in rr),
+            same_language_tokens=sum(r['same_language_tokens'] for r in rr),
+            original_answer_changed=sum((r['donor']['p'] >= .5) != (r['donor_p_original'] >= .5) for r in rr),
+            per_arm_visual_tokens=sum(r['review']['visual_tokens'] for r in rr),
+            routes=Counter(r['route'] for r in rr))
+        eligible = [u for u in plan['units'] if d in ('all', u['pair'])]
+        result['scope'] = sum((Counter(u['clock'], paid=u['paid'], retained_rows=u['prior_retention_rows'])
+                               for u in eligible), Counter())
         for arm in ARMS:
             x = np.array([(r[arm]['p'], r[arm]['matched']) for r in rr])
             result[arm] = summarize(x, [r['donor_key_matches'] for r in rr] if arm == 'donor' else [])
         clusters = defaultdict(Counter)
         for r in rr:
-            m = clusters[(r['pair'], live.recording(r['video']))]
+            m = clusters[bank.PAIRS[r['pair']][1], live.recording(r['video'])]
             a = r['review']
             m.update(n=1, tp=int(a['matched']), tn=int(not a['matched']),
                      preserve=int(a['matched'] and a['p'] >= .5),
@@ -333,7 +347,7 @@ def evaluate():
         print(d, result, flush=True)
     bank.atomic_json(OUT/'matched_labels.json', rows)
     bank.atomic_json(bank.PUBLIC/(NAME+'.json'), dict(summary=summary, seal=live.sha(src),
-                          measurement=sealed, labels_sha=live.sha(OUT/'matched_labels.json'),
+                          measurement=sealed, costs=costs, labels_sha=live.sha(OUT/'matched_labels.json'),
                           counterfactual_rollout=False))
 
 

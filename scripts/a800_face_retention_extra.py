@@ -158,7 +158,7 @@ def evaluate():
                 tasks[method].append(t[method])
             for method in CUTS:
                 counts[method].update(removed[method])
-        values = np.stack([sum(x) for x in clusters.values()])
+        values = np.stack([sum(clusters[key]) for key in sorted(clusters)])
         h = live.hota(values.sum(0))
         official = {m: live.metrics(tasks[m]) for m in MODES}
         error = float(np.max(abs(h-np.array([official[m]['HOTA'] for m in MODES]))))
