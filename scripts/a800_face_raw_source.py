@@ -40,7 +40,7 @@ class SourceProfile:
 
 
 def extract(direction, video, dest, *, packed_transfer=False, profile=False, reuse_language=False,
-            graph_decode=False, student4=False):
+            graph_decode=False, student4=False, graph_visual=False):
     from flex_uda.a100.runtime import load_student
     from flex_uda.active.deterministic_observation_runtime import configure_before_cuda
     from scripts import multidomain_kitti_scores, multidomain_sports_smoke
@@ -90,7 +90,12 @@ def extract(direction, video, dest, *, packed_transfer=False, profile=False, reu
         context = FrozenLanguageDecode(model)
     else:
         context = nullcontext()
-    with context as decoder:
+    if graph_visual:
+        from flex_uda.presence.graph_visual_backbone import GraphVisualBackbone
+        vision = GraphVisualBackbone(model.backbone)
+    else:
+        vision = nullcontext()
+    with context as decoder, vision as visual:
         exported = export_video(model, tokenizer, transform, device, bank, video,
                                 target, model_name, dest, None, False, frame_ids=frames,
                                 packed_transfer=packed_transfer, profile=timings, decode=decoder)
@@ -112,7 +117,8 @@ def extract(direction, video, dest, *, packed_transfer=False, profile=False, reu
                                 if reuse_language else None),
                 profile_seconds=dict(timings.seconds) if timings else None,
                 profile_calls=dict(timings.calls) if timings else None,
-                graph_decode=graphs, reserved_gpu_bytes=torch.cuda.max_memory_reserved(device),
+                graph_decode=graphs, graph_visual=visual.stats() if visual is not None else None,
+                reserved_gpu_bytes=torch.cuda.max_memory_reserved(device),
                 peak_gpu_bytes=torch.cuda.max_memory_allocated(device)))
     print(direction, 'SOURCE', round(timed, 3), flush=True)
 
@@ -126,7 +132,9 @@ if __name__ == '__main__':
     p.add_argument('--profile', action='store_true')
     p.add_argument('--reuse-language', action='store_true')
     p.add_argument('--graph-decode', action='store_true')
+    p.add_argument('--graph-visual', action='store_true')
     p.add_argument('--student4', action='store_true')
     opts = p.parse_args()
     extract(opts.direction, opts.video, opts.out, packed_transfer=opts.packed_transfer, profile=opts.profile,
-            reuse_language=opts.reuse_language, graph_decode=opts.graph_decode, student4=opts.student4)
+            reuse_language=opts.reuse_language, graph_decode=opts.graph_decode, student4=opts.student4,
+            graph_visual=opts.graph_visual)

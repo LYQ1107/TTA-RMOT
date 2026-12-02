@@ -1,6 +1,7 @@
 """Exact causal reuse in the complete cold-start comparison, across both baselines."""
 from argparse import ArgumentParser
 from concurrent.futures import ThreadPoolExecutor
+import os
 from pathlib import Path
 from unittest.mock import patch
 
@@ -15,7 +16,9 @@ from flex_uda.teacher.yestrack_backend import upstream_functions
 from scripts import a800_face_raw_canonical as canonical
 from scripts.a800_face_measurement_tables import table
 
-NAME = 'face_causal_raw_reuse_20261202'
+BASE_NAME = 'face_causal_raw_reuse_20261202'
+VISUAL_GRAPH = os.environ.get('FACE_VISUAL_BACKBONE_GRAPH')=='1'
+NAME = 'face_causal_raw_visual_graph_20261202' if VISUAL_GRAPH else BASE_NAME
 MODULE = 'scripts.a800_face_raw_reuse'
 joined, cold, gaze = canonical.joined, canonical.cold, canonical.gaze
 read, write, sha = canonical.read, canonical.write, canonical.sha
@@ -96,6 +99,9 @@ def arm(direction,mode):
 def launch():
     guard=gaze.generation_guard()
     assert read(OUT/'contract.json')['cpu_single_crop_parity']>=24
+    if VISUAL_GRAPH:
+        gate=read(cold.primary.PUBLIC/'face_visual_backbone_graph_20261202.json')
+        assert gate['passed'] and not gate['GT_open_attempts']
     path=OUT/'admission.json'
     cards=read(canonical.OUT/'admission.json')['cards']
     if not path.exists():
@@ -105,8 +111,11 @@ def launch():
     card=read(path)
     assert card['cards']==cards
     jobs=list(enumerate((d,cards[d]) for d,v in cold.WATCH))
+    source_args=('--reuse-language','--graph-decode')
+    if VISUAL_GRAPH:
+        source_args+=('--graph-visual',)
     def start(job):
-        return joined.run_video(job,module=MODULE,source_args=('--reuse-language','--graph-decode'))
+        return joined.run_video(job,module=MODULE,source_args=source_args)
     with ThreadPoolExecutor(3) as pool:
         units={k:v for bundle in pool.map(start,jobs) for k,v in bundle.items()}
     assert not guard and len(units)==15
@@ -127,7 +136,8 @@ def signature(receipt, mode):
 def report():
     joined.CARDS=read(OUT/'admission.json')['cards']
     joined.report()
-    old=read(cold.primary.PUBLIC/(canonical.BASE_NAME+'.json'))
+    previous=BASE_NAME if VISUAL_GRAPH else canonical.BASE_NAME
+    old=read(cold.primary.PUBLIC/(previous+'.json'))
     dest=cold.primary.PUBLIC/NAME
     current=read(dest.with_suffix('.json'))
     rows=[]
@@ -145,6 +155,8 @@ def report():
             source_path=p.parent.parent/'source/sealed.json'
             src=read(source_path)
             assert src['language_cache']['hits'] and src['graph_decode']['replays']>0
+            if VISUAL_GRAPH:
+                assert src['graph_visual']['replays']==src['frames']
             if mode not in cold.primary.TAGS:
                 assert x['receipt']['optimizer']['steps']==4800 and x['receipt']['optimizer']['width']==9352
             equality[f'{d}/{mode}']=dict(exact_answers=same,exact_predictions=exact,source_sha256=sha(source_path))
@@ -155,7 +167,9 @@ def report():
     text=dest.with_suffix('.md').read_text(encoding='utf-8')
     text+='\n## 原基准逐臂核对\n\n'+table(['方向','配置','原秒','现秒','优化倍率','HOTA 差','问答精确','预测精确'],rows)
     text+='\n\n'+table(['方向','配置','适配加发出结果秒'],adaptation)
-    text+='\n\n所有臂共用同一源前端优化，两个满额对照各自启用了同一增量索引。三段均为 DEV。 [事前登记](face_causal_raw_reuse_20261202_PROTOCOL.md)\n'
+    protocol=NAME+'_PROTOCOL.md'
+    text+='\n\n所有臂共用同一源前端优化，两个满额对照各自启用了同一增量索引。三段均为 DEV。'
+    text+=f' [事前登记]({protocol})\n'
     exact=all(x['exact_answers'] and x['exact_predictions'] for x in equality.values())
     speed=dict(exact_15_pairs=exact, adaptation_all_under_4s=all(v<4 for _,_,v in adaptation),
                all_wall_ratios_at_least_2x=current['ratios_at_least_2x']==18)
@@ -216,7 +230,7 @@ def audit_evaluate():
     text=file.read_text(encoding='utf-8')
     if '832 个唯一序列' not in text:
         file.write_text(text+'\n关闭评测缓存后重新实算 832 个唯一序列。15 臂全部指标和首次官方读数逐项一致，'
-                        'HOTA 聚合误差 0.0。 [独立复算收据](face_causal_raw_reuse_20261202_OFFICIAL_AUDIT.json)\n',
+                        f'HOTA 聚合误差 0.0。 [独立复算收据]({NAME}_OFFICIAL_AUDIT.json)\n',
                         encoding='utf-8')
     print(independent,flush=True)
 

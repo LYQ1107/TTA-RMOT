@@ -7,6 +7,8 @@ import os
 import subprocess
 import time
 
+from flex_tta.runtime.pf_receipts import atomic_json, file_sha
+
 
 BASE = Path('a100_runs/visual_classical_20261121/six_direction_20261122')
 REF = BASE / 'face_causal_raw_frontend_20261202/units'
@@ -38,13 +40,25 @@ def run(out, unit):
     direction, video, gpu, modes = unit
     reference = read(REF / direction / 'SOURCE/sealed.json')
     directory = out / direction
-    directory.mkdir(exist_ok=False)
+    directory.mkdir(exist_ok=True)
     env = dict(os.environ, CUDA_VISIBLE_DEVICES=gpu, PYTHONDONTWRITEBYTECODE='1',
                OMP_NUM_THREADS='1', MKL_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
                PYTHONPATH=f'{Path.cwd() / "compat"}:/data2/user/TTA-RMOT-assets/flexhook/pydeps')
     trials = []
     for i, mode in enumerate(modes):
         dest = directory / f'{i}_{mode}'
+        proof = dest.with_suffix('.receipt.json')
+        if proof.is_file():
+            old = read(proof)
+            sealed = read(dest/'sealed.json')
+            assert old['job_mode']==mode and old['hashes']==sealed['hashes']==reference['hashes']
+            assert old['before']['name']==old['after']['name'] and old['physical_gpu']==gpu
+            if 'receipt_sha256' in old:
+                assert old['receipt_sha256']==file_sha(dest/'sealed.json')
+            trials.append(old)
+            continue
+        if dest.exists():
+            dest.rename(dest.with_name(f'{dest.name}_incomplete_{time.time_ns()}'))
         before = card_status(gpu)
         if before['free_mib'] < 30 * 1024 or 'A800' not in before['name']:
             raise RuntimeError(f'Unavailable timing card {gpu}: {before}')
@@ -52,12 +66,14 @@ def run(out, unit):
                str(dest.absolute()), '--profile']
         if mode != 'legacy':
             cmd.append('--packed-transfer')
-        if mode in ('reuse_language', 'graph'):
+        if mode in ('reuse_language', 'graph', 'graph_visual'):
             cmd.append('--reuse-language')
-        if mode == 'graph':
+        if mode in ('graph', 'graph_visual'):
             cmd.append('--graph-decode')
+        if mode=='graph_visual':
+            cmd.append('--graph-visual')
         start = time.perf_counter()
-        with dest.with_suffix('.log').open('x') as log:
+        with dest.with_suffix('.log').open('a') as log:
             subprocess.run(cmd, env=env, check=True, stderr=subprocess.STDOUT, stdout=log)
         elapsed = time.perf_counter() - start
         result = read(dest / 'sealed.json')
@@ -65,16 +81,51 @@ def run(out, unit):
                 or result['hashes'] != reference['hashes']):
             raise RuntimeError(f'{direction}/{mode}: frozen export does not match the sealed reference')
         trials.append(dict(result, before=before, after=card_status(gpu), subprocess_seconds=elapsed,
-                           job_mode=mode, byte_exact_to_reference=True))
-        dest.with_suffix('.receipt.json').write_text(json.dumps(trials[-1], indent=2) + '\n')
+                           job_mode=mode, byte_exact_to_reference=True, receipt_sha256=file_sha(dest/'sealed.json')))
+        atomic_json(proof,trials[-1])
         print(direction, mode, round(elapsed, 3), 'byte_exact', flush=True)
     return direction, trials
+
+
+def report_visual(out,results):
+    from scripts.a800_face_measurement_tables import PUBLIC, table
+
+    rows, per_direction = [], {}
+    for direction, trials in results.items():
+        names = {r['job_mode']:r for r in trials}
+        a,b = names['graph'],names['graph_visual']
+        assert a['physical_gpu']==b['physical_gpu'] and a['video']==b['video']
+        assert a['hashes']==b['hashes'] and a['elements']==b['elements']
+        assert a['graph_visual'] is None and b['graph_visual']['replays']==b['frames']
+        x,y = a['subprocess_seconds'],b['subprocess_seconds']
+        assert not a['GT_open_attempts'] and not b['GT_open_attempts']
+        saving = (x-y)/x
+        per_direction[direction] = dict(baseline=a,captured=b,time_saved=saving)
+        rows.append([direction,b['video'],b['physical_gpu'],b['frames'],b['elements'],x,y,saving*100,
+                     b['graph_visual']['replays'],b['graph_visual']['capture_seconds'],
+                     a['reserved_gpu_bytes']/2**30,b['reserved_gpu_bytes']/2**30])
+    gains = [r['time_saved'] for r in per_direction.values()]
+    passed = len(gains)==3 and sum(x>=.1 for x in gains)>=2 and min(gains)>=-.05
+    path = PUBLIC/out.name
+    atomic_json(path.with_suffix('.json'),dict(passed=passed,results=per_direction,GT_open_attempts=0,teacher_calls=0,
+                input_runs=str(out/'paired_results.json'),input_sha256=file_sha(out/'paired_results.json')))
+    text = '# 冻结源视觉骨干 CUDA Graph 实测\n\n'
+    text += f"三段完整原图的源输出逐字节相同。速度晋级{'通过' if passed else '未通过'}。\n\n"
+    text += table(['方向','视频','A800','原帧','候选–表达','原秒','骨干图秒','节省 %','图重放','捕获秒',
+                   '原保留显存 GiB','图保留显存 GiB'],rows)
+    text += ('\n\n保留原 PIL、FP32、源 checkpoint、文本缓存与解码图。只替换固定形状的冻结视觉骨干调用。'
+             '每次图重放独立复制输出，使历史 LRU 保留已到达帧的原始特征。两臂没有教师问答，生成 GT 打开为零。'
+             '秒数含源子进程启动和模型加载，是源前端组件测量。'
+             ' [事前口径](face_visual_backbone_graph_20261202_PROTOCOL.md)\n')
+    path.with_suffix('.md').write_text(text,encoding='utf-8')
+    print('visual graph gate',passed,flush=True)
 
 
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--language-pilot', action='store_true')
     parser.add_argument('--graph-pilot', action='store_true')
+    parser.add_argument('--visual-graph-pilot', action='store_true')
     opts = parser.parse_args()
     out = OUT
     units = UNITS
@@ -86,11 +137,18 @@ def main():
         units = (('C1', 'dancetrack0004', '3', ('reuse_language', 'graph')),
                  ('C2', '0005', '0', ('graph', 'reuse_language')),
                  ('C3', 'v_00HRwkvvjtQ_c001', '5', ('reuse_language', 'graph')))
-    out.mkdir(exist_ok=False)
+    if opts.visual_graph_pilot:
+        out = OUT.with_name('face_visual_backbone_graph_20261202')
+        units = (('C1', 'dancetrack0004', '3', ('graph', 'graph_visual')),
+                 ('C2', '0005', '0', ('graph_visual', 'graph')),
+                 ('C3', 'v_00HRwkvvjtQ_c001', '5', ('graph', 'graph_visual')))
+    out.mkdir(exist_ok=opts.visual_graph_pilot)
     print('GPU assignments', [(u[0], u[2]) for u in units], flush=True)
     with ThreadPoolExecutor(len(units)) as pool:
         results = dict(pool.map(lambda unit: run(out, unit), units))
-    (out / 'paired_results.json').write_text(json.dumps(results, indent=2) + '\n')
+    atomic_json(out/'paired_results.json',results)
+    if opts.visual_graph_pilot:
+        report_visual(out,results)
 
 
 if __name__ == '__main__':
