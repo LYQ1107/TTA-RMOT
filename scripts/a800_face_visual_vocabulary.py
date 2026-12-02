@@ -324,6 +324,12 @@ def run():
         frames=len(result),crops=sum(len(x['ids']) for x in result),GT_open_attempts=0))
 
 
+def top_count(values, ids, k):
+    result = np.zeros(len(ids),dtype=bool)
+    result[np.lexsort((ids,-values))[:k]] = True
+    return result
+
+
 def compare(table):
     """Primary matched-cardinality contrast, bootstrapped by physical video."""
     targets = sorted({t for p,t in PAIRS.values()})
@@ -338,9 +344,11 @@ def compare(table):
         xs = np.stack([table[t,v][j] for v in vids])
         vals = xs.sum(0)
         def show(a):
-            sel,tp,positive,recover,lost,good,pairs,lists = a
+            sel,tp,positive,recover,lost,good,pairs,lists,ceiling,competitive = a
             return dict(selected=int(sel),tp=int(tp),positive=int(positive),recovered=int(recover),
-                        lost=int(lost),pairs=int(pairs),lists=int(lists),precision=tp/sel if sel else None,
+                        lost=int(lost),pairs=int(pairs),lists=int(lists),
+                        competitive_lists=int(competitive),oracle_max_TP_same_count=int(ceiling),
+                        precision=tp/sel if sel else None,
                         recall=tp/positive if positive else None,auc=good/pairs if pairs else None)
         scores = {m:show(vals[i]) for i,m in enumerate(ARMS)}
         bst = xs[sub].sum(1)
@@ -381,8 +389,8 @@ def evaluate():
     frames = plan_['frames']
     n_method = len(ARMS)
     def array():
-        return np.zeros((len(PAIRS),n_method,8))
-    stats = {p:defaultdict(array) for p in ('SUPPORTED','ALL')}
+        return np.zeros((len(PAIRS),n_method,10))
+    stats = {p:defaultdict(array) for p in ('SUPPORTED','ALL','ORACLE_MATCHED_COUNT')}
     cost = Counter()
     annotations, workers = {},[]
     syn = None
@@ -431,21 +439,28 @@ def evaluate():
                             CROP=fused(src,evidence_crop), SCENE=fused(src,evidence(data['scene'],eligible)),
                             RGB=fused(src,evidence(data['rgb'],eligible)), SHAM=fused(src,shifted),
                             TEACHER=fused(src,rankdata(yes)/n))
+                    oracle_count = int(y.sum())
+                    oracle_src = top_count(src,ids,oracle_count) if eligible is not None else None
                     for m,index in zip(ARMS,range(n_method),strict=True):
                         val = scores[m]
                         if k==0 or k==n:
                             keep = ref.copy()
                         else:
-                            keep = np.zeros(n,dtype=bool)
-                            keep[np.lexsort((ids,-val))[:k]] = True
+                            keep = top_count(val,ids,k)
                         assert keep.sum()==k and (m!='SRC' or (keep==ref).all())
                         d = val[y,None]-val[None,~y]
                         good = (d>0).sum()+.5*(d==0).sum()
                         s = np.asarray([k,(keep&y).sum(),y.sum(),(keep&y&~ref).sum(),
-                                     (ref&y&~keep).sum(),good,mix,1])
+                                     (ref&y&~keep).sum(),good,mix,1,min(k,y.sum()),int(0<k<n)])
                         stats['ALL'][target,video][j,index] += s
                         if eligible is not None:
                             stats['SUPPORTED'][target,video][j,index] += s
+                            diagnostic = top_count(val,ids,oracle_count)
+                            assert diagnostic.sum()==oracle_count
+                            stats['ORACLE_MATCHED_COUNT'][target,video][j,index] += [
+                                oracle_count,(diagnostic&y).sum(),oracle_count,(diagnostic&y&~oracle_src).sum(),
+                                (oracle_src&y&~diagnostic).sum(),good,mix,1,oracle_count,int(0<oracle_count<n)]
+
     metrics = {scope:compare(group) for scope,group in stats.items()}
     focus = metrics['SUPPORTED']
     c = focus['macro']
