@@ -72,8 +72,9 @@ def v_features(obs, boxes, colors, fps, frames):
 def sample(parts,q,v,p,y):
     basic=np.column_stack((np.ones(len(p)),p-.5,q,v))
     full=np.column_stack((basic,q*v))
-    parts[0] += full.T@full
-    parts[1] += full.T@(y-p)
+    gram, rhs = parts
+    gram += full.T @ full
+    rhs += full.T @ (y-p)
 
 
 def fits(cov,rhs,na):
