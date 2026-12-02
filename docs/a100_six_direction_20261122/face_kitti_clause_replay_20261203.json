@@ -1,0 +1,339 @@
+{
+  "predictions_sha": "cf6ca7188e0cca86c2749038c44802829487de31e24e125753501c5e8f27b2df",
+  "official": {
+    "status": "PASS_FAST_BATCH_OFFICIAL_EVALUATION",
+    "total_tasks": 32,
+    "evaluated_tasks": 32,
+    "unique_episodes": 1863,
+    "cache_hits": 0,
+    "unique_computed": 1863,
+    "eval_phase_seconds": 16.105,
+    "total_wall_seconds": 20.318,
+    "max_workers": 20
+  },
+  "stats": {
+    "C2": {
+      "PARENT": {
+        "HOTA": 33.835713724155376,
+        "DetA": 21.55024534845907,
+        "AssA": 53.240885279825264,
+        "IDF1": 35.325639370534425,
+        "IDSW": 2038,
+        "DetRe": 38.57013719310673,
+        "rows": 586962,
+        "TP50": 205322,
+        "FP50": 381640,
+        "FN50": 285964
+      },
+      "LOCAL": {
+        "HOTA": 33.83591078967277,
+        "DetA": 21.5509562017761,
+        "AssA": 53.23975616166487,
+        "IDF1": 35.32640298705406,
+        "IDSW": 2038,
+        "DetRe": 38.571347764631476,
+        "rows": 586967,
+        "TP50": 205328,
+        "FP50": 381639,
+        "FN50": 285958
+      },
+      "HOLD": {
+        "HOTA": 33.861121417527755,
+        "DetA": 21.578408705966513,
+        "AssA": 53.25105248625012,
+        "IDF1": 35.36598256457616,
+        "IDSW": 2037,
+        "DetRe": 38.6201884334926,
+        "rows": 587208,
+        "TP50": 205588,
+        "FP50": 381620,
+        "FN50": 285698
+      },
+      "HOLD_AT_PARENT": {
+        "HOTA": 33.83311471060184,
+        "DetA": 21.552462206774354,
+        "AssA": 53.22705956905175,
+        "IDF1": 35.328978120061436,
+        "IDSW": 2038,
+        "DetRe": 38.5735546472341,
+        "rows": 586962,
+        "TP50": 205339,
+        "FP50": 381623,
+        "FN50": 285947
+      },
+      "PARENT_AT_HOLD": {
+        "HOTA": 33.83814915105308,
+        "DetA": 21.562533653361367,
+        "AssA": 53.2181517856636,
+        "IDF1": 35.34391475520494,
+        "IDSW": 2039,
+        "DetRe": 38.59690903594154,
+        "rows": 587208,
+        "TP50": 205465,
+        "FP50": 381743,
+        "FN50": 285821
+      }
+    },
+    "C5": {
+      "PARENT": {
+        "HOTA": 34.105311454979756,
+        "DetA": 22.45689471504987,
+        "AssA": 51.94496041172593,
+        "IDF1": 36.39689772245517,
+        "IDSW": 2376,
+        "DetRe": 41.51543628676361,
+        "rows": 631502,
+        "TP50": 221379,
+        "FP50": 410123,
+        "FN50": 269907
+      },
+      "LOCAL": {
+        "HOTA": 34.10549001814895,
+        "DetA": 22.45717867976196,
+        "AssA": 51.94485362243352,
+        "IDF1": 36.397351229309265,
+        "IDSW": 2376,
+        "DetRe": 41.515746964411555,
+        "rows": 631499,
+        "TP50": 221381,
+        "FP50": 410118,
+        "FN50": 269905
+      },
+      "HOLD": {
+        "HOTA": 34.12969971852795,
+        "DetA": 22.47866297806502,
+        "AssA": 51.96832560740636,
+        "IDF1": 36.429262245590415,
+        "IDSW": 2376,
+        "DetRe": 41.55204268410918,
+        "rows": 631608,
+        "TP50": 221580,
+        "FP50": 410028,
+        "FN50": 269706
+      },
+      "HOLD_AT_PARENT": {
+        "HOTA": 34.10609741752516,
+        "DetA": 22.4635691605838,
+        "AssA": 51.931676040570075,
+        "IDF1": 36.40669476339256,
+        "IDSW": 2376,
+        "DetRe": 41.52558151892231,
+        "rows": 631502,
+        "TP50": 221433,
+        "FP50": 410069,
+        "FN50": 269853
+      },
+      "PARENT_AT_HOLD": {
+        "HOTA": 34.10445146609452,
+        "DetA": 22.46264136179782,
+        "AssA": 51.92883275159609,
+        "IDF1": 36.40307989890408,
+        "IDSW": 2376,
+        "DetRe": 41.52797052290476,
+        "rows": 631608,
+        "TP50": 221449,
+        "FP50": 410159,
+        "FN50": 269837
+      }
+    }
+  },
+  "deltas": {
+    "C2": {
+      "HOLD": 0.02540769337237947,
+      "rank_at_parent": -0.002599013553535201,
+      "rank_at_hold": 0.02297226647467454
+    },
+    "C5": {
+      "HOLD": 0.024388263548196676,
+      "rank_at_parent": 0.0007859625454074148,
+      "rank_at_hold": 0.025248252433435425
+    }
+  },
+  "passed": false,
+  "costs": [
+    [
+      "0005",
+      "0",
+      "JOINT",
+      129,
+      32766,
+      8.897324263001792,
+      9.122821177355945
+    ],
+    [
+      "0005",
+      "0",
+      "RESIDUAL",
+      129,
+      32766,
+      8.170692541170865,
+      8.388131906394847
+    ],
+    [
+      "0011",
+      "2",
+      "JOINT",
+      225,
+      57150,
+      13.741576395579614,
+      14.101366144837812
+    ],
+    [
+      "0011",
+      "2",
+      "RESIDUAL",
+      225,
+      57150,
+      13.16645906760823,
+      13.519038967322558
+    ],
+    [
+      "0013",
+      "3",
+      "JOINT",
+      46,
+      11684,
+      3.7154401540756226,
+      3.798240271396935
+    ],
+    [
+      "0013",
+      "3",
+      "RESIDUAL",
+      46,
+      11684,
+      3.0044439180055633,
+      3.0837823459878564
+    ],
+    [
+      "0019",
+      "4",
+      "JOINT",
+      382,
+      97028,
+      24.008059032494202,
+      24.642759993788786
+    ],
+    [
+      "0019",
+      "4",
+      "RESIDUAL",
+      382,
+      97028,
+      23.059626435511746,
+      23.686755452188663
+    ]
+  ],
+  "edits": [
+    {
+      "covered": 72,
+      "different_original_sign": 2,
+      "retract": 5,
+      "promote": 4,
+      "LOCAL_adds": 4,
+      "LOCAL_drops": 5,
+      "HOLD_adds": 81,
+      "HOLD_drops": 173,
+      "pair": "C2",
+      "video": "0005",
+      "calls": 473,
+      "replaced": 72
+    },
+    {
+      "covered": 133,
+      "different_original_sign": 0,
+      "retract": 7,
+      "promote": 5,
+      "LOCAL_adds": 5,
+      "LOCAL_drops": 7,
+      "HOLD_adds": 233,
+      "HOLD_drops": 290,
+      "pair": "C2",
+      "video": "0011",
+      "calls": 975,
+      "replaced": 133
+    },
+    {
+      "covered": 24,
+      "different_original_sign": 0,
+      "promote": 1,
+      "retract": 1,
+      "LOCAL_adds": 1,
+      "LOCAL_drops": 1,
+      "HOLD_adds": 14,
+      "HOLD_drops": 36,
+      "pair": "C2",
+      "video": "0013",
+      "calls": 796,
+      "replaced": 24
+    },
+    {
+      "covered": 212,
+      "different_original_sign": 1,
+      "promote": 8,
+      "LOCAL_adds": 8,
+      "LOCAL_drops": 0,
+      "HOLD_adds": 417,
+      "HOLD_drops": 0,
+      "pair": "C2",
+      "video": "0019",
+      "calls": 2984,
+      "replaced": 212
+    },
+    {
+      "covered": 57,
+      "different_original_sign": 1,
+      "promote": 3,
+      "retract": 7,
+      "LOCAL_adds": 3,
+      "LOCAL_drops": 7,
+      "HOLD_adds": 229,
+      "HOLD_drops": 257,
+      "pair": "C5",
+      "video": "0005",
+      "calls": 473,
+      "replaced": 57
+    },
+    {
+      "covered": 92,
+      "different_original_sign": 3,
+      "promote": 3,
+      "retract": 4,
+      "LOCAL_adds": 3,
+      "LOCAL_drops": 4,
+      "HOLD_adds": 256,
+      "HOLD_drops": 142,
+      "pair": "C5",
+      "video": "0011",
+      "calls": 975,
+      "replaced": 92
+    },
+    {
+      "covered": 22,
+      "different_original_sign": 0,
+      "retract": 1,
+      "LOCAL_adds": 0,
+      "LOCAL_drops": 1,
+      "HOLD_adds": 0,
+      "HOLD_drops": 11,
+      "pair": "C5",
+      "video": "0013",
+      "calls": 796,
+      "replaced": 22
+    },
+    {
+      "covered": 170,
+      "different_original_sign": 0,
+      "promote": 4,
+      "retract": 1,
+      "LOCAL_adds": 4,
+      "LOCAL_drops": 1,
+      "HOLD_adds": 54,
+      "HOLD_drops": 23,
+      "pair": "C5",
+      "video": "0019",
+      "calls": 2984,
+      "replaced": 170
+    }
+  ]
+}
