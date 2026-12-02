@@ -342,7 +342,7 @@ def metrics(rows):
     return columns
 
 
-def ci_table(per_video):
+def ci_table(per_video,modes=MODES):
     clusters = defaultdict(set)
     for d, table in per_video.items():
         clusters[bank.PAIRS[d][1]].update(table)
@@ -355,14 +355,14 @@ def ci_table(per_video):
         target = bank.PAIRS[d][1]
         keys,ix = sample_indices[target]
         a = np.array([[[table.get(k,{}).get(m,{}).get(x,0.) for x in ('rank','mixed','Brier','pairs')]
-                       for m in MODES] for k in keys])
+                       for m in modes] for k in keys])
         draws = a[ix].sum(1)
         full = a.sum(0)
         with np.errstate(divide='ignore',invalid='ignore'):
             sr = draws[:,:,0]/draws[:,:,1]
             sb = draws[:,:,2]/(2*draws[:,:,3])
         h = {}
-        for j,m in enumerate(MODES[1:],1):
+        for j,m in enumerate(modes[1:],1):
             delta = sr[:,j]-sr[:,0]
             err = sb[:,j]-sb[:,0]
             ranks[m].append(delta)
@@ -372,7 +372,7 @@ def ci_table(per_video):
                         rank_ci=interval(delta) if target!='KITTI-V2' else None)
         by_direction[d] = h
     macro = {}
-    for m in MODES[1:]:
+    for m in modes[1:]:
         rank = [t[m]['rank_delta'] for t in by_direction.values()]
         macro[m] = dict(rank_delta=float(np.mean(rank)) if None not in rank else None,
             rank_ci=interval(np.mean(ranks[m],axis=0)),
