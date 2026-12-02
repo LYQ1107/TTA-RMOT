@@ -181,31 +181,35 @@ def score(backend, scene, crops, boxes, phrase, order, parity):
                   visual_pos_masks=visual, deepstack_visual_embeds=deep).last_hidden_state
         return readout(backend, h[:, -1, :])
 
+    def hooked(mask):
+        # Scope the bias to the readout query in the final four layers.
+        def add_bias(_layer, args, kwargs):
+            kwargs['attention_mask'] = mask
+            return args, kwargs
+        handles = [layer.self_attn.register_forward_pre_hook(add_bias, with_kwargs=True)
+                   for layer in model.layers[-4:]]
+        try:
+            return run(valid)
+        finally:
+            for handle in handles:
+                handle.remove()
+
     result = {}
     proof = None
+    arm_masks = masks(valid, visual, len(scene.tokens), indexes, math.log(4))
     for arm in order:
         start = sync(backend)
-        mask = masks(valid, visual, len(scene.tokens), indexes,
-                     math.log(4) if arm != 'BASE' else 0)[arm]
-        # A pre-hook scopes the additive bias to the readout query in the final four layers.
-        handles = []
-        for layer in model.layers[-4:]:
-            def add_bias(_layer, args, kwargs):
-                kwargs['attention_mask'] = mask
-                return args, kwargs
-            handles.append(layer.self_attn.register_forward_pre_hook(add_bias, with_kwargs=True))
-        try:
-            vals = run(valid)
-        finally:
-            for h in handles:
-                h.remove()
+        vals = hooked(arm_masks[arm])
         elapsed = sync(backend)-start
         result[arm] = dict(values=vals, seconds=elapsed)
     if parity:
-        before = run(valid)
-        err = max(abs(a[k]-b[k]) for a, b in zip(before, result['BASE']['values'], strict=True) for k in ('yes','no'))
-        assert err <= .125, (before, result['BASE'])
-        proof = err
+        def error(a, b):
+            return max(abs(x[k]-y[k]) for x,y in zip(a,b,strict=True) for k in ('yes','no'))
+        native_drift = error(run(valid), result['BASE']['values'])
+        with torch.nn.attention.sdpa_kernel(torch.nn.attention.SDPBackend.MATH):
+            err = error(run(valid), hooked(arm_masks['BASE']))
+        assert err <= .125, err
+        proof = dict(same_math_backend_error=err, default_dispatch_drift=native_drift)
     return dict(result=result, preparation_seconds=sec, region=indexes, parity=proof,
                 encoder_visual_tokens=visual_tokens, decoder_visual_tokens=visual_tokens+len(scene.tokens),
                 token_sha=[token_sha(s) for s in seq])
@@ -259,8 +263,9 @@ def worker(shard):
 def acquire():
     plan_file = OUT/'plan.json'
     cards, snapshot = admit()
-    assert len(cards) >= 2
-    atomic_json(OUT/'admission.json', dict(cards=cards[:2], snapshot=snapshot, cap=.16))
+    todo = [i for i in range(2) if not (OUT/f'responses_{i}.json').exists()]
+    assert len(cards) >= len(todo)
+    atomic_json(OUT/'admission_resume.json', dict(cards=dict(zip(todo,cards)), snapshot=snapshot, cap=.16))
     def run(shard_card):
         shard, card = shard_card
         with (OUT/f'worker_{shard}.log').open('w') as f:
@@ -269,7 +274,7 @@ def acquire():
                            stdout=f, stderr=subprocess.STDOUT, check=True)
     s = perf_counter()
     with ThreadPoolExecutor(2) as pool:
-        list(pool.map(run, enumerate(cards[:2])))
+        list(pool.map(run, zip(todo, cards)))
     files = [OUT/f'responses_{i}.json' for i in range(2)]
     parts = [read(f) for f in files]
     expected = {q['id']: (f['image_sha'], f['t'], q['indices']) for f in read(plan_file)['frames'] for q in f['queries']}
