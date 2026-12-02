@@ -208,7 +208,8 @@ def prompt_for(names):
 def load_teacher(label):
     previous.configure_worker()
     guard = previous.generation_guard()
-    teacher = previous.PeripheralFovealTeacher(previous.ROOT,[],OUT/f'{label}.sqlite',pf_mode='FACE_V6')
+    with torch.inference_mode(False):
+        teacher = previous.PeripheralFovealTeacher(previous.ROOT,[],OUT/f'{label}.sqlite',pf_mode='FACE_V6')
     assert teacher.backend.weight_sha==previous.EXPECTED_WEIGHT_SHA
     assert teacher.backend.model.model.language_model.config._attn_implementation=='sdpa'
     return teacher,guard
