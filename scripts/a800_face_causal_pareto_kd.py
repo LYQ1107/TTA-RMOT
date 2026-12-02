@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
+from select import POLLIN, poll
 import subprocess
 import sys
 from time import perf_counter
@@ -16,7 +17,9 @@ from flex_uda.active.causal_full_features import CausalFullFeatures
 from flex_uda.a100.runtime import ROOT
 from flex_uda.active.teacher_client import LocalTeacher
 from flex_uda.teacher.decompose_inputs import PairedViews
-from flex_uda.teacher.peripheral_foveal_views import EXPECTED_WEIGHT_SHA, PeripheralFovealTeacher
+from flex_uda.teacher.peripheral_foveal_views import (
+    EXPECTED_WEIGHT_SHA, PeripheralFovealTeacher, classify_semantic_cortical_route,
+)
 from scripts import a800_face_causal_pareto as primary
 from scripts.a800_face_causal_uniform_kd import OnlineKD, UniformSchedule
 from scripts.a800_face_deferred_gaze import result
@@ -312,6 +315,82 @@ def worker(shard=None,*,smoke=False):
              gpu=os.environ['CUDA_VISIBLE_DEVICES'],teacher=final,single_cost=single.cost))
 
 
+def view_smoke():
+    configure()
+    guard=gaze.generation_guard()
+    d,v=primary.CASES[1]
+    case=primary.case_table()[d,v]
+    md=gaze.subset_metadata(case['target'],v)
+    data=md['videos'][v]
+    obs=np.asarray(data['observations'])
+    history=[]
+    frame=None
+    eligible=[]
+    q=Path(case['temporal_queries'])
+    assert sha(q)==case['temporal_queries_sha256']
+    queries=read(q)['queries']
+    for route in ('DORSAL_SPATIAL','DORSAL_EGO_KINEMATIC'):
+        label=next(x for x in queries if classify_semantic_cortical_route(x['query_text'],x['view'])[0]==route)
+        eligible.append((route,label))
+    for f,indices in batches_of(obs)[:7]:
+        frame=f
+        history.extend(dict(frame_id=f,track_id=int(obs[i,1]),bbox_xywh=list(map(float,data['lines'][i].split(',')[2:6])))
+                       for i in indices)
+        track=int(obs[indices[0],1])
+    spec=dict(target=case['target'],video_id=v,image_root=data['image_root'],observations=history,
+              image_offset=0,extension='.png',delta=1)
+    calls=[dict(frame_id=frame,query_id=x['query_id'],query_text=x['query_text'],track_id=track,
+                view=x['view'],target=case['target'],video_id=v) for _,x in eligible]
+    root=OUT/'view_smoke'
+    root.mkdir(exist_ok=True,parents=True)
+    face=CurrentFrameTeacher(root/'teacher.sqlite')
+    answers=face.ask(spec,calls)
+    baseline=CurrentSingleTeacher(face).ask(spec,calls)
+    result=[]
+    for (route,label),a,b in zip(eligible,answers,baseline,strict=True):
+        assert a['clip']['route']==route and a['visual_tokens']>b['visual_tokens']
+        assert max(a['clip']['causal_frames'])<=frame==max(b['clip']['causal_frames'])
+        assert not a['cache_hit'] and not b['cache_hit']
+        result.append(dict(query=label['query_id'],route=route,face_tokens=a['visual_tokens'],
+                           single_tokens=b['visual_tokens'],face_frames=a['clip']['causal_frames'],
+                           single_frames=b['clip']['causal_frames'],face_probability=a['yes_probability'],
+                           single_probability=b['yes_probability']))
+    rec=face.client.close()
+    assert rec['teacher_weight_sha256']==EXPECTED_WEIGHT_SHA and not guard
+    write(root/'views.json',dict(pair=d,video=v,frame=frame,track=track,tests=result,GT_open_attempts=0))
+    print('PASS real spatial and kinematic dual views versus original single crop',flush=True)
+
+
+def wait_primary():
+    pid_file=primary.OUT/'controller.pid'
+    pid=int(pid_file.read_text())
+    try:
+        descriptor=os.pidfd_open(pid)
+    except ProcessLookupError:
+        descriptor=None
+    if descriptor is not None:
+        try:
+            command=Path(f'/proc/{pid}/cmdline')
+            if command.exists():
+                assert 'scripts.a800_face_causal_pareto' in command.read_bytes().decode()
+            event=poll()
+            event.register(descriptor,POLLIN)
+            print('waiting on verified primary controller',pid,flush=True)
+            event.poll()
+        finally:
+            os.close(descriptor)
+    f=primary.OUT/'before_GT.json'
+    record=read(f)
+    completion=read(primary.OUT/'official.json')
+    assert completion['seal']==sha(f) and not record['GT_open_attempts']
+    assert len(record['tasks'])==740 and len(record['units'])==740
+    official=completion['official']
+    assert official['total_tasks']==740 and official['status']=='PASS_FAST_BATCH_OFFICIAL_EVALUATION'
+    report=read(primary.PUBLIC/(primary.NAME+'.json'))
+    assert report['seal']==sha(f) and abs(report['macro']['F25']-43.660153324208046)<1e-12
+    print('primary complete, verified, and ready for causal fixed-step controls',flush=True)
+
+
 def launch():
     guard=gaze.generation_guard()
     source=primary.OUT/'before_GT.json'
@@ -392,7 +471,7 @@ def evaluate():
 
 if __name__=='__main__':
     parser=ArgumentParser(description=__doc__)
-    parser.add_argument('phase',choices=('contract','smoke','worker','launch','seal','evaluate'))
+    parser.add_argument('phase',choices=('contract','smoke','view_smoke','worker','wait_primary','launch','seal','evaluate'))
     parser.add_argument('shard',type=int,nargs='?')
     args=parser.parse_args()
     if args.phase=='worker':

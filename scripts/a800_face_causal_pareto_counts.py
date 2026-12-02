@@ -39,11 +39,11 @@ def contract():
     print('PASS frame-local order preserves the actual roster',flush=True)
 
 
-def reference_order(unit,tag,pin):
+def reference_order(unit,tag,pin,*,source=None):
     c=unit['case']
     d,v=c['pair'],c['evaluated_video']
     t=c['target']
-    p=main.OUT/'units'/tag/d/v
+    p=main.OUT/'units'/tag/d/v if source is None else source
     s=read(p/'sealed.json')
     assert sha(p/'sealed.json')==pin and not s['GT_open_attempts'] and s['input']==unit['parent_sha']
     book=Path(unit['book']) if tag=='F25' else p/'actions.json'
@@ -102,6 +102,41 @@ def unit(job):
     write(file,dict(tasks=tasks,primary=ours,controls=r['tasks'],GT_open_attempts=0,queries=len(meta['episodes']),
                    calls=r['calls'],pin=pin,kd_pin=kd_pin))
     return str(source),sha(file)
+
+
+def smoke():
+    guard=gaze.generation_guard()
+    d,v=main.CASES[0]
+    tag='F25'
+    u=next(u for u in read(main.OUT/'plan.json')['units']
+           if (u['case']['pair'],u['case']['evaluated_video'])==(d,v))
+    root=OUT/'smoke'
+    root.mkdir(parents=True,exist_ok=True)
+    ref=main.verify_parent(u,root)
+    f=root/'sealed.json'
+    write(f,dict(ref,input=u['parent_sha']))
+    meta,obs,scores,pred,_=reference_order(u,tag,sha(f),source=root)
+    control=kd.OUT/'units'/tag/d/v/'sealed.json'
+    r=read(control)
+    assert not r['GT_open_attempts'] and r['calls']==ref['calls']
+    z={}
+    for item in r['tasks']:
+        name=item['method']
+        directory=Path(item['folder'])
+        other=np.load(directory/'causal_scores.npy',mmap_mode='r')
+        selected=gaze.mask_from_seal(directory,meta)
+        np.testing.assert_array_equal(other>0,selected)
+        p_o=project_framewise(scores,selected,obs)
+        o_p=project_framewise(other,pred,obs)
+        for cols in gaze.by_frame(obs).values():
+            np.testing.assert_array_equal(p_o[:,cols].sum(1),selected[:,cols].sum(1))
+            np.testing.assert_array_equal(o_p[:,cols].sum(1),pred[:,cols].sum(1))
+        z[name]=dict(P_AT_O=int(p_o.sum()),O_AT_P=int(o_p.sum()),
+                     P_AT_O_edits=int((p_o!=selected).sum()),O_AT_P_edits=int((o_p!=pred).sum()))
+    assert len(z)==4 and not guard
+    write(root/'projection_smoke.json',dict(pair=d,video=v,budget=tag,comparisons=z,
+                                            primary=sha(f),controls=sha(control),GT_open_attempts=0))
+    print('PASS four real opponent masks and eight count-matched projections',flush=True)
 
 
 def generate():
@@ -174,5 +209,5 @@ def evaluate():
 
 if __name__=='__main__':
     p=ArgumentParser(description=__doc__)
-    p.add_argument('phase',choices=('contract','generate','evaluate'))
+    p.add_argument('phase',choices=('contract','smoke','generate','evaluate'))
     globals()[p.parse_args().phase]()
