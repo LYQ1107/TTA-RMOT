@@ -373,9 +373,92 @@ def evaluate_comparison():
     print(macro,flush=True)
 
 
+def diagnose_displaced_questions():
+    """Compare the sealed old and new requests under the same candidate GT match."""
+    from concurrent.futures import ProcessPoolExecutor
+
+    master_path=OUT/'comparison_master.json'
+    master=read(master_path)
+    official=read(OUT/'comparison_official.json')
+    assert official['seal']==sha(master_path) and not master['GT_open_attempts']
+    pairs={}
+    for file,digest in master['units'].items():
+        path=Path(file)
+        data=read(path)
+        assert sha(path)==digest and not data['GT_open_attempts']
+        task=data['task']
+        pairs.setdefault((task['pair'],task['video']),{})[task['method']]=(path,data)
+    assert len(pairs)==148
+    with ProcessPoolExecutor(6) as pool:
+        units=list(pool.map(displaced_unit,pairs.items()))
+    directions=defaultdict(Counter)
+    for direction,video,audit in units:
+        directions[direction].update(audit)
+    expected=sum(arms['RETIME'][1]['fresh_cost'].get('calls',0) for arms in pairs.values())
+    assert sum(row['issued'] for row in directions.values())==expected
+    report=pilot.PUBLIC/(NAME+'_DISPLACED')
+    write(report.with_suffix('.json'),dict(source=sha(master_path),GT_diagnostic=True,
+                                         directions=directions,units=units))
+    report.with_suffix('.md').write_text(
+        '# 同预算时钟重排的问答去向审计\n\n'
+        '在 296 套预测封存且官评完成之后，才用同一匹配口径核对被撤问题和新问题。'
+        '比对的旧概率取固定时钟同地址的真实冻结教师答复。只对实际补问的槽作成对比较，'
+        '最终未花的额度单列。真匹配和问答正确数是地址级统计。\n\n'+
+        table(['方向','配对槽','旧地址真匹配','新地址真匹配','旧答正确','新答正确',
+               '旧真肯定','新真肯定','新答用于见证','未花槽','未花地址真匹配'],
+              [[d,*[a[k] for k in ('issued','old_gt','new_gt','old_correct','new_correct',
+                                  'old_true_yes','new_true_yes','used_as_witness','unspent','unspent_gt')]]
+               for d,a in sorted(directions.items())])+'\n',encoding='utf-8')
+    print({d:dict(a) for d,a in sorted(directions.items())},flush=True)
+
+
+def displaced_unit(item):
+    from scripts.a800_face_proxy_risk import truth
+
+    (direction,video),arms=item
+    counts=Counter()
+    new_path,new=arms['RETIME']
+    old_path,old=arms['WITNESS1']
+    assert all(sha(new_path.parent/k)==h for k,h in new['files'].items())
+    assert all(sha(old_path.parent/k)==h for k,h in old['files'].items())
+    tickets=read(new_path.parent/'tickets.json')
+    if not tickets:
+        return direction,video,counts
+    target=gaze.PAIRS[direction][1]
+    meta=gaze.subset_metadata(target,video)
+    labels=truth(meta,target,video)
+    episodes={q['expression_id']:i for i,q in enumerate(meta['episodes'])}
+    observations={tuple(o):i for i,o in enumerate(meta['videos'][video]['observations'])}
+    old_answers={pilot.prior.key(a):a['probability'] for a in read(old_path.parent/'actions.json')}
+    new_answers={pilot.prior.key(a['request']):a['probability'] for a in read(new_path.parent/'fresh.json')}
+    votes={(a['frame'],a['query'],a['track']) for w in read(new_path.parent/'witnesses.json') for a in w['votes']}
+
+    def label(request):
+        frame,query,track=pilot.prior.key(request)
+        q=episodes[query]
+        return bool(labels[q,observations[frame,track]]),(frame,q,track)
+
+    for ticket in tickets:
+        original=ticket['request']
+        old_gt,_=label(original)
+        if ticket['status']!='issued':
+            counts.update(unspent=1,unspent_gt=int(old_gt))
+            continue
+        question=ticket['issued']
+        new_gt,address=label(question)
+        old_yes=old_answers[pilot.prior.key(original)]>=.5
+        new_yes=new_answers[pilot.prior.key(question)]>=.5
+        counts.update(issued=1,old_gt=int(old_gt),new_gt=int(new_gt),
+                      old_correct=int(old_gt==old_yes),new_correct=int(new_gt==new_yes),
+                      old_true_yes=int(old_gt and old_yes),new_true_yes=int(new_gt and new_yes),
+                      used_as_witness=int(address in votes))
+    assert counts['issued']==len(new_answers) and counts['unspent']==new['unspent']
+    return direction,video,counts
+
+
 if __name__=='__main__':
     parser=ArgumentParser(description=__doc__)
-    parser.add_argument('phase',choices=('contract','prepare','launch','worker','report','prepare_comparison','evaluate_comparison'))
+    parser.add_argument('phase',choices=('contract','prepare','launch','worker','report','prepare_comparison','evaluate_comparison','diagnose_displaced_questions'))
     parser.add_argument('--slot',type=int)
     parser.add_argument('--comparison',action='store_true')
     a=parser.parse_args()
