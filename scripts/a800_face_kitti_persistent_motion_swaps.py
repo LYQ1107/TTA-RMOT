@@ -267,11 +267,20 @@ def generate(*, geometry=False):
     start = perf_counter()
     source = numeric.OUT/'predictions_before_eval.json'
     root = GEO_OUT if geometry else OUT
+    manifest = root/'before_eval.json'
+    if manifest.exists():
+        saved = read(manifest)
+        assert saved['input']==sha(source) and saved.get('geometry_only_history',False)==geometry
+        assert not saved['GT_open_attempts'] and len(saved['tasks'])==(32 if geometry else 64)
+        assert len(saved['units'])==8 and all(sha(Path(p)/'sealed.json')==h for p,h in saved['units'].items())
+        assert not guard
+        print('Verified existing prediction seal',sha(manifest),flush=True)
+        return
     with ProcessPoolExecutor(8) as pool:
         units = dict(pool.map(partial(unit,geometry=geometry),joint.fixed.registration()))
     tasks = [t for k in units for t in read(Path(k)/'sealed.json')['tasks']]
     assert len(units)==8 and len(tasks)==(32 if geometry else 64) and not guard
-    write(root/'before_eval.json',dict(units=units,tasks=tasks,input=sha(source),seconds=perf_counter()-start,
+    write(manifest,dict(units=units,tasks=tasks,input=sha(source),seconds=perf_counter()-start,
                                       GT_open_attempts=0,geometry_only_history=geometry))
 
 
