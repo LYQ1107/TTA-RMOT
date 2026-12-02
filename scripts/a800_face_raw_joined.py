@@ -152,14 +152,16 @@ def run_video(job):
     return paths
 
 
-def launch():
+def launch(directions=None):
     guard = gaze.generation_guard()
     OUT.mkdir(parents=True, exist_ok=True)
-    with ThreadPoolExecutor(len(CARDS)) as pool:
-        units = {k: v for block in pool.map(run_video, enumerate(CARDS.items())) for k, v in block.items()}
-    assert not guard and len(units) == 15
-    write(OUT / 'before_GT.json', dict(GT_open_attempts=0, units=units,
-          tasks=[read(Path(p) / 'sealed.json')['task'] for p in units]))
+    jobs = [(i, item) for i, item in enumerate(CARDS.items()) if not directions or item[0] in directions]
+    with ThreadPoolExecutor(len(jobs)) as pool:
+        units = {k: v for block in pool.map(run_video, jobs) for k, v in block.items()}
+    assert not guard and len(units) == 5 * len(jobs)
+    if len(units) == 15:
+        write(OUT / 'before_GT.json', dict(GT_open_attempts=0, units=units,
+              tasks=[read(Path(p) / 'sealed.json')['task'] for p in units]))
 
 
 def report():
@@ -204,9 +206,12 @@ def main():
     parser.add_argument('action', choices=('launch', 'appearance', 'arm', 'report'))
     parser.add_argument('direction', nargs='?', choices=tuple(CARDS))
     parser.add_argument('mode', nargs='?', choices=cold.ARMS)
+    parser.add_argument('--directions', nargs='+', choices=tuple(CARDS))
     args = parser.parse_args()
-    if args.action in ('launch', 'report'):
-        globals()[args.action]()
+    if args.action == 'launch':
+        launch(args.directions)
+    elif args.action == 'report':
+        report()
     else:
         globals()[args.action](args.direction, args.mode)
 

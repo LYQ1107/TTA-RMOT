@@ -52,9 +52,9 @@ def admitted(row):
             and all(queue_worker(x['pid']) for x in row['jobs']))
 
 
-def benchmark_input(direction):
+def benchmark_input(direction, admission_root=OUT):
     v = dict(WATCH)[direction]
-    card = read(OUT / 'admission.json')
+    card = read(admission_root / 'admission.json')
     assert card['plan'] == sha(primary.OUT / 'plan.json')
     plan = read(primary.OUT / 'plan.json')
     return next(u for u in plan['units'] if
