@@ -58,21 +58,47 @@ def projected_covariance(stream, tracks, desc, cross, points, candidates, projec
 
 
 class SplitFixation(RepresentativeFixation):
-    def __init__(self,*args,types,device='cuda'):
+    def __init__(self,*args,types,dorsal_cap=None,device='cuda'):
         super().__init__(*args,types=types,enabled=False,device=device)
         kernel=self.streams[0].kernel.cpu().numpy()
         self.rank_streams=[SchurStream(kernel,device) for _ in self.streams]
         self.anchor_loss=np.zeros(len(self.rank_streams))
         self.routed=0
         self.tally=Counter()
+        self.dorsal_left=dorsal_cap
 
     def descriptors_for_frame(self,frame,tracks,boxes,features,valid):
         self.frame_tracks=tracks
         self.frame_descriptors=super().descriptors_for_frame(frame,tracks,boxes,features,valid)
         return self.frame_descriptors
 
+
+    def fit_aperture_budget(self,q,k,prediction):
+        """At an exhausted dual-view slot, choose an affordable visible address."""
+        if self.dorsal_left is None:
+            return q,k
+        q,k=q.copy(),k.copy()
+        n=len(prediction[0])
+        active=set(zip(q,k))
+        cheap=np.flatnonzero(np.repeat(self.types=='FOVEAL_CLEAN',n))
+        weight=prediction.ravel()[cheap]
+        ranked=cheap[np.argsort(-weight*(1-weight),kind='stable')]
+        for i,cell in enumerate(zip(q,k)):
+            if self.types[cell[0]]=='FOVEAL_CLEAN':
+                continue
+            if self.dorsal_left:
+                self.dorsal_left-=1
+                continue
+            alternative=next(pair for x in ranked if (pair:=divmod(int(x),n)) not in active)
+            active.remove(cell)
+            active.add(alternative)
+            q[i],k[i]=alternative
+        self.selected_pairs=[(a,b,c) for a,b,c in self.selected_pairs if (a,b) in active and (a,c) in active]
+        return q,k
+
     def choose(self,frame,tracks,margin,logits,probs,prediction,crosses,mix,batch,available,descriptors):
         q,k=super().choose(frame,tracks,margin,logits,probs,prediction,crosses,mix,batch,available,descriptors)
+        q,k=self.fit_aperture_budget(q,k,prediction)
         self.anchor=self.routed%2==0
         self.routed+=1
         if self.anchor:

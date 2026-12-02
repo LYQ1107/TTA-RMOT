@@ -22,7 +22,7 @@ ref=parent.ref
 NAME='face_split_fixation_20261202'
 OUT=parent.OUT.parent/NAME
 METHODS=('LOCAL','DESIGN','ROUTED_ALL','SPLIT','SPLIT_AT_LOCAL','LOCAL_AT_SPLIT')
-PLANNED=METHODS[2:]
+PLANNED=(*METHODS[2:],'ROUTED_AT_LOCAL')
 
 
 def contract():
@@ -47,7 +47,13 @@ def contract():
     assert len(set(z))==2
     h=proj @ full[:,z]
     assert abs(sum(gains)-np.trace(h@np.linalg.solve(full[np.ix_(z,z)]+.15*np.eye(2),h.T)))<1e-10
-    print('PASS projected count covariance, conditional gain, and separate rank scoring',flush=True)
+    control=object.__new__(SplitFixation)
+    control.types=np.array(['DORSAL_SPATIAL','FOVEAL_CLEAN','FOVEAL_CLEAN'])
+    control.dorsal_left=1
+    control.selected_pairs=[]
+    q,k=control.fit_aperture_budget(np.array([0,0]),np.array([0,1]),np.full((3,2),.5))
+    assert q.tolist()==[0,1] and k.tolist()==[0,0] and control.dorsal_left==0
+    print('PASS projected count covariance, conditional gain, separate rank scoring, and per-video cap',flush=True)
 
 
 def root_for(scope):
@@ -56,14 +62,17 @@ def root_for(scope):
 
 def plan(scope):
     guard=ref.generation_guard()
-    prior=parent.OUT/scope/'plan.json'
+    prior=parent.OUT/('pilot' if scope=='cap4' else scope)/'plan.json'
     raw=ref.read(prior)
-    assert not raw['GT_open_attempts'] and len(raw['rows'])==(24 if scope=='pilot' else 148)
+    assert not raw['GT_open_attempts'] and len(raw['rows'])==(148 if scope=='full' else 24)
     src=parent.OUT/'pilot'/'before_GT.json'
     sealed=ref.read(src)
     assert not sealed['GT_open_attempts']
-    if scope=='pilot':
+    if scope!='full':
         assert sealed['plan']==ref.file_sha(prior)
+    if scope=='cap4':
+        raw['rows']=[dict(c,i=i) for i,c in enumerate(c for c in raw['rows'] if c['pair']=='C4')]
+        assert len(raw['rows'])==4
     dest=root_for(scope)
     dest.mkdir(exist_ok=True,parents=True)
     ref.atomic_json(dest/'plan.json',dict(raw,previous=ref.file_sha(src),
@@ -104,8 +113,15 @@ def stream_case(case,dest,teacher,guard,scope):
     qt=ref.read(query_file)['queries']
     types=[classify_semantic_cortical_route(q['query_text'],q['view'])[0] for q in qt]
     held=[]
+    dual_cap=None
+    if scope=='cap4':
+        baseline=old['unit']['LOCAL']['cost']
+        assert set(types)<= {'FOVEAL_CLEAN','DORSAL_SPATIAL'} and 'FOVEAL_CLEAN' in types
+        dual_cap,residual=divmod(baseline['tokens']-100*baseline['calls'],264)
+        assert dual_cap>=0 and not residual
+
     def builder(*args):
-        agent=SplitFixation(*args,types=types)
+        agent=SplitFixation(*args,types=types,dorsal_cap=dual_cap)
         held.append(agent)
         return agent
     readouts={}
@@ -117,6 +133,8 @@ def stream_case(case,dest,teacher,guard,scope):
     wall=perf_counter()-tick
     assert stats['actual_calls']==len(actions)==teacher.usage['calls']
     assert not guard and not any(a['cache_hit'] for a in actions)
+    if scope=='cap4':
+        assert teacher.usage['tokens']<=baseline['tokens']
     assert all(max(a['causal_frames'])<=a['frame_id'] for a in actions)
     calls=dict(held[-1].tally)
     assert sum(calls.values())==len(actions)
@@ -150,6 +168,8 @@ def stream_case(case,dest,teacher,guard,scope):
         base=np.load(old_scores,mmap_mode='r')
         outputs['SPLIT_AT_LOCAL']=parent.project_framewise(readouts['ANCHOR_ORDER'],base>0,obs)
         outputs['LOCAL_AT_SPLIT']=parent.project_framewise(base,outputs['SPLIT'],obs)
+        if scope=='cap4':
+            outputs['ROUTED_AT_LOCAL']=parent.project_framewise(readouts['ALL_ORDER'],base>0,obs)
         tasks=[r for r in old['tasks'] if r['method'] in ('LOCAL','DESIGN')]
     for method,mask in outputs.items():
         r=root/method
@@ -191,6 +211,7 @@ def launch(scope):
     cards,audit=ref.admit()
     assert cards
     if not file.exists():
+        cards=cards[:len(plan['rows'])]
         shards=[[] for _ in cards]
         costs=[0]*len(cards)
         for r in sorted(plan['rows'],key=lambda x:-x['logical_budget']):
@@ -259,10 +280,13 @@ def evaluate(scope):
                 groups[v.rsplit('_c',1)[0] if d in ('C3','C4') else v]+=a
             vals[m]=groups
         compare=[('SPLIT','ROUTED_ALL')]
-        if scope=='pilot':
-            assert set(METHODS)==set(summary)
+        if scope!='full':
+            expected=set(METHODS)|({'ROUTED_AT_LOCAL'} if scope=='cap4' else set())
+            assert expected==set(summary)
             compare += [('SPLIT','LOCAL'),('ROUTED_ALL','LOCAL'),('SPLIT','DESIGN'),
                         ('SPLIT_AT_LOCAL','LOCAL'),('SPLIT','LOCAL_AT_SPLIT')]
+        if scope=='cap4':
+            compare += [('ROUTED_AT_LOCAL','LOCAL'),('ROUTED_ALL','LOCAL_AT_SPLIT')]
         delta={}
         for m,b in compare:
             vids=sorted(vals[b])
@@ -284,7 +308,7 @@ def evaluate(scope):
             usage.update(stream_wall=u['wall'],unique=u['unique'])
             role.update(u['roles'])
         scored[d]=dict(metrics=summary,delta=delta,cost=usage,alloc=role,queries=sum(u['queries'] for u in units),
-                        reference_cost=earlier['results'][d]['costs'] if scope=='pilot' else None)
+                        reference_cost=earlier['results'][d]['costs'] if scope!='full' else None)
         print(d,{m:round(v['HOTA'],5) for m,v in summary.items()},flush=True)
     macro={k:dict(delta=float(np.mean([r['delta'][k]['delta'] for r in scored.values()])),
                    CI=np.quantile(np.mean(x,axis=0),[.025,.975]).tolist()) for k,x in draws.items()}
@@ -388,7 +412,7 @@ def audit(scope):
 if __name__=='__main__':
     p=ArgumentParser(description=__doc__)
     p.add_argument('stage',choices=('contract','plan','launch','worker','evaluate','audit'))
-    p.add_argument('scope',choices=('pilot','full'),nargs='?',default='pilot')
+    p.add_argument('scope',choices=('pilot','full','cap4'),nargs='?',default='pilot')
     p.add_argument('--shard',type=int)
     z=p.parse_args()
     if z.stage=='contract':
