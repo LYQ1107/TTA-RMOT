@@ -159,23 +159,11 @@ def completions():
     return gates
 
 
-def full():
-    gates = completions()
-    primary, by_unit = primary_metrics(), {}
-    input_costs = costs_and_inputs(by_unit)
-    control = read(face.PUBLIC / (kd.NAME + '.json'))
-    assert control['seal'] == gates[kd.OUT.name]['seal'] and not control['GT_open_attempts']
-    source, macro_decomposition = {}, {}
-    for slot, dirname in (('historical',counts.OUT.name),('independent',INDEP_COUNTS.name)):
-        result = read(face.PUBLIC / (dirname + '.json'))
-        assert result['seal'] == gates[dirname]['seal']
-        source[slot] = result['directions']
-        macro_decomposition.update({tag: row for tag,row in result['macro_factorial'].items()
-                                    if (slot=='independent') == (tag=='F25')})
-
+def control_costs(by_unit):
     agg = defaultdict(Counter)
     visual_match = defaultdict(Counter)
     control_seal = read(kd.OUT / 'before_GT.json')
+    assert len(control_seal['units'])==888 and not control_seal['GT_open_attempts']
     for p, h in control_seal['units'].items():
         root = Path(p)
         tag, d, video = root.parts[-3:]
@@ -197,8 +185,34 @@ def full():
                                    worker_seconds=detail['wall_seconds'],
                                    fit_seconds=detail['cost']['fit_seconds'],
                                    teacher_forward_seconds=detail['cost']['forward_seconds'])
+    return agg, visual_match
+
+def full():
+    gates = completions()
+    primary, by_unit = primary_metrics(), {}
+    input_costs = costs_and_inputs(by_unit)
+    control = read(face.PUBLIC / (kd.NAME + '.json'))
+    assert control['seal'] == gates[kd.OUT.name]['seal'] and not control['GT_open_attempts']
+    source, macro_decomposition = {}, {}
+    for slot, dirname in (('historical',counts.OUT.name),('independent',INDEP_COUNTS.name)):
+        result = read(face.PUBLIC / (dirname + '.json'))
+        assert result['seal'] == gates[dirname]['seal']
+        source[slot] = result['directions']
+        macro_decomposition.update({tag: row for tag,row in result['macro_factorial'].items()
+                                    if (slot=='independent') == (tag=='F25')})
+
+    agg, visual_match = control_costs(by_unit)
     bound_path=face.PUBLIC/'face_causal_association_bound_20261202.json'
     bound=read(bound_path)['directions']
+    cardinality_path=face.PUBLIC/'face_causal_fixed_cardinality_nonempty_20261202.json'
+    cardinality_report=read(cardinality_path)
+    cardinality=cardinality_report['directions']
+    cardinality_master=kd.OUT.with_name('face_causal_fixed_cardinality_bound_20261202')/'before_GT.json'
+    cardinality_inputs=read(cardinality_master)
+    assert cardinality_report['seal']==sha(cardinality_master)
+    assert cardinality_inputs['primary']==sha(f25.OUT/'before_GT.json')
+    assert cardinality_inputs['opponent']==gates[kd.OUT.name]['seal']
+    assert cardinality_report['association_capacity_counts_only_nonempty_frames']
     method_rows, ranking_rows, cost_rows, summary, detailed = [], [], [], [], {}
     ceilings = {}
     def cell(effect):
@@ -241,7 +255,12 @@ def full():
                 upper=bound[d]['fixed_mot_upper']
                 max_same=upper-same_scores[a]['HOTA']
                 max_full=upper-full_scores[b]['HOTA']
-                ceilings[d]=dict(fixed_mot_upper=upper, maximum_gain_same=max_same, maximum_gain_full=max_full,
+                constrained=cardinality[d]['fixed_count']['P']
+                assert cardinality[d]['HOTA']==p and upper>=constrained>=p
+                ceilings[d]=dict(fixed_mot_upper=upper,fixed_primary_count_upper=constrained,
+                                 fixed_count_gain_same=constrained-same_scores[a]['HOTA'],
+                                 fixed_count_gain_full=constrained-full_scores[b]['HOTA'],
+                                 maximum_gain_same=max_same, maximum_gain_full=max_full,
                                  ruled_out_same=[x for x in (15,20,35) if max_same<x],
                                  ruled_out_full=[x for x in (15,20,35) if max_full<x])
             deltas.append(x); full_deltas.append(y)
@@ -260,7 +279,8 @@ def full():
         detailed[tag]=result_by_d
     full_costs=[['FULL',d,view, z['calls'],z['tokens'],z['steps'],z['fit_seconds'],z['worker_seconds']]
                 for (tag,d,view),z in agg.items() if tag=='FULL']
-    limits=[[d,c['fixed_mot_upper'],c['maximum_gain_same'],c['maximum_gain_full'],
+    limits=[[d,c['fixed_mot_upper'],c['fixed_primary_count_upper'],c['fixed_count_gain_same'],
+             c['fixed_count_gain_full'],c['maximum_gain_same'],c['maximum_gain_full'],
              ', '.join(map(str,c['ruled_out_full'])) or '—'] for d,c in ceilings.items()]
     write(face.PUBLIC / (NAME + '.json'), dict(gates=gates, summary=summary, results=detailed,
           ceilings=ceilings, bound_sha256=sha(bound_path),
@@ -286,7 +306,10 @@ def full():
         '## 固定框与 ID 对冲刺的上界',
         '已有固定候选关联上界允许任意选择身份，不依赖旧 F25 的排序。这里换成当前公平对照分数计算最大可能差。'
         '本轮不使用与旧 F25 排序绑定的只调人数上界。数值是离线排除证据，仍低于某一冲刺不表示其它候选协议也同样受限。',
-        table(['方向','固定 MOT 上限','25% 同量最高差','满额最高差','满额排除的增益档'],limits),
+        '固定 FACE 人数的上界允许理想换成员，只在原有非空帧计入轨迹匹配容量。'
+        ' [实际 F25 人数与上界](face_causal_fixed_cardinality_nonempty_20261202.md)',
+        table(['方向','固定 MOT 上限','固定 FACE 人数上限','固定人数同量差上限','固定人数满额差上限',
+               '任意人数同量差上限','任意人数满额差上限','任意人数排除的满额增益档'],limits),
         '## 同量与满量成本',
         '此处工作进程时间含图、特征准备及普通拟合阶段的实际工作段。前端资产可能已缓存，工程端到端时延另见原图报告。',
         '每个同量单元已经验证实际教师次数相同。不同地址可能触发不同视觉曝光，'
@@ -298,12 +321,75 @@ def full():
     ))+'\n', encoding='utf-8')
 
 
+def direct():
+    """Publish the natural outputs once all eight-GPU controls have been evaluated."""
+    official=read(kd.OUT/'official.json')
+    seal=sha(kd.OUT/'before_GT.json')
+    report=read(face.PUBLIC/(kd.NAME+'.json'))
+    assert official['seal']==report['seal']==seal and not report['GT_open_attempts']
+    assert official['official']['total_tasks']==3552
+    assert official['official']['status']=='PASS_FAST_BATCH_OFFICIAL_EVALUATION'
+    primary=primary_metrics()
+    by_unit={}
+    costs=costs_and_inputs(by_unit)
+    control, visual=control_costs(by_unit)
+    totals, rows, token_rows, results=[], [], [], {}
+    for tag in face.TAGS:
+        comparisons=[]
+        for d in face.gaze.PAIRS:
+            p=primary[tag,d]
+            scores={}
+            for budget in (tag,'FULL'):
+                scores[budget]={}
+                for arm in OPPONENTS:
+                    rec=report['results'][d][f'{budget}_{arm}']
+                    assert rec['error']==0.
+                    scores[budget][arm]=rec['scores']
+            top, full=(max(scores[b],key=lambda key:scores[b][key]['HOTA']) for b in (tag,'FULL'))
+            low, high=scores[tag][top]['HOTA'],scores['FULL'][full]['HOTA']
+            delta=(p['HOTA']-low,p['HOTA']-high)
+            comparisons.append(delta)
+            results[f'{tag}/{d}']=dict(primary=p,controls=scores,best_same=top,best_full=full,
+                                        same_delta=delta[0],full_delta=delta[1])
+            rows.append([tag,d,p['HOTA'],top,low,delta[0],full,high,delta[1]])
+            if tag=='F25':
+                for view in kd.VIEWS:
+                    z=visual[tag,d,view]
+                    a,c=costs[tag,d],control[tag,d,view]
+                    assert z['videos']==a['videos']==c['videos'] and a['calls']==c['calls']
+                    token_rows.append([d,view,a['calls'],a['tokens'],c['tokens'],
+                                       z['same'],z['primary_lower'],z['primary_higher']])
+        same,full=np.asarray(comparisons).T
+        totals.append([tag,np.mean([primary[tag,d]['HOTA'] for d in face.gaze.PAIRS]),
+                       same.mean(),int((same>0).sum()),full.mean(),int((full>0).sum())])
+    name='face_causal_pareto_direct_20261202'
+    write(face.PUBLIC/(name+'.json'),dict(control_seal=seal,official=official['official'],
+          totals=totals,directions=results,visual_f25=token_rows,
+          exact_official_aggregation_error=0.0,GT_open_attempts_in_generation=0))
+    (face.PUBLIC/(name+'.md')).write_text('\n\n'.join((
+        '# 八卡公平对照的原生输出',
+        '同一固定 MOT 共 148 个方向–视频、3,506 条表达。独立 F25 与其它四档合并。'
+        '全部对照使用冻结 Qwen、实际单框或双视野输入、9,352 维和 4,800 步。池化与软蒸馏均列在机器表。'
+        '每个方向按原生 HOTA 选择最高对照作点估计。官方 3,552 套预测全部完成，预先封存与复算误差 0.0 已核对。',
+        table(['档','主宏 HOTA','减同调用数最强','正向数/6','减满预算最强','正向数/6'],totals),
+        table(['档','方向','主 HOTA','同量最高','HOTA','差','满量最高','HOTA','差'],rows),
+        '## 独立 F25 的视觉 token',
+        '控制了每个视频的实际问答数。选不同候选也可改变视野和视觉 token，同一输入策略下的实际费用逐视频计量。',
+        table(['方向','对照视野','两臂调用数','主视觉 token','对照视觉 token','相等视频','主较少视频','主较多视频'],token_rows),
+        '双向固定人数、成对区间和数量／排序交互另待全部盖章。这批对照在开发数据上实测。'
+        ' [比较协议](face_causal_pareto_kd_20261202_PREREG.md) · [正式原图成本](face_causal_raw_canonical_20261202.md)',
+    ))+'\n',encoding='utf-8')
+
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('phase', choices=('prepare','full'))
+    parser.add_argument('phase', choices=('prepare','direct','full'))
     phase=parser.parse_args().phase
     if phase=='prepare':
         prepare(primary_metrics(),costs_and_inputs())
+    elif phase=='direct':
+        direct()
     else:
         full()
 

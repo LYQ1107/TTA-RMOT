@@ -16,6 +16,7 @@ from scripts.a800_face_measurement_tables import table
 
 gaze, read, write, sha = counts.gaze, counts.read, counts.write, counts.sha
 NAME = 'face_causal_fixed_cardinality_bound_20261202'
+REFINED = 'face_causal_fixed_cardinality_nonempty_20261202'
 OUT = kd.OUT.with_name(NAME)
 METHODS = ('P', *counts.OPPONENTS)
 
@@ -31,7 +32,7 @@ def frame_mass(frames, row_weights, counts_by_frame, ignored):
     return numerator, fp_lower
 
 
-def episode(gt, ignored, boxes, tracks, pad, k):
+def episode(gt, ignored, boxes, tracks, pad, k, restrict=False):
     frames = gt[:, 0].astype(int)
     candidates = pad[frames]
     xy = gt[:, None, 2:4]
@@ -52,9 +53,18 @@ def episode(gt, ignored, boxes, tracks, pad, k):
         eligible = ov >= alpha - 1e-9
         row = r[eligible]
         _, labels, sizes = np.unique(pair[eligible], return_inverse=True, return_counts=True)
-        best = np.zeros(len(frames), dtype=float)
-        np.maximum.at(best, row, sizes[labels] / counts_gt[gt_id[row]])
-        result[:, :, j] = frame_mass(frames, best, k, ignored)
+        if restrict:
+            for m, budget in enumerate(k):
+                exposed = budget[frames[row]] > 0
+                capacity = np.bincount(labels[exposed],minlength=len(sizes))
+                best = np.zeros(len(frames),dtype=float)
+                np.maximum.at(best,row,capacity[labels]/counts_gt[gt_id[row]])
+                numerator,fp = frame_mass(frames,best,budget[None,:],ignored)
+                result[:,m,j] = numerator[0],fp[0]
+        else:
+            best = np.zeros(len(frames), dtype=float)
+            np.maximum.at(best,row,sizes[labels]/counts_gt[gt_id[row]])
+            result[:,:,j] = frame_mass(frames,best,k,ignored)
     return result
 
 
@@ -69,6 +79,10 @@ def contract():
         np.add.at(freq,gt_ids,feasible.astype(int))
         weights = (freq[gt_ids] * feasible).max(axis=1) / 2
         mass,fp = frame_mass(frames,weights,k[None,:],np.zeros(2,int))
+        np.add.at(freq,gt_ids,-(feasible & (k[frames,None]==0)).astype(int))
+        visible_weights = (freq[gt_ids]*feasible).max(axis=1)/2
+        visible_mass,visible_fp = frame_mass(frames,visible_weights,k[None,:],np.zeros(2,int))
+        assert visible_mass[0] <= mass[0] and visible_fp[0] <= fp[0]
         for s0,s1 in product(*(tuple(combinations(range(3),n)) for n in k)):
             options = [(-1,*[v for v in (s0,s1)[f] if feasible[r,v]]) for r,f in enumerate(frames)]
             for assignment in product(*options):
@@ -81,6 +95,7 @@ def contract():
                 assoc = np.sum(t*t/(2+p-t))
                 score_sq = assoc/(4+k.sum()-used.sum())
                 assert score_sq <= mass[0]/(4+fp[0])+1e-12
+                assert score_sq <= visible_mass[0]/(4+visible_fp[0])+1e-12
     np.testing.assert_array_equal(frame_mass(np.array([],int),np.array([]),np.array([[1,2]]),
                                              np.array([0,1]))[1], [2])
     print('PASS 35 exhaustively matched fixed-count graphs and an empty-expression FP case',flush=True)
@@ -147,7 +162,7 @@ def seal():
 def process(item):
     from scripts.a100_mechanism_offline import gt_root
 
-    path,pin=item
+    path,pin,restrict=item
     path=Path(path)
     receipt=path/'sealed.json'
     r=read(receipt)
@@ -183,13 +198,15 @@ def process(item):
         else:
             gt=np.empty((0,8))
             ignored=np.zeros(pad.shape[0],int)
-        stats=stats+episode(gt,ignored,box,tracks,pad,k[:,qi])
+        stats=stats+episode(gt,ignored,box,tracks,pad,k[:,qi],restrict=restrict)
         count+=len(gt)
     assert count==int(done['metrics']['GT_Dets']) and r['queries']==len(md['episodes'])
     return d,count,r['queries'],stats
 
 
-def evaluate():
+def evaluate(restrict=False):
+    output=REFINED if restrict else NAME
+    previous=read(counts.main.PUBLIC/(NAME+'.json')) if restrict else None
     master=OUT/'before_GT.json'
     r=read(master)
     assert not r['GT_open_attempts'] and len(r['units'])==148
@@ -197,7 +214,7 @@ def evaluate():
     total=defaultdict(lambda:dict(gt=0,queries=0,stats=0))
     start=perf_counter()
     with ProcessPoolExecutor(8) as pool:
-        for d,n,queries,stats in pool.map(process,r['units'].items()):
+        for d,n,queries,stats in pool.map(process,((p,h,restrict) for p,h in r['units'].items())):
             total[d]['gt']+=n
             total[d]['queries']+=queries
             total[d]['stats']+=stats
@@ -208,6 +225,8 @@ def evaluate():
     for d,x in sorted(total.items()):
         mass,fp=x['stats']
         ratio=np.minimum(np.array(upper[d]['free_ratio']),mass/(x['gt']+fp)+1e-10)
+        if restrict:
+            assert (ratio<=np.asarray(previous['directions'][d]['ratio'])+1e-10).all()
         ceiling=100*np.sqrt(ratio).mean(axis=1)
         current=actual[d]['independent']['HOTA']
         assert ceiling[0]+1e-7>=current
@@ -216,7 +235,8 @@ def evaluate():
             fixed_count=dict(zip(METHODS,ceiling.tolist())),ratio=ratio.tolist(),fp_lower=fp.tolist(),
             GT_Dets=x['gt'],queries=x['queries'])
     rows.append(['宏平均',*np.mean([r[1:] for r in rows],axis=0).tolist()])
-    write(counts.main.PUBLIC/(NAME+'.json'),dict(seal=sha(master),directions=by_direction,table=rows,
+    write(counts.main.PUBLIC/(output+'.json'),dict(seal=sha(master),directions=by_direction,table=rows,
+          association_capacity_counts_only_nonempty_frames=restrict,
           offline_reads_GT=True,new_GPU_calls=0,new_teacher_calls=0,seconds=perf_counter()-start))
     doc='# 只换成员且保留人数时的官方 HOTA 上界\n\n'
     doc+='【ORACLE，仅诊断】五套人数来自封存预测。目标框和 ID 固定，允许理想替换名单成员。\n\n'
@@ -224,11 +244,19 @@ def evaluate():
                 [[r[0],*(f'{x:.3f}' for x in r[1:])] for r in rows])
     doc+='\n\n3,506 表达，19 个 IoU 阈值，全部六方向。分子放松跨候选冲突，分母保留不可避免的 FP 下界。'
     doc+=' [离线定义与证明](face_causal_fixed_cardinality_bound_20261202_PROTOCOL.md)\n'
-    (counts.main.PUBLIC/(NAME+'.md')).write_text(doc,encoding='utf-8')
+    if restrict:
+        doc+='收紧版只把可输出的帧计入各轨迹配对的容量。全部 19 阈值均已核对各臂低于或等于初版。'
+        doc+=' [初版实报](face_causal_fixed_cardinality_bound_20261202.md)\n'
+    (counts.main.PUBLIC/(output+'.md')).write_text(doc,encoding='utf-8')
     print(rows,flush=True)
 
 
 if __name__=='__main__':
     parser=ArgumentParser(description=__doc__)
     parser.add_argument('phase',choices=('contract','seal','evaluate'))
-    globals()[parser.parse_args().phase]()
+    parser.add_argument('--nonempty',action='store_true')
+    args=parser.parse_args()
+    if args.phase=='evaluate':
+        evaluate(args.nonempty)
+    else:
+        globals()[args.phase]()
