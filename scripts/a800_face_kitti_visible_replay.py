@@ -87,7 +87,7 @@ def replanned(archived,settings,readings,seen,relocated):
     return rank,visible
 
 
-def kernel(case,md,journal,dest,*,cutoff=None):
+def kernel(case,md,journal,dest,*,cutoff=None,ranker=None):
     schedule=defaultdict(list)
     qids={q['expression_id']:n for n,q in enumerate(md['episodes'])}
     for r in journal:
@@ -96,7 +96,7 @@ def kernel(case,md,journal,dest,*,cutoff=None):
     d,v=case['pair'],case['evaluated_video']
     dest.mkdir(parents=True,exist_ok=True)
     def build(*args):
-        a=LedgerGaze(*args,tag='F25',mode='KEEP',video=v,reader=gaze.Reader(case),
+        a=(ranker or LedgerGaze)(*args,tag='F25',mode='KEEP',video=v,reader=gaze.Reader(case),
                      dest=dest,record_order=True,schedule=schedule)
         selected.append(a)
         return a
@@ -104,6 +104,8 @@ def kernel(case,md,journal,dest,*,cutoff=None):
     _,new,stats=gaze.stream(case,None,dest,cutoff=cutoff,journal=journal,ranker_class=build,
                              feature_root=gaze.INPUT/'student'/d,extra_readouts=extra,external_budget=False)
     learner,=selected
+    if hasattr(learner,'isolated'):
+        stats['isolated_answers']=learner.isolated
     consumed=len([r for r in journal if cutoff is None or r['frame_id']<=cutoff])
     assert not new and stats['actual_calls']==consumed==learner.honoured+learner.overrides
     return primary.masks(case,md,journal,extra,learner,cutoff),extra['DEPLOY_ORDER'],stats,learner.overrides
@@ -114,22 +116,9 @@ def rule_output(mask,paid,obs,side,kind,moving,rules,route):
     return compound.decode(m['GEOMETRY'],paid,side,kind,moving,route)[0]['FACTOR']
 
 
-def one(row,guide,seal,archive_pin):
-    started=perf_counter()
-    guard=gaze.generation_guard()
-    case=row['unit']['case']
-    d,v=case['pair'],case['evaluated_video']
-    md=gaze.subset_metadata(sensor.TARGET,v)
-    bank=md['videos'][v]
-    obs=np.asarray(bank['observations'])
-    root=OUT/d/v
-    path=root/'sealed.json'
-    if path.exists():
-        a=read(path)
-        assert not guard and a['sensor']==seal and a['archive']==archive_pin and not a['GT_open_attempts']
-        for t in a['tasks']:
-            gaze.verify_predictions(Path(t['folder']))
-        return a
+def load_ledgers(row,guide,seal,archive_pin):
+    c=row['unit']['case']
+    d,v=c['pair'],c['evaluated_video']
     events=joint.input_for(row)
     receipt,p,original=events[:3]
     src=full.independent.OUT/'units'/d/v/'sealed.json'
@@ -155,6 +144,27 @@ def one(row,guide,seal,archive_pin):
     assert addresses(original)==addresses(rank)==addresses(visible)
     count=sum(a['track_id']!=b['track_id'] for a,b in zip(original,rank,strict=True))
     assert count==sum(len(set(r['RANK'])-set(r['old'])) for r in guide)
+    return receipt,p,original,rank,visible,count
+
+
+def one(row,guide,seal,archive_pin):
+    started=perf_counter()
+    guard=gaze.generation_guard()
+    case=row['unit']['case']
+    d,v=case['pair'],case['evaluated_video']
+    md=gaze.subset_metadata(sensor.TARGET,v)
+    bank=md['videos'][v]
+    obs=np.asarray(bank['observations'])
+    root=OUT/d/v
+    path=root/'sealed.json'
+    if path.exists():
+        a=read(path)
+        assert not guard and a['sensor']==seal and a['archive']==archive_pin and not a['GT_open_attempts']
+        for t in a['tasks']:
+            gaze.verify_predictions(Path(t['folder']))
+        return a
+    receipt,p,original,rank,visible,count=load_ledgers(row,guide,seal,archive_pin)
+    original_folder=Path(receipt['task']['folder'])
     all_new={}
     diagnostics={}
     masks={}
