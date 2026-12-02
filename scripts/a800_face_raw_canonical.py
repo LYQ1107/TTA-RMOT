@@ -1,6 +1,7 @@
 """Measure the published causal FACE policy with fresh canonical FlexHook PCD."""
 from argparse import ArgumentParser
 from concurrent.futures import ThreadPoolExecutor
+import os
 from pathlib import Path
 from time import perf_counter
 from unittest.mock import patch
@@ -10,7 +11,9 @@ import numpy as np
 from scripts import a800_face_raw_joined as joined
 from scripts.a800_face_measurement_tables import table
 
-NAME = 'face_causal_raw_canonical_20261202'
+BASE_NAME = 'face_causal_raw_canonical_20261202'
+LANGUAGE_REUSE = os.environ.get('FACE_CANONICAL_LANGUAGE_REUSE') == '1'
+NAME = BASE_NAME.replace('_20261202', '_language_20261202') if LANGUAGE_REUSE else BASE_NAME
 OUT = joined.OUT.parent / NAME
 MODULE = 'scripts.a800_face_raw_canonical'
 cold, gaze, read, sha, write = joined.cold, joined.gaze, joined.read, joined.sha, joined.write
@@ -85,21 +88,31 @@ def contract():
 
 def launch():
     guard = gaze.generation_guard()
-    assert len(read(OUT / 'contract.json')['units']) == 3
+    base = OUT.with_name(BASE_NAME)
+    assert len(read(base / 'contract.json')['units']) == 3
+    selected = ['C1','C3'] if LANGUAGE_REUSE else [d for d,_ in cold.WATCH]
+    modes = ('F25','FULL_SINGLE') if LANGUAGE_REUSE else cold.ARMS
+    source_args = ('--reuse-language',) if LANGUAGE_REUSE else ()
     path = OUT / 'admission.json'
     if not path.exists():
         snapshot = cold.snapshot()
-        candidates = sorted((row for row in snapshot.values() if cold.admitted(row)),
-                            key=lambda r: (len(r['jobs']), int(r['utilization.gpu']), -int(r['memory.free'])))
-        assert len(candidates) >= 3
-        cards = {d:r['index'] for (d,_),r in zip(cold.WATCH,candidates[:3],strict=True)}
+        if LANGUAGE_REUSE:
+            previous = read(base / 'admission.json')['cards']
+            cards = {d:previous[d] for d in selected}
+            assert all(cold.admitted(snapshot[gpu]) for gpu in cards.values())
+        else:
+            candidates = sorted((row for row in snapshot.values() if cold.admitted(row)),
+                                key=lambda r: (len(r['jobs']), int(r['utilization.gpu']), -int(r['memory.free'])))
+            assert len(candidates) >= len(selected)
+            cards = {d:r['index'] for d,r in zip(selected,candidates[:len(selected)],strict=True)}
         write(path, dict(cards=cards,snapshot=snapshot,plan=sha(cold.primary.OUT / 'plan.json')))
     cards = read(path)['cards']
-    jobs = list(enumerate((d,cards[d]) for d,_ in cold.WATCH))
-    with ThreadPoolExecutor(3) as pool:
-        units = {k:v for result in pool.map(lambda x: joined.run_video(x,module=MODULE),jobs)
+    jobs = list(enumerate((d,cards[d]) for d in selected))
+    with ThreadPoolExecutor(len(jobs)) as pool:
+        units = {k:v for result in pool.map(
+            lambda x: joined.run_video(x,modes=modes,module=MODULE,source_args=source_args),jobs)
                  for k,v in result.items()}
-    assert len(units) == 15 and not guard
+    assert len(units) == len(jobs)*len(modes) and not guard
     for name in units:
         p = Path(name)
         if p.name in cold.primary.TAGS:
@@ -108,7 +121,50 @@ def launch():
           tasks=[read(Path(p) / 'sealed.json')['task'] for p in units]))
 
 
+def report_language():
+    path = OUT / 'before_GT.json'
+    seal = read(path)
+    assert not seal['GT_open_attempts'] and len(seal['tasks']) == 4
+    full = read(cold.primary.PUBLIC / (BASE_NAME+'.json'))
+    official = gaze.official_part(path, OUT / 'official.json')['official']
+    data, outcomes = {}, []
+    for d in ('C1', 'C3'):
+        values = {}
+        for name in ('F25', 'FULL_SINGLE'):
+            p = joined.dest_for(d, name)
+            r = read(p / 'sealed.json')
+            clock, source = read(p / 'wall.json'), read(p / 'source/sealed.json')
+            before = full['by'][d][name]
+            assert seal['units'][str(p)] == clock['unit'] == sha(p / 'sealed.json')
+            assert clock['before']['index'] == before['wall']['before']['index']
+            assert source['language_cache']['hits'] > 0 and not source['GT_open_attempts']
+            assert not r['GT_open_attempts'] and not r['teacher']['cache_hits']
+            h, _, error = cold.result([r['task']])
+            assert error <= 1e-9
+            values[name] = dict(prior_wall=before['wall']['wall_seconds'],wall=clock['wall_seconds'],
+                                prior_HOTA=before['metrics']['HOTA'],HOTA=h['HOTA'],calls=r['calls'],
+                                source_seconds=clock['stages']['source'],source=source,seal=clock['unit'])
+            if name == 'FULL_SINGLE':
+                assert r['optimizer']['steps']==4800 and r['optimizer']['width']==9352
+            assert r['calls']==before['receipt']['calls']
+        a,b=(values[n] for n in ('F25','FULL_SINGLE'))
+        outcomes.append([d,a['prior_wall'],b['prior_wall'],a['wall'],b['wall'],
+                         b['wall']/a['wall'],a['HOTA'],b['HOTA'],a['HOTA']-b['HOTA']])
+        data[d]=values
+    dest = cold.primary.PUBLIC / (NAME+'.md')
+    dest.write_text('# 精确语言复用在正式原图配对中的实测\n\n'+table(
+        ['方向','原 F25 秒','原单框秒','复用 F25 秒','复用单框秒','复用后倍率','F25 HOTA','单框 HOTA','差'],
+        outcomes)+'\n\n这次同卡对照覆盖两段 DEV 和 4 臂。双方均启用精确复用。'
+        '已核对对照步数、使用原特征宽度、冻结模型、教师缓存为零和封存后官评。'
+        ' [范围](face_causal_raw_canonical_language_20261202_PROTOCOL.md)\n',encoding='utf-8')
+    write(dest.with_suffix('.json'),dict(numerical_seal=sha(path),official=official,directions=data,rows=outcomes))
+
+
+
 def report():
+    if LANGUAGE_REUSE:
+        report_language()
+        return
     joined.CARDS = read(OUT / 'admission.json')['cards']
     joined.report()
     path = cold.primary.PUBLIC / (NAME + '.md')
