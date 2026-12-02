@@ -28,6 +28,7 @@ OUT=primary.OUT.parent/'face_causal_pareto_kd_20261202'
 NAME=OUT.name
 VIEWS=('FACE','SINGLE')
 BUDGETS=(*primary.TAGS,'FULL')
+FULL_FRAME_LIMIT=32
 
 
 class FrameFeatures(CausalFullFeatures):
@@ -75,7 +76,7 @@ def batches_of(rows):
 
 def make_schedule(nq,cap,tag):
     if tag=='FULL':
-        return UniformSchedule(nq,cap,True)
+        return UniformSchedule(nq,cap,True,frame_limit=FULL_FRAME_LIMIT)
     return UniformSchedule(nq,cap,False,release=primary.RATIOS[tag],frame_limit=4)
 
 
@@ -86,7 +87,7 @@ def capacity(groups,obs,nq,cap,tag):
     for _,indices in groups:
         seen.update(obs[indices,1].tolist())
         released=min(cap,max(1,round(rate*nq*len(seen))))
-        paid+=min(16 if tag=='FULL' else 4,released-paid,nq*len(indices))
+        paid+=min(FULL_FRAME_LIMIT if tag=='FULL' else 4,released-paid,nq*len(indices))
     return paid
 
 
