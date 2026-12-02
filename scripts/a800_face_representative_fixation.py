@@ -14,6 +14,7 @@ import torch
 
 from flex_uda.active.representative_fixation import RepresentativeFixation, covariance, weighted_design
 from flex_uda.active.schur_fixation import SchurStream
+from flex_uda.presence.predictions import seal_mask
 from flex_uda.teacher.peripheral_foveal_views import classify_semantic_cortical_route
 from scripts import a800_face_joint_answers as runtime
 from scripts.a800_face_deferred_gaze import result
@@ -167,7 +168,7 @@ def seal_unit(c,p,method,teacher,guard):
     for m,pred in comparable.items():
         folder = root/m/'predictions'
         folder.mkdir(exist_ok=True,parents=True)
-        ref.seal_mask(folder,meta,pred.ravel(),target=t,model=ref.PAIRS[d][0],method=m,GT_open_attempts=len(guard))
+        seal_mask(folder,meta,pred.ravel(),target=t,model=ref.PAIRS[d][0],method=m,GT_open_attempts=len(guard))
         tasks.append(dict(pair=d,video=v,method=m,folder=str(folder)))
     fp = [{k:r[k] for k in ('frame_id','query_id','track_id')} for r in control]
     fa = [{k:r[k] for k in ('frame_id','query_id','track_id')} for r in design]
