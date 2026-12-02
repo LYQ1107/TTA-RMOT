@@ -81,7 +81,7 @@ def features(gray,boxes,positions,tracks):
     return np.concatenate(out).astype(np.float32),np.cumsum([0,*lengths])
 
 
-def measure(obs,box,root,end):
+def measure(obs,box,root,end,*,witness=False):
     @lru_cache(maxsize=9)
     def image(f):
         with Image.open(root/f'{f:06d}.png') as handle:
@@ -94,6 +94,7 @@ def measure(obs,box,root,end):
         if f<=end:
             by[int(f)][int(tr)]=i
     data=np.full((3,len(prior.LAGS),len(obs)),np.nan)
+    excess=np.full_like(data[1:],np.nan) if witness else None
     fits=np.zeros((len(prior.LAGS),3),int)
     for f,now in sorted(by.items()):
         for lag_index,lag in enumerate(prior.LAGS):
@@ -119,6 +120,11 @@ def measure(obs,box,root,end):
             if plane is None:
                 continue
             fits[lag_index,2]+=1
+            if witness:
+                probe=np.arange(len(x))%5==0
+                background=np.array([residuals(x[probe],z[probe],m,e)
+                                     for m,e in ((plane,False),(fundamental,True))])
+                threshold=np.quantile(background,.9,axis=1)
             for j,tr in enumerate(retained):
                 sl=slice(edges[j+1],edges[j+2])
                 i=now[tr]
@@ -130,8 +136,13 @@ def measure(obs,box,root,end):
                 error=(np.linalg.norm(z-x,axis=1),residuals(x,z,plane,False),residuals(x,z,fundamental,True))
                 if all(np.isfinite(a).all() for a in error):
                     data[:,lag_index,i]=[np.median(a)/scale for a in error]
+                    if witness and np.isfinite(threshold).all():
+                        excess[:,lag_index,i]=(np.median(error[1:],axis=1)-threshold)/scale
     out=np.ma.median(np.ma.masked_invalid(data),axis=1).filled(np.nan)
     out[np.isfinite(data).sum(axis=1)<2]=np.nan
+    if witness:
+        confirmed=(excess>0).sum(axis=1)>=2
+        return out,fits,confirmed
     return out,fits
 
 
