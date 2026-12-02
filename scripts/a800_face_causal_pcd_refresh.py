@@ -23,6 +23,7 @@ ROUTES = {DIR:GPU}
 joined,cold,gaze = raw.joined,raw.cold,raw.gaze
 read,write,sha = raw.read,raw.write,raw.sha
 FORMAL_NAME = 'face_causal_pcd_refresh_kitti_cold_20261202'
+FORMAL_CARDS = {'C1':('dance','3'),'C2':('kitti','0'),'C3':('sports','5')}
 
 
 def refresh_features(direction, mode):
@@ -220,7 +221,10 @@ def report_cross():
 
 def launch_formal():
     guard = gaze.generation_guard()
-    assert read(PUBLIC/(NAME+'.json'))['passed']
+    if DIR=='C2':
+        assert read(PUBLIC/(NAME+'.json'))['passed']
+    else:
+        assert read(PUBLIC/'face_causal_pcd_refresh_cross_20261202.json')['passed'][DIR]
     joined.OUT = cold.OUT = OUT
     admission = OUT/'admission.json'
     if not admission.exists():
@@ -235,7 +239,7 @@ def launch_formal():
         assert not gpu_state['jobs'], gpu_state
         paths.update(joined.run_video((0,(DIR,GPU)),modes=(mode,),module=MODULE,
                                      source_args=source_options(variant),overlap_model_load=True,
-                                     process_env={'FACE_PCD_REFRESH_VARIANT':variant,'FACE_PCD_REFRESH_FORMAL':'1'}))
+                                     process_env={'FACE_PCD_REFRESH_VARIANT':variant,'FACE_PCD_REFRESH_FORMAL':DIR}))
     assert not guard and len(paths)==len(cold.ARMS)
     write(OUT/'before_GT.json',dict(units=paths,tasks=[read(Path(p)/'sealed.json')['task'] for p in paths],
                                    GT_open_attempts=0))
@@ -261,7 +265,7 @@ def report_formal():
         if mode in cold.primary.TAGS:
             a = read(root/'appearance.json')
             assert sha(root/'held_margin.npy')==a['held_margin'] and a['source_sha256']==clock['fresh_source']
-            adapt = r['observed']['adapt_and_emit_sec']
+            adapt = r['observed']['adapt_and_emit_sec']+r.get('readout',{}).get('seconds',0)
         else:
             assert r['optimizer']['steps']==4800 and r['optimizer']['width']==9352
             requests[mode] = [a['request'] for a in read(root/'answers.json')]
@@ -287,19 +291,19 @@ def report_formal():
                      *([f'{v:.3f}×' for v in ratios] if ratios is not None else ['—','—'])])
     write(PUBLIC/(FORMAL_NAME+'.json'),dict(before_GT=sha(path),results=results,speed=speed,official=official))
     (PUBLIC/(FORMAL_NAME+'.md')).write_text('\n\n'.join((
-        '# KITTI 三档预算与双满额基线的原图冷启动',
-        'C2/0005 的五臂在同一张 A800 0 依次从原图运行，各用一份空教师答案缓存，批量上限 4。'
+        f'# {DIR} 三档预算与双满额基线的原图冷启动',
+        f'{DIR}/{dict(cold.WATCH)[DIR]} 的五臂在同一张 A800 {GPU} 依次从原图运行，各用一份空教师答案缓存，批量上限 4。'
         '满额单框、满额双视野对相同地址提问，各用完整 9352 维和 4,800 步。低预算三臂使用同轨迹因果 PCD 刷新。'
         '全部预测先封存，再做无缓存官评，HOTA 复算误差为 0.0。端到端墙钟从启动子进程计到预测封存，未清除 OS 页缓存。',
         table(['臂','教师调用','视觉 token','源秒','适配和输出秒','端到端秒','HOTA','相对满额单框','相对满额双视野'],rows),
         f'两个比较都至少 2 倍且适配小于 4 秒的预算数 {sum(r["passed"] for r in speed.values())}/3。',
-        f'[事前登记]({FORMAL_NAME}_PROTOCOL.md)'
+        f'[事前登记]({FORMAL_NAME if DIR=="C2" else "face_causal_pcd_refresh_sports_dance_cold_20261202"}_PROTOCOL.md)'
     ))+'\n',encoding='utf-8')
     print(speed,rows,flush=True)
 
 
 def main():
-    global OUT, ROUTES
+    global OUT, ROUTES, DIR, GPU, FORMAL_NAME
     p = ArgumentParser()
     p.add_argument('job',choices=('launch','appearance','arm','report'))
     p.add_argument('direction',nargs='?',choices=('C1','C2','C3'))
@@ -307,11 +311,16 @@ def main():
     p.add_argument('--preload',action='store_true')
     p.add_argument('--cross',action='store_true')
     p.add_argument('--formal-kitti',action='store_true')
+    p.add_argument('--formal-direction',choices=tuple(FORMAL_CARDS))
     opts = p.parse_args()
     cross = opts.cross or os.environ.get('FACE_PCD_REFRESH_CROSS')=='1'
-    formal = opts.formal_kitti or os.environ.get('FACE_PCD_REFRESH_FORMAL')=='1'
+    formal = opts.formal_direction or ('C2' if opts.formal_kitti else os.environ.get('FACE_PCD_REFRESH_FORMAL'))
     assert not (cross and formal)
     if formal:
+        DIR = 'C2' if formal=='1' else formal
+        target, GPU = FORMAL_CARDS[DIR]
+        ROUTES = {DIR:GPU}
+        FORMAL_NAME = f'face_causal_pcd_refresh_{target}_cold_20261202'
         OUT = OUT.with_name(FORMAL_NAME)
         if opts.job in ('launch','report'):
             (launch_formal if opts.job=='launch' else report_formal)()
@@ -329,7 +338,12 @@ def main():
     joined.OUT = cold.OUT = OUT if formal else OUT/variant
     if opts.job=='appearance':
         if variant=='DENSE':
-            raw.canonical.appearance(direction,mode)
+            if formal and direction=='C3':
+                from scripts.a800_face_sports_uniform_cold import appearance
+
+                appearance(mode)
+            else:
+                raw.canonical.appearance(direction,mode)
         else:
             refresh_features(direction,mode)
     else:
