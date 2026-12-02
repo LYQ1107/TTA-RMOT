@@ -85,7 +85,7 @@ def signed(feature,model,rule):
     return np.where(keep,np.where(hit,1,-1),0).astype(np.int8)
 
 
-def replay(obs,base,fixed,source,hist,index,times,events,rules):
+def replay(obs,base,fixed,source,hist,index,times,events,rules,*,include_signs=False):
     masks={m:base.copy() for m in ARMS[:2]}
     sign_all=np.zeros_like(base,dtype=np.int8)
     prior={}
@@ -152,7 +152,7 @@ def replay(obs,base,fixed,source,hist,index,times,events,rules):
     masks['SCENE_AT_PARENT']=workflow.protected_projection(obs,rank,base,fixed)
     masks['PARENT_AT_SCENE']=workflow.protected_projection(obs,parent,proposed,fixed)
     history={str(k):dict(n=len(audited[k]),reliability=float(v[0]/v.sum())) for k,v in outcome.items()}
-    return masks,count,history
+    return (masks,count,history,sign_all) if include_signs else (masks,count,history)
 
 
 def contract():
