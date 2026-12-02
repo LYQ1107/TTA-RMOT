@@ -3,6 +3,8 @@ from argparse import ArgumentParser
 from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
+import sys
+from time import perf_counter
 from unittest.mock import patch
 
 import numpy as np
@@ -17,8 +19,10 @@ from scripts import a800_face_raw_canonical as canonical
 from scripts.a800_face_measurement_tables import table
 
 BASE_NAME = 'face_causal_raw_reuse_20261202'
+VISUAL_NAME = 'face_causal_raw_visual_graph_20261202'
+OVERLAP = os.environ.get('FACE_COLD_MODEL_OVERLAP')=='1'
 VISUAL_GRAPH = os.environ.get('FACE_VISUAL_BACKBONE_GRAPH')=='1'
-NAME = 'face_causal_raw_visual_graph_20261202' if VISUAL_GRAPH else BASE_NAME
+NAME = 'face_causal_raw_model_overlap_20261202' if OVERLAP else VISUAL_NAME if VISUAL_GRAPH else BASE_NAME
 MODULE = 'scripts.a800_face_raw_reuse'
 joined, cold, gaze = canonical.joined, canonical.cold, canonical.gaze
 read, write, sha = canonical.read, canonical.write, canonical.sha
@@ -28,7 +32,8 @@ OUT = canonical.OUT.with_name(NAME)
 class IncrementalTeacher(visual.PeripheralFovealTeacher):
     def __init__(self, root, videos, cache_path, **kwargs):
         super().__init__(root, [], cache_path, **kwargs)
-        self.set_videos(videos)
+        if videos:
+            self.set_videos(videos)
 
     def set_videos(self, videos):
         spec, = videos
@@ -89,11 +94,28 @@ def contract():
     print('PASS exact single-crop parity on',checked,'real observations and audit of 3482 dual inputs',flush=True)
 
 
-def arm(direction,mode):
+def arm(direction,mode,preload=False):
     with (patch.object(visual,'PeripheralFovealTeacher',IncrementalTeacher),
           patch.object(cold.kd,'PeripheralFovealTeacher',IncrementalTeacher),
           patch.object(cold.kd,'PairedViews',SingleCropIndex())):
-        joined.arm(direction,mode)
+        owner = None
+        if preload:
+            start = perf_counter()
+            guard = gaze.generation_guard()
+            cold.kd.configure()
+            base = joined.dest_for(direction,mode)
+            cache = base/'untouched_answers.sqlite'
+            assert not cache.exists()
+            cls = gaze.MeteredTeacher if mode in cold.primary.TAGS else cold.kd.CurrentFrameTeacher
+            owner = cls(cache)
+            owner.client = IncrementalTeacher(cold.kd.ROOT, [], cache, pf_mode='FACE_V6')
+            assert not guard and not owner.client.backend.calls
+            write(base/'preload.json',dict(wall_seconds=perf_counter()-start,visual_inputs=0,GT_open_attempts=0,
+                  wait_started=perf_counter(),weight_sha256=owner.client.backend.weight_sha))
+            if sys.stdin.readline()!='sealed\n':
+                raise RuntimeError('Source or appearance did not finish before method release')
+            assert not guard
+        joined.arm(direction,mode,owner=owner)
 
 
 def launch():
@@ -115,7 +137,7 @@ def launch():
     if VISUAL_GRAPH:
         source_args+=('--graph-visual',)
     def start(job):
-        return joined.run_video(job,module=MODULE,source_args=source_args)
+        return joined.run_video(job,module=MODULE,source_args=source_args,overlap_model_load=OVERLAP)
     with ThreadPoolExecutor(3) as pool:
         units={k:v for bundle in pool.map(start,jobs) for k,v in bundle.items()}
     assert not guard and len(units)==15
@@ -136,7 +158,7 @@ def signature(receipt, mode):
 def report():
     joined.CARDS=read(OUT/'admission.json')['cards']
     joined.report()
-    previous=BASE_NAME if VISUAL_GRAPH else canonical.BASE_NAME
+    previous=VISUAL_NAME if OVERLAP else BASE_NAME if VISUAL_GRAPH else canonical.BASE_NAME
     old=read(cold.primary.PUBLIC/(previous+'.json'))
     dest=cold.primary.PUBLIC/NAME
     current=read(dest.with_suffix('.json'))
@@ -240,11 +262,12 @@ if __name__=='__main__':
     p.add_argument('phase',choices=('contract','launch','report','appearance','arm','audit_generate','audit_evaluate'))
     p.add_argument('direction',nargs='?')
     p.add_argument('mode',nargs='?')
+    p.add_argument('--preload',action='store_true')
     a=p.parse_args()
     with patch.object(joined,'OUT',OUT), patch.object(joined,'NAME',NAME):
         if a.phase=='appearance':
             canonical.appearance(a.direction,a.mode)
         elif a.phase=='arm':
-            arm(a.direction,a.mode)
+            arm(a.direction,a.mode,preload=a.preload)
         else:
             globals()[a.phase]()

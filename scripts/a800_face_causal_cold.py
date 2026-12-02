@@ -86,24 +86,28 @@ def schur_timer(tally, events):
     SchurStream.append = timed
 
 
-def arm(d, name):
+def arm(d, name, *, owner=None):
     import torch
     from flex_uda.teacher.peripheral_foveal_views import EXPECTED_WEIGHT_SHA
 
     begin = perf_counter()
     guard = gaze.generation_guard()
-    kd.configure()
+    if owner is None:
+        kd.configure()
     u = benchmark_input(d)
     c = u['case']
     v, target = c['evaluated_video'], c['target']
     dest = OUT / 'units' / d / name
     dest.mkdir(exist_ok=True, parents=True)
     cache = dest / 'untouched_answers.sqlite'
-    assert not cache.exists(), 'Each timing arm requires its own fresh answer cache'
+    if owner is None:
+        assert not cache.exists(), 'Each timing arm requires its own fresh answer cache'
+    else:
+        assert owner.cache_path == cache and not owner.client.backend.calls
     tally, events = Counter(), []
     if name in primary.TAGS:
         schur_timer(tally, events)
-        teacher = gaze.MeteredTeacher(cache)
+        teacher = owner if owner is not None else gaze.MeteredTeacher(cache)
         teacher.start()
         predicted, answers, observed, skipped = primary.replay_case(u, name, dest, teacher=teacher)
         assert len(answers) == observed['actual_calls'] == teacher.usage['calls']
@@ -114,7 +118,7 @@ def arm(d, name):
         kd_state = None
         owner = teacher
     else:
-        owner = kd.CurrentFrameTeacher(cache)
+        owner = owner if owner is not None else kd.CurrentFrameTeacher(cache)
         teacher = owner if name == 'FULL_FACE' else kd.CurrentSingleTeacher(owner)
         groups = []
 

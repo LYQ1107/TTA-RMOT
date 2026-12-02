@@ -1,4 +1,5 @@
 """Compare original per-batch view rebuilds and an append-only causal index."""
+from argparse import ArgumentParser
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -20,10 +21,10 @@ REPORT = independent.primary.PUBLIC / NAME
 gaze, read, write, sha = independent.gaze, independent.read, independent.write, independent.sha
 
 
-def trial(d, v, reverse=False):
+def trial(d, v, reverse=False, *, pilot=None):
     guard = gaze.generation_guard()
     import cv2
-    cv2.setNumThreads(1)
+    threads = cv2.getNumThreads()
     p = independent.OUT / 'units' / d / v
     parent = p/'sealed.json'
     s = read(parent)
@@ -42,7 +43,10 @@ def trial(d, v, reverse=False):
     upstream = upstream_functions(relocate(yaml.safe_load(Path('configs/teacher/base_qwen2b.yaml').read_text())['yestrack_source']))
     prompt = yaml.safe_load(Path('configs/teacher/prompts_v1.yaml').read_text())['official_single']
     runs = {}
-    for version in ('INCREMENT','REBUILD') if reverse else ('REBUILD','INCREMENT'):
+    variants = {'threads':('DEFAULT_THREADS','ONE_THREAD'),'lk':('DEFAULT_THREADS','PREPARED_LK')}
+    versions = variants.get(pilot,('REBUILD','INCREMENT'))
+    for version in (versions[::-1] if reverse else versions):
+        cv2.setNumThreads(threads if version in ('DEFAULT_THREADS','PREPARED_LK') else 1)
         history=[]
         spec=dict(target=target,video_id=v,image_root=bank['image_root'],observations=history,
                   image_offset=0,extension='.jpg' if target=='SportsMOT' else '.png',
@@ -63,7 +67,11 @@ def trial(d, v, reverse=False):
             else:
                 rebuilds+=len(history)-(views.cursor if views is not None else 0)
                 if views is None:
-                    views=CausalFovealIndex(spec,upstream)
+                    Index = CausalFovealIndex
+                    if version=='PREPARED_LK':
+                        from flex_uda.teacher.prepared_causal_lk import PreparedCausalLK
+                        Index = PreparedCausalLK
+                    views=Index(spec,upstream)
                 else:
                     views.extend(spec)
             setup+=perf_counter()-start
@@ -73,7 +81,11 @@ def trial(d, v, reverse=False):
                 assert max(info['causal_frames'])<=f
                 keys.append([images_sha(images),text,info])
             seconds+=perf_counter()-start
-        runs[version]=dict(seconds=seconds,index_seconds=setup,parsed_rows=rebuilds,keys=keys)
+        runs[version]=dict(seconds=seconds,index_seconds=setup,parsed_rows=rebuilds,keys=keys,
+                           cv_threads=cv2.getNumThreads())
+        if version=='PREPARED_LK':
+            runs[version]['reuse']=dict(views.lk_counts)
+    cv2.setNumThreads(threads)
     assert not guard
     # Exact equality of pixels, original prompt and complete visual routing
     # metadata is required before repeating live teacher or tracking inference.
@@ -118,9 +130,58 @@ def main():
     REPORT.with_suffix('.md').write_text(doc,encoding='utf-8')
 
 
+def paired_pilot(kind):
+    cases=(('C2','0005'),('C2','0011'),('C2','0013'),('C2','0019'))
+    # Serialize on this host so variants do not compete for OpenCV CPU threads.
+    with ProcessPoolExecutor(1) as pool:
+        values=dict(pool.map(pilot_trial,[(d,v,kind) for d,v in cases]))
+    stem='face_causal_view_threads_20261202' if kind=='threads' else 'face_causal_prepared_lk_20261202'
+    output=OUT.with_name(stem)
+    output.mkdir(parents=True,exist_ok=True)
+    passed=all(v['expected']==v['matching'] for v in values.values())
+    checks=[]
+    rows=[]
+    for label,v in values.items():
+        second = 'ONE_THREAD' if kind=='threads' else 'PREPARED_LK'
+        a,b=(v['runs'][x] for x in ('DEFAULT_THREADS',second))
+        checks.append(b['seconds']<.95*a['seconds'])
+        rows.append([label,v['expected'],v['matching'],a['cv_threads'],b['cv_threads'],a['seconds'],b['seconds'],
+                     a['seconds']/b['seconds']])
+        if kind=='lk':
+            c=b['reuse']
+            rows[-1].extend([c.get(k,0) for k in ('half_hits','half_new','corner_hits','corner_new')])
+    passed=passed and sum(checks)>=3
+    data=dict(values=values,passed=passed,GT_open_attempts=0,new_teacher_calls=0,new_GPU=0)
+    write(output/'summary.json',data)
+    report=REPORT.with_name(stem)
+    write(report.with_suffix('.json'),dict(data,proof_sha256=sha(output/'summary.json')))
+    title = '因果原图的 OpenCV 线程配对' if kind=='threads' else '因果 LK 的帧级计算复用'
+    columns=['方向/视频','真实付费输入','逐项相同','原线程','试验线程','原秒','试验秒','组件提速']
+    if kind=='lk':
+        columns+=['半尺寸命中','新灰度帧','角点命中','新角点帧']
+    report.with_suffix('.md').write_text(
+        f'# {title}\n\n'+table(columns,rows)+
+        f"\n\n像素、提示与因果元数据按题验证。完整轨迹、原框和顺序保持，速度验收{'通过' if passed else '未通过'}。"
+        '本表是 CPU 视野路径，新增教师、GPU 及 GT 访问为零。KITTI 为 DEV。 '
+        f'[事前口径]({stem}_PROTOCOL.md)\n',encoding='utf-8')
+
+
+def pilot_trial(case):
+    d,v,kind=case
+    return trial(d,v,reverse=v in ('0011','0019'),pilot=kind)
+
+
 def wrap(args):
     return trial(*args)
 
 
 if __name__=='__main__':
-    main()
+    parser=ArgumentParser(description=__doc__)
+    choices=parser.add_mutually_exclusive_group()
+    choices.add_argument('--thread-pilot',action='store_true')
+    choices.add_argument('--prepared-lk-pilot',action='store_true')
+    args=parser.parse_args()
+    if args.thread_pilot or args.prepared_lk_pilot:
+        paired_pilot('threads' if args.thread_pilot else 'lk')
+    else:
+        main()

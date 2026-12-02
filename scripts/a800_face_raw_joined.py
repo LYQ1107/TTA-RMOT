@@ -54,7 +54,7 @@ def appearance(direction, mode):
     write(base / 'appearance.json', dict(GT_open_attempts=0, **features))
 
 
-def arm(direction, mode, *, held_margin=None):
+def arm(direction, mode, *, held_margin=None, owner=None):
     from flex_uda.active.causal_full_features import CausalFullFeatures
     from scripts import a800_face_chromatic as colour
     from scripts import a800_face_prefix_pilot as stream
@@ -100,7 +100,7 @@ def arm(direction, mode, *, held_margin=None):
             patch.object(cold.primary, 'native_scores', native),
             patch.object(cold.primary, 'SIGNALS', base / 'side'),
         ):
-            cold.arm(direction, mode)
+            cold.arm(direction, mode, owner=owner)
     else:
         def raw_features(d, v):
             out = CausalFullFeatures(d, v, pcd_folder=folder, appearance_folder=features)
@@ -108,10 +108,11 @@ def arm(direction, mode, *, held_margin=None):
             return out
 
         with patch.object(cold.kd, 'FrameFeatures', raw_features):
-            cold.arm(direction, mode)
+            cold.arm(direction, mode, owner=owner)
 
 
-def run_video(job, *, modes=cold.ARMS, source_args=(), module=MODULE, process_env=None):
+def run_video(job, *, modes=cold.ARMS, source_args=(), module=MODULE, process_env=None,
+              overlap_model_load=False):
     order, (direction, gpu) = job
     paths = {}
     video = dict(cold.WATCH)[direction]
@@ -128,6 +129,8 @@ def run_video(job, *, modes=cold.ARMS, source_args=(), module=MODULE, process_en
         base.mkdir(parents=True)
         before = cold.snapshot()[gpu]
         assert cold.admitted(before), before
+        if overlap_model_load:
+            assert int(before['memory.free']) >= 45*1024, before
         env = dict(os.environ, CUDA_VISIBLE_DEVICES=gpu, PYTHONDONTWRITEBYTECODE='1',
                    OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1')
         env.update(process_env or {})
@@ -142,19 +145,45 @@ def run_video(job, *, modes=cold.ARMS, source_args=(), module=MODULE, process_en
         )
         wall_start = perf_counter()
         stages = {}
-        for phase, python, args, phase_env in commands:
-            stage_start = perf_counter()
-            with (base / f'{phase}.log').open('x') as log:
-                subprocess.run([python, '-u', '-m', *args], env=phase_env, check=True,
-                               stdout=log, stderr=subprocess.STDOUT)
-            stages[phase] = perf_counter() - stage_start
+        def run_stages(steps):
+            for phase, python, args, phase_env in steps:
+                stage_start = perf_counter()
+                with (base / f'{phase}.log').open('x') as log:
+                    subprocess.run([python, '-u', '-m', *args], env=phase_env, check=True,
+                                   stdout=log, stderr=subprocess.STDOUT)
+                stages[phase] = perf_counter() - stage_start
+        load = None
+        if overlap_model_load:
+            _, python, args, phase_env = commands[-1]
+            with (base/'method.log').open('x') as log:
+                with subprocess.Popen([python,'-u','-m',*args,'--preload'],env=phase_env,
+                                      stdin=subprocess.PIPE, stdout=log,stderr=subprocess.STDOUT) as child:
+                    # Close the pipe on upstream errors so the child never waits on a broken run.
+                    try:
+                        run_stages(commands[:2])
+                        released = perf_counter()
+                        child.stdin.write(b'sealed\n')
+                        child.stdin.flush()
+                    finally:
+                        child.stdin.close()
+                    code = child.wait()
+                    if code:
+                        raise subprocess.CalledProcessError(code, child.args)
+                    stages['method'] = perf_counter()-released
+            load = read(base/'preload.json')
+            assert not load['GT_open_attempts'] and not load['visual_inputs']
+        else:
+            run_stages(commands)
         wall = perf_counter() - wall_start
         record = read(base / 'sealed.json')
         assert not record['GT_open_attempts'] and not record['teacher']['cache_hits']
+        if load is not None:
+            assert load['weight_sha256'] == record['teacher']['teacher_weight_sha256']
         paths[str(base)] = sha(base / 'sealed.json')
         write(clock, dict(wall_seconds=wall, stages=stages, before=before, after=cold.snapshot()[gpu],
                           unit=paths[str(base)], fresh_source=sha(source_path / 'sealed.json'),
-                          fresh_appearance=sha(base / 'appearance.json')))
+                          fresh_appearance=sha(base / 'appearance.json'),
+                          preload=load))
         print(direction, mode, 'GPU', gpu, round(wall, 3), flush=True)
     return paths
 
