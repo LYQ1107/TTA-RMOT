@@ -45,7 +45,7 @@ def arm_masks(base, prob, adjusted, protected):
     return base ^ (difference & ~protected)
 
 
-def causal_readout(obs, native, roster, rgb, types, entries, fps):
+def causal_readout(obs, native, roster, rgb, types, entries, fps, *, proposals=None):
     memory = defaultdict(dict)
     questions = defaultdict(list)
     for f,q,k,_,p in entries:
@@ -100,6 +100,9 @@ def causal_readout(obs, native, roster, rgb, types, entries, fps):
             protected[q,ix] = masked
             summary['finite_unqueried'] += int((np.isfinite(normal)&~masked).sum())
             summary['decisive_unqueried'] += int((((normal>=.8)|(normal<=.2))&~masked).sum())
+            if proposals is not None:
+                proposals[0,q,ix] = roster[q,ix] & ~masked & (normal<=.2)
+                proposals[1,q,ix] = ~roster[q,ix] & ~masked & (normal>=.8)
             for arm,p,adj in zip(DECODERS,(normal,normal,sham),(fixed,mixed,(sham+old)*.5),strict=True):
                 out[arm][q,ix] = arm_masks(roster[q,ix],p,adj,masked)
             changed = np.isfinite(mixed) & (local_weight>0) & ~masked
