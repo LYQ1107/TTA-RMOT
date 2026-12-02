@@ -19,6 +19,7 @@ REPORT = fair.REPORT.with_name(NAME)
 gaze, read, write, sha = fair.gaze, fair.read, fair.write, fair.sha
 partition, sports = fair.partition, budgets.sports
 MODES = ('HALF','ADAPT','SHAM')
+GENERIC = False
 
 
 class Mixing:
@@ -120,12 +121,21 @@ def one(job):
     row = read(ref)
     assert not row['GT_open_attempts']
     d,v = root.parts[-2:]
+    path = OUT/'units'/d/v
+    pin = path/'sealed.json'
+    if pin.exists():
+        saved = read(pin)
+        assert saved['reference_sha']==digest and not saved['GT_open_attempts']
+        for task in saved['tasks']:
+            gaze.verify_predictions(Path(task['folder']))
+        return str(path),sha(pin)
     previous = {t['method']:t for t in row['reference']+row['tasks']}
     meta = gaze.subset_metadata(partition.TARGET,v)
     obs = np.asarray(meta['videos'][v]['observations'])
     source = sports.native_scores(d,v,meta)
     primary = gaze.mask_from_seal(Path(previous['P']['folder']),meta)
-    desc = partition.parsed([q['query_text'] for q in meta['episodes']])
+    texts = [q['query_text'] for q in meta['episodes']]
+    desc = partition.parsed(texts)
     ids = {q['expression_id']:i for i,q in enumerate(meta['episodes'])}
     base_pin = partition.OUT/'units'/d/v/'sealed.json'
     assert sha(base_pin)==row['primary']
@@ -136,26 +146,35 @@ def one(job):
     assert not data['GT_open_attempts'] and read(base_pin)['parent_sha']==sha(old)
     book = Path(data['book'])
     assert sha(book)==data['answers_sha']
-    history, events = fair.history(read(book),ids)
+    answers = read(book)
+    history, events = fair.history(answers,ids)
     fixed = sports.direct_cells(obs,len(ids),history)
     colour = partition.chroma.Reader(dict(target=partition.TARGET,evaluated_video=v))
     np.testing.assert_array_equal(obs,colour.obs)
     times = colour.times[colour.index]
     assert np.all(times<=obs[:,0]) and colour.sha==read(base_pin)['evidence']
-    out, _, _, signs, affinity = partition.replay(obs,base,fixed,source,colour.hist,colour.index,times,
-                                                 events,desc,continuous=True)
+    features = partition.replay(obs,base,fixed,source,colour.hist,colour.index,times,
+                                events,desc,include_signs=True,continuous=not GENERIC)
+    out, _, _, signs = features[:4]
     np.testing.assert_array_equal(primary,out['SCENE_SET'])
-    reference, changes, stats = orders(obs,source,primary,signs,affinity,fixed,desc,events)
     early = obs[:,0] <= (obs[:,0].max()+obs[:,0].min())//2
-    _, prefix,_ = orders(obs[early],source[:,early],primary[:,early],signs[:,early],affinity[:,early],
-                         fixed[:,early],desc,events)
+    if GENERIC:
+        from scripts import a800_face_sports_generic_persistence as memory
+
+        reference, changes, stats = memory.order(obs,source,primary,signs,fixed,texts,events)
+        _, prefix,_ = memory.order(obs[early],source[:,early],primary[:,early],signs[:,early],fixed[:,early],
+                                  texts,events)
+    else:
+        affinity = features[4]
+        reference, changes, stats = orders(obs,source,primary,signs,affinity,fixed,desc,events)
+        _, prefix,_ = orders(obs[early],source[:,early],primary[:,early],signs[:,early],affinity[:,early],
+                             fixed[:,early],desc,events)
     for tag,order in changes.items():
         np.testing.assert_array_equal(order[:,early],prefix[tag])
         np.testing.assert_array_equal(order[fixed],reference[fixed])
         np.testing.assert_array_equal(fair.project_framewise(order,primary,obs),primary)
     old_tasks, tasks = [], []
     counts = Counter()
-    path = OUT/'units'/d/v
     for opponent in fair.PAIRED:
         fixed_ref = previous['P_AT_'+opponent]
         old_mask = gaze.mask_from_seal(Path(fixed_ref['folder']),meta)
@@ -175,9 +194,9 @@ def one(job):
             counts[name] = int((pred&~old_mask).sum())
             tasks.append(dict(pair=d,video=v,method=name,folder=str(folder)))
     assert not guard
-    pin = path/'sealed.json'
-    write(pin,dict(reference_sha=digest,GT_open_attempts=0,stats=stats,changed=counts,tasks=tasks,
-                   reused=old_tasks,seconds=perf_counter()-start,calls=len(read(book))))
+    audit = {k:int(v) if k=='audits' else float(v) for k,v in stats.items()}
+    write(pin,dict(reference_sha=digest,GT_open_attempts=0,stats=audit,changed=counts,tasks=tasks,
+                   reused=old_tasks,seconds=perf_counter()-start,calls=len(answers)))
     return str(path), sha(pin)
 
 
@@ -218,6 +237,7 @@ def evaluate():
         boot[key] = budgets.clustered(w)
         assert len(boot[key])==13
     rows, passed = [],{}
+    advancing, comparison = ('RECURSIVE','TEMPORAL') if GENERIC else ('ADAPT','HALF')
     for d in partition.SPORTS:
         draw = np.random.RandomState(0).randint(13,size=(2000,13))
         passed[d] = False
@@ -231,18 +251,22 @@ def evaluate():
                 values[name] = point
                 a,b = [sports.hota(boot[d,k][draw].sum(1)) for k in (key,keys[0])]
                 rows.append([d,opponent,name,point,point-base,*np.quantile(a-b,[.025,.975])])
-            passed[d] |= values['ADAPT']>max(values[k] for k in ('P','HALF','SHAM'))
+            passed[d] |= values[advancing]>max(values[k] for k in ('P',comparison,'SHAM'))
     readouts = [[d,c['calls'],c['audits'],*[c[k]/max(c['audits'],1) for k in
                  ('source_brier','visual_brier','half_brier','adaptive_brier')],c['seconds']]
                 for d,c in sorted(cost.items())]
     write(REPORT.with_suffix('.json'),dict(official=official,source=sha(path),rows=rows,feedback=readouts,
           passed=passed,GT_open_attempts=0,new_teacher=0,new_GPU=0))
     REPORT.with_suffix('.md').write_text('\n\n'.join((
-        '# SportsMOT 球衣连续证据的固定人数排序',
-        '90 个 DEV 单元，全部派生预测先封存再官评。只在置信符号和原名单相同的未核验候选中换顺序。'
+        '# SportsMOT 泛称的连续身份排序' if GENERIC else '# SportsMOT 球衣连续证据的固定人数排序',
+        ('90 个 DEV 单元，全部派生预测先封存再官评。只在相同原名单状态的未核验候选中换顺序。'
+         if GENERIC else '90 个 DEV 单元，全部派生预测先封存再官评。只在置信符号和原名单相同的未核验候选中换顺序。') +
         '每种臂逐帧逐句人数与对应双视野对照完全相同，官评 HOTA 复算差为 0.0。',
+        '严格匹配球员泛称，持续状态在轨迹中断后清空。' if GENERIC else
+        '首次写收据时 NumPy 浮点需要转换为 JSON 数值。修复后续跑，已封存单元完整保留。',
         table(['方向','人数来源','排序','HOTA','较原排序差','95% 下界','95% 上界'],rows),
-        table(['方向','原调用','可用教师反馈','源 Brier','视觉 Brier','半混 Brier','递归 Brier','合计进程秒'],readouts),
+        table(['方向','原调用','可用教师反馈','当前 Brier','记忆 Brier' if GENERIC else '视觉 Brier',
+               '半混 Brier','递归 Brier','合计进程秒'],readouts),
         f'晋级结果为 C3 {passed["C3"]}、C4 {passed["C4"]}。'
         '教师反馈统计与官方固定人数排序分别计算。新增模型、GPU 和教师调用为零。',
         f'[事前登记]({NAME}_PROTOCOL.md)'
@@ -250,7 +274,24 @@ def evaluate():
     print(passed,flush=True)
 
 
-if __name__=='__main__':
+def main():
+    global GENERIC, MODES, NAME, OUT, REPORT
     p = ArgumentParser()
     p.add_argument('phase',choices=('contract','generate','evaluate'))
-    globals()[p.parse_args().phase]()
+    p.add_argument('--generic',action='store_true')
+    opts = p.parse_args()
+    GENERIC = opts.generic
+    if GENERIC:
+        from scripts import a800_face_sports_generic_persistence as memory
+
+        MODES, NAME = memory.MODES, memory.NAME
+        OUT = fair.OUT.with_name(NAME)
+        REPORT = fair.REPORT.with_name(NAME)
+        if opts.phase=='contract':
+            memory.contract()
+            return
+    globals()[opts.phase]()
+
+
+if __name__=='__main__':
+    main()
