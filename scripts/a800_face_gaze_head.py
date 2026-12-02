@@ -316,7 +316,6 @@ def collect(shard):
     for j,f in enumerate(previous.read(plan_path)['frames']):
         if j%2 != shard:
             continue
-        t = perf_counter()
         path = Path(f['image'])
         assert previous.file_sha(path)==f['image_sha'] and int(path.stem)==f['t']
         with Image.open(path) as im:
@@ -342,7 +341,6 @@ def collect(shard):
             rows.append(dict(id=q['id'],cohort=q['cohort'],indices=q['indices'],image=f['image_sha'],frame=f['t'],
                          cost=dict(prep=prep, encoder_tokens=pp['encoder_tokens'],context_tokens=pp['context_tokens']),
                          regions=int(pp['panels'].shape[-1]), token_sha=[token_sha(s) for s in pp['tokens']],outputs=outputs))
-        assert perf_counter()>=t
     assert not guard
     final = b.seal_frozen()
     teacher.close()
@@ -408,6 +406,33 @@ def aggregate(rows, videos, p):
     return dict(metrics=result, compared_to=comp, videos=len(videos))
 
 
+def count_matched_hard(rows):
+    """Offline diagnostic: match BASE/SHAM counts within each video; rankings supply membership."""
+    diagnostics = {}
+    for anchor in ('BASE','SHAM'):
+        replay = {}
+        anchor_index = ARMS.index(anchor)
+        for key, samples in rows.items():
+            ordered = sorted(samples,key=lambda r:r[0])
+            y = np.concatenate([r[1] for r in ordered])
+            z = np.concatenate([r[2] for r in ordered],axis=1)
+            k = int((z[anchor_index]>0).sum())
+            ranked = np.argsort(-z,axis=1,kind='stable')[:,:k]
+            keep = np.zeros(z.shape,dtype=bool)
+            np.put_along_axis(keep,ranked,True,axis=1)
+            np.testing.assert_array_equal(keep.sum(1),k)
+            np.testing.assert_array_equal(keep[anchor_index],z[anchor_index]>0)
+            null = np.zeros(len(z))
+            full = np.ones(len(z))
+            replay[key] = np.stack([full*len(y),(keep&~y).sum(1),(~keep&y).sum(1),
+                full*y.sum(),full*(~y).sum(),null,null,null,null],axis=1)
+        payload = aggregate(replay,sorted(replay),True)
+        diagnostics[anchor] = {
+            m:{q:round(stat[q],8) for q in ('recall','fpr')}
+            for m,stat in payload['metrics'].items()}
+    return diagnostics
+
+
 def evaluate():
     from scripts.a100_mechanism_offline import gt_root
     from scripts.analyze_pf_full_offline import load_eval_gt, matched_pairs, overlaps
@@ -428,6 +453,7 @@ def evaluate():
         assert previous.file_sha(Path(path))==h
         prior_results.update({r['list_id']:r['result']['BASE']['values'] for r in previous.read(Path(path))['rows']})
     old_base = defaultdict(lambda:np.zeros(8))
+    hard_lists = defaultdict(list)
     for i in range(2):
         raw = previous.read(OUT/f'replies_{i}.json')
         workers.append({k:v for k,v in raw.items() if k!='rows'})
@@ -444,6 +470,8 @@ def evaluate():
                 matching[x['id']] = matched_pairs(overlaps(boxes,[b for _,b in expected]),list(range(len(boxes))))
             y = np.isin(x['indices'],list(matching[x['id']]))
             mixed = int(y.sum()==1)
+            if x['cohort']=='HARD':
+                hard_lists[target,video].append((x['id'],y,np.stack([margin(x['outputs'][arm][0]) for arm in ARMS])))
             for j,arm in enumerate(ARMS):
                 a,sec = x['outputs'][arm]
                 z = margin(a)
@@ -482,7 +510,8 @@ def evaluate():
         original_distinct_crop_base={k:list(v) for k,v in old_base.items()},
         changes={'/'.join(k):v for k,v in changes.items()},cost=costs,
         calibration={k:v for k,v in cal.items() if k not in ('discovery_head_scores','screening','holdout_margins')},
-        seal=seal,seal_sha=previous.file_sha(seal_path),workers=workers)
+        seal=seal,seal_sha=previous.file_sha(seal_path),workers=workers,
+        offline_video_count_matched_hard=count_matched_hard(hard_lists))
     previous.atomic_json(PUBLIC/(NAME+'.json'),record)
     print(json.dumps(dict(pass_=passed,synthetic_pass=synthetic_pass,s=s,hard=tables['HARD']['ALL']),indent=2))
 
