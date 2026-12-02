@@ -86,7 +86,7 @@ def schur_timer(tally, events):
     SchurStream.append = timed
 
 
-def arm(d, name, *, owner=None):
+def arm(d, name, *, owner=None, readout=None):
     import torch
     from flex_uda.teacher.peripheral_foveal_views import EXPECTED_WEIGHT_SHA
 
@@ -143,6 +143,10 @@ def arm(d, name, *, owner=None):
     assert model['teacher_weight_sha256'] == EXPECTED_WEIGHT_SHA and model['backend_unmodified']
     assert model['cache_hits'] == 0 and not guard
     meta = gaze.subset_metadata(target, v)
+    readout_receipt = {}
+    if readout is not None:
+        predicted, measurement = readout(meta, v, name, dest, predicted, answers)
+        readout_receipt['readout'] = measurement
     output = dest / 'predictions'
     gaze.seal_mask(output, meta, predicted.ravel(), target=target, model=gaze.PAIRS[d][0],
                    method=name, GT_open_attempts=len(guard))
@@ -153,7 +157,8 @@ def arm(d, name, *, owner=None):
     write(dest / 'sealed.json', dict(task=dict(pair=d, video=v, method=name, folder=str(output)),
           GT_open_attempts=0, calls=calls, answers_sha=sha(af), cost=cost, teacher=model,
           optimizer=kd_state, skip=skipped, observed=observed, schur=dict(tally),
-          process_inner_seconds=perf_counter()-begin, prior_rows=receipt['prediction_rows']))
+          process_inner_seconds=perf_counter()-begin, prior_rows=receipt['prediction_rows'],
+          **readout_receipt))
     print(d, name, calls, round(perf_counter()-begin, 3), flush=True)
 
 

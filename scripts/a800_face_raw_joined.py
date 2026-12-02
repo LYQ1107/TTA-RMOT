@@ -54,7 +54,7 @@ def appearance(direction, mode):
     write(base / 'appearance.json', dict(GT_open_attempts=0, **features))
 
 
-def arm(direction, mode, *, held_margin=None, owner=None):
+def arm(direction, mode, *, held_margin=None, owner=None, readout=None):
     from flex_uda.active.causal_full_features import CausalFullFeatures
     from scripts import a800_face_chromatic as colour
     from scripts import a800_face_prefix_pilot as stream
@@ -100,7 +100,7 @@ def arm(direction, mode, *, held_margin=None, owner=None):
             patch.object(cold.primary, 'native_scores', native),
             patch.object(cold.primary, 'SIGNALS', base / 'side'),
         ):
-            cold.arm(direction, mode, owner=owner)
+            cold.arm(direction, mode, owner=owner, readout=readout)
     else:
         def raw_features(d, v):
             out = CausalFullFeatures(d, v, pcd_folder=folder, appearance_folder=features)
@@ -108,7 +108,7 @@ def arm(direction, mode, *, held_margin=None, owner=None):
             return out
 
         with patch.object(cold.kd, 'FrameFeatures', raw_features):
-            cold.arm(direction, mode, owner=owner)
+            cold.arm(direction, mode, owner=owner, readout=readout)
 
 
 def run_video(job, *, modes=cold.ARMS, source_args=(), module=MODULE, process_env=None,

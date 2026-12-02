@@ -85,9 +85,11 @@ def signed(feature,model,rule):
     return np.where(keep,np.where(hit,1,-1),0).astype(np.int8)
 
 
-def replay(obs,base,fixed,source,hist,index,times,events,rules,*,include_signs=False):
+def replay(obs,base,fixed,source,hist,index,times,events,rules,*,include_signs=False,scene_only=False):
+    if not rules and scene_only:
+        return base, Counter()
     masks={m:base.copy() for m in ARMS[:2]}
-    sign_all=np.zeros_like(base,dtype=np.int8)
+    sign_all=None if scene_only else np.zeros_like(base,dtype=np.int8)
     prior={}
     count=Counter()
     outcome=defaultdict(lambda:np.array([2.,2.]))
@@ -120,10 +122,13 @@ def replay(obs,base,fixed,source,hist,index,times,events,rules,*,include_signs=F
         for q,rule in rules.items():
             signs=signed(feature,model,rule)
             ids=cols[active]
-            sign_all[q,ids]=signs
             free=~fixed[q,ids]
             edit=free&(signs!=0)
             masks['SCENE_SET'][q,ids[edit]]=signs[edit]>0
+            count.update(positive=int((signs==1).sum()),negative=int((signs==-1).sum()))
+            if scene_only:
+                continue
+            sign_all[q,ids]=signs
             for cue in (-1,1):
                 key=rule[0],cue
                 trials=outcome[key]
@@ -131,8 +136,9 @@ def replay(obs,base,fixed,source,hist,index,times,events,rules,*,include_signs=F
                     use=free&(signs==cue)
                     masks['FEEDBACK'][q,ids[use]]=cue>0
                     count['calibrated_rows']+=int(use.sum())
-            count.update(positive=int((signs==1).sum()),negative=int((signs==-1).sum()))
         count['group_frames']+=1
+        if scene_only:
+            continue
         local={int(t):j for t,j in zip(tracker,cols,strict=True)}
         for q,t,response in events.get(f,()):
             signal=sign_all[q,local[t]] if q in rules and t in local else 0
@@ -144,6 +150,8 @@ def replay(obs,base,fixed,source,hist,index,times,events,rules,*,include_signs=F
             audited[key].add(t)
             support=response if signal==1 else 1-response
             outcome[key]+=np.array([support,1-support])
+    if scene_only:
+        return masks['SCENE_SET'], count
     parent=workflow.operational_order(source,base,obs)
     proposed=masks['SCENE_SET']
     signed_order=workflow.operational_order(source,sign_all!=-1,obs)
