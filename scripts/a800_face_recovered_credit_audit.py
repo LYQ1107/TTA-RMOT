@@ -88,7 +88,7 @@ def schedule(obs, held, active, queries, old_orders, tickets, namespace):
     return result
 
 
-def emit(obs, hold, retime, queries, old_orders, audits, *, override=None):
+def emit(obs, hold, retime, queries, old_orders, audits, *, override=None, allow_current=False):
     """Choose between the two causal prior rosters using already available audit replies."""
     old = book_index(old_orders, queries)
     audits_by_frame = {v['frame']: v for v in audits}
@@ -113,7 +113,11 @@ def emit(obs, hold, retime, queries, old_orders, audits, *, override=None):
             for m, reply in audits_by_frame[f]['arms'].items():
                 p = reply['answer']['yes_probability'] if override is None else override
                 if p >= .8 or p <= .2:
-                    remember[m][reply['query'], reply['track']] = (f, p >= .8)
+                    q, tr = reply['query'], reply['track']
+                    answer = p >= .8
+                    remember[m][q, tr] = (f, answer)
+                    if allow_current and hold[q, where[tr]] != retime[q, where[tr]]:
+                        masks[m][q, where[tr]] = answer
     return masks
 
 
@@ -133,7 +137,9 @@ def contract():
     result = emit(obs, hold, live, [query], [r], s)
     assert all(np.flatnonzero(~a[0]).tolist()==[5] for a in result.values())
     assert all(np.array_equal(m, live[:, :4]) for m in emit(obs[:4], hold[:,:4], live[:,:4], [query], [r], s).values())
-    print('PASS terminated credit, count cap, equal support draw, delayed readout and gap reset', flush=True)
+    now = emit(obs, hold, live, [query], [r], s, allow_current=True)
+    assert all(np.flatnonzero(~a[0]).tolist()==[3,5] for a in now.values())
+    print('PASS terminated credit, count cap, equal support draw, both readout orders and gap reset', flush=True)
 
 
 def inputs(job):
