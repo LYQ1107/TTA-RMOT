@@ -1,8 +1,10 @@
 """Run the sparse student schedule with the canonical FACE PCD, from pixels to seal."""
 from argparse import ArgumentParser
+from concurrent.futures import ProcessPoolExecutor
 import os
 from pathlib import Path
 from time import perf_counter
+from unittest.mock import patch
 
 import numpy as np
 
@@ -17,14 +19,15 @@ PUBLIC = raw.cold.primary.PUBLIC
 VARIANTS = ('DENSE','REFRESH')
 DIR = 'C2'
 GPU = '0'
+ROUTES = {DIR:GPU}
 joined,cold,gaze = raw.joined,raw.cold,raw.gaze
 read,write,sha = raw.read,raw.write,raw.sha
 
 
-def refresh_features():
+def refresh_features(direction):
     guard = gaze.generation_guard()
     begin = perf_counter()
-    root = joined.dest_for(DIR,'F25')
+    root = joined.dest_for(direction,'F25')
     source_path = root/'source/sealed.json'
     source = read(source_path)
     assert source['student4'] and not source['GT_open_attempts']
@@ -33,8 +36,9 @@ def refresh_features():
     folder = Path(source['asset'])
     for name in ('observations.npy','pcd.npy','margin.npy','metadata.json','index.npy'):
         assert sha(folder/name)==source['hashes'][name]
-    video = dict(cold.WATCH)[DIR]
-    meta = gaze.subset_metadata('KITTI-V2',video)
+    video = dict(cold.WATCH)[direction]
+    target = gaze.PAIRS[direction][1]
+    meta = gaze.subset_metadata(target,video)
     obs = np.asarray(meta['videos'][video]['observations'],dtype=np.int32)
     chosen = np.load(folder/'observations.npy')
     np.testing.assert_array_equal(chosen,obs[np.isin(obs[:,0],read(plan)['frames'])])
@@ -59,30 +63,50 @@ def refresh_features():
     np.save(dest/'valid.npy',np.any(aligned!=0,axis=1))
     scores = np.load(folder/'margin.npy',mmap_mode='r').reshape(len(queries),len(chosen))
     np.save(root/'held_margin.npy',scores[:,parents].ravel())
-    sparse = joined.raw.export_face_rgb(DIR,video,root/'sparse')
-    expected = read(joined.raw.OUT/'units'/DIR/'FACE_RGB'/'sealed.json')
+    sparse = joined.raw.export_face_rgb(direction,video,root/'sparse')
+    expected = read(joined.raw.OUT/'units'/direction/'FACE_RGB'/'sealed.json')
     assert sparse['hashes']==expected['hashes'] and not guard
+    if direction=='C3':
+        from scripts import a800_face_team_side_diagnostic as side
+
+        side_root = root/'side'
+        with patch.object(side,'OUT',side_root):
+            pin, digest = side.evidence(cold.benchmark_input(direction)['case'])
+        assert sha(Path(pin))==digest
+        write(side_root/'before_GT.json',dict(outputs={pin:digest},gt=0))
     write(root/'appearance.json',dict(asset=str(dest),feature_kind='CAUSAL_HELD_PCD_QUERY_MEAN',frames=source['frames'],
           observations=len(obs),anchors=len(chosen),GT_open_attempts=0,held_margin=sha(root/'held_margin.npy'),
           hashes={key:sha(dest/key) for key in ('features.npy','observations.npy','valid.npy')},
           sparse_colour=sparse,seconds=perf_counter()-begin,source_sha256=sha(source_path)))
 
 
-def launch():
-    guard = gaze.generation_guard()
+def run_pair(item):
+    direction,gpu = item
     paths = {}
     flags = ('--reuse-language','--graph-decode','--graph-visual')
     for mode in VARIANTS:
         joined.OUT = cold.OUT = OUT/mode
-        path = joined.OUT/'admission.json'
+        options = flags+('--student4',) if mode=='REFRESH' else flags
+        paths.update(joined.run_video((0,(direction,gpu)),modes=('F25',),module=MODULE,source_args=options,
+                                     overlap_model_load=True,process_env={'FACE_PCD_REFRESH_VARIANT':mode,
+                                       'FACE_PCD_REFRESH_CROSS':str(int(len(ROUTES)>1))}))
+    return paths
+
+
+def launch():
+    guard = gaze.generation_guard()
+    for mode in VARIANTS:
+        path = OUT/mode/'admission.json'
         if not path.exists():
             s = cold.snapshot()
-            assert cold.admitted(s[GPU]) and not s[GPU]['jobs'] and int(s[GPU]['memory.free'])>=45*1024
-            write(path,dict(cards={DIR:GPU},snapshot=s,plan=sha(cold.primary.OUT/'plan.json')))
-        options = flags+('--student4',) if mode=='REFRESH' else flags
-        paths.update(joined.run_video((0,(DIR,GPU)),modes=('F25',),module=MODULE,source_args=options,
-                                     overlap_model_load=True,process_env={'FACE_PCD_REFRESH_VARIANT':mode}))
-    assert not guard and len(paths)==2
+            for gpu in ROUTES.values():
+                assert cold.admitted(s[gpu]) and not s[gpu]['jobs'] and int(s[gpu]['memory.free'])>=45*1024
+            write(path,dict(cards=ROUTES,snapshot=s,plan=sha(cold.primary.OUT/'plan.json')))
+        else:
+            assert read(path)['cards']==ROUTES
+    with ProcessPoolExecutor(max_workers=len(ROUTES)) as pool:
+        paths = {key:digest for bundle in pool.map(run_pair,ROUTES.items()) for key,digest in bundle.items()}
+    assert not guard and len(paths)==2*len(ROUTES)
     tasks = [read(Path(p)/'sealed.json')['task'] for p in paths]
     write(OUT/'before_GT.json',dict(units=paths,tasks=tasks,GT_open_attempts=0))
 
@@ -138,27 +162,91 @@ def report():
     print('stage gate',passed,rows,flush=True)
 
 
+def report_cross():
+    from flex_uda.a100.fast_evaluation_reuse import evaluate_many
+
+    path = OUT/'before_GT.json'
+    frozen = read(path)
+    assert not frozen['GT_open_attempts'] and len(frozen['tasks'])==4
+    recorded = {}
+    for mode in VARIANTS:
+        for direction,gpu in ROUTES.items():
+            root = OUT/mode/'units'/direction/'F25'
+            pin = root/'sealed.json'
+            w,r = read(root/'wall.json'),read(pin)
+            assert w['unit']==sha(pin)==frozen['units'][str(root)]
+            assert w['before']['index']==w['after']['index']==gpu
+            assert w['fresh_source']==sha(root/'source/sealed.json') and w['fresh_appearance']==sha(root/'appearance.json')
+            assert not r['GT_open_attempts'] and not r['teacher']['cache_hits'] and r['cost']['max_batch']<=4
+            if mode=='REFRESH':
+                assert sha(root/'held_margin.npy')==read(root/'appearance.json')['held_margin']
+            recorded[direction,mode] = dict(wall=w,receipt=r,source=read(root/'source/sealed.json'))
+    official = evaluate_many(frozen['tasks'],max_workers=10,use_cache=False)
+    assert official['evaluated_tasks']==4 and not official['cache_hits']
+    scores,passed,results = [],{},{}
+    for d in ROUTES:
+        cells = []
+        for mode in VARIANTS:
+            row = recorded[d,mode]
+            w,r,source = row['wall'],row['receipt'],row['source']
+            metrics,_,error = cold.result([r['task']])
+            assert error==0
+            row['metrics'] = metrics
+            adapted = r['observed']['adapt_and_emit_sec']+r.get('readout',{}).get('seconds',0)
+            cells.append([r['calls'],r['cost']['tokens'],adapted,w['wall_seconds'],metrics['HOTA']])
+            scores.append([d,mode,source['frames'],source['graph_visual']['replays'],*cells[-1]])
+            results[f'{d}/{mode}'] = row
+        a,b = cells
+        assert recorded[d,'DENSE']['receipt']['teacher']['teacher_weight_sha256']==recorded[d,'REFRESH']['receipt']['teacher']['teacher_weight_sha256']
+        passed[d] = bool(b[-1]>=a[-1]-.25 and b[0]<=a[0] and b[1]<=a[1] and b[2]<4 and a[-2]-b[-2]>=8)
+    name = OUT.name
+    write(PUBLIC/(name+'.json'),dict(before_GT=sha(path),results=results,passed=passed,official=official))
+    (PUBLIC/(name+'.md')).write_text('\n\n'.join((
+        '# Dance 与 SportsMOT 的原图 PCD 刷新复核',
+        '各视频同物理 A800、独立空答案缓存、原 F25。Sports 两臂都包含相同队服读出，其耗时计入适配。'
+        '单元预测先封存，再做无缓存官评，HOTA 复算误差为 0.0。',
+        table(['方向','方式','解码刷新帧','骨干重放','教师调用','视觉 token','适配输出秒','墙钟秒','HOTA'],scores),
+        f'各方向组件门槛 {passed}。时间包括原图源、外观、方法和进程开销。'
+        '这里只比较全量和刷新 F25，正式对两类满额基线的配对仍需补齐。',
+        f'[事前登记]({name}_PROTOCOL.md)'
+    ))+'\n',encoding='utf-8')
+    print(passed,scores,flush=True)
+
+
 def main():
+    global OUT, ROUTES
     p = ArgumentParser()
     p.add_argument('job',choices=('launch','appearance','arm','report'))
-    p.add_argument('direction',nargs='?',choices=(DIR,))
+    p.add_argument('direction',nargs='?',choices=('C1','C2','C3'))
     p.add_argument('mode',nargs='?',choices=('F25',))
     p.add_argument('--preload',action='store_true')
+    p.add_argument('--cross',action='store_true')
     opts = p.parse_args()
+    cross = opts.cross or os.environ.get('FACE_PCD_REFRESH_CROSS')=='1'
+    if cross:
+        OUT = OUT.with_name('face_causal_pcd_refresh_cross_20261202')
+        ROUTES = {'C1':'3','C3':'5'}
     if opts.job in ('launch','report'):
-        globals()[opts.job]()
+        report_cross() if opts.job=='report' and cross else globals()[opts.job]()
         return
+    assert opts.direction in ROUTES
+    direction = opts.direction
     variant = os.environ['FACE_PCD_REFRESH_VARIANT']
     assert variant in VARIANTS
     joined.OUT = cold.OUT = OUT/variant
     if opts.job=='appearance':
         if variant=='DENSE':
-            raw.canonical.appearance(DIR,'F25')
+            raw.canonical.appearance(direction,'F25')
         else:
-            refresh_features()
+            refresh_features(direction)
     else:
-        held = joined.dest_for(DIR,'F25')/'held_margin.npy' if variant=='REFRESH' else None
-        raw.arm(DIR,'F25',opts.preload,held_margin=held)
+        held = joined.dest_for(direction,'F25')/'held_margin.npy' if variant=='REFRESH' else None
+        readout = None
+        if direction=='C3':
+            from scripts.a800_face_sports_uniform_cold import scene_readout
+
+            readout = scene_readout
+        raw.arm(direction,'F25',opts.preload,held_margin=held,readout=readout)
 
 
 if __name__=='__main__':
