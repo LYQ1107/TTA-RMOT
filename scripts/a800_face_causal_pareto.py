@@ -1,7 +1,7 @@
 """Extend the adopted strictly causal readout to the other budget points."""
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 import os
 from pathlib import Path
 import subprocess
@@ -69,7 +69,7 @@ def contract():
 
 
 def case_table():
-    return {(c['pair'],c['evaluated_video']):c for c in gaze.cases()}
+    return {(c['pair'],c['evaluated_video']):c for c in gaze.cohort('full')}
 
 
 def original_book(d,v,target):
@@ -168,19 +168,25 @@ def verify_parent(unit,root):
                 new_calls=0,GT_open_attempts=0,reference=True)
 
 
+def pilot_unit(unit):
+    c=unit['case']
+    d,v=c['pair'],c['evaluated_video']
+    path=OUT/'pilot'/d/v
+    path.mkdir(parents=True,exist_ok=True)
+    t0=perf_counter()
+    out=dict(verify_parent(unit,path),seconds=perf_counter()-t0)
+    print('verified archived 25 percent',d,v,flush=True)
+    return d+'/'+v,out
+
+
 def pilot():
     guard=gaze.generation_guard()
-    units={(u['case']['pair'],u['case']['evaluated_video']):u for u in read(OUT/'plan.json')['units']}
-    report={}
-    for key in CASES:
-        u=units[key]
-        path=OUT/'pilot'/key[0]/key[1]
-        path.mkdir(parents=True,exist_ok=True)
-        t0=perf_counter()
-        report['/'.join(key)]=dict(verify_parent(u,path),seconds=perf_counter()-t0)
-        print('verified archived 25 percent',*key,flush=True)
+    p=OUT/'plan.json'
+    units={(u['case']['pair'],u['case']['evaluated_video']):u for u in read(p)['units']}
+    with ProcessPoolExecutor(len(CASES)) as pool:
+        report=dict(pool.map(pilot_unit,(units[key] for key in CASES)))
     assert not guard
-    write(OUT/'pilot.json',dict(units=report,plan=sha(OUT/'plan.json'),GT_open_attempts=0))
+    write(OUT/'pilot.json',dict(units=report,plan=sha(p),GT_open_attempts=0))
 
 
 def one(unit,tag,teacher):
