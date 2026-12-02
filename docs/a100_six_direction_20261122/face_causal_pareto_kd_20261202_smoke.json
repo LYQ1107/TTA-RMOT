@@ -1,0 +1,267 @@
+{
+  "causal_parent_state": {
+    "sealed_units": 621,
+    "new_teacher_calls": 38863,
+    "workers_complete": 4,
+    "arms": {
+      "F20": 147,
+      "F10": 146,
+      "EARLY": 128,
+      "F15": 109,
+      "F25": 91
+    }
+  },
+  "queue": {
+    "stage": "WAITING_FOR_VERIFIED_PRIMARY",
+    "primary_pid": 1641262,
+    "controller_pid": 1686095
+  },
+  "budget_capacity": {
+    "quarter": 14038,
+    "full": 55019,
+    "units": 148,
+    "older_full_limit": 16,
+    "amended_full_limit": 32,
+    "probes": [
+      {
+        "direction": "C2",
+        "video": "0013",
+        "cap": 3229,
+        "previous_reachable": 3185
+      },
+      {
+        "direction": "C5",
+        "video": "0013",
+        "cap": 3229,
+        "previous_reachable": 3185
+      }
+    ]
+  },
+  "receipts": {
+    "sealed.json": {
+      "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pareto_kd_20261202/units/F25/C1/dancetrack0004/sealed.json",
+      "sha256": "d87dbb0b8eade4e2f0c083f8a959e28284fb7da4b84c10a25f76805514a9cca6",
+      "record": {
+        "tasks": [
+          {
+            "pair": "C1",
+            "video": "dancetrack0004",
+            "method": "F25_FACE_SOFT_KD",
+            "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pareto_kd_20261202/units/F25/C1/dancetrack0004/FACE/SOFT_KD"
+          },
+          {
+            "pair": "C1",
+            "video": "dancetrack0004",
+            "method": "F25_FACE_POOLED",
+            "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pareto_kd_20261202/units/F25/C1/dancetrack0004/FACE/POOLED"
+          },
+          {
+            "pair": "C1",
+            "video": "dancetrack0004",
+            "method": "F25_SINGLE_SOFT_KD",
+            "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pareto_kd_20261202/units/F25/C1/dancetrack0004/SINGLE/SOFT_KD"
+          },
+          {
+            "pair": "C1",
+            "video": "dancetrack0004",
+            "method": "F25_SINGLE_POOLED",
+            "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pareto_kd_20261202/units/F25/C1/dancetrack0004/SINGLE/POOLED"
+          }
+        ],
+        "outputs": {
+          "FACE": {
+            "tasks": [
+              {
+                "pair": "C1",
+                "video": "dancetrack0004",
+                "method": "F25_FACE_SOFT_KD",
+                "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pareto_kd_20261202/units/F25/C1/dancetrack0004/FACE/SOFT_KD"
+              },
+              {
+                "pair": "C1",
+                "video": "dancetrack0004",
+                "method": "F25_FACE_POOLED",
+                "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pareto_kd_20261202/units/F25/C1/dancetrack0004/FACE/POOLED"
+              }
+            ],
+            "answers_sha": "65acf3cca43f37c00ed06b64da3730c3fac375bb2ca63b3c7f3446b55de0449a",
+            "budget_sha": "46f0e9473f6fe552ba4b2386f8660d39539327add049d1146c885655d048e4ec",
+            "actual_calls": 14,
+            "features": 9352,
+            "steps": 4800,
+            "appearance_sha": "2c1ea0864c8055d9e73bd998bf72edf605b35fc361eead7777632e685c5dbfd7",
+            "cost": {
+              "teacher_seconds": 9.955157830379903,
+              "samples": 14,
+              "batches": 9,
+              "forward_seconds": 1.4667786679929122,
+              "visual_tokens": 1400,
+              "input_tokens": 2212,
+              "fit_seconds": 30.32944293715991
+            },
+            "wall_seconds": 69.08025317208376,
+            "GT_open_attempts": 0,
+            "prefix": true
+          },
+          "SINGLE": {
+            "tasks": [
+              {
+                "pair": "C1",
+                "video": "dancetrack0004",
+                "method": "F25_SINGLE_SOFT_KD",
+                "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pareto_kd_20261202/units/F25/C1/dancetrack0004/SINGLE/SOFT_KD"
+              },
+              {
+                "pair": "C1",
+                "video": "dancetrack0004",
+                "method": "F25_SINGLE_POOLED",
+                "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pareto_kd_20261202/units/F25/C1/dancetrack0004/SINGLE/POOLED"
+              }
+            ],
+            "answers_sha": "65acf3cca43f37c00ed06b64da3730c3fac375bb2ca63b3c7f3446b55de0449a",
+            "budget_sha": "46f0e9473f6fe552ba4b2386f8660d39539327add049d1146c885655d048e4ec",
+            "actual_calls": 14,
+            "features": 9352,
+            "steps": 4800,
+            "appearance_sha": "2c1ea0864c8055d9e73bd998bf72edf605b35fc361eead7777632e685c5dbfd7",
+            "cost": {
+              "teacher_seconds": 0.9125628450419754,
+              "samples": 14,
+              "batches": 9,
+              "forward_seconds": 0.7390471769031137,
+              "visual_tokens": 1400,
+              "input_tokens": 2212,
+              "fit_seconds": 31.392449514823966
+            },
+            "wall_seconds": 64.10266561200842,
+            "GT_open_attempts": 0,
+            "prefix": true
+          }
+        },
+        "calls": 14,
+        "queries": 17,
+        "budget_sha": "46f0e9473f6fe552ba4b2386f8660d39539327add049d1146c885655d048e4ec",
+        "GT_open_attempts": 0
+      }
+    },
+    "done.json": {
+      "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pareto_kd_20261202/workersmoke/done.json",
+      "sha256": "a321e40038335564ec7314b1821563d9136c382e1da73889f4787803382f02bd",
+      "record": {
+        "worker": null,
+        "seconds": 141.54495853895787,
+        "gpu": "7",
+        "teacher": {
+          "logical_calls": 14,
+          "new_calls": 14,
+          "cache_hits": 0,
+          "forward_seconds": 1.4667786679929122,
+          "equivalent_forward_seconds": 1.4667786679929122,
+          "batches": 9,
+          "cache": {
+            "complete_raw_responses": 0,
+            "pending_leases": 0,
+            "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pareto_kd_20261202/workersmoke/face.sqlite"
+          },
+          "teacher_weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+          "backend_unmodified": true,
+          "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "model_load_seconds": 8.254506847006269,
+          "peak_allocated_bytes": 4540132864
+        },
+        "single_cost": {
+          "calls": 14,
+          "batches": 9,
+          "forward_seconds": 0.7390471769031137
+        }
+      }
+    },
+    "views.json": {
+      "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pareto_kd_20261202/view_smoke/views.json",
+      "sha256": "20400f039cc21172c506276176fa064c131b596ca0fbc7ed24ac03851c326d6e",
+      "record": {
+        "tests": [
+          {
+            "pair": "C3",
+            "video": "v_00HRwkvvjtQ_c001",
+            "frame": 7,
+            "track": 1,
+            "query": "dark-side-team-player",
+            "route": "DORSAL_SPATIAL",
+            "face_tokens": 364,
+            "single_tokens": 100,
+            "face_frames": [
+              7
+            ],
+            "single_frames": [
+              7
+            ],
+            "face_probability": 0.96875,
+            "single_probability": 0.9453125
+          },
+          {
+            "pair": "C2",
+            "video": "0005",
+            "frame": 6,
+            "track": 1,
+            "query": "automobiles-are-located-to-the-left",
+            "route": "DORSAL_EGO_KINEMATIC",
+            "face_tokens": 254,
+            "single_tokens": 100,
+            "face_frames": [
+              0,
+              2,
+              4,
+              5,
+              6
+            ],
+            "single_frames": [
+              6
+            ],
+            "face_probability": 0.9921875,
+            "single_probability": 0.53125
+          }
+        ],
+        "GT_open_attempts": 0
+      }
+    },
+    "projection_smoke.json": {
+      "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pareto_counts_20261202/smoke/projection_smoke.json",
+      "sha256": "3aac8fdbd98f550031e023c5634523a60a00659c572731282c7e68079d6093d8",
+      "record": {
+        "pair": "C1",
+        "video": "dancetrack0004",
+        "budget": "F25",
+        "comparisons": {
+          "F25_FACE_SOFT_KD": {
+            "P_AT_O": 893,
+            "O_AT_P": 4288,
+            "P_AT_O_edits": 748,
+            "O_AT_P_edits": 126
+          },
+          "F25_FACE_POOLED": {
+            "P_AT_O": 303,
+            "O_AT_P": 4288,
+            "P_AT_O_edits": 438,
+            "O_AT_P_edits": 72
+          },
+          "F25_SINGLE_SOFT_KD": {
+            "P_AT_O": 893,
+            "O_AT_P": 4288,
+            "P_AT_O_edits": 748,
+            "O_AT_P_edits": 126
+          },
+          "F25_SINGLE_POOLED": {
+            "P_AT_O": 303,
+            "O_AT_P": 4288,
+            "P_AT_O_edits": 438,
+            "O_AT_P_edits": 72
+          }
+        },
+        "primary": "820a5a1146e7567547c7e930e1fb97a9541e69735863e99687da08775aac11fb",
+        "controls": "d87dbb0b8eade4e2f0c083f8a959e28284fb7da4b84c10a25f76805514a9cca6",
+        "GT_open_attempts": 0
+      }
+    }
+  }
+}
