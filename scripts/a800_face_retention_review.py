@@ -174,8 +174,7 @@ def worker(slot):
         for (r, rendered), i in zip(batch, range(0, len(raw), 2), strict=True):
             measurements = {arm: dict(s, key=a[0], render=a[3])
                             for arm, s, a in zip(ARMS, raw[i:i+2], rendered, strict=True)}
-            _, match = (m['visual_tokens'] for m in measurements.values())
-            assert measurements['donor']['visual_tokens'] == match
+            assert measurements['donor']['visual_tokens'] == measurements['review']['visual_tokens']
             output.append(dict(r, answers=measurements))
         batch.clear()
 
@@ -190,6 +189,8 @@ def worker(slot):
                 assert rec['clip']['route'] == r['route']
                 assert max(rec['clip']['causal_frames']) <= r['frame']
             assert [x.size for x in prepared[0][1]] == [x.size for x in prepared[1][1]]
+            if batch and batch[0][0]['route'] != r['route']:
+                forward()
             batch.append((dict(r, pair=u['pair'], video=v), prepared))
             if len(batch) == 2:
                 forward()
@@ -231,7 +232,7 @@ def launch():
     def go(job):
         s, gpu = job
         with (OUT/f'worker_{s}.log').open('a') as handle:
-            subprocess.run([sys.executable, '-m', f'scripts.a800_face_retention_review', 'worker', str(s)],
+            subprocess.run([sys.executable, '-m', 'scripts.a800_face_retention_review', 'worker', str(s)],
                 check=True, stdout=handle, stderr=subprocess.STDOUT,
                 env=dict(os.environ, CUDA_VISIBLE_DEVICES=gpu))
 
