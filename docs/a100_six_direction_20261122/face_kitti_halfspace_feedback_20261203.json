@@ -1,0 +1,743 @@
+{
+  "official": {
+    "status": "PASS_FAST_BATCH_OFFICIAL_EVALUATION",
+    "total_tasks": 8,
+    "evaluated_tasks": 8,
+    "unique_episodes": 1724,
+    "cache_hits": 0,
+    "unique_computed": 1724,
+    "eval_phase_seconds": 20.244,
+    "total_wall_seconds": 24.018,
+    "max_workers": 14
+  },
+  "before_GT": "cdf04f1a2613bfc7768b47abce0e9d3d33a462a48573613045f9b95ace38ddf5",
+  "scores": {
+    "C2": {
+      "old": {
+        "HOTA": 32.698042907410745,
+        "DetA": 20.657063588785675,
+        "AssA": 51.87257703283792,
+        "IDF1": 34.13591837162402,
+        "IDSW": 1944,
+        "DetRe": 36.2722046135845,
+        "rows": 558447,
+        "TP50": 192960,
+        "FP50": 365487,
+        "FN50": 298326,
+        "scope_hota": 41.36446071190237
+      },
+      "geo": {
+        "HOTA": 33.3306969682899,
+        "DetA": 21.19208961905533,
+        "AssA": 52.53581933560143,
+        "IDF1": 34.80695894119133,
+        "IDSW": 1992,
+        "DetRe": 37.43619591718148,
+        "rows": 569680,
+        "TP50": 199307,
+        "FP50": 370373,
+        "FN50": 291979,
+        "scope_hota": 47.63595745447429
+      },
+      "task": {
+        "HOTA": 33.050766060820855,
+        "DetA": 20.97888540148271,
+        "AssA": 52.18316173473887,
+        "IDF1": 34.526012300776266,
+        "IDSW": 1965,
+        "DetRe": 36.898637882061195,
+        "rows": 563119,
+        "TP50": 196374,
+        "FP50": 366745,
+        "FN50": 294912,
+        "scope_hota": 45.357959731755244
+      }
+    },
+    "C5": {
+      "old": {
+        "HOTA": 33.05487650515775,
+        "DetA": 21.544723227001747,
+        "AssA": 50.86555349580393,
+        "IDF1": 35.19050960209377,
+        "IDSW": 2316,
+        "DetRe": 39.08145903650934,
+        "rows": 601861,
+        "TP50": 208302,
+        "FP50": 393559,
+        "FN50": 282984,
+        "scope_hota": 41.58866589057557
+      },
+      "geo": {
+        "HOTA": 33.688235645552986,
+        "DetA": 22.07538160615244,
+        "AssA": 51.55846698468649,
+        "IDF1": 35.861797690974555,
+        "IDSW": 2343,
+        "DetRe": 40.41926912761931,
+        "rows": 617147,
+        "TP50": 215531,
+        "FP50": 401616,
+        "FN50": 275755,
+        "scope_hota": 47.811317335305965
+      },
+      "task": {
+        "HOTA": 33.442012800506284,
+        "DetA": 21.84325121888965,
+        "AssA": 51.34929142707075,
+        "IDF1": 35.56707020385043,
+        "IDSW": 2332,
+        "DetRe": 39.82586410702567,
+        "rows": 610306,
+        "TP50": 212341,
+        "FP50": 397965,
+        "FN50": 278945,
+        "scope_hota": 45.7820647037252
+      }
+    }
+  },
+  "relative_to_geometry": {
+    "C2": -0.27993090746904414,
+    "C5": -0.24622284504670233
+  },
+  "passed": false,
+  "feedback": [
+    [
+      "C2",
+      "0005",
+      5,
+      3.38671875,
+      235
+    ],
+    [
+      "C2",
+      "0011",
+      10,
+      7.6729736328125,
+      2499
+    ],
+    [
+      "C2",
+      "0013",
+      31,
+      18.91864013671875,
+      3128
+    ],
+    [
+      "C2",
+      "0019",
+      10,
+      4.381805419921875,
+      4926
+    ],
+    [
+      "C5",
+      "0005",
+      2,
+      1.90625,
+      226
+    ],
+    [
+      "C5",
+      "0011",
+      8,
+      6.30908203125,
+      1926
+    ],
+    [
+      "C5",
+      "0013",
+      35,
+      20.28574275970459,
+      3059
+    ],
+    [
+      "C5",
+      "0019",
+      14,
+      10.788028717041016,
+      8880
+    ]
+  ],
+  "units": [
+    {
+      "task": {
+        "pair": "C2",
+        "video": "0005",
+        "method": "PRE_ANSWER",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_halfspace_feedback_20261203/C2/0005/PRE_ANSWER"
+      },
+      "scope": [
+        "automobiles-are-located-to-the-left",
+        "automobiles-positioned-on-the-right",
+        "autos-located-to-the-right",
+        "cars-on-the-left",
+        "cars-on-the-right",
+        "the-cars-are-to-the-left",
+        "vehicles-are-positioned-on-the-left"
+      ],
+      "old": {
+        "pair": "C2",
+        "video": "0005",
+        "method": "PARENT",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_complementary_side_20261202/ORIGINAL/C2/0005/SIDE"
+      },
+      "geo": {
+        "pair": "C2",
+        "video": "0005",
+        "method": "GEOMETRY",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_typed_halfspace_20261203/C2/0005/GEOMETRY"
+      },
+      "sample_count": 5,
+      "actual_changes": 235,
+      "witness_support": 3.38671875,
+      "statistics": [
+        [
+          [
+            1.0,
+            1.0
+          ],
+          [
+            1.0,
+            1.0
+          ]
+        ],
+        [
+          [
+            4.38671875,
+            2.61328125
+          ],
+          [
+            1.0,
+            1.0
+          ]
+        ],
+        [
+          [
+            1.0,
+            1.0
+          ],
+          [
+            1.0,
+            1.0
+          ]
+        ]
+      ],
+      "GT_open_attempts": 0
+    },
+    {
+      "task": {
+        "pair": "C2",
+        "video": "0011",
+        "method": "PRE_ANSWER",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_halfspace_feedback_20261203/C2/0011/PRE_ANSWER"
+      },
+      "scope": [
+        "automobiles-on-the-right-side",
+        "automobiles-to-the-left",
+        "autos-on-the-left",
+        "autos-on-the-right",
+        "cars-on-the-right",
+        "cars-positioned-to-the-left",
+        "vehicles-are-positioned-to-the-right"
+      ],
+      "old": {
+        "pair": "C2",
+        "video": "0011",
+        "method": "PARENT",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_complementary_side_20261202/ORIGINAL/C2/0011/SIDE"
+      },
+      "geo": {
+        "pair": "C2",
+        "video": "0011",
+        "method": "GEOMETRY",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_typed_halfspace_20261203/C2/0011/GEOMETRY"
+      },
+      "sample_count": 10,
+      "actual_changes": 2499,
+      "witness_support": 7.6729736328125,
+      "statistics": [
+        [
+          [
+            1.0,
+            1.0
+          ],
+          [
+            1.0,
+            1.0
+          ]
+        ],
+        [
+          [
+            4.2823486328125,
+            2.7176513671875
+          ],
+          [
+            5.390625,
+            1.609375
+          ]
+        ],
+        [
+          [
+            1.0,
+            1.0
+          ],
+          [
+            1.0,
+            1.0
+          ]
+        ]
+      ],
+      "GT_open_attempts": 0
+    },
+    {
+      "task": {
+        "pair": "C2",
+        "video": "0013",
+        "method": "PRE_ANSWER",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_halfspace_feedback_20261203/C2/0013/PRE_ANSWER"
+      },
+      "scope": [
+        "automobiles-are-located-on-the-right",
+        "automobiles-on-the-left-hand-side",
+        "automobiles-positioned-on-the-right-hand-side",
+        "autos-are-positioned-on-the-right",
+        "cars-are-positioned-to-the-left",
+        "cars-positioned-to-the-left",
+        "females-located-on-the-right-side",
+        "females-on-the-left",
+        "females-on-the-right",
+        "males-are-on-the-left-side",
+        "males-on-the-left",
+        "males-on-the-right",
+        "men-are-positioned-to-the-left",
+        "on-the-left-are-females",
+        "on-the-right-are-men",
+        "pedestrians-located-on-the-right",
+        "pedestrians-on-the-left",
+        "pedestrians-on-the-right",
+        "pedestrians-positioned-to-the-right",
+        "people-on-the-left",
+        "people-on-the-right",
+        "people-to-the-right",
+        "persons-on-the-left",
+        "persons-on-the-right-side",
+        "persons-on-the-right",
+        "positioned-on-the-left-are-vehicles",
+        "the-females-are-located-to-the-left",
+        "the-ladies-that-are-on-the-left-side",
+        "women-located-on-the-right-side",
+        "women-on-the-left",
+        "women-on-the-right"
+      ],
+      "old": {
+        "pair": "C2",
+        "video": "0013",
+        "method": "PARENT",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_complementary_side_20261202/ORIGINAL/C2/0013/SIDE"
+      },
+      "geo": {
+        "pair": "C2",
+        "video": "0013",
+        "method": "GEOMETRY",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_typed_halfspace_20261203/C2/0013/GEOMETRY"
+      },
+      "sample_count": 31,
+      "actual_changes": 3128,
+      "witness_support": 18.91864013671875,
+      "statistics": [
+        [
+          [
+            1.0,
+            1.0
+          ],
+          [
+            1.0,
+            1.0
+          ]
+        ],
+        [
+          [
+            1.0,
+            1.0
+          ],
+          [
+            1.0,
+            1.0
+          ]
+        ],
+        [
+          [
+            10.3214111328125,
+            8.6785888671875
+          ],
+          [
+            10.59722900390625,
+            5.40277099609375
+          ]
+        ]
+      ],
+      "GT_open_attempts": 0
+    },
+    {
+      "task": {
+        "pair": "C2",
+        "video": "0019",
+        "method": "PRE_ANSWER",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_halfspace_feedback_20261203/C2/0019/PRE_ANSWER"
+      },
+      "scope": [
+        "autos-on-the-left",
+        "cars-are-located-on-the-left",
+        "individuals-to-the-right",
+        "men-are-located-on-the-right",
+        "people-on-the-left",
+        "people-on-the-right",
+        "the-automobiles-positioned-on-the-left",
+        "the-cars-are-positioned-on-the-left",
+        "the-cars-located-on-the-left",
+        "the-individuals-on-the-right-side-are-men",
+        "the-men-are-positioned-to-the-right",
+        "to-the-right-are-males",
+        "vehicles-on-the-left"
+      ],
+      "old": {
+        "pair": "C2",
+        "video": "0019",
+        "method": "PARENT",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_complementary_side_20261202/ORIGINAL/C2/0019/SIDE"
+      },
+      "geo": {
+        "pair": "C2",
+        "video": "0019",
+        "method": "GEOMETRY",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_typed_halfspace_20261203/C2/0019/GEOMETRY"
+      },
+      "sample_count": 10,
+      "actual_changes": 4926,
+      "witness_support": 4.381805419921875,
+      "statistics": [
+        [
+          [
+            1.0,
+            1.0
+          ],
+          [
+            1.0,
+            1.0
+          ]
+        ],
+        [
+          [
+            4.256591796875,
+            2.743408203125
+          ],
+          [
+            1.0,
+            1.0
+          ]
+        ],
+        [
+          [
+            1.00860595703125,
+            1.99139404296875
+          ],
+          [
+            2.116607666015625,
+            3.883392333984375
+          ]
+        ]
+      ],
+      "GT_open_attempts": 0
+    },
+    {
+      "task": {
+        "pair": "C5",
+        "video": "0005",
+        "method": "PRE_ANSWER",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_halfspace_feedback_20261203/C5/0005/PRE_ANSWER"
+      },
+      "scope": [
+        "automobiles-are-located-to-the-left",
+        "automobiles-positioned-on-the-right",
+        "autos-located-to-the-right",
+        "cars-on-the-left",
+        "cars-on-the-right",
+        "the-cars-are-to-the-left",
+        "vehicles-are-positioned-on-the-left"
+      ],
+      "old": {
+        "pair": "C5",
+        "video": "0005",
+        "method": "PARENT",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_complementary_side_20261202/ORIGINAL/C5/0005/SIDE"
+      },
+      "geo": {
+        "pair": "C5",
+        "video": "0005",
+        "method": "GEOMETRY",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_typed_halfspace_20261203/C5/0005/GEOMETRY"
+      },
+      "sample_count": 2,
+      "actual_changes": 226,
+      "witness_support": 1.90625,
+      "statistics": [
+        [
+          [
+            1.0,
+            1.0
+          ],
+          [
+            1.0,
+            1.0
+          ]
+        ],
+        [
+          [
+            2.90625,
+            1.09375
+          ],
+          [
+            1.0,
+            1.0
+          ]
+        ],
+        [
+          [
+            1.0,
+            1.0
+          ],
+          [
+            1.0,
+            1.0
+          ]
+        ]
+      ],
+      "GT_open_attempts": 0
+    },
+    {
+      "task": {
+        "pair": "C5",
+        "video": "0011",
+        "method": "PRE_ANSWER",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_halfspace_feedback_20261203/C5/0011/PRE_ANSWER"
+      },
+      "scope": [
+        "automobiles-on-the-right-side",
+        "automobiles-to-the-left",
+        "autos-on-the-left",
+        "autos-on-the-right",
+        "cars-on-the-right",
+        "cars-positioned-to-the-left",
+        "vehicles-are-positioned-to-the-right"
+      ],
+      "old": {
+        "pair": "C5",
+        "video": "0011",
+        "method": "PARENT",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_complementary_side_20261202/ORIGINAL/C5/0011/SIDE"
+      },
+      "geo": {
+        "pair": "C5",
+        "video": "0011",
+        "method": "GEOMETRY",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_typed_halfspace_20261203/C5/0011/GEOMETRY"
+      },
+      "sample_count": 8,
+      "actual_changes": 1926,
+      "witness_support": 6.30908203125,
+      "statistics": [
+        [
+          [
+            1.0,
+            1.0
+          ],
+          [
+            1.0,
+            1.0
+          ]
+        ],
+        [
+          [
+            4.41845703125,
+            2.58154296875
+          ],
+          [
+            3.890625,
+            1.109375
+          ]
+        ],
+        [
+          [
+            1.0,
+            1.0
+          ],
+          [
+            1.0,
+            1.0
+          ]
+        ]
+      ],
+      "GT_open_attempts": 0
+    },
+    {
+      "task": {
+        "pair": "C5",
+        "video": "0013",
+        "method": "PRE_ANSWER",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_halfspace_feedback_20261203/C5/0013/PRE_ANSWER"
+      },
+      "scope": [
+        "automobiles-are-located-on-the-right",
+        "automobiles-on-the-left-hand-side",
+        "automobiles-positioned-on-the-right-hand-side",
+        "autos-are-positioned-on-the-right",
+        "cars-are-positioned-to-the-left",
+        "cars-positioned-to-the-left",
+        "females-located-on-the-right-side",
+        "females-on-the-left",
+        "females-on-the-right",
+        "males-are-on-the-left-side",
+        "males-on-the-left",
+        "males-on-the-right",
+        "men-are-positioned-to-the-left",
+        "on-the-left-are-females",
+        "on-the-right-are-men",
+        "pedestrians-located-on-the-right",
+        "pedestrians-on-the-left",
+        "pedestrians-on-the-right",
+        "pedestrians-positioned-to-the-right",
+        "people-on-the-left",
+        "people-on-the-right",
+        "people-to-the-right",
+        "persons-on-the-left",
+        "persons-on-the-right-side",
+        "persons-on-the-right",
+        "positioned-on-the-left-are-vehicles",
+        "the-females-are-located-to-the-left",
+        "the-ladies-that-are-on-the-left-side",
+        "women-located-on-the-right-side",
+        "women-on-the-left",
+        "women-on-the-right"
+      ],
+      "old": {
+        "pair": "C5",
+        "video": "0013",
+        "method": "PARENT",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_complementary_side_20261202/ORIGINAL/C5/0013/SIDE"
+      },
+      "geo": {
+        "pair": "C5",
+        "video": "0013",
+        "method": "GEOMETRY",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_typed_halfspace_20261203/C5/0013/GEOMETRY"
+      },
+      "sample_count": 35,
+      "actual_changes": 3059,
+      "witness_support": 20.28574275970459,
+      "statistics": [
+        [
+          [
+            1.0,
+            1.0
+          ],
+          [
+            1.0,
+            1.0
+          ]
+        ],
+        [
+          [
+            1.0,
+            1.0
+          ],
+          [
+            1.9921875,
+            1.0078125
+          ]
+        ],
+        [
+          [
+            9.743408203125,
+            11.256591796875
+          ],
+          [
+            11.55014705657959,
+            5.44985294342041
+          ]
+        ]
+      ],
+      "GT_open_attempts": 0
+    },
+    {
+      "task": {
+        "pair": "C5",
+        "video": "0019",
+        "method": "PRE_ANSWER",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_halfspace_feedback_20261203/C5/0019/PRE_ANSWER"
+      },
+      "scope": [
+        "autos-on-the-left",
+        "cars-are-located-on-the-left",
+        "individuals-to-the-right",
+        "men-are-located-on-the-right",
+        "people-on-the-left",
+        "people-on-the-right",
+        "the-automobiles-positioned-on-the-left",
+        "the-cars-are-positioned-on-the-left",
+        "the-cars-located-on-the-left",
+        "the-individuals-on-the-right-side-are-men",
+        "the-men-are-positioned-to-the-right",
+        "to-the-right-are-males",
+        "vehicles-on-the-left"
+      ],
+      "old": {
+        "pair": "C5",
+        "video": "0019",
+        "method": "PARENT",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_complementary_side_20261202/ORIGINAL/C5/0019/SIDE"
+      },
+      "geo": {
+        "pair": "C5",
+        "video": "0019",
+        "method": "GEOMETRY",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_typed_halfspace_20261203/C5/0019/GEOMETRY"
+      },
+      "sample_count": 14,
+      "actual_changes": 8880,
+      "witness_support": 10.788028717041016,
+      "statistics": [
+        [
+          [
+            1.0,
+            1.0
+          ],
+          [
+            1.0,
+            1.0
+          ]
+        ],
+        [
+          [
+            3.5556640625,
+            2.4443359375
+          ],
+          [
+            1.0,
+            1.0
+          ]
+        ],
+        [
+          [
+            2.9921875,
+            1.0078125
+          ],
+          [
+            7.240177154541016,
+            2.7598228454589844
+          ]
+        ]
+      ],
+      "GT_open_attempts": 0
+    }
+  ]
+}
