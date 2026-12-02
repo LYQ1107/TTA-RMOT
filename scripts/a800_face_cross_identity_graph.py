@@ -3,6 +3,7 @@ from argparse import ArgumentParser
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+import json
 from time import perf_counter
 
 import numpy as np
@@ -167,7 +168,7 @@ def replay(obs, p, base, times, q_kernel, geom, color, types, fps):
             available = connected[j] & (q_kernel[q, aq] > 0)
             exact = bool(np.any(available & (aq == q)))
             cross = bool(np.any(available & (aq != q)))
-            informative = abs(fixed[q, j]) > TINY
+            informative = bool(abs(fixed[q, j]) > TINY)
             forecasts.append([frame, q, track, i, answer, unique, exact, cross, informative, *guess])
             fresh.add(track)
             if unique and informative:
@@ -228,7 +229,7 @@ def contract():
     assert readout['FIXED'][0, 5] == np.float32(.41)  # directly asked at frame 1
     assert readout['FIXED'][0, 8] == np.float32(.41)  # protected historical evidence
     before, records, _ = replay(obs[:6],p[:,:6],base[:,:6],answers,np.eye(1),g[:6],c[:6],types[:6],10)
-    assert notes == records
+    assert json.loads(json.dumps(notes)) == records
     for arm in readout:
         np.testing.assert_array_equal(before[arm], readout[arm][:,:6])
     print('bounded star solve, unique support, batch isolation, protected answers and prefix contracts pass', flush=True)
