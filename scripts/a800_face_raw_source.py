@@ -40,7 +40,7 @@ class SourceProfile:
 
 
 def extract(direction, video, dest, *, packed_transfer=False, profile=False, reuse_language=False,
-            graph_decode=False, student4=False, graph_visual=False, graph_query_shape=False):
+            graph_decode=False, student4=False, graph_visual=False, graph_query_shape=False, host_margin_check=False):
     from flex_uda.a100.runtime import load_student
     from flex_uda.active.deterministic_observation_runtime import configure_before_cuda
     from scripts import multidomain_kitti_scores, multidomain_sports_smoke
@@ -102,7 +102,8 @@ def extract(direction, video, dest, *, packed_transfer=False, profile=False, reu
     with context as decoder, vision as visual:
         exported = export_video(model, tokenizer, transform, device, bank, video,
                                 target, model_name, dest, None, False, frame_ids=frames,
-                                packed_transfer=packed_transfer, profile=timings, decode=decoder)
+                                packed_transfer=packed_transfer, profile=timings, decode=decoder,
+                                host_margin_check=host_margin_check)
         graphs = (dict(captures=len(decoder.captures), replays=decoder.replays,
                        eager=decoder.eager) if graph_decode else None)
         if graph_query_shape:
@@ -116,7 +117,7 @@ def extract(direction, video, dest, *, packed_transfer=False, profile=False, reu
                 vendor=str(FLEXHOOK), vendor_config_sha256=vendor_config, torch_version=torch.__version__,
                 asset=exported['path'], hashes=exported['files_sha256'], phase='SOURCE',
                 direction=direction, video=video, GT_open_attempts=0, teacher_calls=0,
-                packed_transfer=packed_transfer, student4=student4,
+                packed_transfer=packed_transfer, student4=student4, host_margin_check=host_margin_check,
                 refresh_plan_sha256=file_sha(dest.parent / 'refresh_plan.json') if student4 else None,
                 physical_gpu=os.environ.get('CUDA_VISIBLE_DEVICES'),
                 language_cache=(dict(hits=decoder.hits, misses=decoder.misses, peak_bytes=decoder.peak_bytes)
@@ -140,8 +141,10 @@ if __name__ == '__main__':
     p.add_argument('--graph-decode', action='store_true')
     p.add_argument('--graph-visual', action='store_true')
     p.add_argument('--graph-query-shape', action='store_true')
+    p.add_argument('--host-margin-check', action='store_true')
     p.add_argument('--student4', action='store_true')
     opts = p.parse_args()
     extract(opts.direction, opts.video, opts.out, packed_transfer=opts.packed_transfer, profile=opts.profile,
             reuse_language=opts.reuse_language, graph_decode=opts.graph_decode, student4=opts.student4,
-            graph_visual=opts.graph_visual, graph_query_shape=opts.graph_query_shape)
+            graph_visual=opts.graph_visual, graph_query_shape=opts.graph_query_shape,
+            host_margin_check=opts.host_margin_check)

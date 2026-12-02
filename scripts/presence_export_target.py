@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT))
 from flex_tta.runtime.pf_receipts import atomic_json, file_sha
 
 
-def export_video(model, tokenizer, transform, device, meta, video, target, name, output, reference, smoke, *, source=False, frame_ids=None, packed_transfer=False, profile=None, decode=None):
+def export_video(model, tokenizer, transform, device, meta, video, target, name, output, reference, smoke, *, source=False, frame_ids=None, packed_transfer=False, profile=None, decode=None, host_margin_check=False):
     import torch
     from flex_uda.presence.features import margins_and_features, sentence_vector
     from flex_uda.presence.runtime import episode_from_bank, cache_for
@@ -85,10 +85,16 @@ def export_video(model, tokenizer, transform, device, meta, video, target, name,
                         value, feature = decode(model, prepared, qt)
                     # Same pre-existing near-zero query-isolation policy as sealed banks.
                     with phase('isolate_and_read_margin'):
-                        for j in (value.abs() <= 1e-3).any(dim=0).nonzero().flatten().tolist():
+                        if host_margin_check:
+                            cpu = value.cpu().numpy()
+                            near_zero = np.flatnonzero((np.abs(cpu) <= np.float32(1e-3)).any(axis=0))
+                        else:
+                            near_zero = (value.abs() <= 1e-3).any(dim=0).nonzero().flatten().tolist()
+                        for j in near_zero:
                             isolated, fi = decode(model, prepared, [qt[j]])
                             value[:, j] = isolated[:, 0]; feature[:, j] = fi[:, 0]
-                        cpu = value.cpu().numpy()
+                        if not host_margin_check or len(near_zero):
+                            cpu = value.cpu().numpy()
                     expected = (np.stack([reference[q['start'] + old] for q in queries[qa:qa+64]], 1)
                                 if reference is not None else cpu)
                     error = float(np.abs(cpu - expected).max())
