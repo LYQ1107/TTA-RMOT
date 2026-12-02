@@ -1,5 +1,7 @@
 # 三域从原图重建严格逐帧前端
 
+**费用口径复核**。正式全量 FACE 读取 SOURCE 的逐帧 PCD 句均值。以下分阶段实测保留，并由正式 PCD 原图复测工作流实际测量聚合成本、总运行时间与对照。 [复测登记](face_causal_raw_canonical_20261202_PROTOCOL.md)
+
 原候选固定。各阶段冷重建与已发布方法计时使用同视频、同一物理 A800。新输入另存，生成 GT 打开 0，新增 Qwen 调用 0。
 
 | 方向 | 源特征秒 | FACE 颜色秒 | KD RGB/DINO 秒 | F15 | F25 | EARLY | FULL_SINGLE | FULL_FACE |

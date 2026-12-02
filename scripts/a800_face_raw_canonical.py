@@ -8,6 +8,7 @@ from unittest.mock import patch
 import numpy as np
 
 from scripts import a800_face_raw_joined as joined
+from scripts.a800_face_measurement_tables import table
 
 NAME = 'face_causal_raw_canonical_20261202'
 OUT = joined.OUT.parent / NAME
@@ -115,7 +116,30 @@ def report():
     explanation = ('\n\nFACE 由本次原图 SOURCE 实际产生的逐句 FlexHook PCD 按候选均值重建自身外观。'
                    '三个视频每行均与全量正式输入完全一致。两个满额蒸馏对照继续使用原 9,352 维拼接与 4,800 步。'
                    '旧原图计时给 FACE 接入冻结 DINO，保留为输入替换实验。\n')
-    path.write_text(heading[0] + explanation + heading[1], encoding='utf-8')
+    machine = path.with_suffix('.json')
+    record = read(machine)
+    rows, receipts = [], {}
+    for direction, arms in record['by'].items():
+        for mode, unit in arms.items():
+            base = joined.dest_for(direction, mode)
+            p = base / 'appearance.json'
+            assert sha(p) == unit['wall']['fresh_appearance']
+            measured = read(p)
+            face = mode in cold.primary.TAGS
+            if face:
+                assert measured['exact_canonical_features'] and measured['feature_kind']=='FLEXHOOK_PCD_QUERY_MEAN'
+            receipts[f'{direction}/{mode}'] = dict(kind='FLEXHOOK_PCD_QUERY_MEAN' if face else 'DINO_RGB',
+                                                  path=str(p), sha256=sha(p), input=measured['hashes'])
+            if face:
+                check = unit['receipt']
+                rows.append([direction,mode,measured['pcd_mean_seconds'],check['observed']['adapt_and_emit_sec'],
+                             check['schur']['append_host_seconds'],check['calls'],check['cost']['tokens']])
+    stats = [x for d,m,*pair in record['ratios'] for x in pair]
+    report = '\n\n' + table(['方向','档位','PCD 均值秒','逐帧更新和输出秒','Schur 更新秒','问答','视觉 token'],rows)
+    report += f'\n\n三个 DEV 视频的 18 个原图墙钟倍率为 {min(stats):.3f}×–{max(stats):.3f}×。'
+    report += '达到 2 倍的项数以同卡所有实际配对计。原始 MOT 固定，后续端到端范围从给定每帧图像和 MOT 候选开始。\n'
+    path.write_text(heading[0] + explanation + heading[1] + report, encoding='utf-8')
+    write(machine, dict(record, appearance_inputs=receipts))
     from scripts import a800_face_route1_fair_report as fair
 
     fair.prepare(fair.primary_metrics(), fair.costs_and_inputs())
