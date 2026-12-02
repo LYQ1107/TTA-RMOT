@@ -17,6 +17,7 @@ from scripts.a800_face_measurement_tables import table
 NAME = 'face_causal_raw_frontend_20261202'
 OUT = cold.OUT.parent / NAME
 PARTS = ('SOURCE', 'FACE_RGB', 'KD_RGB_DINO')
+FLEXHOOK = Path('/data2/user/FlexHook-TTA/vendor/FlexHook')
 gaze, read, sha, write = cold.gaze, cold.read, cold.sha, cold.write
 
 
@@ -34,9 +35,17 @@ def start_cuda():
 
 def export_source(direction, video, dest):
     from flex_uda.a100.runtime import load_student
+    from scripts import multidomain_kitti_scores, multidomain_sports_smoke
     from scripts.presence_export_target import export_video
 
     start = perf_counter()
+    # The A800 snapshot has only TrackEval locally. Read the original code from
+    # its existing checkout and direct all generated files to the new run root.
+    sys.dont_write_bytecode = True
+    assert (FLEXHOOK / 'config.py').is_file()
+    multidomain_kitti_scores.VENDOR = FLEXHOOK
+    multidomain_sports_smoke.VENDOR = FLEXHOOK
+    vendor_config = sha(FLEXHOOK / 'config.py')
     torch = start_cuda()
     model_name, target = gaze.PAIRS[direction]
     metadata = gaze.metadata(target)
@@ -54,7 +63,8 @@ def export_source(direction, video, dest):
     assert tuple(p._version for p in model.parameters()) == versions
     return dict(seconds=timed, load_seconds=load_seconds, export_seconds=exported['wall_seconds'],
                 frames=len(frames), elements=exported['candidate_query_rows'],
-                checkpoint=loaded, asset=exported['path'], hashes=exported['files_sha256'],
+                checkpoint=loaded, vendor=str(FLEXHOOK), vendor_config_sha256=vendor_config,
+                asset=exported['path'], hashes=exported['files_sha256'],
                 peak_gpu_bytes=torch.cuda.max_memory_allocated())
 
 
