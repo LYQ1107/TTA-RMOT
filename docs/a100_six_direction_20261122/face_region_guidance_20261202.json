@@ -1,0 +1,364 @@
+{
+  "metrics": {
+    "Dance": {
+      "metrics": {
+        "BASE": {
+          "pairs": 40,
+          "mixed": 3,
+          "positives": 13,
+          "negatives": 67,
+          "pair_accuracy": 1.0,
+          "brier": 0.21319827877309164,
+          "recall": 1.0,
+          "fpr": 0.29850746268656714,
+          "forward_seconds": 1.7968660704791546,
+          "seconds_per_pair": 0.04492165176197886
+        },
+        "FOCUS": {
+          "pairs": 40,
+          "mixed": 3,
+          "positives": 13,
+          "negatives": 67,
+          "pair_accuracy": 1.0,
+          "brier": 0.21439996384458831,
+          "recall": 1.0,
+          "fpr": 0.29850746268656714,
+          "forward_seconds": 1.6112939267186448,
+          "seconds_per_pair": 0.04028234816796612
+        },
+        "WRONG": {
+          "pairs": 40,
+          "mixed": 3,
+          "positives": 13,
+          "negatives": 67,
+          "pair_accuracy": 1.0,
+          "brier": 0.21369639803973944,
+          "recall": 1.0,
+          "fpr": 0.29850746268656714,
+          "forward_seconds": 1.583546730922535,
+          "seconds_per_pair": 0.03958866827306338
+        }
+      },
+      "comparisons": {
+        "BASE": {
+          "pair_accuracy": {
+            "delta": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "defined_bootstrap": 1844
+          },
+          "brier": {
+            "delta": 0.0012016850714966776,
+            "ci": [
+              6.137958255728049e-05,
+              0.0025260620638720144
+            ],
+            "defined_bootstrap": 2000
+          }
+        },
+        "WRONG": {
+          "pair_accuracy": {
+            "delta": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "defined_bootstrap": 1844
+          },
+          "brier": {
+            "delta": 0.0007035658048488713,
+            "ci": [
+              3.613476417175738e-06,
+              0.001582770351465257
+            ],
+            "defined_bootstrap": 2000
+          }
+        }
+      },
+      "videos": 5
+    },
+    "KITTI-V2": {
+      "metrics": {
+        "BASE": {
+          "pairs": 32,
+          "mixed": 9,
+          "positives": 11,
+          "negatives": 53,
+          "pair_accuracy": 1.0,
+          "brier": 0.2558623876167536,
+          "recall": 1.0,
+          "fpr": 0.4528301886792453,
+          "forward_seconds": 1.256912553217262,
+          "seconds_per_pair": 0.03927851728803944
+        },
+        "FOCUS": {
+          "pairs": 32,
+          "mixed": 9,
+          "positives": 11,
+          "negatives": 53,
+          "pair_accuracy": 1.0,
+          "brier": 0.2550748043262127,
+          "recall": 0.9090909090909091,
+          "fpr": 0.4528301886792453,
+          "forward_seconds": 1.2570168222300708,
+          "seconds_per_pair": 0.03928177569468971
+        },
+        "WRONG": {
+          "pairs": 32,
+          "mixed": 9,
+          "positives": 11,
+          "negatives": 53,
+          "pair_accuracy": 1.0,
+          "brier": 0.25695061098631056,
+          "recall": 0.9090909090909091,
+          "fpr": 0.4528301886792453,
+          "forward_seconds": 1.2535290330415592,
+          "seconds_per_pair": 0.039172782282548724
+        }
+      },
+      "comparisons": {
+        "BASE": {
+          "pair_accuracy": {
+            "delta": 0.0,
+            "ci": null,
+            "defined_bootstrap": 2000
+          },
+          "brier": {
+            "delta": -0.0007875832905409053,
+            "ci": null,
+            "defined_bootstrap": 2000
+          }
+        },
+        "WRONG": {
+          "pair_accuracy": {
+            "delta": 0.0,
+            "ci": null,
+            "defined_bootstrap": 2000
+          },
+          "brier": {
+            "delta": -0.0018758066600978451,
+            "ci": null,
+            "defined_bootstrap": 2000
+          }
+        }
+      },
+      "videos": 4
+    },
+    "SportsMOT": {
+      "metrics": {
+        "BASE": {
+          "pairs": 120,
+          "mixed": 24,
+          "positives": 172,
+          "negatives": 68,
+          "pair_accuracy": 0.875,
+          "brier": 0.1511086074480423,
+          "recall": 0.9651162790697675,
+          "fpr": 0.6323529411764706,
+          "forward_seconds": 4.769774580257945,
+          "seconds_per_pair": 0.03974812150214954
+        },
+        "FOCUS": {
+          "pairs": 120,
+          "mixed": 24,
+          "positives": 172,
+          "negatives": 68,
+          "pair_accuracy": 0.875,
+          "brier": 0.15066147184090017,
+          "recall": 0.9651162790697675,
+          "fpr": 0.6323529411764706,
+          "forward_seconds": 4.854974670684896,
+          "seconds_per_pair": 0.04045812225570747
+        },
+        "WRONG": {
+          "pairs": 120,
+          "mixed": 24,
+          "positives": 172,
+          "negatives": 68,
+          "pair_accuracy": 0.875,
+          "brier": 0.15030022353639116,
+          "recall": 0.9651162790697675,
+          "fpr": 0.6323529411764706,
+          "forward_seconds": 4.840776587254368,
+          "seconds_per_pair": 0.0403398048937864
+        }
+      },
+      "comparisons": {
+        "BASE": {
+          "pair_accuracy": {
+            "delta": 0.0,
+            "ci": [
+              -0.13636363636363635,
+              0.1111904761904758
+            ],
+            "defined_bootstrap": 2000
+          },
+          "brier": {
+            "delta": -0.0004471356071421295,
+            "ci": [
+              -0.001470833730482652,
+              0.00042985125267219537
+            ],
+            "defined_bootstrap": 2000
+          }
+        },
+        "WRONG": {
+          "pair_accuracy": {
+            "delta": 0.0,
+            "ci": [
+              -0.09375,
+              0.11111111111111116
+            ],
+            "defined_bootstrap": 2000
+          },
+          "brier": {
+            "delta": 0.0003612483045090098,
+            "ci": [
+              -0.00043861809082571153,
+              0.0013644328744720465
+            ],
+            "defined_bootstrap": 2000
+          }
+        }
+      },
+      "videos": 15
+    },
+    "ALL": {
+      "metrics": {
+        "BASE": {
+          "pairs": 192,
+          "mixed": 36,
+          "positives": 196,
+          "negatives": 188,
+          "pair_accuracy": 0.9166666666666666,
+          "brier": 0.18150291900221271,
+          "recall": 0.9693877551020408,
+          "fpr": 0.4627659574468085,
+          "forward_seconds": 7.823553203954361,
+          "seconds_per_pair": 0.0407476729372623
+        },
+        "FOCUS": {
+          "pairs": 192,
+          "mixed": 36,
+          "positives": 196,
+          "negatives": 188,
+          "pair_accuracy": 0.9166666666666666,
+          "brier": 0.18134254642255399,
+          "recall": 0.9642857142857143,
+          "fpr": 0.4627659574468085,
+          "forward_seconds": 7.723285419633612,
+          "seconds_per_pair": 0.040225444893925065
+        },
+        "WRONG": {
+          "pairs": 192,
+          "mixed": 36,
+          "positives": 196,
+          "negatives": 188,
+          "pair_accuracy": 0.9166666666666666,
+          "brier": 0.18128282446624192,
+          "recall": 0.9642857142857143,
+          "fpr": 0.4627659574468085,
+          "forward_seconds": 7.677852351218462,
+          "seconds_per_pair": 0.03998881432926282
+        }
+      },
+      "comparisons": {
+        "BASE": {
+          "pair_accuracy": {
+            "delta": 0.0,
+            "ci": [
+              -0.0909619450317125,
+              0.07504807692307662
+            ],
+            "defined_bootstrap": 2000
+          },
+          "brier": {
+            "delta": -0.00016037257965872964,
+            "ci": [
+              -0.0009517672986406802,
+              0.0005658386871343793
+            ],
+            "defined_bootstrap": 2000
+          }
+        },
+        "WRONG": {
+          "pair_accuracy": {
+            "delta": 0.0,
+            "ci": [
+              -0.0625,
+              0.0714285714285714
+            ],
+            "defined_bootstrap": 2000
+          },
+          "brier": {
+            "delta": 5.972195631206989e-05,
+            "ci": [
+              -0.0006262905732276434,
+              0.00080611289045562
+            ],
+            "defined_bootstrap": 2000
+          }
+        }
+      },
+      "videos": 24
+    }
+  },
+  "workers": [
+    {
+      "plan": "b0e73cf8c5e7d79d5a10af853c311ccbc1b5886f161832b08907a18be22a9722",
+      "weight": {
+        "initial_parameter_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+        "final_parameter_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+        "frozen_parameters_unchanged": true,
+        "optimizer_updates": 0,
+        "forward_batches": 0,
+        "model_load_and_initial_hash_seconds": 8.391359477071092
+      },
+      "GT_open_attempts": 0,
+      "cache_hits": 0,
+      "frame_seconds": 0.4033193449722603,
+      "worker_seconds": 38.087744864984415,
+      "peak_bytes": 4331572736,
+      "attention": "sdpa"
+    },
+    {
+      "plan": "b0e73cf8c5e7d79d5a10af853c311ccbc1b5886f161832b08907a18be22a9722",
+      "weight": {
+        "initial_parameter_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+        "final_parameter_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+        "frozen_parameters_unchanged": true,
+        "optimizer_updates": 0,
+        "forward_batches": 0,
+        "model_load_and_initial_hash_seconds": 10.080893742968328
+      },
+      "GT_open_attempts": 0,
+      "cache_hits": 0,
+      "frame_seconds": 0.39753314934205264,
+      "worker_seconds": 35.42393599101342,
+      "peak_bytes": 4359692800,
+      "attention": "sdpa"
+    }
+  ],
+  "gate": false,
+  "response": {
+    "plan": "b0e73cf8c5e7d79d5a10af853c311ccbc1b5886f161832b08907a18be22a9722",
+    "files": {
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_region_guidance_20261202/responses_0.json": "26e349dde7896c340fadfe86f60ea1ad20faac05d1fa8cb15cd80f65a889f436",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_region_guidance_20261202/responses_1.json": "87e4a0b2c44f4045b36b829d3c712584a71c9bab5fe9987d5be8c4c5b44b0654"
+    },
+    "GT_open_attempts": 0,
+    "questions": 384,
+    "acquire_seconds": 51.48403763899114
+  },
+  "response_seal": "17456fbcd71f23ae2f258fc386325a39302b594693314484cf6b774939359ff0",
+  "cost": {
+    "encoder_visual_tokens": 58720,
+    "decoder_visual_tokens": 79040,
+    "preparation_seconds": 1.1057054782286286,
+    "encoding_seconds": 20.41514723491855,
+    "frame_seconds": 0.8008524943143129
+  },
+  "GT_open_attempts": 0
+}
