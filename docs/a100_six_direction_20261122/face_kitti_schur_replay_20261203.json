@@ -1,0 +1,95 @@
+{
+  "cases": {
+    "0005": {
+      "input": "a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_visible_replay_20261203/schur_device_probe/0005/actual_cpu_cuda.json",
+      "sha256": "3c5c55d5d6af51d66e6bad33bfea3d77e3de090296d1577fe62980966ac6b707",
+      "receipt": {
+        "source": "86c3b92d1c77b8d8e23efd4fcefd64be1de335f6edbf94353f752a2cbe6f14dc",
+        "archived_order": "627d29710ef5980d293a92e90f5181f8231c48138325824e6a892b18784ff55e",
+        "results": {
+          "cpu": {
+            "wall": 3.8857294460758567,
+            "adapt": 3.6504212407162413,
+            "calls": 473,
+            "archive_changed_rows": 0,
+            "archive_order_changes": 0,
+            "internal_choice_changes": 0
+          },
+          "cuda": {
+            "wall": 3.882065094076097,
+            "adapt": 3.6554464121581987,
+            "calls": 473,
+            "archive_changed_rows": 0,
+            "archive_order_changes": 0,
+            "internal_choice_changes": 0
+          }
+        },
+        "allocated_peak_bytes": 19403776,
+        "GPU": "3",
+        "GT_open_attempts": 0
+      },
+      "cpu_reference_sec": 3.6504212407162413,
+      "adapt_speedup": 0.9986252919957346
+    },
+    "0011": {
+      "input": "a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_visible_replay_20261203/schur_device_probe/0011/actual_cpu_cuda.json",
+      "sha256": "7be92eb2d55c7ee945b3a9a3e3793abfe185552f2997e6d52a489eaa044cd925",
+      "receipt": {
+        "source": "cb3d597c4b90aaa9334cf0e616f72181210b75e293855046c917f25e25313d23",
+        "archived_order": "3b14c26cd6833781fa1aacaa49816370f59599a12d095d8c5cf389b89ae49e7e",
+        "results": {
+          "cpu": {
+            "wall": 13.35668559500482,
+            "adapt": 12.951974836178124,
+            "calls": 975,
+            "archive_changed_rows": 0,
+            "archive_order_changes": 0,
+            "internal_choice_changes": 0
+          },
+          "cuda": {
+            "wall": 7.555663703009486,
+            "adapt": 7.161094972514547,
+            "calls": 975,
+            "archive_changed_rows": 0,
+            "archive_order_changes": 0,
+            "internal_choice_changes": 0
+          }
+        },
+        "allocated_peak_bytes": 40587264,
+        "GPU": "3",
+        "GT_open_attempts": 0
+      },
+      "cpu_reference_sec": 12.951974836178124,
+      "adapt_speedup": 1.8086584364388294
+    },
+    "0019": {
+      "input": "a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_visible_replay_20261203/schur_device_probe/0019/actual_cuda.json",
+      "sha256": "d2395c9a12ba981019b716eb35e533f2dcba65ffc9d26256ed49ede592f0e35e",
+      "receipt": {
+        "source": "07640059b72b715606f4187711c488c4ea771b0778278205eb427599a233ba49",
+        "archived_order": "89796093fe1268739914c72eeb843831a8130c53273a3ba0b2d96090ad446b5e",
+        "results": {
+          "cuda": {
+            "wall": 21.380538757075556,
+            "adapt": 20.238221340463497,
+            "calls": 2984,
+            "archive_changed_rows": 0,
+            "archive_order_changes": 0,
+            "internal_choice_changes": 0
+          }
+        },
+        "allocated_peak_bytes": 324504576,
+        "GPU": "2",
+        "GT_open_attempts": 0
+      },
+      "cpu_reference_sec": 187.41363769990858,
+      "adapt_speedup": 9.260380867818714
+    }
+  },
+  "external_long_cpu_reference": {
+    "path": "a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_visible_replay_20261203/C2/0019/sealed.json",
+    "sha256": "779f6a471c3604a37555a029405766ef11da08e4ec9783f9c1f352c0f1d722d7"
+  },
+  "factor": "actual FP64 SchurStream",
+  "GT_open_attempts": 0
+}
