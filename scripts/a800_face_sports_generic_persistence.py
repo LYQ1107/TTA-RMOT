@@ -1,11 +1,14 @@
 """Causal ordinal memory for generic SportsMOT player descriptions."""
+import csv
 import re
-from collections import Counter
+from collections import Counter, defaultdict
+from pathlib import Path
 
 import numpy as np
 from scipy.stats import rankdata
 
 from scripts import a800_face_sports_uniform_affinity as ancestry
+from scripts.a800_face_measurement_tables import table
 from scripts.a800_face_observable_clock import blocks
 
 MODES = ('ALIAS','TEMPORAL','RECURSIVE','SHAM')
@@ -109,3 +112,85 @@ def contract():
         np.testing.assert_array_equal(plot[2],before[2])
     assert expressions(['player','soccer player','basketball player'])[1]==[]
     print('PASS alias scope, paid ordering, identity gaps and causal prefixes',flush=True)
+
+
+def audit_paid():
+    """Count eligible history and distinguish detection from association without opening GT."""
+    gaze, fair = ancestry.gaze,ancestry.fair
+    read, write, sha = ancestry.read,ancestry.write,ancestry.sha
+    report = ancestry.REPORT.with_name(NAME+'_AUDIT')
+    publication = ancestry.REPORT.with_name(NAME).with_suffix('.json')
+    outcome = read(publication)
+    guard = gaze.generation_guard()
+    parent = fair.OUT/'before_GT.json'
+    master = read(parent)
+    assert len(master['units'])==90 and not master['GT_open_attempts']
+    arms = ('FACE_POOLED','P_AT_FACE_POOLED')
+    counts, stats = defaultdict(Counter),defaultdict(lambda:np.zeros((4,19)))
+    for name,digest in master['units'].items():
+        root = Path(name)
+        seal = root/'sealed.json'
+        assert sha(seal)==digest
+        row = read(seal)
+        d,v = root.parts[-2:]
+        md = gaze.subset_metadata(fair.partition.TARGET,v)
+        episodes = md['episodes']
+        obs = np.asarray(md['videos'][v]['observations'])
+        ids, _ = expressions([e['query_text'] for e in episodes])
+        active = {e['expression_id'] for i,e in enumerate(episodes) if i in ids}
+        seqs = {v+'+'+e for e in active}
+        counts[d]['generic_queries'] += len(active)
+        ref = fair.budget.independent.OUT/'units'/d/v/'sealed.json'
+        data = read(ref)
+        assert not data['GT_open_attempts']
+        book = Path(data['book'])
+        assert sha(book)==data['answers_sha']
+        live = set(map(tuple,obs))
+        for record in read(book):
+            counts[d]['all_calls'] += 1
+            if record['query_id'] in active:
+                counts[d]['generic_calls'] += 1
+                when,track = record['frame_id'],record['track_id']
+                counts[d]['generic_with_previous'] += (when-1,track) in live
+        tasks = {t['method']:Path(t['folder']) for t in row['reference']+row['tasks']}
+        for arm in arms:
+            folder = tasks[arm]
+            receipt = read(folder/'official_completion.json')
+            detail = folder/'results/pedestrian_detailed.csv'
+            assert sha(detail)==receipt['detailed_sha256']
+            with detail.open() as fp:
+                selected = [x for x in csv.DictReader(fp) if x['seq'] in seqs]
+            assert len(selected)==len(seqs)
+            for line in selected:
+                tp,fp,fn,a = np.array([[float(line[f'{k}___{j}']) for j in range(5,100,5)]
+                                        for k in ('HOTA_TP','HOTA_FP','HOTA_FN','AssA')])
+                stats[d,arm] += (tp,fp,fn,a*tp)
+    assert not guard
+    rows, costs = [],[]
+    for d,count in sorted(counts.items()):
+        assert count['generic_queries']==105
+        observed = next(r[2] for r in outcome['feedback'] if r[0]==d)
+        costs.append([d,count['generic_queries'],count['all_calls'],count['generic_calls'],
+                      count['generic_with_previous'],observed])
+        for arm in arms:
+            tp,fp,fn,atp = stats[d,arm]
+            found = tp/np.maximum(tp+fp+fn,1)
+            association = atp/np.maximum(tp,1)
+            rows.append([d,arm,100*np.sqrt(found*association).mean(),100*found.mean(),
+                         100*association.mean(),int(tp[9]),int(fp[9])])
+    write(report.with_suffix('.json'),dict(parent_sha256=sha(parent),persistence_sha256=sha(publication),
+          calls=costs,metrics=rows,GT_open_attempts=0))
+    report.with_suffix('.md').write_text('\n\n'.join((
+        '# SportsMOT 泛称的老师反馈覆盖与固定人数误差',
+        '复用 F25 封存账本和 105 条泛称的官方充分统计量。新增教师、模型、GPU 和 GT 文件打开为零。',
+        table(['方向','泛称表达','全部调用','泛称调用','有连续上一帧','进入递归反馈'],costs),
+        table(['方向','排序','泛称 HOTA','泛称 DetA','泛称 AssA','TP50','FP50'],rows),
+        '反馈样本为零时，递归权重始终保持 .5。Brier 未定义。'
+        '该诊断只核对原账本在哪些表达实际购买过信号。'
+        ' [泛称排序](face_sports_generic_persistence_20261202.md)'
+    ))+'\n',encoding='utf-8')
+    print(costs,rows,flush=True)
+
+
+if __name__=='__main__':
+    audit_paid()

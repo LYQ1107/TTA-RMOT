@@ -252,7 +252,7 @@ def evaluate():
                 a,b = [sports.hota(boot[d,k][draw].sum(1)) for k in (key,keys[0])]
                 rows.append([d,opponent,name,point,point-base,*np.quantile(a-b,[.025,.975])])
             passed[d] |= values[advancing]>max(values[k] for k in ('P',comparison,'SHAM'))
-    readouts = [[d,c['calls'],c['audits'],*[c[k]/max(c['audits'],1) for k in
+    readouts = [[d,c['calls'],c['audits'],*[c[k]/c['audits'] if c['audits'] else None for k in
                  ('source_brier','visual_brier','half_brier','adaptive_brier')],c['seconds']]
                 for d,c in sorted(cost.items())]
     write(REPORT.with_suffix('.json'),dict(official=official,source=sha(path),rows=rows,feedback=readouts,
@@ -266,7 +266,8 @@ def evaluate():
         '首次写收据时 NumPy 浮点需要转换为 JSON 数值。修复后续跑，已封存单元完整保留。',
         table(['方向','人数来源','排序','HOTA','较原排序差','95% 下界','95% 上界'],rows),
         table(['方向','原调用','可用教师反馈','当前 Brier','记忆 Brier' if GENERIC else '视觉 Brier',
-               '半混 Brier','递归 Brier','合计进程秒'],readouts),
+               '半混 Brier','递归 Brier','合计进程秒'],
+              [['—' if value is None else value for value in row] for row in readouts]),
         f'晋级结果为 C3 {passed["C3"]}、C4 {passed["C4"]}。'
         '教师反馈统计与官方固定人数排序分别计算。新增模型、GPU 和教师调用为零。',
         f'[事前登记]({NAME}_PROTOCOL.md)'
