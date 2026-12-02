@@ -1,0 +1,132 @@
+{
+  "results": {
+    "initial": {
+      "scores": {
+        "PART": {
+          "n": 246,
+          "positive": 5,
+          "brier": 0.055364648846320835,
+          "auc": 0.9120331950207469,
+          "tp": 3,
+          "fp": 15,
+          "recall": 0.6,
+          "image_tokens": 24600,
+          "language_tokens": 21495,
+          "forward_seconds": 10.676256203373972,
+          "peak_GiB": 4.333001136779785
+        },
+        "STATE": {
+          "n": 246,
+          "positive": 5,
+          "brier": 0.02847774282798523,
+          "auc": 0.8141078838174274,
+          "tp": 3,
+          "fp": 6,
+          "recall": 0.6,
+          "image_tokens": 24600,
+          "language_tokens": 45756,
+          "forward_seconds": 6.207672574634974,
+          "peak_GiB": 4.333001136779785
+        }
+      },
+      "delta": -0.026886906018335602,
+      "ci95": [
+        -0.06684937410771113,
+        0.004680583201495996
+      ],
+      "true_elsewhere": 155,
+      "false_elsewhere": 59,
+      "state_allowed_mass": 0.9999404561713459
+    },
+    "confirmation": {
+      "scores": {
+        "PART": {
+          "n": 674,
+          "positive": 18,
+          "brier": 0.04285431743359731,
+          "auc": 0.9404640921409214,
+          "tp": 11,
+          "fp": 29,
+          "recall": 0.6111111111111112,
+          "image_tokens": 67400,
+          "language_tokens": 58870,
+          "forward_seconds": 16.80781227357026,
+          "peak_GiB": 4.333001136779785
+        },
+        "STATE": {
+          "n": 674,
+          "positive": 18,
+          "brier": 0.04414370743736906,
+          "auc": 0.8072493224932249,
+          "tp": 10,
+          "fp": 25,
+          "recall": 0.5555555555555556,
+          "image_tokens": 67400,
+          "language_tokens": 125364,
+          "forward_seconds": 16.58257741647928,
+          "peak_GiB": 4.333001136779785
+        }
+      },
+      "delta": 0.0012893900037717451,
+      "ci95": [
+        -0.007013379406996239,
+        0.009051579281458918
+      ],
+      "true_elsewhere": 396,
+      "false_elsewhere": 202,
+      "state_allowed_mass": 0.9999195158658466
+    },
+    "all": {
+      "scores": {
+        "PART": {
+          "n": 920,
+          "positive": 23,
+          "brier": 0.046199471267869045,
+          "auc": 0.9321409529349037,
+          "tp": 14,
+          "fp": 44,
+          "recall": 0.6086956521739131,
+          "image_tokens": 92000,
+          "language_tokens": 80365,
+          "forward_seconds": 27.484068476944227,
+          "peak_GiB": 4.333001136779785
+        },
+        "STATE": {
+          "n": 920,
+          "positive": 23,
+          "brier": 0.03995476472659904,
+          "auc": 0.810479375696767,
+          "tp": 13,
+          "fp": 31,
+          "recall": 0.5652173913043478,
+          "image_tokens": 92000,
+          "language_tokens": 171120,
+          "forward_seconds": 22.79024999111426,
+          "peak_GiB": 4.333001136779785
+        }
+      },
+      "delta": -0.006244706541270001,
+      "ci95": [
+        -0.021740358284726893,
+        0.005244989665841584
+      ],
+      "true_elsewhere": 538,
+      "false_elsewhere": 259,
+      "state_allowed_mass": 0.9999251151214475
+    }
+  },
+  "pass_gate": true,
+  "GT_open_attempts": 0,
+  "source": "22ff73ba7158ee83ba4fc4be4a0fe61e1cb01db3a833563bfa0163c6e62a5d02",
+  "gpus": [
+    "0",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "1"
+  ],
+  "wall": 33.85334893001709
+}
