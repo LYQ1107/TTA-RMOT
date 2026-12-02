@@ -499,6 +499,64 @@ def historical_kd(direction,videos):
     return modes
 
 
+def audit_purchased_answers(plan,sealed_units):
+    from scripts.a100_mechanism_offline import gt_root
+    from scripts.a800_face_roster_choice import mask_from_seal
+    from scripts.analyze_pf_full_offline import load_eval_gt, matched_pairs, overlaps
+
+    totals = defaultdict(lambda: defaultdict(Counter))
+    for item in plan['units']:
+        case = item['case']
+        direction, target, video = (case[k] for k in ('pair','target','evaluated_video'))
+        md = subset_metadata(target,video)
+        data = md['videos'][video]
+        indices = defaultdict(list)
+        for i,(frame,track) in enumerate(data['observations']):
+            if frame in item['times']:
+                indices[frame].append((track,i))
+        query_rows = {ep['expression_id']:i for i,ep in enumerate(md['episodes'])}
+        truth_by_query = {}
+        matches = {}
+
+        def observed(query,frame,track):
+            if query not in truth_by_query:
+                truth_by_query[query] = load_eval_gt(gt_root(target),video,query)
+            if (query,frame) not in matches:
+                candidates = indices[frame]
+                boxes = [xyxy([float(x) for x in data['lines'][i].split(',')[2:6]]) for _,i in candidates]
+                truth = [box for _,box in truth_by_query[query].get(frame,[])]
+                matched = matched_pairs(overlaps(boxes,truth),list(range(len(boxes))))
+                matches[query,frame] = {candidate:(i,j in matched) for j,(candidate,i) in enumerate(candidates)}
+            i, is_match = matches[query,frame][track]
+            return (query_rows[query],i), is_match
+
+        for mode in ARMS:
+            root = OUT/mode/direction/video
+            stamp = bank.read(root/'sealed.json')
+            assert sha(root/'sealed.json') == sealed_units[str(root)]
+            assert sha(root/'renders.json') == stamp['files']['renders.json']
+            predicted = mask_from_seal(root/'predictions',md)
+            if mode == 'DONOR':
+                donor = predicted
+            summary = totals[direction][mode]
+            for frame,record in bank.read(root/'renders.json').items():
+                for answer in record['answers']:
+                    request = answer['request']
+                    assert int(frame) == request['frame_id']
+                    cell, truth = observed(request['query_id'],int(frame),request['track_id'])
+                    probability = answer['probability']
+                    yes = probability > .5
+                    relative = int(predicted[cell])-int(donor[cell])
+                    summary.update(calls=1,positive=int(truth),correct=int(truth==yes),
+                                   true_yes=int(truth and yes),false_yes=int(not truth and yes),
+                                   brier_sum=(probability-int(truth))**2,
+                                   selected_true_added=int(truth and relative==1),
+                                   selected_true_removed=int(truth and relative==-1),
+                                   selected_false_added=int(not truth and relative==1),
+                                   selected_false_removed=int(not truth and relative==-1))
+    return dict(totals)
+
+
 def evaluate():
     pin = OUT/'before_GT.json'
     s = bank.read(pin)
@@ -570,7 +628,8 @@ def evaluate():
     dst = bank.PUBLIC/(NAME+'.json')
     bank.atomic_json(dst,dict(results=tables,aggregate=aggregate,gate=gates,plan=p,GT_open_attempts=0,
         seal=sha(pin),official=sha(OUT/'official.json'),fresh_calls=s['new_calls'],exact_actual_visual_cost=True,
-        offline_slices=slices(p,per_methods),max_independent_HOTA_abs_error=reproduce_error))
+        offline_slices=slices(p,per_methods),purchased_answer_diagnostic=audit_purchased_answers(p,s['units']),
+        max_independent_HOTA_abs_error=reproduce_error))
     print(json.dumps(dict(aggregate=aggregate,gates=gates),indent=2))
 
 
