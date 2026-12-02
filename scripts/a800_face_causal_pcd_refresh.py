@@ -326,7 +326,7 @@ def main():
     direction, mode = opts.direction, opts.mode
     variant = os.environ['FACE_PCD_REFRESH_VARIANT']
     assert variant in VARIANTS
-    joined.OUT = cold.OUT = OUT/variant
+    joined.OUT = cold.OUT = OUT if formal else OUT/variant
     if opts.job=='appearance':
         if variant=='DENSE':
             raw.canonical.appearance(direction,mode)
