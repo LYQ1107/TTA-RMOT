@@ -206,6 +206,32 @@ def project():
                                              GT_open_attempts=0))
 
 
+def replaced_address_stats(video, parent, original, replacement):
+    """Attribute position-level replacements against the sealed parent's errors."""
+    from scripts.a800_face_proxy_risk import truth
+
+    md = gaze.subset_metadata('KITTI-V2', video)
+    queries = {r['expression_id']: i for i, r in enumerate(md['episodes'])}
+    columns = {tuple(key): i for i, key in enumerate(md['videos'][video]['observations'])}
+    base = gaze.mask_from_seal(Path(parent['folder']), md)
+    labels = truth(md, 'KITTI-V2', video)
+    sides = {'old': Counter(), 'new': Counter()}
+    for left, right in zip(original, replacement, strict=True):
+        assert left['frame_id']==right['frame_id'] and left['view']==right['view']
+        if (left['query_id'], left['track_id']) == (right['query_id'], right['track_id']):
+            continue
+        for side, item in (('old', left), ('new', right)):
+            q = queries[item['query_id']]
+            c = columns[item['frame_id'], item['track_id']]
+            yes = item['probability']>.5
+            observed, target = base[q, c], labels[q, c]
+            sides[side].update(slots=1, correction=int(yes!=observed and yes==target),
+                               damage=int(yes!=observed and yes!=target),
+                               missed=int(target and not observed), over=int(observed and not target),
+                               wrong_answer=int(yes!=target))
+    return sides
+
+
 def evaluate():
     from flex_uda.a100.fast_evaluation_reuse import evaluate_many
 
@@ -223,7 +249,7 @@ def evaluate():
     official = evaluate_many(master['tasks'], max_workers=16, use_cache=False)
     for task in master['tasks']:
         groups[task['pair']][task['method']].append(task)
-    costs, addresses = {}, {}
+    costs, addresses, replacements = {}, {}, {}
     for row in joint.fixed.registration():
         base, _, original, _, _, _ = joint.input_for(row)
         case = row['unit']['case']
@@ -239,8 +265,10 @@ def evaluate():
             books[name] = read(book)
         key = f'{d}/{v}'
         addresses[key] = joint.address_diagnostic(v, base['task'], books)
+        replacements[key] = replaced_address_stats(v, base['task'], original, books[ARM])
         c = saved['cost']
         old = saved['original_cost']
+        assert replacements[key]['new']['slots']==saved['audit']['replaced']
         costs[key] = dict(actual=c, original=old, seconds=saved['seconds'], replaced=saved['audit']['replaced'],
                           calls=saved['calls'], token_match=c['tokens']==old['tokens'],
                           seal=sha(dest/'sealed.json'))
@@ -266,6 +294,7 @@ def evaluate():
                         equal_tokens=all(r['token_match'] for key,r in costs.items() if key.startswith(d+'/')))
     promoted = all(all(part.values()) for part in gates.values())
     data = dict(metrics=values, gates=gates, promoted=promoted, costs=costs, addresses=addresses,
+                replacements=replacements,
                 by_video=individual, official=official, input=sha(path), GT_open_attempts=0,
                 wall_seconds=read(OUT/'before_GT.json')['wall_seconds'])
     write(REPORT.with_suffix('.json'), data)
@@ -283,6 +312,14 @@ def evaluate():
     summary += '\n\n'+table(['方向','方案','父名单漏选地址','父名单误选地址','真实 Yes','错误 Yes','离线完美答复净行容量'],
                              [[d,a,*[r[k] for k in ('old_missed','old_false_positive','true_yes','false_yes','oracle_net_rows')]]
                               for d,part in sorted(counts.items()) for a,r in part.items()])
+    swapped = defaultdict(lambda: defaultdict(Counter))
+    for key, part in replacements.items():
+        for side, fields in part.items():
+            swapped[key.split('/')[0]][side].update(fields)
+    summary += '\n\n'+table(['方向','换问位置','地址数','当帧纠正父名单','当帧改错父名单','教师答错'],
+                             [[d,label,*[part[side][key] for key in ('slots','correction','damage','wrong_answer')]]
+                              for d,part in sorted(swapped.items()) for side,label in
+                              (('old','被撤下'),('new','新地址'))])
     summary += '\n\n净行容量由封存后的当前真值计算，限制为同一连续轨迹段，每句每段最多选一个地址。它只用于离线选址诊断。耗时的共同起点是封存学生分数。KITTI 只有四个物理录像，报告点估计。\n\n'
     summary += f'[登记]({NAME}_PROTOCOL.md) · [机器记录]({NAME}.json)\n'
     REPORT.with_suffix('.md').write_text(summary, encoding='utf-8')
