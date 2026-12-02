@@ -21,9 +21,11 @@ sports = budgets.sports
 REWARD = {'QUARTER':.25,'MAX':1.,'SHAM':.25}
 MODELS = ('P',*fair.PAIRED)
 COMBINATIONS = [('P',d) for d in MODELS]+[(k,d) for k in fair.PAIRED for d in ('P',k)]
+SURVIVAL = False
+RETENTION_OUT = OUT
 
 
-def replay(obs,prior,static,known,*,strength,wrong=False):
+def replay(obs,prior,static,known,*,strength,wrong=False,quality=None):
     result = np.zeros_like(static)
     previous = {}
     last = None
@@ -46,6 +48,8 @@ def replay(obs,prior,static,known,*,strength,wrong=False):
         locked = known[:,cols]
         ranks = np.argsort(np.argsort(-prior[:,cols],axis=1,kind='stable'),axis=1,kind='stable')
         value = 1.-ranks/len(cols)+strength*ranking_bias
+        if quality is not None:
+            value += .5*quality[cols]
         value[locked] = -np.inf
         need = (old & ~locked).sum(axis=1)
         pick = np.argsort(np.argsort(-value,axis=1,kind='stable'),axis=1,kind='stable') < need[:,None]
@@ -139,6 +143,30 @@ def generate_unit(record):
         locked[m] = control_locks
     early = obs[:,0] <= (obs[:,0].min()+obs[:,0].max())//2
     fresh, reused, diag = [],[],{}
+    variants = {a:dict(strength=b,wrong=a=='SHAM') for a,b in REWARD.items()}
+    survival_audit = {}
+    if SURVIVAL:
+        from scripts import a800_face_sports_survival as forecast
+
+        bank = meta['videos'][v]
+        boxes = np.asarray([x.split(',')[2:6] for x in bank['lines']],dtype=float)
+        args = bank['width'],bank['height']
+        chance,age,survival_audit,_ = forecast.estimate(obs,boxes,*args)
+        prefix,_,_,_ = forecast.estimate(obs[early],boxes[early],*args)
+        np.testing.assert_array_equal(chance[early],prefix)
+        scrambled = chance.copy()
+        for cols in gaze.by_frame(obs).values():
+            order_by_id = cols[np.argsort(obs[cols,1],kind='stable')]
+            scrambled[order_by_id] = np.roll(chance[order_by_id],1)
+        variants = {'SURVIVE':dict(strength=1.,quality=chance),'AGE':dict(strength=1.,quality=age),
+                    'WRONG':dict(strength=1.,quality=scrambled),'NO_RETENTION':dict(strength=0.,quality=chance)}
+        new_root = RETENTION_OUT/'units'/d/v
+        old_pin = new_root/'sealed.json'
+        old_index = read(RETENTION_OUT/'before_GT.json')
+        assert not old_index['GT_open_attempts'] and sha(old_pin)==old_index['units'][str(new_root)]
+        old = read(old_pin)
+        assert not old['GT_open_attempts'] and old['parent_sha']==digest
+        previous_max = {t['method']:t for t in old['new']+old['reused'] if t['method'].startswith('MAX__')}
     for model,donor in COMBINATIONS:
         pairing = name(model,donor)
         original = tasks[pairing]
@@ -148,13 +176,17 @@ def generate_unit(record):
         np.testing.assert_array_equal(check,original_subset)
         reused.append(dict(original,method=pairing))
         _,diag[pairing] = replay(obs,order[model],original_subset,locked[model],strength=0)
-        for arm,strength in REWARD.items():
+        if SURVIVAL:
+            maximum = 'MAX__'+pairing
+            reused.append(previous_max[maximum])
+            diag[maximum] = old['changes'][maximum]
+        for arm,args in variants.items():
             if model!='P' and arm=='SHAM':
                 continue
             tag = arm+'__'+pairing
-            args = dict(strength=strength,wrong=arm=='SHAM')
             changed,diag[tag] = replay(obs,order[model],original_subset,locked[model],**args)
-            prefix,_ = replay(obs[early],order[model][:,early],original_subset[:,early],locked[model][:,early],**args)
+            prefix_args = dict(args,quality=args['quality'][early]) if 'quality' in args else args
+            prefix,_ = replay(obs[early],order[model][:,early],original_subset[:,early],locked[model][:,early],**prefix_args)
             np.testing.assert_array_equal(changed[:,early],prefix)
             if np.array_equal(changed,original_subset):
                 reused.append(dict(original,method=tag))
@@ -169,6 +201,7 @@ def generate_unit(record):
     assert not scope
     seq = [v+'+'+meta['episodes'][i]['expression_id'] for i in ids]
     write(pin,dict(parent_sha=digest,generic=seq,GT_open_attempts=0,new=fresh,reused=reused,changes=diag,
+                   survival={int(k):dict(m) for k,m in survival_audit.items()},
                    calls=len(main_records),seconds=perf_counter()-start))
     return str(out),sha(pin)
 
@@ -208,11 +241,14 @@ def evaluate():
     assert not pin['GT_open_attempts'] and pin['parent_sha']==sha(fair.OUT/'before_GT.json')
     official = gaze.official_part(source,OUT/'official.json')['official']
     metrics, scopes, activity = defaultdict(list),{},defaultdict(Counter)
+    survival = defaultdict(Counter)
     for root,digest in pin['units'].items():
         receipt = Path(root)/'sealed.json'
         assert sha(receipt)==digest
         r = read(receipt)
         d,v = Path(root).parts[-2:]
+        for m in r.get('survival',{}).values():
+            survival[d].update(m)
         scopes[d,v] = set(r['generic'])
         for key in r['changes']:
             activity[d,key].update(r['changes'][key])
@@ -233,6 +269,7 @@ def evaluate():
         rows.append([d,arm,values['HOTA'],100*np.sqrt(det*ass).mean(),100*det.mean(),100*ass.mean(),
                      int(tp[9]),int(fp[9]),edits['flips']/edits['exposure']])
     paired, gate = [],{}
+    narrowed = []
     for d in fair.SPORTS:
         draw = np.random.RandomState(0).randint(13,size=(2000,13))
         def compare(arm,base):
@@ -240,22 +277,38 @@ def evaluate():
             delta = scores[d,arm]-scores[d,base]
             paired.append([d,arm,base,delta,*np.quantile(h1-h0,[.025,.975])])
             return delta
-        for n in ('QUARTER','MAX'):
-            gains = [compare(n+'__'+name('P',donor),name('P',donor)) for donor in MODELS]
+        modes = ('SURVIVE','AGE','WRONG','NO_RETENTION') if SURVIVAL else ('QUARTER','MAX')
+        for n in modes:
+            reference = 'MAX__' if SURVIVAL else ''
+            gains = [compare(n+'__'+name('P',donor),reference+name('P',donor)) for donor in MODELS]
             reciprocal = []
             for opponent in fair.PAIRED:
                 reciprocal.append(compare(n+'__'+name('P',opponent),n+'__'+opponent))
                 reciprocal.append(compare(n+'__P',n+'__'+name(opponent,'P')))
-            sham = [compare(n+'__'+name('P',d0),'SHAM__'+name('P',d0)) for d0 in MODELS]
-            gate[d,n] = bool(gains[0]>0 and min(reciprocal)>=0 and min(sham)>0)
+            if SURVIVAL:
+                if n=='SURVIVE':
+                    against_wrong = compare('SURVIVE__P_AT_FACE_POOLED','WRONG__P_AT_FACE_POOLED')
+                    gate[d,n] = bool(gains[0]>=0 and gains[2]>0 and against_wrong>0)
+                    max_gap = compare('MAX__P_AT_FACE_POOLED','MAX__FACE_POOLED')
+                    narrowed.append(reciprocal[2]>max_gap)
+            else:
+                sham = [compare(n+'__'+name('P',d0),'SHAM__'+name('P',d0)) for d0 in MODELS]
+                gate[d,n] = bool(gains[0]>0 and min(reciprocal)>=0 and min(sham)>0)
+    audit = [[d,a['count'],a['positive'],a['forecast']/a['count'],a['previous_age']/a['count'],a['prior']/a['count']]
+             for d,a in sorted(survival.items())]
+    advanced = all(gate.values()) and any(narrowed) if SURVIVAL else any(
+        all(gate[d,a] for d in fair.SPORTS) for a in ('QUARTER','MAX'))
     write(REPORT.with_suffix('.json'),dict(official=official,seal=sha(source),values=rows,comparisons=paired,
-          passed={f'{d}/{n}':v for (d,n),v in gate.items()},new_teacher=0,new_GPU=0,GT_open_attempts=0))
+          passed={f'{d}/{n}':v for (d,n),v in gate.items()},passed_stage=advanced,survival_audit=audit,
+          new_teacher=0,new_GPU=0,GT_open_attempts=0))
     REPORT.with_suffix('.md').write_text('\n\n'.join((
-        '# SportsMOT 泛称的固定人数连续选集',
+        '# SportsMOT 固定人数的因果存续选集' if SURVIVAL else '# SportsMOT 泛称的固定人数连续选集',
         '90 个 DEV 单元，每方向 105 条泛称。状态只连续继承上一帧，原付费锁定与逐帧人数均通过。'
         '所有变化预测先封存再独立官评。HOTA 复算差为 0.0。',
         table(['方向','臂','完整 HOTA','泛称 HOTA','泛称 DetA','泛称 AssA','TP50','FP50','身份翻转率'],rows),
         table(['方向','方法','参照','HOTA 差','95% 下界','95% 上界'],paired),
+        *(('过去已到期的轨迹存续事件为 GT-free 反馈。',
+           table(['方向','到期','存续','估计 Brier','年龄分 Brier','.5 Brier'],audit)) if SURVIVAL else ()),
         '晋级情况按方向、名额见机器表。锁定部分使用原固定人数办法的当前选择。'
         '翻转率分母为同一轨迹相邻两帧均有观测的泛称单元。新增 GPU、教师或训练为零。',
         f'[事前登记]({NAME}_PROTOCOL.md)'
@@ -263,7 +316,23 @@ def evaluate():
     print(gate,flush=True)
 
 
-if __name__=='__main__':
+def main():
+    global SURVIVAL, NAME, REPORT, OUT
     p = ArgumentParser()
     p.add_argument('phase',choices=('contract','generate','evaluate'))
-    globals()[p.parse_args().phase]()
+    p.add_argument('--survival',action='store_true')
+    opts = p.parse_args()
+    SURVIVAL = opts.survival
+    if SURVIVAL:
+        from scripts import a800_face_sports_survival as forecast
+
+        NAME = forecast.NAME
+        OUT = fair.OUT.with_name(NAME)
+        REPORT = fair.REPORT.with_name(NAME)
+        if opts.phase=='contract':
+            forecast.contract()
+    globals()[opts.phase]()
+
+
+if __name__=='__main__':
+    main()
