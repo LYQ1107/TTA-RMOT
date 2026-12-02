@@ -337,6 +337,80 @@ def replay():
           sensor=sha(OUT/'sensor_before_GT.json'),seconds=perf_counter()-start,GT_open_attempts=0))
 
 
+def membership_audit(master):
+    from scripts.a800_face_proxy_risk import truth
+
+    inputs = fixed.parent.OUT/'before_GT.json'
+    archived = read(inputs)
+    assert sha(inputs)==master['source']
+    unit_totals, ceilings = {}, {}
+    for inp in joint.fixed.registration():
+        c = inp['unit']['case']
+        d,v = c['pair'],c['evaluated_video']
+        source = fixed.parent.OUT/'units'/d/v/fixed.parent.ARM
+        original,md,obs,setup,_,_,_,_ = fixed.books(inp,archived['units'][str(source)])
+        sensors,_ = verified_sensors(v,obs,setup)
+        parent = gaze.mask_from_seal(Path(original['tasks'][0]['folder']),md)
+        y = truth(md,c['target'],v)
+        pairs = gaze.by_frame(obs)
+        q_motion = np.isin(setup['groups'],('moving','still'))
+        q_groups = {'motion':q_motion,'other':~q_motion}
+        allowed = np.zeros_like(parent)
+        for f, cols in pairs.items():
+            allowed[:,cols] = (q_motion[:,None] & (np.array(setup['category'])[:,None]==setup['types'][f]) &
+                                (sensors[f][1][1]!=0))
+        ceilings[f'{d}/{v}'] = sum(int(np.minimum((allowed[:,ix]&~parent[:,ix]&y[:,ix]).sum(1),
+                                                (allowed[:,ix]&parent[:,ix]&~y[:,ix]).sum(1)).sum())
+                                   for ix in pairs.values())
+        for arm in ARMS:
+            p = OUT/'units'/d/v/arm
+            assert sha(p/'sealed.json')==master['units'][str(p)]
+            task = next(t for t in read(p/'sealed.json')['tasks'] if t['method']==arm+'_AT_RETAIN')
+            mask = gaze.mask_from_seal(Path(task['folder']),md)
+            delta = {}
+            for name,take in q_groups.items():
+                new, lost = mask[take]&~parent[take],parent[take]&~mask[take]
+                real = y[take]
+                support = allowed[take]
+                delta[name] = dict(added=int(new.sum()),removed=int(lost.sum()),added_true=int((new&real).sum()),
+                                   removed_true=int((lost&real).sum()),
+                                   outside_sensor=int(((new|lost)&~support).sum()))
+            unit_totals[f'{d}/{v}/{arm}'] = delta
+    return unit_totals,ceilings
+
+
+def motion_only_hota(groups):
+    """Combine sealed official sequences with the perturbation confined to motion queries."""
+    import csv
+    from scripts.analyze_pf_video_uncertainty import HOTA, unpack
+
+    selector = set()
+    for row in joint.fixed.registration():
+        c = row['unit']['case']
+        qfile = Path(c['temporal_queries'])
+        assert sha(qfile)==c['temporal_queries_sha256']
+        selector.update(c['evaluated_video']+'+'+q['query_id'] for q in read(qfile)['queries']
+                        if road.query_group(q['query_text'])[0] in ('moving','still'))
+    metric = HOTA({'PRINT_CONFIG':False})
+    results = {}
+    for d,methods in groups.items():
+        for suffix in ('','_AT_RETAIN','_AT_P'):
+            base_key = 'RETAIN_AT_P' if suffix=='_AT_P' else 'RETAIN'
+            group = {}
+            for alternate,key in ((False,base_key),(True,'COMP_RECURSIVE'+suffix)):
+                for t in methods[key]:
+                    detail = Path(t['folder'])/'results/pedestrian_detailed.csv'
+                    with detail.open() as f:
+                        for r in csv.DictReader(f):
+                            s = r['seq']
+                            if s!='COMBINED' and (s in selector)==alternate:
+                                assert s not in group
+                                group[s] = unpack(r,metric)
+            assert len(group)==862
+            results[d,suffix or 'native'] = float(metric.combine_sequences(group)['HOTA'].mean()*100)
+    return results
+
+
 def summarize():
     from flex_uda.a100.fast_evaluation_reuse import evaluate_many
     from scripts.a800_face_deferred_gaze import result
@@ -410,12 +484,29 @@ def summarize():
     doc += '\n\n'+table(['方向','固定人数切面','表达数',*main],
                              [[d,g,s['RETAIN']['expressions'],*[s[k]['HOTA'] for k in main]]
                               for (d,g),s in sorted(slices.items()) if g!='ALL'])
+    membership,headroom = membership_audit(master)
+    group_rows = defaultdict(Counter)
+    for key, data in membership.items():
+        d,_,arm = key.split('/')
+        for name,counts in data.items():
+            group_rows[d,arm,name].update(counts)
+    doc += '\n\n'+table(['方向','臂','查询','加入行','移除行','真加入','真移除','数值直接支持范围外的变动'],
+                             [[d,a,g,*[n[k] for k in ('added','removed','added_true','removed_true','outside_sensor')]]
+                              for (d,a,g),n in sorted(group_rows.items())])
+    doc += '\n\n名单行归因固定 RETAIN 人数。数值直接支持定义为同类、动静表达且补偿秩非零。'
+    doc += '机器记录另外给出该支持范围内的理想真值替换容量，只作离线逐帧匹配诊断。'
+    scoped = motion_only_hota(groups)
+    doc += '\n\n'+table(['方向','人数','仅动静序列使用新读出 HOTA'],
+                             [[d,k,s] for (d,k),s in sorted(scoped.items())])
+    doc += '\n\n此补充统计按既有文本中的动静查询选整条序列，再精确合并两组已经官评的序列。用于定量归因跨表述传播，不参与本轮晋级。'
     doc += f"\n\n传感器提取的并行 CPU 墙钟 {read(bank)['seconds']:.3f} 秒，四臂和前缀验证的并行回放墙钟 {master['seconds']:.3f} 秒。回放从封存的冻结分数、视觉特征和原问题开始。KITTI 只有四个物理录像，机器记录提供单视频点估计。\n\n"
     doc += f'[预登记]({NAME}_PROTOCOL.md) · [机器记录]({NAME}.json)\n'
     REPORT.with_suffix('.md').write_text(doc,encoding='utf-8')
     write(REPORT.with_suffix('.json'),dict(metrics=values,by_video=by_video,
           slices={f'{d}/{g}':s for (d,g),s in slices.items()},per_arm=detail,official=official,
           checks=checks,sensor=sensors,official_detail_hashes=proofs,passed=passed,gates=judge,
+          membership=membership,same_count_row_headroom=headroom,
+          motion_only={f'{d}/{k}':s for (d,k),s in scoped.items()},
           before_eval=sha(p),GT_open_attempts=0,teacher_calls=0,GPU_calls=0,
           runtime=dict(geometry=read(bank)['seconds'],replay=master['seconds'])))
     print(judge,[(d,{k:round(v[k]['HOTA'],6) for k in names}) for d,v in values.items()],flush=True)
