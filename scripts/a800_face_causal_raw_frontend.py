@@ -50,7 +50,7 @@ def export_face_rgb(direction, video, dest):
                 asset=str(asset), hashes={'measurements.npz': ref['sha']}, peak_gpu_bytes=0)
 
 
-def export_kd_appearance(direction, video, dest, *, include_histograms=True):
+def export_kd_appearance(direction, video, dest, *, include_histograms=True, cuda_graph=False):
     from flex_uda.active.color_cohort import part_histograms
     from flex_uda.active.frozen_appearance import WEIGHT, crop_tensor, load_model
 
@@ -67,6 +67,12 @@ def export_kd_appearance(direction, video, dest, *, include_histograms=True):
     torch.cuda.synchronize()
     load_seconds = perf_counter() - load_at
     assert not any(p.requires_grad for p in model.parameters())
+    if cuda_graph:
+        from flex_uda.active.dino_cuda_graph import DinoCudaGraph
+
+        forward = DinoCudaGraph(model)
+    else:
+        forward = model
     dino = np.zeros((len(obs), 768), dtype=np.float32)
     dino_valid = np.zeros(len(obs), dtype=bool)
     rgb = np.empty((len(obs), 3, 104), dtype=np.float32) if include_histograms else None
@@ -94,7 +100,7 @@ def export_kd_appearance(direction, video, dest, *, include_histograms=True):
         for first in range(0, len(ids), 32):
             part = slice(first, first + 32)
             with torch.inference_mode():
-                vectors = model(torch.stack(packed[part]).cuda()).cpu().float().numpy()
+                vectors = forward(torch.stack(packed[part]).cuda()).cpu().float().numpy()
             dino[ids[part]] = vectors
             dino_valid[ids[part]] = True
         frame_cost[2] += perf_counter() - start
@@ -110,7 +116,8 @@ def export_kd_appearance(direction, video, dest, *, include_histograms=True):
     return dict(seconds=perf_counter() - begin, load_seconds=load_seconds, frames=len(groups),
                 elements=len(obs), decode_seconds=frame_cost[0], crop_hist_seconds=frame_cost[1],
                 forward_seconds=frame_cost[2], hashes=hashes, asset=str(dest), weight_sha256=weight_hash,
-                peak_gpu_bytes=torch.cuda.max_memory_allocated())
+                peak_gpu_bytes=torch.cuda.max_memory_allocated(),
+                graph=forward.stats() if cuda_graph else None)
 
 
 def run_part(direction, name):
