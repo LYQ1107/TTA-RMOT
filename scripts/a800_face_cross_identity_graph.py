@@ -26,7 +26,7 @@ from scripts.a800_face_measurement_tables import PUBLIC, table
 from scripts.a800_face_roster_choice import mask_from_seal
 from scripts.a800_face_stream25_counts import project_framewise
 from scripts.a800_face_track_allocation import (
-    PAIRS, atomic_json, cohort, file_sha, generation_guard, read, seal_mask, verify_predictions,
+    PAIRS, atomic_json, cohort, file_sha, generation_guard, read, seal_mask, subset_metadata, verify_predictions,
 )
 
 NAME = 'face_cross_identity_graph_20261202'
@@ -368,11 +368,11 @@ def evaluate_unit(item):
 
 
 def report():
-    t0=perf_counter()
     path=OUT/'before_GT.json'
     p=read(path)
     assert not p['gt'] and len(p['tasks'])==148*len(MODES)
     o=official_part(path,OUT/'official.json')
+    t0=perf_counter()
     with ProcessPoolExecutor(10) as pool:
         units=list(pool.map(evaluate_unit,p['units'].items()))
     scores, ablation, zero, by_family, reference = {}, {}, [], {}, []
@@ -412,7 +412,7 @@ def report():
     passed=min(gate['delta'].values())>=.3 and gate['positive']>=4 and gate['count_at_base']>0
     wall=perf_counter()-t0
     output=dict(scores=scores,macro=macro,gate=gate,passed=passed,details=ablation,paid_forecast=by_family,rows=units,
-                wall=dict(generation=p['wall'],official_and_offline=wall),GT_open_attempts=0,source=file_sha(path),
+                wall=dict(generation=p['wall'],official=o['official']['total_wall_seconds'],offline=wall),GT_open_attempts=0,source=file_sha(path),
                 official=file_sha(OUT/'official.json'),reproduction=max(zero),new_Gpu=0,new_calls=0,comparisons=reference)
     atomic_json(PUBLIC/(NAME+'.json'),output)
     metrics=('HOTA','DetA','DetRe','AssA','IDF1','IDSW','rows','TP50','FP50')
@@ -436,7 +436,7 @@ def report():
             [[d,a,*z] for d,r in ablation.items() for a,z in r['member'].items()]),
         table(['方向','范围','问答数',*[f'{a} 教师 Brier' for a in NAMES],*[f'{a} GT Brier' for a in NAMES]],breakouts),
         table(['方向','同预算最强','ADAPT 减同预算','满预算最强','ADAPT 减满预算'],reference),
-        f'生成墙钟 {p["wall"]:.2f} 秒，官方与独立诊断 {wall:.2f} 秒。'
+        f'生成、官评及独立归因墙钟分别为 {p["wall"]:.2f} / {o["official"]["total_wall_seconds"]:.2f} / {wall:.2f} 秒。'
         f'官方 HOTA 独立复算最大误差 {max(zero):.12g}。该 CPU 回放不提供端到端冷启动时间。',
         '[事前约定](face_cross_identity_graph_protocol_20261202.md) · [机器表](face_cross_identity_graph_20261202.json)',
     ])+'\n')
