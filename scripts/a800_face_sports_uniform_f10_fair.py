@@ -32,7 +32,7 @@ def one(entry):
         previous = read(pin)
         assert not previous['GT_open_attempts'] and previous['primary'] == primary_pin
         assert all(sha(Path(p)) == h for p,h in previous['controllers'].items())
-        return str(pin), sha(pin)
+        return str(root), sha(pin)
     meta = gaze.subset_metadata(partition.TARGET, video)
     obs = np.asarray(meta['videos'][video]['observations'])
     ids = {q['expression_id']: i for i,q in enumerate(meta['episodes'])}
@@ -109,7 +109,7 @@ def one(entry):
                 save(label+'_AT_P',fair.project_framewise(their_order,primary,obs))
     assert not guard
     write(pin,dict(primary=primary_pin,controllers=controller_pins,tasks=fresh,reused=keep,costs=costs,GT_open_attempts=0))
-    return str(pin),sha(pin)
+    return str(root),sha(pin)
 
 
 def generate():
@@ -122,7 +122,7 @@ def generate():
     with ProcessPoolExecutor(max_workers=10) as pool:
         units = dict(pool.map(one,jobs))
     assert not guard
-    tasks = [t for f in units for t in read(Path(f))['tasks']]
+    tasks = [t for f in units for t in read(Path(f)/'sealed.json')['tasks']]
     write(OUT/'before_GT.json',dict(units=units,tasks=tasks,inputs={str(p):sha(p),str(k):sha(k)},GT_open_attempts=0))
     print(len(units), 'clips,', len(tasks), 'derived predictions',flush=True)
 
@@ -135,8 +135,9 @@ def evaluate():
     groups = defaultdict(list)
     costs = defaultdict(Counter)
     for path,digest in master['units'].items():
-        assert sha(Path(path))==digest
-        row = read(Path(path))
+        receipt = Path(path)/'sealed.json'
+        assert sha(receipt)==digest
+        row = read(receipt)
         direction = row['reused'][0]['pair']
         for t in row['tasks']+row['reused']:
             groups[direction,t['method']].append(t)
@@ -172,6 +173,7 @@ def evaluate():
         table(['方向','方法','HOTA','DetA','AssA','IDF1','调用','视觉 token'],rows),
         table(['方向','方法','参照','HOTA','参照 HOTA','差值','95% 下界','95% 上界'],comparisons),
         '双向固定人数表沿用同一帧、同一表达的计数，配对区间按原录像聚类。预测先封存，全部聚合误差为 0.0。',
+        '首次评测调用使用收据文件作清单索引，评测器需要封存目录。修正索引后原 670 份预测完整复用。',
         f'[事前登记]({NAME}_PROTOCOL.md)'
     ))+'\n',encoding='utf-8')
     print(comparisons,flush=True)
