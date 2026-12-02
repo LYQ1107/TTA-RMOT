@@ -282,7 +282,14 @@ def full():
     limits=[[d,c['fixed_mot_upper'],c['fixed_primary_count_upper'],c['fixed_count_gain_same'],
              c['fixed_count_gain_full'],c['maximum_gain_same'],c['maximum_gain_full'],
              ', '.join(map(str,c['ruled_out_full'])) or '—'] for d,c in ceilings.items()]
+    joint_cost=face.PUBLIC/'face_visual_budget_dominance_counts_20261202.json'
+    paid_axes=read(joint_cost)
+    paid_seal=kd.OUT.with_name('face_visual_budget_dominance_counts_20261202')/'before_GT.json'
+    assert paid_axes['seal']==sha(paid_seal) and paid_axes['official']['total_tasks']==1184
+    paid_rows=[[op,*(cell(value[k]) for k in ('total','rank_at_other','rank_at_primary','count'))]
+               for op,value in paid_axes['macro'].items()]
     write(face.PUBLIC / (NAME + '.json'), dict(gates=gates, summary=summary, results=detailed,
+          joint_cost_report_sha256=sha(joint_cost),
           ceilings=ceilings, bound_sha256=sha(bound_path),
           visual_comparison={f'{t}_{d}_{v}':x for (t,d,v),x in visual_match.items()},
           control_costs={f'{t}_{d}_{v}':x for (t,d,v),x in agg.items()}))
@@ -303,6 +310,10 @@ def full():
         ' [登记与解释](face_causal_rank_count_factorial_20261202_PROTOCOL.md)',
         table(['档','对照','宏总差','宏排序','宏人数','宏交互'],factors_macro),
         table(['F25 方向','对照','固定 O 人数改排序','固定 P 人数改排序','总差','对称排序','对称人数','交互'],factors_f25),
+        '## 问数及视觉 token 同时配对的汇总',
+        '这里逐视频选用调用数及视觉 token 均覆盖独立 F25 的最接近对照。'
+        '同一组实际费用对照还完整交换两种人数。 [逐方向和费用](face_visual_budget_dominance_counts_20261202.md)',
+        table(['对照','原生宏差','固定对照人数改排序','固定 FACE 人数改排序','对称人数'],paid_rows),
         '## 固定框与 ID 对冲刺的上界',
         '已有固定候选关联上界允许任意选择身份，不依赖旧 F25 的排序。这里换成当前公平对照分数计算最大可能差。'
         '本轮不使用与旧 F25 排序绑定的只调人数上界。数值是离线排除证据，仍低于某一冲刺不表示其它候选协议也同样受限。',

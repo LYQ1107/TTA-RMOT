@@ -1,6 +1,6 @@
 # KITTI 同框受控的极线运动证据
 
-正式四格中，C5 的 moving 和 still 切面在两种固定人数上都退化。历史以框心／底边和地面单应模型做补偿，只在两段共同支持下得到正增益。此处检验非平面背景之间的相机运动是否给出额外信号，沿用同四段 KITTI 的图像、固定框、ID、类别、全部明确动静表达。借鉴极线模型和单应模型的互补性，用本任务的经典光流与稳健估计产生信号。DynOSeg 与 RoMo 的学习模型不纳入。 [充分对照切面](face_causal_fair_kitti_slices_20261202.md) · [互补几何模型，CVPR 2018](https://openaccess.thecvf.com/content_cvpr_2018/papers/Xu_Motion_Segmentation_by_CVPR_2018_paper.pdf) · [RoMo，ICCV 2025](https://arxiv.org/abs/2411.18650) · [DynOSeg，WACV 2027](https://arxiv.org/abs/2611.04452)
+正式四格中，C5 的 moving 和 still 切面在两种固定人数上都退化。历史以框心／底边和地面单应模型做补偿，只在两段共同支持下得到正增益。此处检验非平面背景之间的相机运动是否给出额外信号，沿用同四段 KITTI 的图像、固定框、ID、类别、全部明确动静表达。借鉴极线模型和单应模型的互补性，用本任务的经典光流与稳健估计产生信号。DynOSeg 与 RoMo 的学习模型不纳入。 [充分对照切面](face_causal_fair_kitti_slices_20261202.md) · [互补几何模型，CVPR 2018](https://openaccess.thecvf.com/content_cvpr_2018/papers_backup/Xu_Motion_Segmentation_by_CVPR_2018_paper.pdf) · [RoMo，ICCV 2025](https://arxiv.org/abs/2411.18650) · [DynOSeg，WACV 2027](https://arxiv.org/abs/2611.04452)
 
 - 固定过去 1、3、7 帧。使用相同的角点和 1 像素往返误差筛选。背景点须位于所有候选框外，用余下点每五个留一，只在训练点用 RANSAC 分别拟合 F 和 H。独立留出至少四点，拟合至少十二内点，留出残差中位数不超过 1.5 低分辨率像素。候选由同物理 ID 的前后框内点直接测量，当前框外点不可用。
 - 比较位移大小、单应投影残差和 Sampson 距离。三种方法用完全相同的可用候选点，至少三个前后点，至少两个有效间隔才输出中位数。候选置信缺失不充当静止。先用合成极线验算，再封存真实证据。半视频前缀须逐元素复现，不适应模型，不读 GT，不新增教师。
