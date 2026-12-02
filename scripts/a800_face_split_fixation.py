@@ -271,6 +271,16 @@ def evaluate(scope):
         for r in units:
             for t in r['tasks']:
                 by[t['method']].append(t)
+        if scope=='cap4':
+            pilot_dir=OUT/'pilot'
+            pilot=ref.read(pilot_dir/'before_GT.json')
+            vids={r['video'] for r in by['LOCAL']}
+            for v in sorted(vids):
+                spot=pilot_dir/'units'/d/v
+                receipt=spot/'sealed.json'
+                assert ref.file_sha(receipt)==pilot['units'][str(spot)]
+                t=next(t for t in ref.read(receipt)['tasks'] if t['method']=='ROUTED_ALL')
+                by['ROUTED_UNCAPPED'].append(dict(t,method='ROUTED_UNCAPPED'))
         summary,vals={},{}
         for m,ts in by.items():
             metrics,rows,error=parent.result(ts)
@@ -281,12 +291,12 @@ def evaluate(scope):
             vals[m]=groups
         compare=[('SPLIT','ROUTED_ALL')]
         if scope!='full':
-            expected=set(METHODS)|({'ROUTED_AT_LOCAL'} if scope=='cap4' else set())
+            expected=set(METHODS)|({'ROUTED_AT_LOCAL','ROUTED_UNCAPPED'} if scope=='cap4' else set())
             assert expected==set(summary)
             compare += [('SPLIT','LOCAL'),('ROUTED_ALL','LOCAL'),('SPLIT','DESIGN'),
                         ('SPLIT_AT_LOCAL','LOCAL'),('SPLIT','LOCAL_AT_SPLIT')]
         if scope=='cap4':
-            compare += [('ROUTED_AT_LOCAL','LOCAL'),('ROUTED_ALL','LOCAL_AT_SPLIT')]
+            compare += [('ROUTED_AT_LOCAL','LOCAL'),('ROUTED_ALL','LOCAL_AT_SPLIT'),('ROUTED_ALL','ROUTED_UNCAPPED')]
         delta={}
         for m,b in compare:
             vids=sorted(vals[b])
