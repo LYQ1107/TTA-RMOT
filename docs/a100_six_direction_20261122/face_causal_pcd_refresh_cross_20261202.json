@@ -1,0 +1,742 @@
+{
+  "before_GT": "64c2bf0b57c54a5b9fff2ad9dd704f22a3f289c94e92525adaad4788427430e4",
+  "results": {
+    "C1/DENSE": {
+      "wall": {
+        "wall_seconds": 79.26463627896737,
+        "stages": {
+          "source": 57.633263807045296,
+          "appearance": 7.188468387932517,
+          "method": 14.440975115983747
+        },
+        "before": {
+          "index": "3",
+          "uuid": "GPU-6cb11599-704e-c3aa-9e28-5f15faa25c7c",
+          "name": "NVIDIA A800-SXM4-80GB",
+          "memory.free": "81151",
+          "utilization.gpu": "0",
+          "clocks.sm": "210",
+          "clocks.mem": "1593",
+          "jobs": []
+        },
+        "after": {
+          "index": "3",
+          "uuid": "GPU-6cb11599-704e-c3aa-9e28-5f15faa25c7c",
+          "name": "NVIDIA A800-SXM4-80GB",
+          "memory.free": "81151",
+          "utilization.gpu": "70",
+          "clocks.sm": "1410",
+          "clocks.mem": "1593",
+          "jobs": []
+        },
+        "unit": "8410d569b75ed1b65778da36687d4a23f2ef92ed422db642fdd7fa16712179e9",
+        "fresh_source": "f7b657ebbcb8f31ff60b60a7458ea96157b1dfdd9f3fe810a9ef754a792dc410",
+        "fresh_appearance": "484f3f1b24495fd315d99ad1ee8999a31fc1f6d07331592e69e930391d64e017",
+        "preload": {
+          "wall_seconds": 10.362050984054804,
+          "visual_inputs": 0,
+          "GT_open_attempts": 0,
+          "wait_started": 633174.094015081,
+          "weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956"
+        }
+      },
+      "receipt": {
+        "task": {
+          "pair": "C1",
+          "video": "dancetrack0004",
+          "method": "F25",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pcd_refresh_cross_20261202/DENSE/units/C1/F25/predictions"
+        },
+        "GT_open_attempts": 0,
+        "calls": 14,
+        "answers_sha": "d52ecd83841eca65a1537baf8632f17cc569235c34ddaa6bcfbce66d15546ee5",
+        "cost": {
+          "wall": 1.4925956729566678,
+          "forward": 1.3037025419762358,
+          "tokens": 1400,
+          "calls": 14,
+          "batches": 9,
+          "peak": 4495050752,
+          "max_batch": 4
+        },
+        "teacher": {
+          "logical_calls": 14,
+          "new_calls": 14,
+          "cache_hits": 0,
+          "forward_seconds": 1.3037025419762358,
+          "equivalent_forward_seconds": 1.3037025419762358,
+          "batches": 9,
+          "cache": {
+            "complete_raw_responses": 0,
+            "pending_leases": 0,
+            "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pcd_refresh_cross_20261202/DENSE/units/C1/F25/untouched_answers.sqlite"
+          },
+          "teacher_weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+          "backend_unmodified": true,
+          "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "model_load_seconds": 9.82789935497567,
+          "peak_allocated_bytes": 4495050752
+        },
+        "optimizer": null,
+        "skip": 0,
+        "observed": {
+          "frames": 1203,
+          "observed_queries": 17,
+          "actual_calls": 14,
+          "calls_cap": null,
+          "adapt_and_emit_sec": 3.217632613959722,
+          "teacher_path_sec": 1.49287269404158
+        },
+        "schur": {
+          "append_host_seconds": 0.010438315919600427,
+          "append_updates": 18,
+          "append_cuda_seconds": 0.0
+        },
+        "process_inner_seconds": 12.272835848969407,
+        "prior_rows": 4288
+      },
+      "source": {
+        "seconds": 54.09963545110077,
+        "load_seconds": 6.649478638079017,
+        "export_seconds": 45.94014285702724,
+        "frames": 1203,
+        "elements": 74307,
+        "checkpoint": {
+          "checkpoint": "/data3/user/FlexHook-TTA-A800/assets/official_checkpoints/refer-kitti-v2-best.pth",
+          "checkpoint_sha256": "71dbd691e7633a3d20facb1ebc405908863aff786e5af30899d4cb666250d613",
+          "strict_load": "<All keys matched successfully>",
+          "source_model": "V2-best",
+          "target": "Dance",
+          "model_load_seconds": 6.646980984020047,
+          "precision": "FP32",
+          "checkpoint_hash_verified_in_this_load": true,
+          "fused_window_process": false,
+          "fused_layernorm": false
+        },
+        "vendor": "/data2/user/FlexHook-TTA/vendor/FlexHook",
+        "vendor_config_sha256": "704653f29dce7e795c0b8f33c0b60129597ef410af650ebcf3423e3d4217e890",
+        "torch_version": "2.7.0+cu128",
+        "asset": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pcd_refresh_cross_20261202/DENSE/units/C1/F25/source/videos/dancetrack0004",
+        "hashes": {
+          "pcd.npy": "a289f75c79ef76a77adbd3e19ff0b6f18bf7a323b6c93559a37624f7a40f4e0d",
+          "margin.npy": "e8c206b77c313890b027df2d2888a6f77948bdac071053217a1ba051ea55cc72",
+          "sentence.npy": "eb772e909c2bcc0ae1ad56e0075c90bb67ad816fdc62e44a20ded945978931cd",
+          "boxes.npy": "f4b821af42ccb6ba7669dfd33ce497533e1c1a1de3065fa9a3e414a4efce7302",
+          "index.npy": "3693e980744fc0fe0a9e79e6fe05f06147be332c901d5edc07825cae563de4c4",
+          "observations.npy": "474604a1dbc67f7fd075086f449bc756cd28c4c3d881d685fe696f84ca2fc309",
+          "metadata.json": "1d6e67e2a7d244a3cce58e35d5b8d7f2d20b9812217d687edb4ec8ce0013181c"
+        },
+        "phase": "SOURCE",
+        "direction": "C1",
+        "video": "dancetrack0004",
+        "GT_open_attempts": 0,
+        "teacher_calls": 0,
+        "packed_transfer": true,
+        "student4": false,
+        "host_margin_check": false,
+        "shared_graph_pool": false,
+        "source_tf32": false,
+        "inference_math": {
+          "matmul_tf32": false,
+          "cudnn_tf32": false
+        },
+        "refresh_plan_sha256": null,
+        "physical_gpu": "3",
+        "language_cache": {
+          "hits": 620,
+          "misses": 24,
+          "peak_bytes": 31825920
+        },
+        "profile_seconds": null,
+        "profile_calls": null,
+        "graph_decode": {
+          "captures": 2,
+          "replays": 1049,
+          "eager": 155
+        },
+        "graph_visual": {
+          "replays": 1203,
+          "eager": 0,
+          "capture_seconds": 0.37050490209367126
+        },
+        "reserved_gpu_bytes": 5444206592,
+        "peak_gpu_bytes": 4763579904
+      },
+      "metrics": {
+        "HOTA": 52.0423812698112,
+        "DetA": 82.46927735819716,
+        "AssA": 32.884539723646604,
+        "IDF1": 50.281721884155964,
+        "IDSW": 26,
+        "DetRe": 86.45878761447887,
+        "rows": 4288,
+        "TP50": 4216,
+        "FP50": 72,
+        "FN50": 370
+      }
+    },
+    "C1/REFRESH": {
+      "wall": {
+        "wall_seconds": 66.52656244905666,
+        "stages": {
+          "source": 44.677128512994386,
+          "appearance": 7.216977976961061,
+          "method": 14.630753098987043
+        },
+        "before": {
+          "index": "3",
+          "uuid": "GPU-6cb11599-704e-c3aa-9e28-5f15faa25c7c",
+          "name": "NVIDIA A800-SXM4-80GB",
+          "memory.free": "81151",
+          "utilization.gpu": "10",
+          "clocks.sm": "1410",
+          "clocks.mem": "1593",
+          "jobs": []
+        },
+        "after": {
+          "index": "3",
+          "uuid": "GPU-6cb11599-704e-c3aa-9e28-5f15faa25c7c",
+          "name": "NVIDIA A800-SXM4-80GB",
+          "memory.free": "81151",
+          "utilization.gpu": "11",
+          "clocks.sm": "1140",
+          "clocks.mem": "1593",
+          "jobs": []
+        },
+        "unit": "4201c6c6deee8cb346be59e047a0bb6d2cad80ccb59f3591ec67ac0e3cd256a5",
+        "fresh_source": "e0b670c166b72353d35a845a1e367ffe4b4314124474421b6d214577802db55e",
+        "fresh_appearance": "c22ed17e125c8992139712d2c19e5a89f28d98d6116c09b35a4c2c55b8e0b964",
+        "preload": {
+          "wall_seconds": 10.229368929052725,
+          "visual_inputs": 0,
+          "GT_open_attempts": 0,
+          "wait_started": 633253.565021278,
+          "weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956"
+        }
+      },
+      "receipt": {
+        "task": {
+          "pair": "C1",
+          "video": "dancetrack0004",
+          "method": "F25",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pcd_refresh_cross_20261202/REFRESH/units/C1/F25/predictions"
+        },
+        "GT_open_attempts": 0,
+        "calls": 14,
+        "answers_sha": "d52ecd83841eca65a1537baf8632f17cc569235c34ddaa6bcfbce66d15546ee5",
+        "cost": {
+          "wall": 1.5165375068318099,
+          "forward": 1.3232376489322633,
+          "tokens": 1400,
+          "calls": 14,
+          "batches": 9,
+          "peak": 4495050752,
+          "max_batch": 4
+        },
+        "teacher": {
+          "logical_calls": 14,
+          "new_calls": 14,
+          "cache_hits": 0,
+          "forward_seconds": 1.3232376489322633,
+          "equivalent_forward_seconds": 1.3232376489322633,
+          "batches": 9,
+          "cache": {
+            "complete_raw_responses": 0,
+            "pending_leases": 0,
+            "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pcd_refresh_cross_20261202/REFRESH/units/C1/F25/untouched_answers.sqlite"
+          },
+          "teacher_weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+          "backend_unmodified": true,
+          "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "model_load_seconds": 9.796824406948872,
+          "peak_allocated_bytes": 4495050752
+        },
+        "optimizer": null,
+        "skip": 0,
+        "observed": {
+          "frames": 1203,
+          "observed_queries": 17,
+          "actual_calls": 14,
+          "calls_cap": null,
+          "adapt_and_emit_sec": 3.2443103209370747,
+          "teacher_path_sec": 1.5168265968095511
+        },
+        "schur": {
+          "append_host_seconds": 0.010455214884132147,
+          "append_updates": 18,
+          "append_cuda_seconds": 0.0
+        },
+        "process_inner_seconds": 12.394514419953339,
+        "prior_rows": 4288
+      },
+      "source": {
+        "seconds": 41.09462625300512,
+        "load_seconds": 6.598042593919672,
+        "export_seconds": 33.00823681196198,
+        "frames": 314,
+        "elements": 19499,
+        "checkpoint": {
+          "checkpoint": "/data3/user/FlexHook-TTA-A800/assets/official_checkpoints/refer-kitti-v2-best.pth",
+          "checkpoint_sha256": "71dbd691e7633a3d20facb1ebc405908863aff786e5af30899d4cb666250d613",
+          "strict_load": "<All keys matched successfully>",
+          "source_model": "V2-best",
+          "target": "Dance",
+          "model_load_seconds": 6.595359711092897,
+          "precision": "FP32",
+          "checkpoint_hash_verified_in_this_load": true,
+          "fused_window_process": false,
+          "fused_layernorm": false
+        },
+        "vendor": "/data2/user/FlexHook-TTA/vendor/FlexHook",
+        "vendor_config_sha256": "704653f29dce7e795c0b8f33c0b60129597ef410af650ebcf3423e3d4217e890",
+        "torch_version": "2.7.0+cu128",
+        "asset": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pcd_refresh_cross_20261202/REFRESH/units/C1/F25/source/videos/dancetrack0004",
+        "hashes": {
+          "pcd.npy": "f5b9abf9ddb1de746f3a83283fe0a823eb80f6aa4e1e5c53a3fc682fd9cf10e1",
+          "margin.npy": "1dbeaad37c36b499e937819748490a7f74e16e5e63059d0efbceb0a43c275855",
+          "sentence.npy": "eb772e909c2bcc0ae1ad56e0075c90bb67ad816fdc62e44a20ded945978931cd",
+          "boxes.npy": "fa3826803bad5b1545674c909c876b91204ed8f6061d0662fbc0bbf8a4744cef",
+          "index.npy": "b104c98b1cfb278923e1ee0828982f9f7632d9c15fda05e51de5a058c85b3d45",
+          "observations.npy": "3c93741c49e5641f3c598c65a1a6e545a7bec73ae6a33a6f390a6569466e5933",
+          "metadata.json": "ea0d4f28db3b66ebcdc52340ebf460c59dce9fd5edcd19af27996509538f5463"
+        },
+        "phase": "SOURCE",
+        "direction": "C1",
+        "video": "dancetrack0004",
+        "GT_open_attempts": 0,
+        "teacher_calls": 0,
+        "packed_transfer": true,
+        "student4": true,
+        "host_margin_check": false,
+        "shared_graph_pool": false,
+        "source_tf32": false,
+        "inference_math": {
+          "matmul_tf32": false,
+          "cudnn_tf32": false
+        },
+        "refresh_plan_sha256": "20c28309cad393023526e16af4ba41e1105c06de05ecf9a9867ffde36fccee04",
+        "physical_gpu": "3",
+        "language_cache": {
+          "hits": 228,
+          "misses": 20,
+          "peak_bytes": 31334400
+        },
+        "profile_seconds": null,
+        "profile_calls": null,
+        "graph_decode": {
+          "captures": 2,
+          "replays": 258,
+          "eager": 56
+        },
+        "graph_visual": {
+          "replays": 1203,
+          "eager": 0,
+          "capture_seconds": 0.3767876559868455
+        },
+        "reserved_gpu_bytes": 5247074304,
+        "peak_gpu_bytes": 4649497088
+      },
+      "metrics": {
+        "HOTA": 52.056202701599666,
+        "DetA": 82.44962998536568,
+        "AssA": 32.90942721858403,
+        "IDF1": 50.281721884155964,
+        "IDSW": 26,
+        "DetRe": 86.44960635343264,
+        "rows": 4288,
+        "TP50": 4214,
+        "FP50": 74,
+        "FN50": 372
+      }
+    },
+    "C3/DENSE": {
+      "wall": {
+        "wall_seconds": 90.88721514109056,
+        "stages": {
+          "source": 68.98934495798312,
+          "appearance": 6.919463241007179,
+          "method": 14.976384459994733
+        },
+        "before": {
+          "index": "5",
+          "uuid": "GPU-c6523d98-cb2d-95ed-4cb2-a84936acceb6",
+          "name": "NVIDIA A800-SXM4-80GB",
+          "memory.free": "81151",
+          "utilization.gpu": "0",
+          "clocks.sm": "210",
+          "clocks.mem": "1593",
+          "jobs": []
+        },
+        "after": {
+          "index": "5",
+          "uuid": "GPU-c6523d98-cb2d-95ed-4cb2-a84936acceb6",
+          "name": "NVIDIA A800-SXM4-80GB",
+          "memory.free": "81151",
+          "utilization.gpu": "43",
+          "clocks.sm": "1245",
+          "clocks.mem": "1593",
+          "jobs": []
+        },
+        "unit": "bf50ed84dd9dca63b07194cc9dc086c11939ea35222a3c6d6ae7bebbb035a736",
+        "fresh_source": "2ddaf431c70db626f92aea7672f44e5583c6c8a74ad9f7424924da8deca4fc7e",
+        "fresh_appearance": "cdff47b55409fff84062aed45979e453c88b13ad726a8ef9282893f012fbf682",
+        "preload": {
+          "wall_seconds": 10.404644973925315,
+          "visual_inputs": 0,
+          "GT_open_attempts": 0,
+          "wait_started": 633174.136350519,
+          "weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956"
+        }
+      },
+      "receipt": {
+        "task": {
+          "pair": "C3",
+          "video": "v_00HRwkvvjtQ_c001",
+          "method": "F25",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pcd_refresh_cross_20261202/DENSE/units/C3/F25/predictions"
+        },
+        "GT_open_attempts": 0,
+        "calls": 11,
+        "answers_sha": "71b4e4b60a031de229ec74724201c23d9890121ed155d2843a95e34c1765c91d",
+        "cost": {
+          "wall": 1.517805379233323,
+          "forward": 1.3395700231194496,
+          "tokens": 2156,
+          "calls": 11,
+          "batches": 8,
+          "peak": 4857971712,
+          "max_batch": 4
+        },
+        "teacher": {
+          "logical_calls": 11,
+          "new_calls": 11,
+          "cache_hits": 0,
+          "forward_seconds": 1.3395700231194496,
+          "equivalent_forward_seconds": 1.3395700231194496,
+          "batches": 8,
+          "cache": {
+            "complete_raw_responses": 0,
+            "pending_leases": 0,
+            "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pcd_refresh_cross_20261202/DENSE/units/C3/F25/untouched_answers.sqlite"
+          },
+          "teacher_weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+          "backend_unmodified": true,
+          "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "model_load_seconds": 9.848689789068885,
+          "peak_allocated_bytes": 4857971712
+        },
+        "optimizer": null,
+        "skip": 0,
+        "observed": {
+          "frames": 1162,
+          "observed_queries": 8,
+          "actual_calls": 11,
+          "calls_cap": null,
+          "adapt_and_emit_sec": 2.906740057747811,
+          "teacher_path_sec": 1.5180630401009694
+        },
+        "schur": {
+          "append_host_seconds": 0.00959089701063931,
+          "append_updates": 16,
+          "append_cuda_seconds": 0.0
+        },
+        "process_inner_seconds": 12.947243486065418,
+        "prior_rows": 48019,
+        "readout": {
+          "scope": 6,
+          "colour_sha256": "0b2ffdfd85cb717dcc45c0ff123e1d04c715ddcf8e98b11d50ed8b1214c00f4f",
+          "usage": {
+            "positive": 20783,
+            "negative": 21023,
+            "group_frames": 1162
+          },
+          "baseline_mask_sha256": "3ef2a90b9a2023172347e6ecd95895fee9fc9c2118f31f9312df1068548fae6e",
+          "added": 3563,
+          "dropped": 2025,
+          "seconds": 0.7210938390344381
+        }
+      },
+      "source": {
+        "seconds": 65.47331902303267,
+        "load_seconds": 6.632793977973051,
+        "export_seconds": 57.54537890909705,
+        "frames": 1162,
+        "elements": 89344,
+        "checkpoint": {
+          "checkpoint": "/data3/user/FlexHook-TTA-A800/assets/official_checkpoints/refer-kitti-v2-best.pth",
+          "checkpoint_sha256": "71dbd691e7633a3d20facb1ebc405908863aff786e5af30899d4cb666250d613",
+          "strict_load": "<All keys matched successfully>",
+          "source_model": "V2-best",
+          "target": "SportsMOT",
+          "model_load_seconds": 6.6287962519563735,
+          "precision": "FP32",
+          "checkpoint_hash_verified_in_this_load": true,
+          "fused_window_process": false,
+          "fused_layernorm": false
+        },
+        "vendor": "/data2/user/FlexHook-TTA/vendor/FlexHook",
+        "vendor_config_sha256": "704653f29dce7e795c0b8f33c0b60129597ef410af650ebcf3423e3d4217e890",
+        "torch_version": "2.7.0+cu128",
+        "asset": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pcd_refresh_cross_20261202/DENSE/units/C3/F25/source/videos/v_00HRwkvvjtQ_c001",
+        "hashes": {
+          "pcd.npy": "bdfcf7d9fa44e850014208764aad59abf5a7c52743f6d1fa0b4372512a66491d",
+          "margin.npy": "17e7e35b36b470791ba4c9e5e67b53b468e8342cd63c2d68689fc4cd3d3b11f5",
+          "sentence.npy": "54138404c6007a8666a96d6c063333fd9cb0e01d09dabeb8feccdeff6e9e1ded",
+          "boxes.npy": "8f96d6bc078792565ec27be95a7a5d0e9ce263d3ca7752664f1d2ad790127b7b",
+          "index.npy": "9229c8e7a3a67b5da48712056a3b4c8c3bc9f75582879d181dab12493ebc1786",
+          "observations.npy": "f824c119e2d526a587935a247b5025cfac1c76870b3755756a1f7ce3bfc888f9",
+          "metadata.json": "598a8bc3d09bafa51b4af82ab8d58be31321dbac867871cba1c662ef78fc27aa"
+        },
+        "phase": "SOURCE",
+        "direction": "C3",
+        "video": "v_00HRwkvvjtQ_c001",
+        "GT_open_attempts": 0,
+        "teacher_calls": 0,
+        "packed_transfer": true,
+        "student4": false,
+        "host_margin_check": false,
+        "shared_graph_pool": false,
+        "source_tf32": false,
+        "inference_math": {
+          "matmul_tf32": false,
+          "cudnn_tf32": false
+        },
+        "refresh_plan_sha256": null,
+        "physical_gpu": "5",
+        "language_cache": {
+          "hits": 1020,
+          "misses": 40,
+          "peak_bytes": 25559040
+        },
+        "profile_seconds": null,
+        "profile_calls": null,
+        "graph_decode": {
+          "captures": 2,
+          "replays": 1961,
+          "eager": 259
+        },
+        "graph_visual": {
+          "replays": 1162,
+          "eager": 0,
+          "capture_seconds": 0.3491821129573509
+        },
+        "reserved_gpu_bytes": 10057940992,
+        "peak_gpu_bytes": 4986484224
+      },
+      "metrics": {
+        "HOTA": 70.90423840356047,
+        "DetA": 72.25504181290148,
+        "AssA": 69.58147640154668,
+        "IDF1": 75.40493682889682,
+        "IDSW": 67,
+        "DetRe": 77.01695263344598,
+        "rows": 48019,
+        "TP50": 45432,
+        "FP50": 2587,
+        "FN50": 10948
+      }
+    },
+    "C3/REFRESH": {
+      "wall": {
+        "wall_seconds": 61.18583891901653,
+        "stages": {
+          "source": 40.6102250959957,
+          "appearance": 6.75855251098983,
+          "method": 13.815326198004186
+        },
+        "before": {
+          "index": "5",
+          "uuid": "GPU-c6523d98-cb2d-95ed-4cb2-a84936acceb6",
+          "name": "NVIDIA A800-SXM4-80GB",
+          "memory.free": "81151",
+          "utilization.gpu": "43",
+          "clocks.sm": "1335",
+          "clocks.mem": "1593",
+          "jobs": []
+        },
+        "after": {
+          "index": "5",
+          "uuid": "GPU-c6523d98-cb2d-95ed-4cb2-a84936acceb6",
+          "name": "NVIDIA A800-SXM4-80GB",
+          "memory.free": "81151",
+          "utilization.gpu": "1",
+          "clocks.sm": "1140",
+          "clocks.mem": "1593",
+          "jobs": []
+        },
+        "unit": "6b1c505cd5f093b4f34eedcab8a126b5478a8e105931c4e398465849ce1d5fab",
+        "fresh_source": "a006c94cc4d931bda7f7136a17574c5a8ba17753b5e0abe84589e2b3cb0b1e1c",
+        "fresh_appearance": "d42cbbe7a7dcad560857f87bf2245ae4ae6e17bbacdbfd027dbf14b3feb0afff",
+        "preload": {
+          "wall_seconds": 9.84193736501038,
+          "visual_inputs": 0,
+          "GT_open_attempts": 0,
+          "wait_started": 633265.069267847,
+          "weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956"
+        }
+      },
+      "receipt": {
+        "task": {
+          "pair": "C3",
+          "video": "v_00HRwkvvjtQ_c001",
+          "method": "F25",
+          "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pcd_refresh_cross_20261202/REFRESH/units/C3/F25/predictions"
+        },
+        "GT_open_attempts": 0,
+        "calls": 11,
+        "answers_sha": "71b4e4b60a031de229ec74724201c23d9890121ed155d2843a95e34c1765c91d",
+        "cost": {
+          "wall": 1.2709917360916734,
+          "forward": 1.1007781840162352,
+          "tokens": 2156,
+          "calls": 11,
+          "batches": 8,
+          "peak": 4857971712,
+          "max_batch": 4
+        },
+        "teacher": {
+          "logical_calls": 11,
+          "new_calls": 11,
+          "cache_hits": 0,
+          "forward_seconds": 1.1007781840162352,
+          "equivalent_forward_seconds": 1.1007781840162352,
+          "batches": 8,
+          "cache": {
+            "complete_raw_responses": 0,
+            "pending_leases": 0,
+            "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pcd_refresh_cross_20261202/REFRESH/units/C3/F25/untouched_answers.sqlite"
+          },
+          "teacher_weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+          "backend_unmodified": true,
+          "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "model_load_seconds": 9.404847889090888,
+          "peak_allocated_bytes": 4857971712
+        },
+        "optimizer": null,
+        "skip": 0,
+        "observed": {
+          "frames": 1162,
+          "observed_queries": 8,
+          "actual_calls": 11,
+          "calls_cap": null,
+          "adapt_and_emit_sec": 2.8685991506790742,
+          "teacher_path_sec": 1.2712238180683926
+        },
+        "schur": {
+          "append_host_seconds": 0.008899735985323787,
+          "append_updates": 16,
+          "append_cuda_seconds": 0.0
+        },
+        "process_inner_seconds": 11.861922620097175,
+        "prior_rows": 48014,
+        "readout": {
+          "scope": 6,
+          "colour_sha256": "0b2ffdfd85cb717dcc45c0ff123e1d04c715ddcf8e98b11d50ed8b1214c00f4f",
+          "usage": {
+            "positive": 20783,
+            "negative": 21023,
+            "group_frames": 1162
+          },
+          "baseline_mask_sha256": "faac1a8e08d9420298afb2477b8499ac9735c37d74a82fe5fae982f4915d9ff3",
+          "added": 3514,
+          "dropped": 2036,
+          "seconds": 0.7056934289867058
+        }
+      },
+      "source": {
+        "seconds": 37.03427728603128,
+        "load_seconds": 6.552506360923871,
+        "export_seconds": 29.092124767950736,
+        "frames": 300,
+        "elements": 23072,
+        "checkpoint": {
+          "checkpoint": "/data3/user/FlexHook-TTA-A800/assets/official_checkpoints/refer-kitti-v2-best.pth",
+          "checkpoint_sha256": "71dbd691e7633a3d20facb1ebc405908863aff786e5af30899d4cb666250d613",
+          "strict_load": "<All keys matched successfully>",
+          "source_model": "V2-best",
+          "target": "SportsMOT",
+          "model_load_seconds": 6.549666499020532,
+          "precision": "FP32",
+          "checkpoint_hash_verified_in_this_load": true,
+          "fused_window_process": false,
+          "fused_layernorm": false
+        },
+        "vendor": "/data2/user/FlexHook-TTA/vendor/FlexHook",
+        "vendor_config_sha256": "704653f29dce7e795c0b8f33c0b60129597ef410af650ebcf3423e3d4217e890",
+        "torch_version": "2.7.0+cu128",
+        "asset": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_causal_pcd_refresh_cross_20261202/REFRESH/units/C3/F25/source/videos/v_00HRwkvvjtQ_c001",
+        "hashes": {
+          "pcd.npy": "c51de2e16a98216c7f51fcfbcb325d477899459ba88c4333f1a62943e6c3cbdc",
+          "margin.npy": "84e50232ae3dd706646bc23442f28911486f2066d776ddab8017b9c3bd1844a5",
+          "sentence.npy": "54138404c6007a8666a96d6c063333fd9cb0e01d09dabeb8feccdeff6e9e1ded",
+          "boxes.npy": "882619f4f5f041cff56c24101179891da2fe78e22080094aefc125b5ff22308b",
+          "index.npy": "c502b7861a72514ba5250d810c91fe8014d706258ce066021f54144a7fc5318f",
+          "observations.npy": "204eec872b1574d31fa0895e5214ba9e5e185cae3da1a3dd37b0f80f15ad492e",
+          "metadata.json": "3c46bfdec22772dc2149ad1cc94a9dc9038106249df683ac1bfe94d03ca30b8a"
+        },
+        "phase": "SOURCE",
+        "direction": "C3",
+        "video": "v_00HRwkvvjtQ_c001",
+        "GT_open_attempts": 0,
+        "teacher_calls": 0,
+        "packed_transfer": true,
+        "student4": true,
+        "host_margin_check": false,
+        "shared_graph_pool": false,
+        "source_tf32": false,
+        "inference_math": {
+          "matmul_tf32": false,
+          "cudnn_tf32": false
+        },
+        "refresh_plan_sha256": "a2fe19b27861182cf7945077066cb74dd9a44c5ae010d31fbb9ca9ddf0e35140",
+        "physical_gpu": "5",
+        "language_cache": {
+          "hits": 324,
+          "misses": 28,
+          "peak_bytes": 22609920
+        },
+        "profile_seconds": null,
+        "profile_calls": null,
+        "graph_decode": {
+          "captures": 2,
+          "replays": 490,
+          "eager": 82
+        },
+        "graph_visual": {
+          "replays": 1159,
+          "eager": 0,
+          "capture_seconds": 0.3535263600060716
+        },
+        "reserved_gpu_bytes": 10081009664,
+        "peak_gpu_bytes": 4968443392
+      },
+      "metrics": {
+        "HOTA": 70.87314748614774,
+        "DetA": 72.26366106230863,
+        "AssA": 69.51200244933678,
+        "IDF1": 75.37406364350441,
+        "IDSW": 65,
+        "DetRe": 77.02078004518212,
+        "rows": 48014,
+        "TP50": 45433,
+        "FP50": 2581,
+        "FN50": 10947
+      }
+    }
+  },
+  "passed": {
+    "C1": true,
+    "C3": true
+  },
+  "official": {
+    "status": "PASS_FAST_BATCH_OFFICIAL_EVALUATION",
+    "total_tasks": 4,
+    "evaluated_tasks": 4,
+    "unique_episodes": 32,
+    "cache_hits": 0,
+    "unique_computed": 32,
+    "eval_phase_seconds": 1.575,
+    "total_wall_seconds": 5.322,
+    "max_workers": 10
+  }
+}
