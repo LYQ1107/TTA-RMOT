@@ -47,6 +47,34 @@ def discovery_priority(source, after_evidence):
     return np.sqrt(rank_source*rank_updated)
 
 
+def observed_motion(video, obs):
+    from scripts import a800_face_kitti_motion_witness as witness
+
+    manifest=witness.OUT/'before_GT.json'
+    master=read(manifest)
+    name,h=master['motion'][video]
+    p=Path(name)
+    assert not master['GT_open_attempts'] and sha(p)==h
+    row=read(p)
+    source=p.with_name('evidence.npz')
+    assert not row['GT_open_attempts'] and sha(source)==row['sha256']
+    with np.load(source) as data:
+        np.testing.assert_array_equal(data['obs'],obs)
+        score=np.where(data['confirmed'][1],data['signal'][2],np.nan)
+    indexed={int(f):{int(obs[i,1]):float(score[i]) for i in ix if np.isfinite(score[i])}
+             for f,ix in gaze.by_frame(obs).items()}
+    return indexed,dict(path=str(source),sha256=row['sha256'],receipt=h)
+
+
+def motion_candidate(geometry, tracks, valid, selected, seen, static):
+    if selected[static]:
+        return static
+    scores=np.array([geometry.get(int(t),-np.inf) for t in tracks])
+    eligible=valid & ~selected & ~seen & np.isfinite(scores)
+    allowed=np.flatnonzero(eligible)
+    return int(allowed[np.argmax(scores[allowed])]) if len(allowed) else static
+
+
 class RiskTable:
     def __init__(self, groups):
         self.groups = np.asarray(groups)
@@ -72,11 +100,14 @@ class RiskTable:
 
 
 class JointClock(primary.BudgetGaze):
-    def __init__(self, *args, clock, routes, groups, types, category, arm, **kwargs):
+    def __init__(self, *args, clock, routes, groups, types, category, arm, motion=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.clock, self.teacher_routes, self.types = clock, np.array(routes), types
         self.category, self.arm = np.array(category), arm
         self.estimate = RiskTable(groups)
+        self.groups = groups
+        self.motion = motion
+        self.motion_replacements = []
         self.allocation_audit = Counter()
         self.quota = np.zeros(self.nq, dtype=int)
         self.by_age = {}
@@ -106,8 +137,9 @@ class JointClock(primary.BudgetGaze):
         same_type = (self.category[:, None] == 0) | (self.category[:, None] == self.types[frame])
         score = risk*support[None,:]/np.sqrt(1+self.quota[:,None])
         discovery = self.arm == 'DISCOVERY'
-        if discovery:
+        if discovery or self.motion is not None:
             seen = np.zeros_like(base)
+        if discovery:
             rank = discovery_priority(source, prediction)
             discovery_score = rank*support[None,:]/np.sqrt(1+self.quota[:,None])
         for (q,tr), records in self.calls.items():
@@ -115,7 +147,7 @@ class JointClock(primary.BudgetGaze):
                 continue
             j = self.edge_ids[tr]
             when, yes = records[-1]
-            if discovery and frame-when < self.by_age[tr]:
+            if (discovery or self.motion is not None) and frame-when < self.by_age[tr]:
                 seen[q,j] = True
             if frame-when<20 and (yes>.5)==base[q,j]:
                 score[q,j] *= .25
@@ -139,6 +171,11 @@ class JointClock(primary.BudgetGaze):
                 priority = discovery_score if explore and pool is not valid else score
                 i = int(cells[np.argmax(priority.ravel()[cells])])
             q, j = divmod(i,len(tracks))
+            if self.motion is not None and not audit and self.groups[q]=='moving':
+                chosen=motion_candidate(self.motion.get(frame,{}),tracks,valid[q],base[q],seen[q],j)
+                if chosen!=j:
+                    self.motion_replacements.append([frame,q,int(tracks[j]),int(tracks[chosen])])
+                j=chosen
             qnew.append(q)
             knew.append(j)
             available_cells[q,j]=False
@@ -234,7 +271,11 @@ def replay(row, dest, setup, *, teacher=None, journal=None, cutoff=None, arm):
                               feature_root=gaze.INPUT/'student'/case['pair'],external_budget=False,extra_readouts=output)
     md=gaze.subset_metadata('KITTI-V2',case['evaluated_video'])
     pred=primary.masks(case,md,paid if journal is None else journal,output,learner[0],cutoff)
-    return pred,output.get('DEPLOY_ORDER'),paid,stats,dict(learner[0].allocation_audit)
+    a=learner[0]
+    audit=dict(a.allocation_audit)
+    if a.motion is not None:
+        audit['motion_replacements']=a.motion_replacements
+    return pred,output.get('DEPLOY_ORDER'),paid,stats,audit
 
 
 def plans():
@@ -274,6 +315,9 @@ def one(row,arm):
         dest.rename(dest.with_name(arm+'_incomplete_'+str(time_ns())))
     dest.mkdir(parents=True)
     base,book,original,md,obs,setup=input_for(row)
+    motion_receipt=None
+    if arm=='MOTION_NOMINATION':
+        setup['motion'],motion_receipt=observed_motion(v,obs)
     calls=row['calls']
     teacher=gaze.MeteredTeacher(dest/'teacher.sqlite')
     teacher.start()
@@ -305,7 +349,7 @@ def one(row,arm):
     write(marker,dict(tasks=tasks,calls=calls,cost=dict(teacher.usage),original_cost=independent_cost(base,book),
                       teacher=t,actions=sha(dest/'actions.json'),batches=sha(dest/'batches.json'),
                       order=sha(dest/'order.npy'),parent=row['reference_sha256'],original=base['task'],
-                      GT_open_attempts=0,seconds=runtime,audit=audit,stats=stats))
+                      GT_open_attempts=0,seconds=runtime,audit=audit,stats=stats,motion_receipt=motion_receipt))
     print(d,v,arm,calls,teacher.usage['tokens'],round(runtime,2),flush=True)
     return str(dest),sha(marker)
 

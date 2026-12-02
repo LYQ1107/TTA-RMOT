@@ -3,6 +3,7 @@ from argparse import ArgumentParser
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
+import os
 from pathlib import Path
 from time import perf_counter
 
@@ -11,12 +12,13 @@ import numpy as np
 from scripts import a800_face_kitti_joint_clock as joint
 from scripts.a800_face_measurement_tables import table
 
-NAME = 'face_kitti_discovery_20261202'
+MOTION = os.environ.get('FACE_KITTI_MOTION_NOMINATION')=='1'
+NAME = 'face_kitti_motion_nomination_20261202' if MOTION else 'face_kitti_discovery_20261202'
 OLD = joint.OUT
 OUT = OLD.with_name(NAME)
 REPORT = joint.REPORT.with_name(NAME)
 gaze, read, write, sha = joint.gaze, joint.read, joint.write, joint.sha
-METHOD = 'DISCOVERY'
+METHOD = 'MOTION_NOMINATION' if MOTION else 'DISCOVERY'
 COMPARISONS = ((METHOD,'P'),(METHOD,'STATIC'))
 
 
@@ -32,6 +34,14 @@ def contract():
     r = joint.discovery_priority(raw,tie)
     np.testing.assert_allclose(r**2, [[.375*.5,.625*.5,.875*.875,.125*.125],
                                      [.375*.125,.625*.875,.875*.5,.125*.5]])
+    if MOTION:
+        geom={11:.9,12:1.3,13:2.1}
+        tracks=[11,12,13]
+        valid=np.ones(3,bool)
+        known=np.array([False,False,True])
+        np.testing.assert_equal(joint.motion_candidate(geom,tracks,valid,known,known,0),1)
+        np.testing.assert_equal(joint.motion_candidate(geom,tracks,valid,known,known,2),2)
+        np.testing.assert_equal(joint.motion_candidate({},tracks,valid,known,known,1),1)
     print('PASS novel candidate intersection, empty-pool parity, relative ranks and ties',flush=True)
 
 
@@ -124,18 +134,26 @@ def evaluate():
         for a,b in COMPARISONS:
             comparisons.append([d,a,b,y(a)-y(b),y(a+'_at_'+b)-y(b),y(a)-y(b+'_at_'+a)])
         hits = addresses[d]
-        gates[d] = dict(native=y(METHOD)-y('STATIC')>=1.,
+        floor=.25 if MOTION else 1.
+        gates[d] = dict(native=y(METHOD)-y('STATIC')>=floor,
                         both_count=y(METHOD+'_at_STATIC')>=y('STATIC') and y(METHOD)>=y('STATIC_at_'+METHOD),
                         discovery=hits[METHOD]['old_missed']>hits['STATIC']['old_missed'])
+        if MOTION:
+            gates[d]['motion_slice']=w[METHOD]['moving']['HOTA']>w['STATIC']['moving']['HOTA']
         s=costs[d]
         cost_rows.append([d,s['calls'],s['tokens'],s['forward'],s['seconds']])
     passed = all(all(g.values()) for g in gates.values())
-    doc = '# KITTI 未核验候选的真实付费搜索\n\n'
+    title = 'KITTI 双视极线证据的等预算提名' if MOTION else 'KITTI 未核验候选的真实付费搜索'
+    doc = f'# {title}\n\n'
     doc += table(['方向','方法','HOTA','DetA','AssA','IDF1','行数','车辆','行人','运动','静止','方位'],main)
     doc += '\n\n'+table(['方向','方法','对照','原生差','固定对照人数','固定新方法人数'],comparisons)
     doc += '\n\n'+table(['方向','方法','调用','首问','重问','GT 命中','首问命中父漏选','重问命中父漏选',
                            '真 Yes','假 Yes','已问址完美答复净容量'],selected)
     doc += '\n\n'+table(['方向','新调用','同量视觉 token','前向秒','从已存特征起每个视频累计秒'],cost_rows)
+    if MOTION:
+        count=[[p,len(r['new']['audit']['motion_replacements'])] for p,r in sorted(details.items())]
+        doc += '\n\n'+table(['方向和视频','确实替换的地址'],count)
+        doc += '\n\n计时从已封存学生特征和图像几何数据起算。原图到封存的墙钟尚未测量。'
     doc += (f"\n\n登记晋级条件{'通过' if passed else '未通过'}。比较覆盖两个方向共八个 DEV 单元。"
             "生成 GT 打开为 0，逐视频实际调用与视觉 token 相同。先封存全部预测，再做 TrackEval 与一对一候选匹配诊断。"
             "两方向的后验反馈使用各自发生的历史答复。新臂累计时长从冻结特征起算。"
