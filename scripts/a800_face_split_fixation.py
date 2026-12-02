@@ -339,6 +339,9 @@ def audit_unit(job):
     file.close()
     studies={z:Path(q['folder']).parents[0]/'scores.npy' for z in ('LOCAL','DESIGN')
              for q in u['tasks'] if q['method']==z}
+    if studies:
+        pin=old_unit(dict(pair=d,evaluated_video=v))
+        assert all(ref.file_sha(f)==pin['unit'][m]['artifacts']['scores.npy'] for m,f in studies.items())
     from_refs={m:np.load(f,mmap_mode='r') for m,f in studies.items()}
     masks={m0:order>0 for m0,order in from_refs.items()}
     masks['NEW']=all_order>0
