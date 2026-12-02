@@ -100,12 +100,13 @@ class RiskTable:
 
 
 class JointClock(primary.BudgetGaze):
-    def __init__(self, *args, clock, routes, groups, types, category, arm, motion=None, **kwargs):
+    def __init__(self, *args, clock, routes, groups, types, category, arm, motion=None, views=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.clock, self.teacher_routes, self.types = clock, np.array(routes), types
         self.category, self.arm = np.array(category), arm
         self.estimate = RiskTable(groups)
         self.groups = groups
+        self.views = views
         self.motion = motion
         self.motion_replacements = []
         self.allocation_audit = Counter()
@@ -189,6 +190,9 @@ class JointClock(primary.BudgetGaze):
             self.allocation_audit['query_changed'] += q!=old_q
             self.allocation_audit['track_changed'] += int(tracks[j])!=old_id
             self.chosen.append((q,j,audit,bool(base[q,j]),float(raw[q,j]),float(calibrated[q,j])))
+        return self.finish_selection(frame, tracks, original_q, original_k, qnew, knew)
+
+    def finish_selection(self, frame, tracks, original_q, original_k, qnew, knew):
         changed = {i for i,(q,k) in enumerate(zip(original_q,original_k))
                    if i>=len(qnew) or (q,k)!=(qnew[i],knew[i])}
         self.tested = [r for r in self.tested if not changed.intersection(r[1:3])]
@@ -253,17 +257,18 @@ def input_for(row):
     obs=np.asarray(bank['observations'])
     typ,_=typed_candidates(bank)
     types={f:typ[ix] for f,ix in gaze.by_frame(obs).items()}
-    setup=dict(clock=clock,routes=routes,groups=[query_group(q['query_text'])[0] for q in queries],
+    setup=dict(clock=clock,routes=routes,views=np.array([q['view'] for q in queries]),
+               groups=[query_group(q['query_text'])[0] for q in queries],
                types=types,category=[intent(q['query_text'])[0] for q in queries])
     return base,book,prior,md,obs,setup
 
 
-def replay(row, dest, setup, *, teacher=None, journal=None, cutoff=None, arm):
+def replay(row, dest, setup, *, teacher=None, journal=None, cutoff=None, arm, ranker=JointClock):
     case=row['unit']['case']
     learner=[]
     output={}
     def factory(*args):
-        a=JointClock(*args,**setup,arm=arm,reader=gaze.Reader(case),dest=dest,tag='F25',mode='KEEP',
+        a=ranker(*args,**setup,arm=arm,reader=gaze.Reader(case),dest=dest,tag='F25',mode='KEEP',
                      video=case['evaluated_video'],record_order=True)
         learner.append(a)
         return a
@@ -275,6 +280,8 @@ def replay(row, dest, setup, *, teacher=None, journal=None, cutoff=None, arm):
     audit=dict(a.allocation_audit)
     if a.motion is not None:
         audit['motion_replacements']=a.motion_replacements
+    if hasattr(a, 'address_trace'):
+        audit['address_trace']=a.address_trace
     return pred,output.get('DEPLOY_ORDER'),paid,stats,audit
 
 
@@ -298,12 +305,12 @@ def plans():
     return out
 
 
-def one(row,arm):
+def one(row,arm,*,root=OUT,ranker=JointClock):
     guard=gaze.generation_guard()
     u=row['unit']
     case=u['case']
     d,v=case['pair'],case['evaluated_video']
-    dest=OUT/'units'/d/v/arm
+    dest=root/'units'/d/v/arm
     marker=dest/'sealed.json'
     if marker.exists():
         saved=read(marker)
@@ -322,7 +329,7 @@ def one(row,arm):
     teacher=gaze.MeteredTeacher(dest/'teacher.sqlite')
     teacher.start()
     start=perf_counter()
-    pred,order,paid,stats,audit=replay(row,dest,setup,teacher=teacher,arm=arm)
+    pred,order,paid,stats,audit=replay(row,dest,setup,teacher=teacher,arm=arm,ranker=ranker)
     runtime=perf_counter()-start
     assert stats['actual_calls']==calls==len(paid)==teacher.usage['calls']
     addr=Counter((a['frame_id'],classify_semantic_cortical_route(a['query_text'],a['view'])[0]) for a in paid)
@@ -333,9 +340,11 @@ def one(row,arm):
     assert t['teacher_weight_sha256']==EXPECTED_WEIGHT_SHA and t['backend_unmodified'] and not t['cache_hits']
     assert all(not r['cache_hit'] and max(r['causal_frames'])<=r['frame_id'] for r in paid)
     tip=(int(obs[:,0].max())+int(obs[:,0].min()))//2
-    prefix,_,payed,_,_=replay(row,dest,setup,journal=paid,cutoff=tip,arm=arm)
+    prefix,_,payed,_,prefix_audit=replay(row,dest,setup,journal=paid,cutoff=tip,arm=arm,ranker=ranker)
     assert not payed
     np.testing.assert_array_equal(pred[:,obs[:,0]<=tip],prefix)
+    if 'address_trace' in audit:
+        assert [r for r in audit['address_trace'] if r['frame']<=tip]==prefix_audit['address_trace']
     order=swap.operational_order(order,pred,obs)
     # Keep continuous scores for a separate CPU count-matched projection.
     np.save(dest/'order.npy',order)
