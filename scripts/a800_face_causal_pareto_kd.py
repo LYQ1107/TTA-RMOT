@@ -318,46 +318,49 @@ def worker(shard=None,*,smoke=False):
 def view_smoke():
     configure()
     guard=gaze.generation_guard()
-    d,v=primary.CASES[1]
-    case=primary.case_table()[d,v]
-    md=gaze.subset_metadata(case['target'],v)
-    data=md['videos'][v]
-    obs=np.asarray(data['observations'])
-    history=[]
-    frame=None
-    eligible=[]
-    q=Path(case['temporal_queries'])
-    assert sha(q)==case['temporal_queries_sha256']
-    queries=read(q)['queries']
-    for route in ('DORSAL_SPATIAL','DORSAL_EGO_KINEMATIC'):
-        label=next(x for x in queries if classify_semantic_cortical_route(x['query_text'],x['view'])[0]==route)
-        eligible.append((route,label))
-    for f,indices in batches_of(obs)[:7]:
-        frame=f
-        history.extend(dict(frame_id=f,track_id=int(obs[i,1]),bbox_xywh=list(map(float,data['lines'][i].split(',')[2:6])))
-                       for i in indices)
-        track=int(obs[indices[0],1])
-    spec=dict(target=case['target'],video_id=v,image_root=data['image_root'],observations=history,
-              image_offset=0,extension='.png',delta=1)
-    calls=[dict(frame_id=frame,query_id=x['query_id'],query_text=x['query_text'],track_id=track,
-                view=x['view'],target=case['target'],video_id=v) for _,x in eligible]
     root=OUT/'view_smoke'
     root.mkdir(exist_ok=True,parents=True)
     face=CurrentFrameTeacher(root/'teacher.sqlite')
-    answers=face.ask(spec,calls)
-    baseline=CurrentSingleTeacher(face).ask(spec,calls)
-    result=[]
-    for (route,label),a,b in zip(eligible,answers,baseline,strict=True):
+    single=CurrentSingleTeacher(face)
+    all_cases=primary.case_table()
+    order=list(primary.CASES)+[k for k in sorted(all_cases) if k not in primary.CASES]
+    report=[]
+    for route in ('DORSAL_SPATIAL','DORSAL_EGO_KINEMATIC'):
+        for key in order:
+            c=all_cases[key]
+            q=Path(c['temporal_queries'])
+            assert sha(q)==c['temporal_queries_sha256']
+            label=next((x for x in read(q)['queries']
+                        if classify_semantic_cortical_route(x['query_text'],x['view'])[0]==route),None)
+            if label is not None:
+                break
+        assert label is not None
+        d,v=key
+        t=c['target']
+        md=gaze.subset_metadata(t,v)
+        data=md['videos'][v]
+        obs=np.asarray(data['observations'])
+        history=[]
+        for frame,indices in batches_of(obs)[:7]:
+            history.extend(dict(frame_id=frame,track_id=int(obs[i,1]),bbox_xywh=list(map(float,data['lines'][i].split(',')[2:6])))
+                           for i in indices)
+        track=int(obs[indices[0],1])
+        spec=dict(target=t,video_id=v,image_root=data['image_root'],observations=history,image_offset=0,
+                  extension='.jpg' if t=='SportsMOT' else '.png',delta={'Dance':2,'SportsMOT':3,'KITTI-V2':1}[t])
+        call=dict(frame_id=frame,query_id=label['query_id'],query_text=label['query_text'],track_id=track,
+                  view=label['view'],target=t,video_id=v)
+        a,=face.ask(spec,[call])
+        b,=single.ask(spec,[call])
         assert a['clip']['route']==route and a['visual_tokens']>b['visual_tokens']
         assert max(a['clip']['causal_frames'])<=frame==max(b['clip']['causal_frames'])
         assert not a['cache_hit'] and not b['cache_hit']
-        result.append(dict(query=label['query_id'],route=route,face_tokens=a['visual_tokens'],
-                           single_tokens=b['visual_tokens'],face_frames=a['clip']['causal_frames'],
-                           single_frames=b['clip']['causal_frames'],face_probability=a['yes_probability'],
-                           single_probability=b['yes_probability']))
+        report.append(dict(pair=d,video=v,frame=frame,track=track,query=label['query_id'],route=route,
+                           face_tokens=a['visual_tokens'],single_tokens=b['visual_tokens'],
+                           face_frames=a['clip']['causal_frames'],single_frames=b['clip']['causal_frames'],
+                           face_probability=a['yes_probability'],single_probability=b['yes_probability']))
     rec=face.client.close()
     assert rec['teacher_weight_sha256']==EXPECTED_WEIGHT_SHA and not guard
-    write(root/'views.json',dict(pair=d,video=v,frame=frame,track=track,tests=result,GT_open_attempts=0))
+    write(root/'views.json',dict(tests=report,GT_open_attempts=0))
     print('PASS real spatial and kinematic dual views versus original single crop',flush=True)
 
 
