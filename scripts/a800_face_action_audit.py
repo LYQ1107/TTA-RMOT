@@ -56,10 +56,11 @@ def prepare_unit(item):
     rows=read_answers(path)
     address=[]
     for a in rows:
-        q,i=divmod(a['uid'],n)
-        assert q==a['query'] and a['frozen_weight_sha256']==EXPECTED_WEIGHT_SHA
+        uid=int(a['uid'])
+        q,i=divmod(uid,n)
+        assert q==int(a['query']) and a['frozen_weight_sha256']==EXPECTED_WEIGHT_SHA
         frame,track=map(int,obs[i])
-        address.append((frame,q,track,i,a['uid']))
+        address.append((frame,q,track,i,uid))
     assert len(set(address))==len(rows)
     first_paid={}
     for frame,history in sorted(events.items()):
@@ -130,7 +131,7 @@ def evaluate_unit(item):
     target=PAIRS[d][1]
     journal=Path(spec['answers']['path'])
     assert file_sha(journal)==spec['answers']['sha256']
-    probabilities={x['uid']:x['probability'] for x in read_answers(journal)}
+    probabilities={int(x['uid']):x['probability'] for x in read_answers(journal)}
     if not spec['rows']:
         return d,v,[]
     gold=truth(subset_metadata(target,v),target,v)
