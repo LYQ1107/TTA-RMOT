@@ -284,6 +284,88 @@ def parity():
     print('PASS',count,'causal geometry prefixes',flush=True)
 
 
+def check_f25_unit(job):
+    key,row,previous,official_factor,old_pins,new_pins=job
+    guard=gaze.generation_guard()
+    _,direction,video=key.split('/')
+    md=gaze.subset_metadata('KITTI-V2',video)
+    bank=md['videos'][video]
+    obs=np.asarray(bank['observations'])
+    ids={e['expression_id']:i for i,e in enumerate(md['episodes'])}
+    text=[e['query_text'] for e in md['episodes']]
+    side,kind,moving,_=replay.compound.witnesses(video,bank,obs)
+    rules,route=replay.half.scope(text),replay.compound.clauses(text)
+    current=next(t for t in read(OUT/key/'sealed.json')['tasks'] if t['method']=='P')
+    parent=previous['parent']
+    former=next(t for t in previous['new'] if t['method']=='GEOMETRY')
+    book=Path(row['book'])
+    assert sha(book)==row['book_sha']==previous['ledger_sha256']
+    answers=read(book)
+    paid=fair.paid_mask(answers,obs,ids)
+    events=defaultdict(list)
+    for answer in answers:
+        events[ids[answer['query_id']],answer['track_id']].append((answer['frame_id'],answer['probability']))
+    columns={int(tr):np.flatnonzero(obs[:,1]==tr) for tr in np.unique(obs[:,1])}
+
+    def loaded(task,pin):
+        p=Path(task['folder'])
+        assert sha(p/'predictions_seal.json')==pin
+        return gaze.mask_from_seal(p,md)
+
+    raw=loaded(row['main'],row['pred_sha'])
+    old=loaded(parent,old_pins[parent['folder']])
+    _,history=gaze.live_masks(old,obs,events,columns)
+    np.testing.assert_array_equal(paid,history)
+
+    def geometry(mask,protected):
+        arms,_,_=replay.half.choose(mask,obs,side,kind,rules,protected,{})
+        return arms['GEOMETRY']
+
+    def finish(mask):
+        return replay.compound.decode(mask,paid,side,kind,moving,route)[0]['FACTOR']
+
+    old_geometry=geometry(old,history)
+    np.testing.assert_array_equal(old_geometry,loaded(former,old_pins[former['folder']]))
+    old_factor=finish(old_geometry)
+    np.testing.assert_array_equal(old_factor,loaded(official_factor,old_pins[official_factor['folder']]))
+    current_factor=finish(geometry(raw,paid))
+    np.testing.assert_array_equal(current_factor,loaded(current,new_pins[current['folder']]))
+    assert not guard
+    return key,dict(direction=direction,video=video,parent_change=int((raw!=old).sum()),
+                    protection_change=int((history!=paid).sum()),
+                    final_change=int((current_factor!=old_factor).sum()),GT_open_attempts=0)
+
+
+def lineage():
+    plan=OUT/'plan.json'
+    seal=OUT/'before_GT.json'
+    p_inputs={name:branch.OUT/'before_GT.json' for name,branch in
+              (('side',replay.half.parent),('geometry',replay.half),('factor',replay.compound))}
+    old={name:read(path) for name,path in p_inputs.items()}
+    pins={**old['geometry']['pins'],**old['factor']['pins']}
+    for folder,digest in old['side']['units'].items():
+        p=Path(folder)/'sealed.json'
+        assert sha(p)==digest
+        for task in read(p)['tasks']:
+            if task['method']=='ORIGINAL_SIDE':
+                q=Path(task['folder'])
+                gaze.verify_predictions(q)
+                pins[str(q)]=sha(q/'predictions_seal.json')
+    previous={f"F25/{u['parent']['pair']}/{u['parent']['video']}":u for u in old['geometry']['units']}
+    factors={f"F25/{t['pair']}/{t['video']}":t for t in old['factor']['tasks'] if t['method']=='FACTOR'}
+    new=read(seal)
+    rows=read(plan)['jobs']
+    assert new['plan']==sha(plan) and len(previous)==8 and previous.keys()==factors.keys()
+    assert not any(a['GT_open_attempts'] for a in (new,*old.values()))
+    jobs=[(k,rows[k],u,factors[k],pins,new['pins']) for k,u in previous.items()]
+    with ProcessPoolExecutor(8) as pool:
+        units=dict(pool.map(check_f25_unit,jobs))
+    write(OUT/'lineage.json',dict(seal=sha(seal),sources={str(p):sha(p) for p in p_inputs.values()},
+                                 prior_parents={u['parent']['folder']:pins[u['parent']['folder']] for u in previous.values()},
+                                 units=units,GT_open_attempts=0))
+    print('PASS F25 raw and published geometry reproduced',flush=True)
+
+
 def metrics(tasks):
     result,_,err=full.run.cold.result(tasks)
     assert err==0
@@ -321,7 +403,7 @@ def plot_pareto(summaries, path):
     plt.close(fig)
 
 
-def aggregate():
+def aggregate(*, render_only=False):
     from flex_uda.a100.fast_evaluation_reuse import evaluate_many
 
     z=read(OUT/'before_GT.json')
@@ -330,7 +412,20 @@ def aggregate():
     assert sha(p)==z['plan'] and not z['GT_open_attempts']
     assert all(sha(Path(f))==h for f,h in plan['inputs'].items())
     assert all(sha(Path(f)/'predictions_seal.json')==h for f,h in z['pins'].items())
-    official=evaluate_many(z['tasks'],max_workers=22,use_cache=False)
+    q=full.run.PUBLIC/NAME
+    if render_only:
+        previous=read(q.with_suffix('.json'))
+        assert previous['seal']==sha(OUT/'before_GT.json')
+        official=previous['official']
+        for task in z['tasks']:
+            folder=Path(task['folder'])
+            receipt=read(folder/'official_completion.json')
+            assert receipt['status']=='PASS' and receipt['pair']==task['pair']
+            assert receipt['prediction_seal_sha256']==z['pins'][str(folder)]
+            assert receipt['detailed_sha256']==sha(folder/'results/pedestrian_detailed.csv')
+            assert not receipt['official_episode_reuse']['cached']
+    else:
+        official=evaluate_many(z['tasks'],max_workers=22,use_cache=False)
     assert official['evaluated_tasks']==392 and not official['cache_hits']
     old=read(full.run.PUBLIC/'face_route1_fair_synthesis_20261202.json')['results']
     current=read(full.run.PUBLIC/'face_route1_compound_composition_20261203.json')
@@ -394,25 +489,50 @@ def aggregate():
                                row['delta_full_best'],row['delta_published']])
         summaries[tag]=dict(directions=values,macro={k:mean(x[k] for x in values.values())
                             for k in ('HOTA','delta_matched','delta_full_single','delta_full_best','delta_published')})
-    q=full.run.PUBLIC/NAME
     gpu={k:{name:r[name] for name in ('gpu','peak','adapt','total')}
          for k in plan['jobs'] if (r:=read(OUT/k/'sealed.json'))}
+    prefix=read(OUT/'prefix_audit.json')
+    assert prefix['source']==sha(OUT/'before_GT.json') and not prefix['GT_open_attempts']
+    prior=read(OUT/'lineage.json')
+    assert prior['seal']==prefix['source'] and not prior['GT_open_attempts']
+    total={tag:{k:sum(a[k] for a in x['directions'].values()) for k in ('calls','tokens')}
+           for tag,x in summaries.items()}
+    rank_both={tag:sum(a[3]>0 and a[4]>0 for a in order_rows if a[0]==tag) for tag in TAGS}
+    positive={tag:sum(a['delta_matched']>0 for a in x['directions'].values()) for tag,x in summaries.items()}
     plot_pareto(summaries,q.with_suffix('.svg'))
     write(q.with_suffix('.json'),dict(seal=sha(OUT/'before_GT.json'),coverage=[148,3506],metrics=summaries,
                                       official=official,rankings=order_rows,matched_kit_full=full_targets,devices=gpu,
+                                      paid_totals=total,positive_directions=positive,positive_countmatched=rank_both,
+                                      prefix_sha256=sha(OUT/'prefix_audit.json'),prefix_checks=prefix['count'],
+                                      kit_f25_input_comparison=prior,kit_f25_input_sha256=sha(OUT/'lineage.json'),
                                       curve_sha256=sha(q.with_suffix('.svg'))))
     table=fair.table
     q.with_suffix('.md').write_text('\n\n'.join((
         '# 统一结构的五档六方向实付预算',
         '每个预算覆盖全 148 方向–视频与 3,506 条表达。KITTI 的 392 份派生先封存再无缓存官评，'
-        '实际原生逐行复现。SportsMOT 沿用同信息官评，Dance 用原生完整预测。所有聚合误差为 0.0。',
+        f'实际原生逐行复现，{prefix["count"]} 项几何前缀逐行通过。SportsMOT 沿用同信息官评，'
+        'Dance 用原生完整预测。所有聚合误差为 0.0。生成 GT 打开、新增教师调用均为 0。',
+        table(['档位','宏 HOTA','总调用','总视觉 token','高于最强匹配','原满额单框差','最强满额差','距当前正式组合'],
+              [[tag,a['macro']['HOTA'],total[tag]['calls'],total[tag]['tokens'],f'{positive[tag]}/6',
+                *[a['macro'][k] for k in ('delta_full_single','delta_full_best','delta_published')]]
+               for tag,a in summaries.items()]),
         table(['档位','方向','实付调用','实际视觉 token','HOTA','最强匹配对照','对照 HOTA','对照调用','对照视觉 token','匹配差','原满额单框差',
                '满额最强差','距当前正式组合'],table_rows),
-        table(['档位','宏 HOTA','最强同费差','原满额单框差','最强满额差','距当前正式组合'],
-              [[tag,*a['macro'].values()] for tag,a in summaries.items()]),
         f'![Five-budget Pareto comparison]({NAME}.svg)',
         '每个动态匹配对照在逐视频的实际调用数和视觉 token 上均覆盖主方案。KITTI 满额最强比较使用相同结构。其它方向保留各自既有满额参照。与当前组合的差值用于保留更强配置的证据。',
         table(['档位','方向','双视野对照','固定对照人数差','固定主人数差'],order_rows),
+        '每档上表覆盖 KITTI 与 SportsMOT 的 8 项双视野配对。'
+        + '同时在两种人数上取得正排序收益的配对数为 '+ '、'.join(f'{tag} {rank_both[tag]}/8' for tag in TAGS)+'。'
+        'Dance 的五档双向排序留待独立核对。',
+        '已封存最佳 F25 的 KITTI 几何读出从原有互补方位名单起步。五档统一版本从每档原生名单起步。'
+        '在同一 F25 账本上逐行复现两版，证明两种保护实现均保护同句同轨自首次提问起的所有观测，保护集合完全相同。'
+        '下表的最终名单差异全部来自父名单来源。',
+        table(['方向','视频','父名单差异行','保护范围差异行','最终名单差异行'],
+              [[u['direction'],u['video'],u['parent_change'],u['protection_change'],u['final_change']]
+               for u in prior['units'].values()]),
+        f"七张 A800 的归档回放与输出合计 {sum(a['total'] for a in gpu.values()):.3f} 卡秒，"
+        f"最大峰值分配 {max(a['peak'] for a in gpu.values())/2**30:.3f} GiB。"
+        f"独立 CPU 官评 {official['total_wall_seconds']:.3f} 秒，{official['unique_episodes']:,} 个唯一序列。"
         '表中每档单独使用当档真实账本，回放只消费封存答复。原图端到端时间采用此前三域单独固定条件，待统一原图方案复核。全部为开发数据。',
         f'[方案登记]({NAME}_PROTOCOL.md) · [已封存三域原图测速](face_pcd_refresh_speed_gate_20261202.md)'
     ))+'\n',encoding='utf-8')
@@ -421,7 +541,12 @@ def aggregate():
 
 if __name__=='__main__':
     p=ArgumentParser()
-    p.add_argument('phase',choices=('prepare','launch','worker','parity','aggregate'))
+    p.add_argument('phase',choices=('prepare','launch','worker','parity','lineage','aggregate','render'))
     p.add_argument('keys',nargs='*')
     a=p.parse_args()
-    worker(a.keys) if a.phase=='worker' else globals()[a.phase]()
+    if a.phase=='worker':
+        worker(a.keys)
+    elif a.phase=='render':
+        aggregate(render_only=True)
+    else:
+        globals()[a.phase]()
