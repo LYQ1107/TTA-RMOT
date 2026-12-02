@@ -52,8 +52,10 @@ def run(out, unit):
                str(dest.absolute()), '--profile']
         if mode != 'legacy':
             cmd.append('--packed-transfer')
-        if mode == 'reuse_language':
+        if mode in ('reuse_language', 'graph'):
             cmd.append('--reuse-language')
+        if mode == 'graph':
+            cmd.append('--graph-decode')
         start = time.perf_counter()
         with dest.with_suffix('.log').open('x') as log:
             subprocess.run(cmd, env=env, check=True, stderr=subprocess.STDOUT, stdout=log)
@@ -72,12 +74,18 @@ def run(out, unit):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--language-pilot', action='store_true')
+    parser.add_argument('--graph-pilot', action='store_true')
     opts = parser.parse_args()
     out = OUT
     units = UNITS
     if opts.language_pilot:
         out = OUT.with_name('face_causal_raw_language_pilot_20261202')
         units = (('C2', '0005', '6', ('packed', 'reuse_language')),)
+    if opts.graph_pilot:
+        out = OUT.with_name('face_causal_graph_source_20261202')
+        units = (('C1', 'dancetrack0004', '3', ('reuse_language', 'graph')),
+                 ('C2', '0005', '0', ('graph', 'reuse_language')),
+                 ('C3', 'v_00HRwkvvjtQ_c001', '5', ('reuse_language', 'graph')))
     out.mkdir(exist_ok=False)
     print('GPU assignments', [(u[0], u[2]) for u in units], flush=True)
     with ThreadPoolExecutor(len(units)) as pool:

@@ -17,3 +17,5 @@
 邻人屏蔽有软分差效应，在 148 单元的相同预算回放未产生实际 HOTA 收益。极线残差在同点上通过动静信号筛查。固定人数的全跟踪试验中，C5 运动组 +0.401，两方向静止组退化约 0.68–0.73 HOTA，整体均小幅下降，未采用这一读出。当前保持独立 F25 作为后续研究参照，所有数据为 DEV。 [三域同卡原图计时](face_causal_raw_canonical_20261202.md) · [当前名单上界](face_causal_fixed_cardinality_nonempty_20261202.md) · [实际预算的双向固定人数](face_visual_budget_dominance_counts_20261202.md) · [子集回放](face_group_scope_readout_20261202.md) · [动静实图证据](face_kitti_epipolar_motion_20261202.md) · [动静重排官评](face_kitti_epipolar_rerank_20261202.md)
 
 单侧极线证据保持两方向静止预测。在 C2/C5 的运动切面分别 −0.176/+0.262 HOTA。恢复臂的近期肯定早已由父解码保护，新增名单为零，两方向均未达到晋级门槛。相对原版满额单框 KD，已封存 F25 六向宏差是 +9.831，首档 +15 的差距为 5.169。新满额最强对照下，C3/C4 的固定 MOT 任意名单理论差为 +22.225/+24.563。此前对历史满额对照得到的上界对应其独立口径。 [名单实测](face_kitti_motion_witness_20261202.md) · [文献与新公平对照的容量](face_predicate_observability_20261202.md)
+
+三个指定视频另做原图冻结前端同卡 CUDA Graph 配对。在保留精确语言复用的基础上，C1/C2/C3 的实际前端墙钟下降 3.26%／0.42%／7.78%。源导出逐字节一致。阶段门槛未通过，正式 18 项端到端测速独立保留。 [原图前端复测](face_causal_graph_source_20261202.md)

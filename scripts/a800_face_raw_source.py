@@ -39,7 +39,8 @@ class SourceProfile:
         setattr(owner, name, timed)
 
 
-def extract(direction, video, dest, *, packed_transfer=False, profile=False, reuse_language=False, student4=False):
+def extract(direction, video, dest, *, packed_transfer=False, profile=False, reuse_language=False,
+            graph_decode=False, student4=False):
     from flex_uda.a100.runtime import load_student
     from flex_uda.active.deterministic_observation_runtime import configure_before_cuda
     from scripts import multidomain_kitti_scores, multidomain_sports_smoke
@@ -80,7 +81,11 @@ def extract(direction, video, dest, *, packed_transfer=False, profile=False, reu
     load_seconds = perf_counter() - load_at
     assert not any(p.requires_grad for p in model.parameters())
     timings = SourceProfile() if profile else None
-    if reuse_language:
+    if graph_decode:
+        from flex_uda.presence.graph_language_decode import GraphLanguageDecode
+        assert reuse_language
+        context = GraphLanguageDecode(model)
+    elif reuse_language:
         from flex_uda.presence.frozen_language_decode import FrozenLanguageDecode
         context = FrozenLanguageDecode(model)
     else:
@@ -89,6 +94,8 @@ def extract(direction, video, dest, *, packed_transfer=False, profile=False, reu
         exported = export_video(model, tokenizer, transform, device, bank, video,
                                 target, model_name, dest, None, False, frame_ids=frames,
                                 packed_transfer=packed_transfer, profile=timings, decode=decoder)
+        graphs = (dict(captures=len(decoder.captures), replays=decoder.replays,
+                       eager=decoder.eager) if graph_decode else None)
     torch.cuda.synchronize(device)
     timed = perf_counter() - begin
     assert tuple(p._version for p in model.parameters()) == versions and not guard
@@ -105,6 +112,7 @@ def extract(direction, video, dest, *, packed_transfer=False, profile=False, reu
                                 if reuse_language else None),
                 profile_seconds=dict(timings.seconds) if timings else None,
                 profile_calls=dict(timings.calls) if timings else None,
+                graph_decode=graphs, reserved_gpu_bytes=torch.cuda.max_memory_reserved(device),
                 peak_gpu_bytes=torch.cuda.max_memory_allocated(device)))
     print(direction, 'SOURCE', round(timed, 3), flush=True)
 
@@ -117,7 +125,8 @@ if __name__ == '__main__':
     p.add_argument('--packed-transfer', action='store_true')
     p.add_argument('--profile', action='store_true')
     p.add_argument('--reuse-language', action='store_true')
+    p.add_argument('--graph-decode', action='store_true')
     p.add_argument('--student4', action='store_true')
     opts = p.parse_args()
     extract(opts.direction, opts.video, opts.out, packed_transfer=opts.packed_transfer, profile=opts.profile,
-            reuse_language=opts.reuse_language, student4=opts.student4)
+            reuse_language=opts.reuse_language, graph_decode=opts.graph_decode, student4=opts.student4)
