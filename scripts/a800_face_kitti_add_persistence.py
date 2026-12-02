@@ -93,7 +93,7 @@ def contract():
     print('PASS source continuity, gaps, protected answers and equal-count projection',flush=True)
 
 
-def inputs(row):
+def inputs(row, *, separate_support=False):
     base,book,_,meta,obs,setup=joint.input_for(row)
     case=row['unit']['case']
     d,v=case['pair'],case['evaluated_video']
@@ -141,7 +141,8 @@ def inputs(row):
     order=np.load(pred/'order.npy',mmap_mode='r')
     vocab=sorted(set(setup['groups']))
     groups=np.asarray([vocab.index(k) for k in setup['groups']])
-    return meta,obs,base,notice&other,known,order,groups,vocab,joint.primary.events(journal,ids),task,add_task,sha(fp)
+    support = (notice,other) if separate_support else notice&other
+    return meta,obs,base,support,known,order,groups,vocab,joint.primary.events(journal,ids),task,add_task,sha(fp)
 
 
 def unit(row):

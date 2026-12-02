@@ -1,0 +1,558 @@
+{
+  "stats": {
+    "C2": {
+      "scores": {
+        "PARENT": {
+          "HOTA": 32.34868825848293,
+          "DetA": 20.492570450010657,
+          "AssA": 51.17246959722137,
+          "IDF1": 33.980194186647125,
+          "IDSW": 1883,
+          "DetRe": 34.75429790386862,
+          "rows": 521245,
+          "TP50": 184895,
+          "FP50": 336350,
+          "FN50": 306391
+        },
+        "DIRECT": {
+          "HOTA": 32.35226054229316,
+          "DetA": 20.49246182437777,
+          "AssA": 51.18369786112036,
+          "IDF1": 33.97487942102409,
+          "IDSW": 1892,
+          "DetRe": 34.87772263428077,
+          "rows": 524853,
+          "TP50": 185570,
+          "FP50": 339283,
+          "FN50": 305716
+        },
+        "FOLD": {
+          "HOTA": 32.678552641565965,
+          "DetA": 20.640197250253998,
+          "AssA": 51.85330773799773,
+          "IDF1": 34.11800106031876,
+          "IDSW": 1935,
+          "DetRe": 36.148779883172345,
+          "rows": 555569,
+          "TP50": 192285,
+          "FP50": 363284,
+          "FN50": 299001
+        },
+        "UNION": {
+          "HOTA": 32.68220885004509,
+          "DetA": 20.639584330263183,
+          "AssA": 51.866214825888065,
+          "IDF1": 34.112196241086075,
+          "IDSW": 1944,
+          "DetRe": 36.2722046135845,
+          "rows": 559177,
+          "TP50": 192960,
+          "FP50": 366217,
+          "FN50": 298326
+        },
+        "VALIDATED": {
+          "HOTA": 32.34876539820938,
+          "DetA": 20.49290527734798,
+          "AssA": 51.17193436030959,
+          "IDF1": 33.97996600759052,
+          "IDSW": 1883,
+          "DetRe": 34.75637623020313,
+          "rows": 521293,
+          "TP50": 184904,
+          "FP50": 336389,
+          "FN50": 306382
+        },
+        "ORACLE": {
+          "HOTA": 33.31120011774422,
+          "DetA": 21.360675138712722,
+          "AssA": 52.064712761022804,
+          "IDF1": 35.108683404776485,
+          "IDSW": 1945,
+          "DetRe": 36.24775749659808,
+          "rows": 529339,
+          "TP50": 192959,
+          "FP50": 336380,
+          "FN50": 298327
+        }
+      },
+      "passed": false
+    },
+    "C5": {
+      "scores": {
+        "PARENT": {
+          "HOTA": 32.60930380817698,
+          "DetA": 21.34021532301773,
+          "AssA": 49.97941483393898,
+          "IDF1": 34.91846897779489,
+          "IDSW": 2210,
+          "DetRe": 36.86611314622825,
+          "rows": 547889,
+          "TP50": 196332,
+          "FP50": 351557,
+          "FN50": 294954
+        },
+        "DIRECT": {
+          "HOTA": 32.65250824358114,
+          "DetA": 21.33780979847188,
+          "AssA": 50.117577020675675,
+          "IDF1": 34.91842426948943,
+          "IDSW": 2259,
+          "DetRe": 37.49069306183963,
+          "rows": 565646,
+          "TP50": 199725,
+          "FP50": 365921,
+          "FN50": 291561
+        },
+        "FOLD": {
+          "HOTA": 32.992750732259765,
+          "DetA": 21.517001107067387,
+          "AssA": 50.73967058105438,
+          "IDF1": 35.15049412446494,
+          "IDSW": 2267,
+          "DetRe": 38.45690054694265,
+          "rows": 585467,
+          "TP50": 204909,
+          "FP50": 380558,
+          "FN50": 286377
+        },
+        "UNION": {
+          "HOTA": 33.02861193844791,
+          "DetA": 21.511793686769817,
+          "AssA": 50.86240741579332,
+          "IDF1": 35.14668664516542,
+          "IDSW": 2316,
+          "DetRe": 39.08145903650934,
+          "rows": 603224,
+          "TP50": 208302,
+          "FP50": 394922,
+          "FN50": 282984
+        },
+        "VALIDATED": {
+          "HOTA": 32.60930380817698,
+          "DetA": 21.34021532301773,
+          "AssA": 49.97941483393898,
+          "IDF1": 34.91846897779489,
+          "IDSW": 2210,
+          "DetRe": 36.86611314622825,
+          "rows": 547889,
+          "TP50": 196332,
+          "FP50": 351557,
+          "FN50": 294954
+        },
+        "ORACLE": {
+          "HOTA": 33.89237854273408,
+          "DetA": 22.571675426724138,
+          "AssA": 51.041995900098094,
+          "IDF1": 36.589405391007375,
+          "IDSW": 2331,
+          "DetRe": 39.0299401120625,
+          "rows": 559909,
+          "TP50": 208283,
+          "FP50": 351626,
+          "FN50": 283003
+        }
+      },
+      "passed": false
+    }
+  },
+  "units": [
+    {
+      "pair": "C2",
+      "video": "0005",
+      "parent": {
+        "pair": "C2",
+        "video": "0005",
+        "method": "PARENT",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_signed_consistency_20261202/units/C2/0005/SIDE"
+      },
+      "ideal": {
+        "pair": "C2",
+        "video": "0005",
+        "method": "ORACLE",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_complementary_recall_20261202/oracle/C2/0005"
+      },
+      "stats": {
+        "DIRECT": {
+          "add_true": 211,
+          "add_false": 1138
+        },
+        "FOLD": {
+          "add_true": 239,
+          "add_false": 3185
+        },
+        "UNION": {
+          "add_true": 450,
+          "add_false": 4323
+        },
+        "VALIDATED": {
+          "add_true": 0,
+          "add_false": 0
+        }
+      },
+      "witnesses": {
+        "DIRECT": 4,
+        "FOLD": 12
+      },
+      "missing": 21049,
+      "paid": 473
+    },
+    {
+      "pair": "C2",
+      "video": "0011",
+      "parent": {
+        "pair": "C2",
+        "video": "0011",
+        "method": "PARENT",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_signed_consistency_20261202/units/C2/0011/SIDE"
+      },
+      "ideal": {
+        "pair": "C2",
+        "video": "0011",
+        "method": "ORACLE",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_complementary_recall_20261202/oracle/C2/0011"
+      },
+      "stats": {
+        "DIRECT": {
+          "add_true": 72,
+          "add_false": 689
+        },
+        "FOLD": {
+          "add_true": 3178,
+          "add_false": 14234
+        },
+        "UNION": {
+          "add_true": 3250,
+          "add_false": 14923
+        },
+        "VALIDATED": {
+          "add_true": 0,
+          "add_false": 0
+        }
+      },
+      "witnesses": {
+        "FOLD": 38,
+        "DIRECT": 9
+      },
+      "missing": 35437,
+      "paid": 975
+    },
+    {
+      "pair": "C2",
+      "video": "0013",
+      "parent": {
+        "pair": "C2",
+        "video": "0013",
+        "method": "PARENT",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_signed_consistency_20261202/units/C2/0013/SIDE"
+      },
+      "ideal": {
+        "pair": "C2",
+        "video": "0013",
+        "method": "ORACLE",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_complementary_recall_20261202/oracle/C2/0013"
+      },
+      "stats": {
+        "DIRECT": {
+          "add_true": 206,
+          "add_false": 501
+        },
+        "FOLD": {
+          "add_true": 191,
+          "add_false": 1477
+        },
+        "UNION": {
+          "add_true": 397,
+          "add_false": 1978
+        },
+        "VALIDATED": {
+          "add_true": 0,
+          "add_false": 0
+        }
+      },
+      "witnesses": {
+        "FOLD": 17,
+        "DIRECT": 6
+      },
+      "missing": 15555,
+      "paid": 796
+    },
+    {
+      "pair": "C2",
+      "video": "0019",
+      "parent": {
+        "pair": "C2",
+        "video": "0019",
+        "method": "PARENT",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_signed_consistency_20261202/units/C2/0019/SIDE"
+      },
+      "ideal": {
+        "pair": "C2",
+        "video": "0019",
+        "method": "ORACLE",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_complementary_recall_20261202/oracle/C2/0019"
+      },
+      "stats": {
+        "DIRECT": {
+          "add_true": 186,
+          "add_false": 605
+        },
+        "FOLD": {
+          "add_true": 3811,
+          "add_false": 8009
+        },
+        "UNION": {
+          "add_true": 3997,
+          "add_false": 8614
+        },
+        "VALIDATED": {
+          "add_true": 9,
+          "add_false": 39
+        }
+      },
+      "witnesses": {
+        "FOLD": 92,
+        "DIRECT": 5
+      },
+      "missing": 105278,
+      "paid": 2984
+    },
+    {
+      "pair": "C5",
+      "video": "0005",
+      "parent": {
+        "pair": "C5",
+        "video": "0005",
+        "method": "PARENT",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_signed_consistency_20261202/units/C5/0005/SIDE"
+      },
+      "ideal": {
+        "pair": "C5",
+        "video": "0005",
+        "method": "ORACLE",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_complementary_recall_20261202/oracle/C5/0005"
+      },
+      "stats": {
+        "DIRECT": {
+          "add_true": 758,
+          "add_false": 959
+        },
+        "FOLD": {
+          "add_true": 455,
+          "add_false": 1494
+        },
+        "UNION": {
+          "add_true": 1213,
+          "add_false": 2453
+        },
+        "VALIDATED": {
+          "add_true": 0,
+          "add_false": 0
+        }
+      },
+      "witnesses": {
+        "FOLD": 12,
+        "DIRECT": 2
+      },
+      "missing": 18420,
+      "paid": 473
+    },
+    {
+      "pair": "C5",
+      "video": "0011",
+      "parent": {
+        "pair": "C5",
+        "video": "0011",
+        "method": "PARENT",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_signed_consistency_20261202/units/C5/0011/SIDE"
+      },
+      "ideal": {
+        "pair": "C5",
+        "video": "0011",
+        "method": "ORACLE",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_complementary_recall_20261202/oracle/C5/0011"
+      },
+      "stats": {
+        "DIRECT": {
+          "add_true": 102,
+          "add_false": 3419
+        },
+        "FOLD": {
+          "add_true": 2992,
+          "add_false": 13924
+        },
+        "UNION": {
+          "add_true": 3094,
+          "add_false": 17343
+        },
+        "VALIDATED": {
+          "add_true": 0,
+          "add_false": 0
+        }
+      },
+      "witnesses": {
+        "DIRECT": 10,
+        "FOLD": 38
+      },
+      "missing": 33977,
+      "paid": 975
+    },
+    {
+      "pair": "C5",
+      "video": "0013",
+      "parent": {
+        "pair": "C5",
+        "video": "0013",
+        "method": "PARENT",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_signed_consistency_20261202/units/C5/0013/SIDE"
+      },
+      "ideal": {
+        "pair": "C5",
+        "video": "0013",
+        "method": "ORACLE",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_complementary_recall_20261202/oracle/C5/0013"
+      },
+      "stats": {
+        "DIRECT": {
+          "add_true": 1093,
+          "add_false": 3889
+        },
+        "FOLD": {
+          "add_true": 669,
+          "add_false": 3756
+        },
+        "UNION": {
+          "add_true": 1762,
+          "add_false": 7645
+        },
+        "VALIDATED": {
+          "add_true": 0,
+          "add_false": 0
+        }
+      },
+      "witnesses": {
+        "DIRECT": 47,
+        "FOLD": 22
+      },
+      "missing": 16521,
+      "paid": 796
+    },
+    {
+      "pair": "C5",
+      "video": "0019",
+      "parent": {
+        "pair": "C5",
+        "video": "0019",
+        "method": "PARENT",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_signed_consistency_20261202/units/C5/0019/SIDE"
+      },
+      "ideal": {
+        "pair": "C5",
+        "video": "0019",
+        "method": "ORACLE",
+        "folder": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_kitti_complementary_recall_20261202/oracle/C5/0019"
+      },
+      "stats": {
+        "DIRECT": {
+          "add_true": 1441,
+          "add_false": 6096
+        },
+        "FOLD": {
+          "add_true": 4510,
+          "add_false": 9778
+        },
+        "UNION": {
+          "add_true": 5951,
+          "add_false": 15874
+        },
+        "VALIDATED": {
+          "add_true": 0,
+          "add_false": 0
+        }
+      },
+      "witnesses": {
+        "FOLD": 89,
+        "DIRECT": 44
+      },
+      "missing": 97097,
+      "paid": 2984
+    }
+  ],
+  "passed": false,
+  "official": {
+    "status": "PASS_FAST_BATCH_OFFICIAL_EVALUATION",
+    "total_tasks": 32,
+    "evaluated_tasks": 32,
+    "unique_episodes": 3679,
+    "cache_hits": 1784,
+    "unique_computed": 1895,
+    "eval_phase_seconds": 21.755,
+    "total_wall_seconds": 25.755,
+    "max_workers": 18
+  },
+  "GT_open_attempts": 0,
+  "new_GPU": 0,
+  "new_calls": 0,
+  "before_GT_sha": "818d583b721e7f01719eaf056659443ce2c04bf41ae5c28b22aafe69ac778f0e",
+  "composition": {
+    "rows": {
+      "C1": {
+        "F25": 34.66439776594988,
+        "COMPOSED": 34.66439776594988,
+        "delta": 0.0,
+        "vs_single_full": 17.36489813871658,
+        "vs_best_full": 16.148177592633807,
+        "vs_best_same": 20.091671518090614
+      },
+      "C2": {
+        "F25": 32.155159712764366,
+        "COMPOSED": 32.68220885004509,
+        "delta": 0.5270491372807271,
+        "vs_single_full": 5.7495208483693006,
+        "vs_best_full": 2.386847578061804,
+        "vs_best_same": 5.470415221970018
+      },
+      "C3": {
+        "F25": 65.37944410002808,
+        "COMPOSED": 65.37944410002808,
+        "delta": 0.0,
+        "vs_single_full": 8.2106002816964,
+        "vs_best_full": 4.937108814426679,
+        "vs_best_same": 12.024223965207504
+      },
+      "C4": {
+        "F25": 65.15384007628907,
+        "COMPOSED": 65.15384007628907,
+        "delta": 0.0,
+        "vs_single_full": 9.505435123957355,
+        "vs_best_full": 7.050416702838049,
+        "vs_best_same": 13.261359224799321
+      },
+      "C5": {
+        "F25": 31.876365851424353,
+        "COMPOSED": 33.02861193844791,
+        "delta": 1.1522460870235562,
+        "vs_single_full": 3.7911001484939746,
+        "vs_best_full": -0.48821045045556843,
+        "vs_best_same": 2.752792564109857
+      },
+      "C6": {
+        "F25": 32.67574400604252,
+        "COMPOSED": 32.67574400604252,
+        "delta": 0.0,
+        "vs_single_full": 16.043779578001278,
+        "vs_best_full": 15.998065431555592,
+        "vs_best_same": 18.75011964140883
+      }
+    },
+    "macro": {
+      "F25": 43.650825252083045,
+      "COMPOSED": 43.93070778946709,
+      "delta": 0.2798825373840472,
+      "vs_single_full": 10.11088901987248,
+      "vs_best_full": 7.672067611510061,
+      "vs_best_same": 12.058430355931025
+    },
+    "reference_sha256": "2d0d40ab1e6b062b9c9162316f988a4e31069b49b62b0bb55fd12c5b24d56ad0",
+    "static_sha256": "7aed653ca52ab0ac4d824050889ff5c0111640199ddafc18849b6540e2595fa8"
+  }
+}
