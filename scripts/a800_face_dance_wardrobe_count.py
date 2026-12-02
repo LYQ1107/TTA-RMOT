@@ -236,6 +236,91 @@ def diagnostics(unit):
     return d, v, out
 
 
+def rejection_scope(obs, queries, paid):
+    """Return the causal coverage gate and whether it has ever opened for each row."""
+    requests = defaultdict(list)
+    for frame, query, track, _, reply in paid:
+        requests[frame].append((query, track, reply))
+    positive = [set() for _ in range(queries)]
+    opened = np.zeros((queries, len(obs)), bool)
+    previously = np.zeros_like(opened)
+    past = np.zeros(queries, bool)
+    for frame, rows in gaze.by_frame(obs).items():
+        for query, track, reply in requests[frame]:
+            if reply > .5:
+                positive[query].add(track)
+            else:
+                positive[query].discard(track)
+        active = np.array([bool(ids) for ids in positive])
+        past |= active
+        opened[:, rows], previously[:, rows] = active[:, None], past[:, None]
+    return opened, previously
+
+
+def rejection_unit(unit):
+    from scripts.a800_face_dance_scene_switch_report import label_presence
+
+    _, v, _, _, md, obs, base, _ = archive.bank(unit['prior'])
+    path, digest = next(iter(unit['inputs'].items()))
+    assert sha(Path(path)) == digest
+    paid = read(Path(path))['paid']
+    opened, previously = rejection_scope(obs, len(base), paid)
+    present, _, truth = label_presence(md, v)
+    out = {}
+    for name in ARMS[:4]:
+        folder = Path(unit['tasks'][name]['folder'])
+        assert sha(folder/'predictions_seal.json') == unit['seals'][name]
+        gaze.verify_predictions(folder)
+        mask = gaze.mask_from_seal(folder, md)
+        assert not (mask & ~opened).any()
+        lost = base & truth & ~mask
+        out[name] = dict(
+            prior_to_first_yes=int((lost & ~previously).sum()),
+            after_gate_closed=int((lost & previously & ~opened).sum()),
+            while_gate_open=int((lost & opened).sum()),
+            all_lost=int(lost.sum()),
+            base_empty_rows_when_closed=int((base & ~opened)[~present].sum()),
+            open_candidate_query_count=int(opened.sum()),
+        )
+    return unit['direction'], v, out
+
+
+def attribute():
+    start = perf_counter()
+    manifest = OUT/'before_GT.json'
+    seal = read(manifest)
+    assert not seal['GT_open_attempts']
+    data = read(PUBLIC/(NAME+'.json'))
+    official = OUT/'official_receipts.json'
+    assert data['prediction_master'] == sha(manifest)
+    assert data['official_receipt_sha256'] == sha(official)
+    assert len(read(official)['receipts']) == 300
+    units = []
+    for path, digest in seal['units'].items():
+        assert sha(Path(path)) == digest
+        units.append(read(Path(path)))
+    with ProcessPoolExecutor(10) as pool:
+        unit_scope = {(d,v): z for d,v,z in pool.map(rejection_unit, units)}
+    scopes = {}
+    for d in DIRECTIONS:
+        scopes[d] = {}
+        for arm in ARMS[:4]:
+            subset = [z[arm] for (direction, _), z in unit_scope.items() if direction == d]
+            total = {k: sum(row[k] for row in subset) for k in subset[0]}
+            assert total['all_lost'] == data['events'][d][arm]['lost_match']
+            assert total['all_lost'] == sum(total[key] for key in
+                                           ('prior_to_first_yes','after_gate_closed','while_gate_open'))
+            scopes[d][arm] = total
+    write(OUT/'gate_attribution.json', {d:{v:z for (key,v),z in unit_scope.items() if key == d}
+                                      for d in DIRECTIONS})
+    data['gate_attribution'] = scopes
+    data['gate_attribution_sha256'] = sha(OUT/'gate_attribution.json')
+    data['gate_attribution_seconds'] = perf_counter()-start
+    write(PUBLIC/(NAME+'.json'), data)
+    report(data)
+    print('PASS sealed offline attribution', scopes, flush=True)
+
+
 def evaluate():
     from flex_uda.a100.fast_evaluation_reuse import evaluate_many
     from scripts.a800_face_deferred_gaze import result
@@ -318,6 +403,10 @@ def evaluate():
           'GATES', gates, flush=True)
 
 
+def format_pair(pair):
+    return f'{pair["delta"]:+.3f} {ci(pair["ci95"])}'
+
+
 def report(data):
     metrics = ('HOTA', 'DetA', 'AssA', 'IDF1', 'TP50', 'FP50', 'FN50', 'rows')
     lines = [
@@ -327,7 +416,7 @@ def report(data):
         '## 官评与人数归因',
         table(['方向', '方案', *metrics, '较 BASE 的 HOTA 及 95% CI'],
               [[d, a, *[data['metrics'][d][a][k] for k in metrics],
-                ci(data['paired'][d][a+'-BASE']) if a != 'BASE' else '—']
+                format_pair(data['paired'][d][a+'-BASE']) if a != 'BASE' else '—']
                for d in DIRECTIONS for a in METHODS]),
         table(['方向', '方案', '平均人数绝对误差', '有 GT 帧误差', '空表达行',
                '固定候选匹配行', '新增匹配', '丢失匹配'],
@@ -338,7 +427,7 @@ def report(data):
         '固定候选匹配采用离线逐帧 IoU 匹配，表中的 TP50 使用官方分配。',
         '## 语义负对照和教师预报',
         table(['方向', '对照', '成对 HOTA 差值与 95% CI'],
-              [[d, a, ci(z)] for d in DIRECTIONS for a,z in data['paired'][d].items() if not a.endswith('-BASE')]),
+              [[d, a, format_pair(z)] for d in DIRECTIONS for a,z in data['paired'][d].items() if not a.endswith('-BASE')]),
         table(['方向', '首次答复数', '独立 Brier', '服装 Brier', '置换 Brier', '融合 Brier'],
               [[d, int(z[0]), *[v/z[0] for v in z[1:]]] for d,z in data['brier'].items()]),
         table(['方向', '增益下界 > 0', '胜独立', '胜置换', '固定原人数排序不退化'],
@@ -352,10 +441,31 @@ def report(data):
         '全部样本是已用于研发的 DEV。试验针对固定采集后的读出，速度与方差分析仍沿用正式组合各自的完整报告。',
         f'预测与官方收据存于 `{OUT}`。',
     ]
+    if 'gate_attribution' in data:
+        lines.extend([
+            '## 封存后的门控归因',
+            table(['方向', '方案', '首次 Yes 前丢失', '开过门后关闭时丢失', '开门时丢失',
+                   '全部丢失的真匹配', '门关闭时 BASE 的空表达行'],
+                  [[d, a, *(z[k] for k in ('prior_to_first_yes', 'after_gate_closed', 'while_gate_open',
+                                           'all_lost', 'base_empty_rows_when_closed'))]
+                   for d, row in data['gate_attribution'].items() for a,z in row.items()]),
+            '这是固定候选匹配行的分解。在门已打开时丢失的部分仍可能由人数变化和同帧选人共同造成。'
+            '固定 BASE 人数的单独官评两向均精确复现 BASE，支持本次退化主要发生在人数读出。'
+            '在已经开门的地址才出现真匹配损失，两向甚至没有原 BASE 空表达行因关闭这道门被删除。'
+            '实际服装结构对置换的 HOTA 差值分别约 +.104 和 −.050，Brier 几乎相同。'
+            '这不支持用当前整句教师答复作为服装状态的独立测量。',
+            '核心超参、因果前缀规则和评价门槛照预登记执行。'
+            '首轮脚本完成官方评测并保存机器结果，Markdown 渲染的区间参数类型错误已在独立渲染阶段修复。'
+            '后加门控拆分只读取已封存预测和 GT，不改变正式比较、预测或晋级判据。',
+        ])
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join(lines) + '\n')
 
 
 if __name__ == '__main__':
     parser = ArgumentParser()
-    parser.add_argument('stage', choices=('contract', 'generate', 'evaluate'))
-    globals()[parser.parse_args().stage]()
+    parser.add_argument('stage', choices=('contract', 'generate', 'evaluate', 'attribute', 'report'))
+    stage = parser.parse_args().stage
+    if stage == 'report':
+        report(read(PUBLIC/(NAME+'.json')))
+    else:
+        globals()[stage]()
