@@ -12,6 +12,7 @@ from scipy.special import expit
 
 from flex_uda.active.team_evidence import ProperMixture
 from scripts.a800_face_causal_count_transport import load_unit, native_scores
+from scripts.a800_face_count_full_clock import OUT as CLOCK
 from scripts.a800_face_disagreement_gaze import typed_output
 from scripts.a800_face_first_identity_tracking import result
 from scripts.a800_face_generic_reassign import INPUT, Reader, stream, student_features
@@ -342,9 +343,15 @@ def offline(job):
             s.update(n=1,brier=(p-yes)**2,fix=int((p>.5)==yes and previous!=yes),
                      harm=int((p>.5)!=yes and previous==yes))
     for r in m['audits']:
-        for mode,p in r['forecasts'].items():
+        e=addresses[r['i']]
+        q,i=ids[e['query_id']],slots[e['frame_id'],e['track_id']]
+        label=bool(y[q,i])
+        scores_to_compare=dict(r['forecasts'], PIXEL=r['local'])
+        for mode,p in scores_to_compare.items():
             a=audit[mode,r['polarity']]
-            a.update(n=1,brier=(p-r['local'])**2)
+            a.update(n=1,brier=(p-r['local'])**2,gt_brier=(p-label)**2,right=int((p>.5)==label))
+            if mode!='PIXEL':
+                a.update(weight=r['weights'][mode])
     review=[]
     queries=read(Path(item['case']['temporal_queries']))['queries']
     q_groups=qualifiers([a['query_text'] for a in queries])
@@ -358,6 +365,27 @@ def offline(job):
             review.append([d,v,arm,k,int((new&lab&~old).sum()),int((old&lab&~new).sum()),
                            int((~old&new&~lab).sum()),int((old&~new&~lab).sum())])
     return d,v,m['counts'],scores,audit,review
+
+
+def audit_capacity():
+    """How often the same reservation rule can buy a pair on the six-way clock."""
+    clock=CLOCK/'before_GT.json'
+    master=read(clock)
+    assert not master['GT_open_attempts'] and len(master['units'])==148
+    totals=defaultdict(Counter)
+    for name,digest in master['units'].items():
+        path=Path(name)
+        assert file_sha(path)==digest
+        unit=read(path)
+        source=Path(unit['journal'])
+        assert not unit['GT_open_attempts'] and file_sha(source)==unit['journal_sha']
+        by_frame=Counter(r['frame_id'] for r in read(source))
+        four=sum(n==4 for n in by_frame.values())
+        pairs=four//4
+        totals[unit['direction']].update(videos=1,calls=sum(by_frame.values()),batches=len(by_frame),
+                                         four=four,audits=pairs,videos_with_audit=int(pairs>0))
+    assert sum(s['calls'] for s in totals.values())==14038
+    return dict(clock=file_sha(clock),directions={d:dict(t) for d,t in sorted(totals.items())})
 
 
 def report():
@@ -376,7 +404,6 @@ def report():
     direct=[]
     proxy=[]
     costs=[]
-    paired=defaultdict(Counter)
     metrics=('HOTA','DetA','DetRe','AssA','IDF1','IDSW','rows','TP50','FP50','FN50')
     for d in SIDES:
         units=[read(Path(p)/'sealed.json') for p in seal['units'] if Path(p).parent.name==d]
@@ -411,10 +438,13 @@ def report():
                     forecast[key].update(tot)
         direct.extend([d,*k,t['n'],t['fix'],t['harm'],t['fix']-t['harm'],t['brier']/t['n']]
                       for k,t in sorted(outcome.items()))
-        proxy.extend([d,*k,t['n'],t['brier']/t['n']] for k,t in sorted(forecast.items()))
+        proxy.extend([d,*k,t['n'],t['brier']/t['n'],t['gt_brier']/t['n'],t['right'],
+                      t['weight']/t['n'] if k[0]!='PIXEL' else None] for k,t in sorted(forecast.items()))
     gate=all(min(row[1:3])>0 and row[3]>=.5 for row in effects)
+    capacity=audit_capacity()
+    assert sum(capacity['directions'][d]['audits'] for d in SIDES)==read(OUT/'registered.json')['audits']
     out=dict(results=results,effects=effects,by_video=videos,qualifier_changes=anatomy,paid_decisions=direct,
-             held_out_proxy=proxy,cost=costs,passed=gate,gt=0,teacher_new=0,source=file_sha(path),
+             held_out_proxy=proxy,cost=costs,full_clock_capacity=capacity,passed=gate,gt=0,teacher_new=0,source=file_sha(path),
              kept_seals={p:h for p,h in seal['units'].items()},replay_wall=seal['wall'],official=official['official'],
              report_wall=perf_counter()-start)
     atomic_json(PUBLIC/(NAME+'.json'),out)
@@ -427,9 +457,14 @@ def report():
                '原人数下 ADAPT 排序差','ADAPT 人数下 ADAPT 排序差'],effects),
         table(['方向','视频','方法','HOTA','DetA','AssA'],videos),
         table(['方向','方法','源/全景票','普通付费槽','纠正','破坏','净纠正','GT Brier'],direct),
-        table(['方向','核验前预报','源/全景票','局部复核','局部软答 Brier'],proxy),
+        table(['方向','核验前预报','源/全景票','局部复核','局部软答 Brier','复核点 GT Brier','复核点判对','平均全景权重'],
+              [[*r[:-1],r[-1] if r[-1] is not None else '—'] for r in proxy]),
         table(['方向','视频','全景请求','像素复核请求','放弃的旧地址','实际逻辑总数',
                'RAW CPU 秒','FIXED CPU 秒','ADAPT CPU 秒'],costs),
+        table(['方向','全范围单元','原请求','付费帧','四问帧','可安排局部复核','可执行复核的单元'],[
+            [d,*[x[k] for k in ('videos','calls','batches','four','audits','videos_with_audit')]]
+            for d,x in capacity['directions'].items()]),
+        '上表后三项在全 148 单元只做原预算容量复算，C1/C3/C4/C6 没有产生新预测或成对问答。',
         table(['方向','视频','办法','表达切面','恢复真匹配','丢失真匹配','新增误选','消除误选'],anatomy),
         '0/1 指冻结源与全景概率是否严格超过 .5。所有局部复核预报在该批反馈更新前锁定。'
         '回放生成 GT 打开为零，先封存再官方评测及一对一匹配诊断。'
