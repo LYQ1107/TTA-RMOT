@@ -53,7 +53,7 @@ def sham_edges(edges,groups,video):
     permutation = np.arange(len(groups))
     seed = int(video)
     for kind in ('vehicle','person'):
-        nodes = [i for i,g in enumerate(groups) if i in selected and g[0]==kind]
+        nodes = np.array([i for i,g in enumerate(groups) if i in selected and g[0]==kind],dtype=int)
         sequence = np.random.RandomState(seed).permutation(nodes)
         permutation[sequence] = np.roll(sequence,1)
     return permutation[edges]
@@ -172,6 +172,7 @@ def contract():
     z = np.zeros((2,4))
     edge = np.array([[0,1]])
     events = {2:[(0,7,.1)]}
+    assert sham_edges(edge,[('person','side')]*2,'0005').tolist()==[[1,0]]
     args = (edge,edge,[('person','side')]*2)
     full,_ = replay(obs,b,z,z.astype(bool),events,*args)
     cut,_ = replay(obs[:2],b[:,:2],z[:,:2],z[:,:2].astype(bool),{},*args)
@@ -187,6 +188,15 @@ def generate_video(job):
     parent_dir = Path(parent['folder'])
     assert sha(parent_dir/'predictions_seal.json')==parent['prediction_manifest']
     root = OUT/'units'/direction/video
+    receipt = root/'sealed.json'
+    book, digest = job['books']['P']
+    assert sha(Path(book))==digest
+    if receipt.exists():
+        saved = read(receipt)
+        assert saved['parent']==dict(parent,method='P') and saved['book_sha']==digest and not saved['GT_open_attempts']
+        for task in saved['tasks']:
+            gaze.verify_predictions(Path(task['folder']))
+        return str(root),sha(receipt)
     md = gaze.subset_metadata('KITTI-V2',video)
     obs = np.asarray(md['videos'][video]['observations'])
     text = [q['query_text'] for q in md['episodes']]
@@ -196,8 +206,6 @@ def generate_video(job):
     base = gaze.mask_from_seal(parent_dir,md)
     source = native_scores(direction,video,md)
     events, history = defaultdict(list),defaultdict(list)
-    book, digest = job['books']['P']
-    assert sha(Path(book))==digest
     actions = read(Path(book))
     for a in actions:
         f,t,q = a['frame_id'],a['track_id'],idx[a['query_id']]
@@ -220,7 +228,6 @@ def generate_video(job):
         gaze.verify_predictions(p)
         tasks.append(dict(pair=direction,video=video,method=arm,folder=str(p)))
     assert not guard
-    receipt = root/'sealed.json'
     write(receipt,dict(parent=dict(parent,method='P'),tasks=tasks,edits=stats,activity=counts,calls=len(actions),
                        covered=sum(x is not None for x in tags),edges=len(edges),book_sha=digest,
                        seconds=perf_counter()-start,GT_open_attempts=0))
@@ -281,6 +288,7 @@ def evaluate():
         '# KITTI 付费保护的最小代价蕴含闭包',
         'C2/C5 各四个 DEV 视频。固定原候选、原付费证据及已封存父名单。预测先完整封存再独立官评。'
         '新增教师和 GPU 调用为零，复算 HOTA 误差为 0.0。',
+        '首次生成中 0005 有类别未进入蕴含图，打乱对照的空索引误为浮点。修正索引类型后保留其余六个已封存单元。',
         table(['方向','方法','HOTA','DetA','AssA','IDF1','TP50','FP50','增行','减行'],rows),
         table(['方向','ADAPT−P','固定 P 人数排序差','固定 ADAPT 人数排序差','历史独立评价数','晋级'],
               [[d,x['delta'],*x['rank_delta'],x['edits']['left_out_forecasts'],accepted[d]]

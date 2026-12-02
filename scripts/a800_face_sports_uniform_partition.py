@@ -47,7 +47,7 @@ def distribution(row):
     return np.r_[hue,torso[9]/torso[10]]
 
 
-def partition(feature):
+def partition(feature, *, continuous=False):
     n=len(feature)
     if n<4:
         return None
@@ -70,11 +70,12 @@ def partition(feature):
         return None
     confidence=np.abs(distance[:,0]-distance[:,1])/np.maximum(distance.sum(1),1e-9)
     reduced=np.stack([feature[group==j].mean(0) for j in range(2)])
-    return group,confidence>=.35,reduced
+    result = group,confidence>=.35,reduced
+    return (*result,confidence) if continuous else result
 
 
 def signed(feature,model,rule):
-    group,certain,means=model
+    group,certain,means=model[:3]
     family,index=rule
     values=means[:,9] if family=='light' else means[:,index]
     if np.ptp(values)<.12 or (family=='color' and values.max()<.20):
@@ -85,11 +86,13 @@ def signed(feature,model,rule):
     return np.where(keep,np.where(hit,1,-1),0).astype(np.int8)
 
 
-def replay(obs,base,fixed,source,hist,index,times,events,rules,*,include_signs=False,scene_only=False):
+def replay(obs,base,fixed,source,hist,index,times,events,rules,*,include_signs=False,scene_only=False,
+           continuous=False):
     if not rules and scene_only:
         return base, Counter()
     masks={m:base.copy() for m in ARMS[:2]}
     sign_all=None if scene_only else np.zeros_like(base,dtype=np.int8)
+    affinity = np.zeros_like(base,dtype=np.float32) if continuous else None
     prior={}
     count=Counter()
     outcome=defaultdict(lambda:np.array([2.,2.]))
@@ -116,12 +119,14 @@ def replay(obs,base,fixed,source,hist,index,times,events,rules,*,include_signs=F
             continue
         active=np.array(list(loaded))
         feature=np.array(list(loaded.values()))
-        model=partition(feature)
+        model=partition(feature,continuous=continuous)
         if model is None:
             continue
         for q,rule in rules.items():
             signs=signed(feature,model,rule)
             ids=cols[active]
+            if continuous:
+                affinity[q,ids] = signs*model[3]
             free=~fixed[q,ids]
             edit=free&(signs!=0)
             masks['SCENE_SET'][q,ids[edit]]=signs[edit]>0
@@ -160,6 +165,8 @@ def replay(obs,base,fixed,source,hist,index,times,events,rules,*,include_signs=F
     masks['SCENE_AT_PARENT']=workflow.protected_projection(obs,rank,base,fixed)
     masks['PARENT_AT_SCENE']=workflow.protected_projection(obs,parent,proposed,fixed)
     history={str(k):dict(n=len(audited[k]),reliability=float(v[0]/v.sum())) for k,v in outcome.items()}
+    if continuous:
+        return masks,count,history,sign_all,affinity
     return (masks,count,history,sign_all) if include_signs else (masks,count,history)
 
 
