@@ -51,9 +51,6 @@ def extract(direction, video, dest, *, packed_transfer=False, profile=False, reu
     begin = perf_counter()
     guard = generation_guard()
     configure_before_cuda()
-    if source_tf32:
-        torch.backends.cuda.matmul.allow_tf32 = True
-        torch.backends.cudnn.allow_tf32 = True
     torch.set_num_threads(1)
     torch.manual_seed(0)
     torch.cuda.set_per_process_memory_fraction(.22)
@@ -81,6 +78,12 @@ def extract(direction, video, dest, *, packed_transfer=False, profile=False, reu
     dest.mkdir(exist_ok=False, parents=True)
     load_at = perf_counter()
     model, tokenizer, transform, loaded = load_student(dest / 'load', device, model_name=model_name, target=target)
+    if source_tf32:
+        # load_student deliberately resets both flags for all existing callers.
+        torch.backends.cuda.matmul.allow_tf32 = True
+        torch.backends.cudnn.allow_tf32 = True
+    assert torch.backends.cuda.matmul.allow_tf32 == source_tf32
+    assert torch.backends.cudnn.allow_tf32 == source_tf32
     versions = tuple(p._version for p in model.parameters())
     load_seconds = perf_counter() - load_at
     assert not any(p.requires_grad for p in model.parameters())
@@ -115,6 +118,8 @@ def extract(direction, video, dest, *, packed_transfer=False, profile=False, reu
         if graph_query_shape:
             graphs['cross_query_replays'] = decoder.reused_across_queries
     torch.cuda.synchronize(device)
+    inference_math = dict(matmul_tf32=torch.backends.cuda.matmul.allow_tf32,cudnn_tf32=torch.backends.cudnn.allow_tf32)
+    assert all(x==source_tf32 for x in inference_math.values())
     timed = perf_counter() - begin
     assert tuple(p._version for p in model.parameters()) == versions and not guard
     atomic_json(dest / 'sealed.json', dict(seconds=timed, load_seconds=load_seconds,
@@ -125,7 +130,7 @@ def extract(direction, video, dest, *, packed_transfer=False, profile=False, reu
                 direction=direction, video=video, GT_open_attempts=0, teacher_calls=0,
                 packed_transfer=packed_transfer, student4=student4, host_margin_check=host_margin_check,
                 shared_graph_pool=shared_graph_pool,
-                source_tf32=source_tf32,
+                source_tf32=source_tf32, inference_math=inference_math,
                 refresh_plan_sha256=file_sha(dest.parent / 'refresh_plan.json') if student4 else None,
                 physical_gpu=os.environ.get('CUDA_VISIBLE_DEVICES'),
                 language_cache=(dict(hits=decoder.hits, misses=decoder.misses, peak_bytes=decoder.peak_bytes)

@@ -13,6 +13,7 @@ NAME = 'face_source_tf32_20261202'
 
 def compare(a,b):
     assert not a['source_tf32'] and b['source_tf32'] and a['physical_gpu']==b['physical_gpu']
+    assert not any(a['inference_math'].values()) and all(b['inference_math'].values())
     original,updated = Path(a['asset']),Path(b['asset'])
     for root,trial in ((original,a),(updated,b)):
         assert all(file_sha(root/k)==h for k,h in trial['hashes'].items())
@@ -42,7 +43,8 @@ def compare(a,b):
 
 
 def main():
-    out = pairs.OUT.with_name(NAME)
+    first_attempt = pairs.OUT.with_name(NAME)/'C2'/'1_source_tf32'/'sealed.json'
+    out = pairs.OUT.with_name(NAME+'_confirmed')
     out.mkdir(exist_ok=True)
     card = pairs.card_status('0')
     assert not card['jobs'] and card['free_mib']>=45*1024
@@ -53,8 +55,9 @@ def main():
     passed = bool(seconds>=13.2 and accuracy['sign_change_fraction']<=.001 and accuracy['top1_agreement']>=.995
                   and accuracy['pcd_mean_cosine_p01']>=.999)
     p = PUBLIC/NAME
+    invalid = dict(path=str(first_attempt),sha256=file_sha(first_attempt)) if first_attempt.exists() else None
     atomic_json(p.with_suffix('.json'),dict(trials=trials,accuracy_proxy=accuracy,component_saved_seconds=seconds,
-                                           passed=passed,GT_open_attempts=0,teacher_calls=0))
+                                           passed=passed,GT_open_attempts=0,teacher_calls=0,invalid_initial_run=invalid))
     p.with_suffix('.md').write_text('\n\n'.join((
         '# KITTI 冻结源 TF32 组件精度与速度',
         '同一 A800、同一 DEV 视频、完整候选及同一 checkpoint。只改变内部矩阵乘和卷积的允许精度。',
@@ -63,6 +66,8 @@ def main():
                 accuracy['top1_agreement'],accuracy['pcd_mean_cosine_p01']]]),
         f'预登记组件晋级为 {passed}。本试验只测冻结源，官方 HOTA 和完整端到端仍以独立实测为准。'
         '原文件保留，候选框、时间及索引逐字节一致。',
+        '初次试跑在加载模型之前设置 TF32，加载器随后重置为 FP32。初次两臂保留在原目录。'
+        '本次设置移到模型加载后，并核对导出首尾的真实运行标志。',
         '[事前登记](face_source_tf32_20261202_PROTOCOL.md)'
     ))+'\n',encoding='utf-8')
     print('component gate',passed,accuracy,flush=True)
