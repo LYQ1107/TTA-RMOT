@@ -19,6 +19,7 @@ from scripts import a800_face_joint_answers as runtime
 from scripts.a800_face_deferred_gaze import result
 from scripts.a800_face_generic_reassign import MeteredTeacher
 from scripts.a800_face_identity_edge_full import official_part
+from scripts.a800_face_set_checks import OUT as STUDENT, student_features
 from scripts.a800_face_prefix_pilot import stream
 from scripts.a800_face_stream25 import cases
 from scripts.a800_face_stream25_counts import project_framewise
@@ -86,7 +87,7 @@ def close_teacher(t):
     return frozen
 
 
-def unit(c, mode, teacher, guard, p):
+def unit(c, mode, teacher, guard, p, feature_root):
     d,v = c['pair'],c['evaluated_video']
     root = p/'units'/d/v
     dest = root/mode
@@ -111,7 +112,8 @@ def unit(c, mode, teacher, guard, p):
     teacher.start()
     torch.cuda.reset_peak_memory_stats()
     start = perf_counter()
-    scores,actions,stats = stream(c,teacher,dest,ranker_class=factory,external_budget=False)
+    scores,actions,stats = stream(c,teacher,dest,ranker_class=factory,external_budget=False,
+                                  feature_root=feature_root)
     timing = perf_counter()-start
     assert scores.dtype==np.float32 and np.isfinite(scores).all()
     assert stats['actual_calls']==len(actions)==teacher.usage['calls'] and not guard
@@ -136,10 +138,13 @@ def seal_unit(c,p,method,teacher,guard):
         for m,h in old['receipts'].items():
             assert ref.file_sha(root/m/'receipt.json')==h
         return str(dest),ref.file_sha(dest)
+    student_features(c)
+    feature_root=STUDENT/'student'/d
+    feats=feature_root/t/v/'sealed.json'
     ok = {}
     order = MODES if c['i']%2==0 else MODES[::-1]
     for m in order:
-        ok[m]=unit(c,m,teacher,guard,p)
+        ok[m]=unit(c,m,teacher,guard,p,feature_root)
     control,design = [ref.read(root/m/'actions.json') for m in MODES]
     assert Counter(a['frame_id'] for a in control)==Counter(a['frame_id'] for a in design)
     meta = ref.subset_metadata(t,v)
@@ -152,7 +157,7 @@ def seal_unit(c,p,method,teacher,guard):
     types = [classify_semantic_cortical_route(r['query_text'],r['view'])[0] for r in query]
     pred, _, stat = stream(c,None,root/'DESIGN',cutoff=cutoff,journal=actions,
                           ranker_class=lambda *a: RepresentativeFixation(*a,types=types,enabled=True),
-                          external_budget=False)
+                          external_budget=False,feature_root=feature_root)
     np.testing.assert_allclose(pred[:,obs[:,0]<=cutoff],masks['DESIGN'][:,obs[:,0]<=cutoff],rtol=0,atol=1e-6)
     assert not guard and stat['actual_calls']==sum(a['frame_id']<=cutoff for a in actions)
     comparable = {m:x>0 for m,x in masks.items()}
@@ -169,7 +174,7 @@ def seal_unit(c,p,method,teacher,guard):
     n = lambda rows: len({(a['query_id'],a['track_id']) for a in rows})
     ref.atomic_json(dest,dict(tasks=tasks,receipts={m:ref.file_sha(root/m/'receipt.json') for m in MODES},
              GT_open_attempts=0,queries=len(meta['episodes']),scope=method,unit=ok,
-             unique={m:n(r) for m,r in zip(MODES,(fp,fa),strict=True)},
+             features_sha=ref.file_sha(feats), unique={m:n(r) for m,r in zip(MODES,(fp,fa),strict=True)},
              same_addresses=sum(a==b for a,b in zip(fp,fa,strict=True))))
     print(d,v,'calls',len(design),'local/design seconds',round(ok['LOCAL']['time']),round(ok['DESIGN']['time']),flush=True)
     return str(dest),ref.file_sha(dest)
