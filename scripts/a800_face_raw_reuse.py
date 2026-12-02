@@ -131,6 +131,7 @@ def report():
     dest=cold.primary.PUBLIC/NAME
     current=read(dest.with_suffix('.json'))
     rows=[]
+    adaptation=[]
     equality={}
     for d,by in current['by'].items():
         for mode,x in by.items():
@@ -149,16 +150,80 @@ def report():
             equality[f'{d}/{mode}']=dict(exact_answers=same,exact_predictions=exact,source_sha256=sha(source_path))
             b,c=a['wall']['wall_seconds'],x['wall']['wall_seconds']
             rows.append([d,mode,b,c,b/c,x['metrics']['HOTA']-a['metrics']['HOTA'],same,exact])
+            if mode in cold.primary.TAGS:
+                adaptation.append([d,mode,x['receipt']['observed']['adapt_and_emit_sec']])
     text=dest.with_suffix('.md').read_text(encoding='utf-8')
     text+='\n## 原基准逐臂核对\n\n'+table(['方向','配置','原秒','现秒','优化倍率','HOTA 差','问答精确','预测精确'],rows)
+    text+='\n\n'+table(['方向','配置','适配加发出结果秒'],adaptation)
     text+='\n\n所有臂共用同一源前端优化，两个满额对照各自启用了同一增量索引。三段均为 DEV。 [事前登记](face_causal_raw_reuse_20261202_PROTOCOL.md)\n'
+    exact=all(x['exact_answers'] and x['exact_predictions'] for x in equality.values())
+    speed=dict(exact_15_pairs=exact, adaptation_all_under_4s=all(v<4 for _,_,v in adaptation),
+               all_wall_ratios_at_least_2x=current['ratios_at_least_2x']==18)
     dest.with_suffix('.md').write_text(text,encoding='utf-8')
-    write(dest.with_suffix('.json'),dict(current,equivalence=equality,comparison=rows))
+    write(dest.with_suffix('.json'),dict(current,equivalence=equality,comparison=rows,adaptation=adaptation,
+                                        speed_acceptance=speed))
+
+
+def audit_generate():
+    guard=gaze.generation_guard()
+    source=OUT/'before_GT.json'
+    master=read(source)
+    assert not master['GT_open_attempts'] and len(master['tasks'])==15
+    tasks=[]
+    for t in master['tasks']:
+        d,v,a=t['pair'],t['video'],t['method']
+        orig=Path(t['folder'])
+        assert sha(orig.parent/'sealed.json')==master['units'][str(orig.parent)]
+        proved=read(orig/'predictions_seal.json')
+        assert not proved['GT_open_attempts']
+        model,target=gaze.PAIRS[d]
+        md=gaze.subset_metadata(target,v)
+        mask=gaze.mask_from_seal(orig,md)
+        folder=OUT/'independent_trackeval'/d/a
+        gaze.seal_mask(folder,md,mask.ravel(),target=target,model=model,method=a,
+                       GT_open_attempts=len(guard))
+        mirrored=gaze.verify_predictions(folder)
+        key=lambda r:[(x['expression'],x['prediction_sha256']) for x in r['episodes']]
+        assert key(proved)==key(mirrored)
+        tasks.append(dict(t,folder=str(folder)))
+    assert not guard
+    write(OUT/'independent_before_GT.json',dict(original=sha(source),tasks=tasks,GT_open_attempts=0))
+
+
+def audit_evaluate():
+    from flex_uda.a100.fast_evaluation_reuse import evaluate_many
+
+    source=OUT/'independent_before_GT.json'
+    master=read(source)
+    assert not master['GT_open_attempts'] and master['original']==sha(OUT/'before_GT.json')
+    report_file=cold.primary.PUBLIC/(NAME+'.json')
+    old=read(report_file)
+    independent=evaluate_many(master['tasks'],max_workers=18,use_cache=False)
+    assert independent['evaluated_tasks']==15 and not independent['cache_hits']
+    assert independent['unique_computed']==832
+    rows=[]
+    for t in master['tasks']:
+        d,a=t['pair'],t['method']
+        x,_,err=cold.result([t])
+        previous=old['by'][d][a]['metrics']
+        assert err==0 and x==previous
+        rows.append(dict(direction=d,arm=a,HOTA=x['HOTA'],aggregation_error=err,
+                         official_source=sha(Path(t['folder'])/'official_completion.json')))
+    payload=dict(source=sha(source),official=independent,rows=rows,max_error=0.)
+    write(cold.primary.PUBLIC/(NAME+'_OFFICIAL_AUDIT.json'),payload)
+    write(report_file,dict(old,independent_audit=payload))
+    file=report_file.with_suffix('.md')
+    text=file.read_text(encoding='utf-8')
+    if '832 个唯一序列' not in text:
+        file.write_text(text+'\n关闭评测缓存后重新实算 832 个唯一序列。15 臂全部指标和首次官方读数逐项一致，'
+                        'HOTA 聚合误差 0.0。 [独立复算收据](face_causal_raw_reuse_20261202_OFFICIAL_AUDIT.json)\n',
+                        encoding='utf-8')
+    print(independent,flush=True)
 
 
 if __name__=='__main__':
     p=ArgumentParser(description=__doc__)
-    p.add_argument('phase',choices=('contract','launch','report','appearance','arm'))
+    p.add_argument('phase',choices=('contract','launch','report','appearance','arm','audit_generate','audit_evaluate'))
     p.add_argument('direction',nargs='?')
     p.add_argument('mode',nargs='?')
     a=p.parse_args()
