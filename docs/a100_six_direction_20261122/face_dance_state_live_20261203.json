@@ -1,0 +1,1248 @@
+{
+  "scores": {
+    "C1": {
+      "WHOLE": {
+        "HOTA": 34.66439776594988,
+        "DetA": 35.83776569227816,
+        "AssA": 33.575755756731,
+        "IDF1": 32.11064290309798,
+        "IDSW": 1580,
+        "DetRe": 57.870790997848346,
+        "rows": 256861,
+        "TP50": 129998,
+        "FP50": 126863,
+        "FN50": 82543
+      },
+      "TEXT": {
+        "HOTA": 40.06278013950679,
+        "DetA": 49.55743054596407,
+        "AssA": 32.45818334246772,
+        "IDF1": 39.89799543263131,
+        "IDSW": 1674,
+        "DetRe": 60.848247483643405,
+        "rows": 181559,
+        "TP50": 136982,
+        "FP50": 44577,
+        "FN50": 75559
+      },
+      "STATE_LOCAL": {
+        "HOTA": 38.09159795059549,
+        "DetA": 44.80460483996654,
+        "AssA": 32.44743208854253,
+        "IDF1": 37.28713933388357,
+        "IDSW": 1640,
+        "DetRe": 58.91851454542888,
+        "rows": 195766,
+        "TP50": 132660,
+        "FP50": 63106,
+        "FN50": 79881
+      },
+      "STATE_SHARED": {
+        "HOTA": 38.06891505077179,
+        "DetA": 44.7972164324077,
+        "AssA": 32.41358777955781,
+        "IDF1": 37.34715693596333,
+        "IDSW": 1645,
+        "DetRe": 59.11941695955133,
+        "rows": 197193,
+        "TP50": 133102,
+        "FP50": 64091,
+        "FN50": 79439
+      }
+    },
+    "C6": {
+      "WHOLE": {
+        "HOTA": 32.67574400604252,
+        "DetA": 31.62711502420283,
+        "AssA": 33.830740850101414,
+        "IDF1": 30.710354335490443,
+        "IDSW": 1733,
+        "DetRe": 52.70735380096323,
+        "rows": 256760,
+        "TP50": 118509,
+        "FP50": 138251,
+        "FN50": 94032
+      },
+      "TEXT": {
+        "HOTA": 36.375838633271925,
+        "DetA": 40.24687411539964,
+        "AssA": 32.951214854683485,
+        "IDF1": 36.6828917283471,
+        "IDSW": 1726,
+        "DetRe": 51.36368735295406,
+        "rows": 171022,
+        "TP50": 115532,
+        "FP50": 55490,
+        "FN50": 97009
+      },
+      "STATE_LOCAL": {
+        "HOTA": 35.44724073356767,
+        "DetA": 38.643649469426435,
+        "AssA": 32.590058085148534,
+        "IDF1": 35.02788072622715,
+        "IDSW": 1671,
+        "DetRe": 49.949272945232366,
+        "rows": 171416,
+        "TP50": 112494,
+        "FP50": 58922,
+        "FN50": 100047
+      },
+      "STATE_SHARED": {
+        "HOTA": 35.212892818919364,
+        "DetA": 38.3417893187546,
+        "AssA": 32.41133546741992,
+        "IDF1": 34.74992683415228,
+        "IDSW": 1681,
+        "DetRe": 50.39347207065188,
+        "rows": 176985,
+        "TP50": 113467,
+        "FP50": 63518,
+        "FN50": 99074
+      }
+    }
+  },
+  "comparisons": {
+    "C1": {
+      "STATE_SHARED-WHOLE": {
+        "delta": 3.404517284821914,
+        "ci95": [
+          1.8353287231984727,
+          4.726577400199239
+        ]
+      },
+      "STATE_SHARED-TEXT": {
+        "delta": -1.9938650887349993,
+        "ci95": [
+          -4.231967325019167,
+          -0.1781771539039943
+        ]
+      },
+      "STATE_LOCAL-TEXT": {
+        "delta": -1.9711821889112997,
+        "ci95": [
+          -4.220179083245795,
+          -0.1840333413282176
+        ]
+      },
+      "STATE_SHARED-STATE_LOCAL": {
+        "delta": -0.022682899823699643,
+        "ci95": [
+          -0.1255942248572543,
+          0.10130106887939062
+        ]
+      },
+      "TEXT-WHOLE": {
+        "delta": 5.398382373556913,
+        "ci95": [
+          2.2059859172916347,
+          8.625256337659922
+        ]
+      },
+      "STATE_LOCAL-WHOLE": {
+        "delta": 3.4272001846456135,
+        "ci95": [
+          1.841613491467219,
+          4.7469905852356735
+        ]
+      }
+    },
+    "C6": {
+      "STATE_SHARED-WHOLE": {
+        "delta": 2.5371488128768434,
+        "ci95": [
+          0.06423583982910783,
+          4.4538648360692195
+        ]
+      },
+      "STATE_SHARED-TEXT": {
+        "delta": -1.162945814352561,
+        "ci95": [
+          -2.865939252514201,
+          0.40872404183059546
+        ]
+      },
+      "STATE_LOCAL-TEXT": {
+        "delta": -0.9285978997042577,
+        "ci95": [
+          -2.5422705297945805,
+          0.5428519179091665
+        ]
+      },
+      "STATE_SHARED-STATE_LOCAL": {
+        "delta": -0.2343479146483034,
+        "ci95": [
+          -0.45991019881538264,
+          -0.033890783705145665
+        ]
+      },
+      "TEXT-WHOLE": {
+        "delta": 3.7000946272294044,
+        "ci95": [
+          0.9113485829663038,
+          6.015720966597718
+        ]
+      },
+      "STATE_LOCAL-WHOLE": {
+        "delta": 2.7714967275251468,
+        "ci95": [
+          0.25667851156733235,
+          4.714071900545605
+        ]
+      }
+    }
+  },
+  "costs": {
+    "C1": {
+      "WHOLE": {
+        "calls": 883,
+        "factored": 0,
+        "tokens": 88300,
+        "language": 50439,
+        "forward": 43.003871641587466,
+        "teacher_wall": 59.63623141159769,
+        "batches": 554,
+        "peak": 4532047872,
+        "wall": 144.7531888030935
+      },
+      "TEXT": {
+        "calls": 883,
+        "factored": 364,
+        "tokens": 88300,
+        "language": 60846,
+        "forward": 43.212692676344886,
+        "teacher_wall": 59.83154445688706,
+        "batches": 554,
+        "peak": 4652804096,
+        "wall": 145.62435726914555
+      },
+      "STATE_LOCAL": {
+        "calls": 883,
+        "factored": 346,
+        "tokens": 88300,
+        "language": 94428,
+        "forward": 43.44049066200387,
+        "teacher_wall": 60.39281068218406,
+        "batches": 554,
+        "peak": 4652804096,
+        "wall": 142.7078683578875
+      },
+      "STATE_SHARED": {
+        "calls": 883,
+        "factored": 346,
+        "tokens": 88300,
+        "language": 94428,
+        "forward": 43.44049066200387,
+        "teacher_wall": 60.39281068218406,
+        "batches": 554,
+        "peak": 4652804096,
+        "wall": 142.7078683578875
+      }
+    },
+    "C6": {
+      "WHOLE": {
+        "calls": 883,
+        "factored": 0,
+        "tokens": 88300,
+        "language": 50709,
+        "forward": 43.33076653513126,
+        "teacher_wall": 60.10978175199125,
+        "batches": 554,
+        "peak": 4532047872,
+        "wall": 145.83042453415692
+      },
+      "TEXT": {
+        "calls": 883,
+        "factored": 501,
+        "tokens": 88300,
+        "language": 65175,
+        "forward": 43.35327963612508,
+        "teacher_wall": 60.905489617958665,
+        "batches": 554,
+        "peak": 4652804096,
+        "wall": 146.86996732489206
+      },
+      "STATE_LOCAL": {
+        "calls": 883,
+        "factored": 501,
+        "tokens": 88300,
+        "language": 114578,
+        "forward": 43.356894094031304,
+        "teacher_wall": 60.739517843700014,
+        "batches": 554,
+        "peak": 4652804096,
+        "wall": 143.11580388527364
+      },
+      "STATE_SHARED": {
+        "calls": 883,
+        "factored": 501,
+        "tokens": 88300,
+        "language": 114578,
+        "forward": 43.356894094031304,
+        "teacher_wall": 60.739517843700014,
+        "batches": 554,
+        "peak": 4652804096,
+        "wall": 143.11580388527364
+      }
+    }
+  },
+  "gates": {
+    "C1": {
+      "exact_cost": true,
+      "positive": true,
+      "recall": true,
+      "no_hota_loss": false
+    },
+    "C6": {
+      "exact_cost": true,
+      "positive": true,
+      "recall": false,
+      "no_hota_loss": false
+    }
+  },
+  "video_cost": {
+    "C1": {
+      "dancetrack0004": {
+        "WHOLE": [
+          14,
+          1400
+        ],
+        "TEXT": [
+          14,
+          1400
+        ],
+        "STATE_LOCAL": [
+          14,
+          1400
+        ],
+        "STATE_SHARED": [
+          14,
+          1400
+        ]
+      },
+      "dancetrack0005": {
+        "WHOLE": [
+          11,
+          1100
+        ],
+        "TEXT": [
+          11,
+          1100
+        ],
+        "STATE_LOCAL": [
+          11,
+          1100
+        ],
+        "STATE_SHARED": [
+          11,
+          1100
+        ]
+      },
+      "dancetrack0007": {
+        "WHOLE": [
+          17,
+          1700
+        ],
+        "TEXT": [
+          17,
+          1700
+        ],
+        "STATE_LOCAL": [
+          17,
+          1700
+        ],
+        "STATE_SHARED": [
+          17,
+          1700
+        ]
+      },
+      "dancetrack0010": {
+        "WHOLE": [
+          17,
+          1700
+        ],
+        "TEXT": [
+          17,
+          1700
+        ],
+        "STATE_LOCAL": [
+          17,
+          1700
+        ],
+        "STATE_SHARED": [
+          17,
+          1700
+        ]
+      },
+      "dancetrack0014": {
+        "WHOLE": [
+          47,
+          4700
+        ],
+        "TEXT": [
+          47,
+          4700
+        ],
+        "STATE_LOCAL": [
+          47,
+          4700
+        ],
+        "STATE_SHARED": [
+          47,
+          4700
+        ]
+      },
+      "dancetrack0018": {
+        "WHOLE": [
+          9,
+          900
+        ],
+        "TEXT": [
+          9,
+          900
+        ],
+        "STATE_LOCAL": [
+          9,
+          900
+        ],
+        "STATE_SHARED": [
+          9,
+          900
+        ]
+      },
+      "dancetrack0019": {
+        "WHOLE": [
+          28,
+          2800
+        ],
+        "TEXT": [
+          28,
+          2800
+        ],
+        "STATE_LOCAL": [
+          28,
+          2800
+        ],
+        "STATE_SHARED": [
+          28,
+          2800
+        ]
+      },
+      "dancetrack0025": {
+        "WHOLE": [
+          28,
+          2800
+        ],
+        "TEXT": [
+          28,
+          2800
+        ],
+        "STATE_LOCAL": [
+          28,
+          2800
+        ],
+        "STATE_SHARED": [
+          28,
+          2800
+        ]
+      },
+      "dancetrack0026": {
+        "WHOLE": [
+          40,
+          4000
+        ],
+        "TEXT": [
+          40,
+          4000
+        ],
+        "STATE_LOCAL": [
+          40,
+          4000
+        ],
+        "STATE_SHARED": [
+          40,
+          4000
+        ]
+      },
+      "dancetrack0030": {
+        "WHOLE": [
+          9,
+          900
+        ],
+        "TEXT": [
+          9,
+          900
+        ],
+        "STATE_LOCAL": [
+          9,
+          900
+        ],
+        "STATE_SHARED": [
+          9,
+          900
+        ]
+      },
+      "dancetrack0034": {
+        "WHOLE": [
+          47,
+          4700
+        ],
+        "TEXT": [
+          47,
+          4700
+        ],
+        "STATE_LOCAL": [
+          47,
+          4700
+        ],
+        "STATE_SHARED": [
+          47,
+          4700
+        ]
+      },
+      "dancetrack0035": {
+        "WHOLE": [
+          22,
+          2200
+        ],
+        "TEXT": [
+          22,
+          2200
+        ],
+        "STATE_LOCAL": [
+          22,
+          2200
+        ],
+        "STATE_SHARED": [
+          22,
+          2200
+        ]
+      },
+      "dancetrack0041": {
+        "WHOLE": [
+          92,
+          9200
+        ],
+        "TEXT": [
+          92,
+          9200
+        ],
+        "STATE_LOCAL": [
+          92,
+          9200
+        ],
+        "STATE_SHARED": [
+          92,
+          9200
+        ]
+      },
+      "dancetrack0043": {
+        "WHOLE": [
+          19,
+          1900
+        ],
+        "TEXT": [
+          19,
+          1900
+        ],
+        "STATE_LOCAL": [
+          19,
+          1900
+        ],
+        "STATE_SHARED": [
+          19,
+          1900
+        ]
+      },
+      "dancetrack0047": {
+        "WHOLE": [
+          29,
+          2900
+        ],
+        "TEXT": [
+          29,
+          2900
+        ],
+        "STATE_LOCAL": [
+          29,
+          2900
+        ],
+        "STATE_SHARED": [
+          29,
+          2900
+        ]
+      },
+      "dancetrack0058": {
+        "WHOLE": [
+          15,
+          1500
+        ],
+        "TEXT": [
+          15,
+          1500
+        ],
+        "STATE_LOCAL": [
+          15,
+          1500
+        ],
+        "STATE_SHARED": [
+          15,
+          1500
+        ]
+      },
+      "dancetrack0063": {
+        "WHOLE": [
+          135,
+          13500
+        ],
+        "TEXT": [
+          135,
+          13500
+        ],
+        "STATE_LOCAL": [
+          135,
+          13500
+        ],
+        "STATE_SHARED": [
+          135,
+          13500
+        ]
+      },
+      "dancetrack0065": {
+        "WHOLE": [
+          9,
+          900
+        ],
+        "TEXT": [
+          9,
+          900
+        ],
+        "STATE_LOCAL": [
+          9,
+          900
+        ],
+        "STATE_SHARED": [
+          9,
+          900
+        ]
+      },
+      "dancetrack0073": {
+        "WHOLE": [
+          40,
+          4000
+        ],
+        "TEXT": [
+          40,
+          4000
+        ],
+        "STATE_LOCAL": [
+          40,
+          4000
+        ],
+        "STATE_SHARED": [
+          40,
+          4000
+        ]
+      },
+      "dancetrack0077": {
+        "WHOLE": [
+          19,
+          1900
+        ],
+        "TEXT": [
+          19,
+          1900
+        ],
+        "STATE_LOCAL": [
+          19,
+          1900
+        ],
+        "STATE_SHARED": [
+          19,
+          1900
+        ]
+      },
+      "dancetrack0079": {
+        "WHOLE": [
+          33,
+          3300
+        ],
+        "TEXT": [
+          33,
+          3300
+        ],
+        "STATE_LOCAL": [
+          33,
+          3300
+        ],
+        "STATE_SHARED": [
+          33,
+          3300
+        ]
+      },
+      "dancetrack0081": {
+        "WHOLE": [
+          66,
+          6600
+        ],
+        "TEXT": [
+          66,
+          6600
+        ],
+        "STATE_LOCAL": [
+          66,
+          6600
+        ],
+        "STATE_SHARED": [
+          66,
+          6600
+        ]
+      },
+      "dancetrack0090": {
+        "WHOLE": [
+          50,
+          5000
+        ],
+        "TEXT": [
+          50,
+          5000
+        ],
+        "STATE_LOCAL": [
+          50,
+          5000
+        ],
+        "STATE_SHARED": [
+          50,
+          5000
+        ]
+      },
+      "dancetrack0094": {
+        "WHOLE": [
+          78,
+          7800
+        ],
+        "TEXT": [
+          78,
+          7800
+        ],
+        "STATE_LOCAL": [
+          78,
+          7800
+        ],
+        "STATE_SHARED": [
+          78,
+          7800
+        ]
+      },
+      "dancetrack0097": {
+        "WHOLE": [
+          9,
+          900
+        ],
+        "TEXT": [
+          9,
+          900
+        ],
+        "STATE_LOCAL": [
+          9,
+          900
+        ],
+        "STATE_SHARED": [
+          9,
+          900
+        ]
+      }
+    },
+    "C6": {
+      "dancetrack0004": {
+        "WHOLE": [
+          14,
+          1400
+        ],
+        "TEXT": [
+          14,
+          1400
+        ],
+        "STATE_LOCAL": [
+          14,
+          1400
+        ],
+        "STATE_SHARED": [
+          14,
+          1400
+        ]
+      },
+      "dancetrack0005": {
+        "WHOLE": [
+          11,
+          1100
+        ],
+        "TEXT": [
+          11,
+          1100
+        ],
+        "STATE_LOCAL": [
+          11,
+          1100
+        ],
+        "STATE_SHARED": [
+          11,
+          1100
+        ]
+      },
+      "dancetrack0007": {
+        "WHOLE": [
+          17,
+          1700
+        ],
+        "TEXT": [
+          17,
+          1700
+        ],
+        "STATE_LOCAL": [
+          17,
+          1700
+        ],
+        "STATE_SHARED": [
+          17,
+          1700
+        ]
+      },
+      "dancetrack0010": {
+        "WHOLE": [
+          17,
+          1700
+        ],
+        "TEXT": [
+          17,
+          1700
+        ],
+        "STATE_LOCAL": [
+          17,
+          1700
+        ],
+        "STATE_SHARED": [
+          17,
+          1700
+        ]
+      },
+      "dancetrack0014": {
+        "WHOLE": [
+          47,
+          4700
+        ],
+        "TEXT": [
+          47,
+          4700
+        ],
+        "STATE_LOCAL": [
+          47,
+          4700
+        ],
+        "STATE_SHARED": [
+          47,
+          4700
+        ]
+      },
+      "dancetrack0018": {
+        "WHOLE": [
+          9,
+          900
+        ],
+        "TEXT": [
+          9,
+          900
+        ],
+        "STATE_LOCAL": [
+          9,
+          900
+        ],
+        "STATE_SHARED": [
+          9,
+          900
+        ]
+      },
+      "dancetrack0019": {
+        "WHOLE": [
+          28,
+          2800
+        ],
+        "TEXT": [
+          28,
+          2800
+        ],
+        "STATE_LOCAL": [
+          28,
+          2800
+        ],
+        "STATE_SHARED": [
+          28,
+          2800
+        ]
+      },
+      "dancetrack0025": {
+        "WHOLE": [
+          28,
+          2800
+        ],
+        "TEXT": [
+          28,
+          2800
+        ],
+        "STATE_LOCAL": [
+          28,
+          2800
+        ],
+        "STATE_SHARED": [
+          28,
+          2800
+        ]
+      },
+      "dancetrack0026": {
+        "WHOLE": [
+          40,
+          4000
+        ],
+        "TEXT": [
+          40,
+          4000
+        ],
+        "STATE_LOCAL": [
+          40,
+          4000
+        ],
+        "STATE_SHARED": [
+          40,
+          4000
+        ]
+      },
+      "dancetrack0030": {
+        "WHOLE": [
+          9,
+          900
+        ],
+        "TEXT": [
+          9,
+          900
+        ],
+        "STATE_LOCAL": [
+          9,
+          900
+        ],
+        "STATE_SHARED": [
+          9,
+          900
+        ]
+      },
+      "dancetrack0034": {
+        "WHOLE": [
+          47,
+          4700
+        ],
+        "TEXT": [
+          47,
+          4700
+        ],
+        "STATE_LOCAL": [
+          47,
+          4700
+        ],
+        "STATE_SHARED": [
+          47,
+          4700
+        ]
+      },
+      "dancetrack0035": {
+        "WHOLE": [
+          22,
+          2200
+        ],
+        "TEXT": [
+          22,
+          2200
+        ],
+        "STATE_LOCAL": [
+          22,
+          2200
+        ],
+        "STATE_SHARED": [
+          22,
+          2200
+        ]
+      },
+      "dancetrack0041": {
+        "WHOLE": [
+          92,
+          9200
+        ],
+        "TEXT": [
+          92,
+          9200
+        ],
+        "STATE_LOCAL": [
+          92,
+          9200
+        ],
+        "STATE_SHARED": [
+          92,
+          9200
+        ]
+      },
+      "dancetrack0043": {
+        "WHOLE": [
+          19,
+          1900
+        ],
+        "TEXT": [
+          19,
+          1900
+        ],
+        "STATE_LOCAL": [
+          19,
+          1900
+        ],
+        "STATE_SHARED": [
+          19,
+          1900
+        ]
+      },
+      "dancetrack0047": {
+        "WHOLE": [
+          29,
+          2900
+        ],
+        "TEXT": [
+          29,
+          2900
+        ],
+        "STATE_LOCAL": [
+          29,
+          2900
+        ],
+        "STATE_SHARED": [
+          29,
+          2900
+        ]
+      },
+      "dancetrack0058": {
+        "WHOLE": [
+          15,
+          1500
+        ],
+        "TEXT": [
+          15,
+          1500
+        ],
+        "STATE_LOCAL": [
+          15,
+          1500
+        ],
+        "STATE_SHARED": [
+          15,
+          1500
+        ]
+      },
+      "dancetrack0063": {
+        "WHOLE": [
+          135,
+          13500
+        ],
+        "TEXT": [
+          135,
+          13500
+        ],
+        "STATE_LOCAL": [
+          135,
+          13500
+        ],
+        "STATE_SHARED": [
+          135,
+          13500
+        ]
+      },
+      "dancetrack0065": {
+        "WHOLE": [
+          9,
+          900
+        ],
+        "TEXT": [
+          9,
+          900
+        ],
+        "STATE_LOCAL": [
+          9,
+          900
+        ],
+        "STATE_SHARED": [
+          9,
+          900
+        ]
+      },
+      "dancetrack0073": {
+        "WHOLE": [
+          40,
+          4000
+        ],
+        "TEXT": [
+          40,
+          4000
+        ],
+        "STATE_LOCAL": [
+          40,
+          4000
+        ],
+        "STATE_SHARED": [
+          40,
+          4000
+        ]
+      },
+      "dancetrack0077": {
+        "WHOLE": [
+          19,
+          1900
+        ],
+        "TEXT": [
+          19,
+          1900
+        ],
+        "STATE_LOCAL": [
+          19,
+          1900
+        ],
+        "STATE_SHARED": [
+          19,
+          1900
+        ]
+      },
+      "dancetrack0079": {
+        "WHOLE": [
+          33,
+          3300
+        ],
+        "TEXT": [
+          33,
+          3300
+        ],
+        "STATE_LOCAL": [
+          33,
+          3300
+        ],
+        "STATE_SHARED": [
+          33,
+          3300
+        ]
+      },
+      "dancetrack0081": {
+        "WHOLE": [
+          66,
+          6600
+        ],
+        "TEXT": [
+          66,
+          6600
+        ],
+        "STATE_LOCAL": [
+          66,
+          6600
+        ],
+        "STATE_SHARED": [
+          66,
+          6600
+        ]
+      },
+      "dancetrack0090": {
+        "WHOLE": [
+          50,
+          5000
+        ],
+        "TEXT": [
+          50,
+          5000
+        ],
+        "STATE_LOCAL": [
+          50,
+          5000
+        ],
+        "STATE_SHARED": [
+          50,
+          5000
+        ]
+      },
+      "dancetrack0094": {
+        "WHOLE": [
+          78,
+          7800
+        ],
+        "TEXT": [
+          78,
+          7800
+        ],
+        "STATE_LOCAL": [
+          78,
+          7800
+        ],
+        "STATE_SHARED": [
+          78,
+          7800
+        ]
+      },
+      "dancetrack0097": {
+        "WHOLE": [
+          9,
+          900
+        ],
+        "TEXT": [
+          9,
+          900
+        ],
+        "STATE_LOCAL": [
+          9,
+          900
+        ],
+        "STATE_SHARED": [
+          9,
+          900
+        ]
+      }
+    }
+  },
+  "pass_gate": false,
+  "source": "c0319fb6bd32206e025432d8d8bb63ec5da6d807c5697d3952192c9fcbe860a3",
+  "gpus": [
+    "0",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "1"
+  ],
+  "wall": 136.016105070943,
+  "official": {
+    "status": "PASS_FAST_BATCH_OFFICIAL_EVALUATION",
+    "total_tasks": 150,
+    "evaluated_tasks": 150,
+    "unique_episodes": 983,
+    "cache_hits": 0,
+    "unique_computed": 983,
+    "eval_phase_seconds": 9.8,
+    "total_wall_seconds": 13.373,
+    "max_workers": 16
+  },
+  "official_receipts": "271183024ad333cfb5b444e8946d51111e1842ec9d3f5c91c8b31d63bb04c268",
+  "offline_attribution": "a55abe77a4c202be5a6d44496031f24599ebdda1248db8dd03f7ead5f44f461e",
+  "observations": {
+    "C1": {
+      "shared_added_gt": 442,
+      "shared_added_other": 985,
+      "extra_empty": 985
+    },
+    "C6": {
+      "shared_added_gt": 969,
+      "shared_added_other": 4600,
+      "extra_empty": 4216
+    }
+  },
+  "GT_open_attempts": 0,
+  "recompute_error": 0.0
+}
