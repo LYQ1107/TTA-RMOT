@@ -151,7 +151,12 @@ def contract():
     np.testing.assert_array_equal(np.flatnonzero(base&~hold),[3])
     unprotected=remove_with_protection(base,obs,[(1,0,2)],[False],{},5)
     np.testing.assert_array_equal(np.flatnonzero(base&~unprotected),[3,6])
-    np.testing.assert_allclose(cheap_risk([.4,.7],[np.nan,.1]),[.4,.4])
+    np.testing.assert_allclose(cheap_risk(np.array([.4,.7]),np.array([np.nan,.1])),[.4,.4])
+    pixels=np.zeros((len(obs),3,9))
+    pixels[:3,0,4]=[.9,.4,.1]
+    real,wrong=contrast((('color',[(0,4)]),),(pixels,None,None,None),obs,np.arange(3),np.array([1]*len(obs)))
+    np.testing.assert_allclose(real,[0,.5,.8])
+    np.testing.assert_allclose(wrong,[.8,0,.5])
     print('past-only roster, donor exclusion, protected answer, retention durations and gap contracts pass',flush=True)
 
 
