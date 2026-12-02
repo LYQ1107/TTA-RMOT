@@ -1,0 +1,1098 @@
+{
+  "means": {
+    "PARENT": 43.660153324208046,
+    "MOTION": 43.661032172778484,
+    "FIXED": 43.661075091441994,
+    "ONLINE": 43.66118524407947,
+    "ONLINE_AT_PARENT": 43.658585945901514,
+    "PARENT_AT_ONLINE": 43.660263684389555
+  },
+  "directions": {
+    "C1": {
+      "metrics": {
+        "PARENT": {
+          "HOTA": 34.67886970161532,
+          "DetA": 35.860191689524974,
+          "AssA": 33.5838256653142,
+          "IDF1": 32.12741209102568,
+          "IDSW": 1588,
+          "DetRe": 57.896321675644494,
+          "rows": 256865,
+          "TP50": 130070,
+          "FP50": 126795,
+          "FN50": 82471
+        },
+        "MOTION": {
+          "HOTA": 34.679139264956575,
+          "DetA": 35.86126361324961,
+          "AssA": 33.583346105146774,
+          "IDF1": 32.12761742042552,
+          "IDSW": 1588,
+          "DetRe": 57.89721314451032,
+          "rows": 256862,
+          "TP50": 130072,
+          "FP50": 126790,
+          "FN50": 82469
+        },
+        "FIXED": {
+          "HOTA": 34.679139264956575,
+          "DetA": 35.86126361324961,
+          "AssA": 33.583346105146774,
+          "IDF1": 32.12761742042552,
+          "IDSW": 1588,
+          "DetRe": 57.89721314451032,
+          "rows": 256862,
+          "TP50": 130072,
+          "FP50": 126790,
+          "FN50": 82469
+        },
+        "ONLINE": {
+          "HOTA": 34.67980018078143,
+          "DetA": 35.8618314589079,
+          "AssA": 33.58411717559107,
+          "IDF1": 32.12720676425037,
+          "IDSW": 1588,
+          "DetRe": 57.89855034780906,
+          "rows": 256868,
+          "TP50": 130073,
+          "FP50": 126795,
+          "FN50": 82468
+        },
+        "ONLINE_AT_PARENT": {
+          "HOTA": 34.67860944442885,
+          "DetA": 35.85923140394996,
+          "AssA": 33.58424954943635,
+          "IDF1": 32.124855668653574,
+          "IDSW": 1588,
+          "DetRe": 57.895133050490074,
+          "rows": 256865,
+          "TP50": 130065,
+          "FP50": 126800,
+          "FN50": 82476
+        },
+        "PARENT_AT_ONLINE": {
+          "HOTA": 34.67980018078143,
+          "DetA": 35.8618314589079,
+          "AssA": 33.58411717559107,
+          "IDF1": 32.12720676425037,
+          "IDSW": 1588,
+          "DetRe": 57.89855034780906,
+          "rows": 256868,
+          "TP50": 130073,
+          "FP50": 126795,
+          "FN50": 82468
+        }
+      },
+      "effects": {
+        "MOTION-PARENT": {
+          "point": 0.00026956334125571857,
+          "ci95": [
+            0.0,
+            0.0008555124477398479
+          ]
+        },
+        "FIXED-PARENT": {
+          "point": 0.00026956334125571857,
+          "ci95": [
+            0.0,
+            0.0008555124477398479
+          ]
+        },
+        "ONLINE-PARENT": {
+          "point": 0.0009304791661080003,
+          "ci95": [
+            0.0,
+            0.002678219089036471
+          ]
+        },
+        "ONLINE_AT_PARENT-PARENT": {
+          "point": -0.0002602571864684933,
+          "ci95": [
+            -0.0009274114414647983,
+            0.0
+          ]
+        },
+        "PARENT_AT_ONLINE-PARENT": {
+          "point": 0.0009304791661080003,
+          "ci95": [
+            0.0,
+            0.002678219089036471
+          ]
+        },
+        "ONLINE-FIXED": {
+          "point": 0.0006609158248522817,
+          "ci95": [
+            0.0,
+            0.002406388944522319
+          ]
+        }
+      },
+      "stats": {
+        "feedback": {
+          "checks": 714,
+          "motion": 526.582224096673,
+          "appearance": 452.0266027247951
+        },
+        "MOTION": {
+          "eligible": 46,
+          "edges": 18,
+          "with_evidence": 2,
+          "offered": 2
+        },
+        "FIXED": {
+          "eligible": 49,
+          "edges": 37,
+          "with_evidence": 4,
+          "offered": 4
+        },
+        "ONLINE": {
+          "eligible": 66,
+          "edges": 36,
+          "with_evidence": 5,
+          "offered": 5
+        }
+      },
+      "edits": {
+        "MOTION": {
+          "add_true": 2,
+          "add_false": 0,
+          "lost_true": 0,
+          "removed_false": 5
+        },
+        "FIXED": {
+          "add_true": 2,
+          "add_false": 0,
+          "lost_true": 0,
+          "removed_false": 5
+        },
+        "ONLINE": {
+          "add_true": 8,
+          "add_false": 0,
+          "lost_true": 0,
+          "removed_false": 5
+        },
+        "ONLINE_AT_PARENT": {
+          "add_true": 8,
+          "add_false": 0,
+          "lost_true": 8,
+          "removed_false": 0
+        },
+        "PARENT_AT_ONLINE": {
+          "add_true": 8,
+          "add_false": 0,
+          "lost_true": 0,
+          "removed_false": 5
+        }
+      },
+      "clusters": 25,
+      "replay_worker_seconds": 33.00536823517177,
+      "reproduction": 0.0
+    },
+    "C2": {
+      "metrics": {
+        "PARENT": {
+          "HOTA": 32.399554306392794,
+          "DetA": 20.798645893086253,
+          "AssA": 50.596445036465134,
+          "IDF1": 34.28100723517849,
+          "IDSW": 2086,
+          "DetRe": 35.049098852699586,
+          "rows": 517535,
+          "TP50": 186394,
+          "FP50": 331141,
+          "FN50": 304892
+        },
+        "MOTION": {
+          "HOTA": 32.40341787519036,
+          "DetA": 20.800514031215652,
+          "AssA": 50.603924947579735,
+          "IDF1": 34.284315144401866,
+          "IDSW": 2084,
+          "DetRe": 35.05030942422433,
+          "rows": 517496,
+          "TP50": 186401,
+          "FP50": 331095,
+          "FN50": 304885
+        },
+        "FIXED": {
+          "HOTA": 32.4042043384647,
+          "DetA": 20.802834242424947,
+          "AssA": 50.600718595023885,
+          "IDF1": 34.28691515504172,
+          "IDSW": 2085,
+          "DetRe": 35.05390899973153,
+          "rows": 517507,
+          "TP50": 186420,
+          "FP50": 331087,
+          "FN50": 304866
+        },
+        "ONLINE": {
+          "HOTA": 32.4042043384647,
+          "DetA": 20.802834242424947,
+          "AssA": 50.600718595023885,
+          "IDF1": 34.28691515504172,
+          "IDSW": 2085,
+          "DetRe": 35.05390899973153,
+          "rows": 517507,
+          "TP50": 186420,
+          "FP50": 331087,
+          "FN50": 304866
+        },
+        "ONLINE_AT_PARENT": {
+          "HOTA": 32.394648389593065,
+          "DetA": 20.796259827365564,
+          "AssA": 50.5869880853391,
+          "IDF1": 34.27644745698196,
+          "IDSW": 2085,
+          "DetRe": 35.04583138088501,
+          "rows": 517535,
+          "TP50": 186374,
+          "FP50": 331161,
+          "FN50": 304912
+        },
+        "PARENT_AT_ONLINE": {
+          "HOTA": 32.39962565104902,
+          "DetA": 20.799197270471723,
+          "AssA": 50.595381865045354,
+          "IDF1": 34.28156222336991,
+          "IDSW": 2086,
+          "DetRe": 35.04887387923038,
+          "rows": 517507,
+          "TP50": 186392,
+          "FP50": 331115,
+          "FN50": 304894
+        }
+      },
+      "effects": {
+        "MOTION-PARENT": {
+          "point": 0.0038635687975627775,
+          "ci95": null
+        },
+        "FIXED-PARENT": {
+          "point": 0.0046500320719147226,
+          "ci95": null
+        },
+        "ONLINE-PARENT": {
+          "point": 0.0046500320719147226,
+          "ci95": null
+        },
+        "ONLINE_AT_PARENT-PARENT": {
+          "point": -0.00490591679972141,
+          "ci95": null
+        },
+        "PARENT_AT_ONLINE-PARENT": {
+          "point": 7.134465623437336e-05,
+          "ci95": null
+        },
+        "ONLINE-FIXED": {
+          "point": 0.0,
+          "ci95": null
+        }
+      },
+      "stats": {
+        "MOTION": {
+          "edges": 15,
+          "with_evidence": 10,
+          "offered": 30,
+          "eligible": 401
+        },
+        "FIXED": {
+          "edges": 17,
+          "with_evidence": 11,
+          "offered": 33,
+          "eligible": 461
+        },
+        "ONLINE": {
+          "edges": 17,
+          "with_evidence": 11,
+          "offered": 33,
+          "eligible": 461
+        }
+      },
+      "edits": {
+        "MOTION": {
+          "add_true": 19,
+          "add_false": 34,
+          "lost_true": 11,
+          "removed_false": 81
+        },
+        "FIXED": {
+          "add_true": 38,
+          "add_false": 34,
+          "lost_true": 11,
+          "removed_false": 89
+        },
+        "ONLINE": {
+          "add_true": 38,
+          "add_false": 34,
+          "lost_true": 11,
+          "removed_false": 89
+        },
+        "ONLINE_AT_PARENT": {
+          "add_true": 40,
+          "add_false": 47,
+          "lost_true": 59,
+          "removed_false": 28
+        },
+        "PARENT_AT_ONLINE": {
+          "add_true": 5,
+          "add_false": 67,
+          "lost_true": 7,
+          "removed_false": 93
+        }
+      },
+      "clusters": 4,
+      "replay_worker_seconds": 7.977266308967955,
+      "reproduction": 1.4210854715202004e-14
+    },
+    "C3": {
+      "metrics": {
+        "PARENT": {
+          "HOTA": 65.37944410002808,
+          "DetA": 65.34258522682998,
+          "AssA": 65.43634891890493,
+          "IDF1": 68.32170156855032,
+          "IDSW": 4228,
+          "DetRe": 77.428526080716,
+          "rows": 1501548,
+          "TP50": 1247016,
+          "FP50": 254532,
+          "FN50": 286659
+        },
+        "MOTION": {
+          "HOTA": 65.38005700281587,
+          "DetA": 65.34446464462725,
+          "AssA": 65.43569774944066,
+          "IDF1": 68.3216790589426,
+          "IDSW": 4229,
+          "DetRe": 77.42987131871931,
+          "rows": 1501549,
+          "TP50": 1247038,
+          "FP50": 254511,
+          "FN50": 286637
+        },
+        "FIXED": {
+          "HOTA": 65.37969893314414,
+          "DetA": 65.34365182781356,
+          "AssA": 65.43579350809317,
+          "IDF1": 68.32127388854002,
+          "IDSW": 4228,
+          "DetRe": 77.4297580716425,
+          "rows": 1501567,
+          "TP50": 1247036,
+          "FP50": 254531,
+          "FN50": 286639
+        },
+        "ONLINE": {
+          "HOTA": 65.37969893314414,
+          "DetA": 65.34365182781356,
+          "AssA": 65.43579350809317,
+          "IDF1": 68.32127388854002,
+          "IDSW": 4228,
+          "DetRe": 77.4297580716425,
+          "rows": 1501567,
+          "TP50": 1247036,
+          "FP50": 254531,
+          "FN50": 286639
+        },
+        "ONLINE_AT_PARENT": {
+          "HOTA": 65.37941144961715,
+          "DetA": 65.34229701181427,
+          "AssA": 65.43656868143844,
+          "IDF1": 68.32170156855032,
+          "IDSW": 4228,
+          "DetRe": 77.42833390385839,
+          "rows": 1501548,
+          "TP50": 1247012,
+          "FP50": 254536,
+          "FN50": 286663
+        },
+        "PARENT_AT_ONLINE": {
+          "HOTA": 65.38106844517526,
+          "DetA": 65.34609518170103,
+          "AssA": 65.43609229179663,
+          "IDF1": 68.32206459979139,
+          "IDSW": 4230,
+          "DetRe": 77.43148766336107,
+          "rows": 1501567,
+          "TP50": 1247064,
+          "FP50": 254503,
+          "FN50": 286611
+        }
+      },
+      "effects": {
+        "MOTION-PARENT": {
+          "point": 0.0006129027877932458,
+          "ci95": [
+            -1.9699494439606725e-05,
+            0.0015419410313974417
+          ]
+        },
+        "FIXED-PARENT": {
+          "point": 0.00025483311605967174,
+          "ci95": [
+            -0.0010149277687933277,
+            0.001403752378937994
+          ]
+        },
+        "ONLINE-PARENT": {
+          "point": 0.00025483311605967174,
+          "ci95": [
+            -0.0010149277687933277,
+            0.001403752378937994
+          ]
+        },
+        "ONLINE_AT_PARENT-PARENT": {
+          "point": -3.2650410915380235e-05,
+          "ci95": [
+            -0.0004076069930693649,
+            0.00024198345048134223
+          ]
+        },
+        "PARENT_AT_ONLINE-PARENT": {
+          "point": 0.001624345147178019,
+          "ci95": [
+            0.0,
+            0.0041289782548187045
+          ]
+        },
+        "ONLINE-FIXED": {
+          "point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "stats": {
+        "MOTION": {
+          "eligible": 252,
+          "edges": 25,
+          "with_evidence": 5,
+          "offered": 7
+        },
+        "FIXED": {
+          "eligible": 404,
+          "edges": 36,
+          "with_evidence": 7,
+          "offered": 11
+        },
+        "ONLINE": {
+          "eligible": 404,
+          "edges": 36,
+          "with_evidence": 7,
+          "offered": 11
+        },
+        "feedback": {
+          "checks": 37,
+          "motion": 32.76628731752261,
+          "appearance": 19.078212950161305
+        }
+      },
+      "edits": {
+        "MOTION": {
+          "add_true": 22,
+          "add_false": 1,
+          "lost_true": 0,
+          "removed_false": 22
+        },
+        "FIXED": {
+          "add_true": 22,
+          "add_false": 51,
+          "lost_true": 2,
+          "removed_false": 52
+        },
+        "ONLINE": {
+          "add_true": 22,
+          "add_false": 51,
+          "lost_true": 2,
+          "removed_false": 52
+        },
+        "ONLINE_AT_PARENT": {
+          "add_true": 18,
+          "add_false": 45,
+          "lost_true": 22,
+          "removed_false": 41
+        },
+        "PARENT_AT_ONLINE": {
+          "add_true": 52,
+          "add_false": 21,
+          "lost_true": 4,
+          "removed_false": 50
+        }
+      },
+      "clusters": 13,
+      "replay_worker_seconds": 30.501348210382275,
+      "reproduction": 1.4210854715202004e-14
+    },
+    "C4": {
+      "metrics": {
+        "PARENT": {
+          "HOTA": 65.15384007628907,
+          "DetA": 64.15650909224154,
+          "AssA": 66.18598363178506,
+          "IDF1": 67.77135122546598,
+          "IDSW": 3796,
+          "DetRe": 73.78206972759787,
+          "rows": 1390478,
+          "TP50": 1187921,
+          "FP50": 202557,
+          "FN50": 345754
+        },
+        "MOTION": {
+          "HOTA": 65.15424915912324,
+          "DetA": 64.15879319419675,
+          "AssA": 66.18446283583954,
+          "IDF1": 67.7703314790351,
+          "IDSW": 3796,
+          "DetRe": 73.78474990841572,
+          "rows": 1390522,
+          "TP50": 1187964,
+          "FP50": 202558,
+          "FN50": 345711
+        },
+        "FIXED": {
+          "HOTA": 65.15447117895197,
+          "DetA": 64.15934051308652,
+          "AssA": 66.1843495127919,
+          "IDF1": 67.77056323689285,
+          "IDSW": 3797,
+          "DetRe": 73.78487688241091,
+          "rows": 1390512,
+          "TP50": 1187966,
+          "FP50": 202546,
+          "FN50": 345709
+        },
+        "ONLINE": {
+          "HOTA": 65.15447117895197,
+          "DetA": 64.15934051308652,
+          "AssA": 66.1843495127919,
+          "IDF1": 67.77056323689285,
+          "IDSW": 3797,
+          "DetRe": 73.78487688241091,
+          "rows": 1390512,
+          "TP50": 1187966,
+          "FP50": 202546,
+          "FN50": 345709
+        },
+        "ONLINE_AT_PARENT": {
+          "HOTA": 65.15369168461747,
+          "DetA": 64.15696358666248,
+          "AssA": 66.18521382985905,
+          "IDF1": 67.77066726672646,
+          "IDSW": 3797,
+          "DetRe": 73.7823785832619,
+          "rows": 1390478,
+          "TP50": 1187926,
+          "FP50": 202552,
+          "FN50": 345749
+        },
+        "PARENT_AT_ONLINE": {
+          "HOTA": 65.1537703508632,
+          "DetA": 64.15707347147898,
+          "AssA": 66.18526313027225,
+          "IDF1": 67.77063163197155,
+          "IDSW": 3796,
+          "DetRe": 73.78330858198359,
+          "rows": 1390512,
+          "TP50": 1187941,
+          "FP50": 202571,
+          "FN50": 345734
+        }
+      },
+      "effects": {
+        "MOTION-PARENT": {
+          "point": 0.00040908283416740687,
+          "ci95": [
+            0.0,
+            0.001210924975038274
+          ]
+        },
+        "FIXED-PARENT": {
+          "point": 0.0006311026628935679,
+          "ci95": [
+            0.0,
+            0.0014743594988374294
+          ]
+        },
+        "ONLINE-PARENT": {
+          "point": 0.0006311026628935679,
+          "ci95": [
+            0.0,
+            0.0014743594988374294
+          ]
+        },
+        "ONLINE_AT_PARENT-PARENT": {
+          "point": -0.00014839167160118905,
+          "ci95": [
+            -0.0003506376454417648,
+            0.0
+          ]
+        },
+        "PARENT_AT_ONLINE-PARENT": {
+          "point": -6.972542587391217e-05,
+          "ci95": [
+            -0.0006804201183696179,
+            0.0007002304271455977
+          ]
+        },
+        "ONLINE-FIXED": {
+          "point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "stats": {
+        "MOTION": {
+          "eligible": 48,
+          "edges": 25,
+          "with_evidence": 1,
+          "offered": 1
+        },
+        "FIXED": {
+          "eligible": 200,
+          "edges": 36,
+          "with_evidence": 4,
+          "offered": 5
+        },
+        "ONLINE": {
+          "eligible": 200,
+          "edges": 36,
+          "with_evidence": 4,
+          "offered": 5
+        },
+        "feedback": {
+          "checks": 37,
+          "motion": 32.76628731752261,
+          "appearance": 19.078212950161305
+        }
+      },
+      "edits": {
+        "MOTION": {
+          "add_true": 43,
+          "add_false": 1,
+          "lost_true": 0,
+          "removed_false": 0
+        },
+        "FIXED": {
+          "add_true": 45,
+          "add_false": 1,
+          "lost_true": 0,
+          "removed_false": 12
+        },
+        "ONLINE": {
+          "add_true": 45,
+          "add_false": 1,
+          "lost_true": 0,
+          "removed_false": 12
+        },
+        "ONLINE_AT_PARENT": {
+          "add_true": 45,
+          "add_false": 1,
+          "lost_true": 40,
+          "removed_false": 6
+        },
+        "PARENT_AT_ONLINE": {
+          "add_true": 20,
+          "add_false": 26,
+          "lost_true": 0,
+          "removed_false": 12
+        }
+      },
+      "clusters": 13,
+      "replay_worker_seconds": 25.425501788267866,
+      "reproduction": 0.0
+    },
+    "C5": {
+      "metrics": {
+        "PARENT": {
+          "HOTA": 31.688999137028663,
+          "DetA": 20.586135108000857,
+          "AssA": 48.92438072716635,
+          "IDF1": 33.966593400470245,
+          "IDSW": 2213,
+          "DetRe": 34.62302052807916,
+          "rows": 513725,
+          "TP50": 184212,
+          "FP50": 329513,
+          "FN50": 307074
+        },
+        "MOTION": {
+          "HOTA": 31.689117110690496,
+          "DetA": 20.58542184399458,
+          "AssA": 48.92643362569649,
+          "IDF1": 33.96876035508552,
+          "IDSW": 2212,
+          "DetRe": 34.61963521301881,
+          "rows": 513655,
+          "TP50": 184192,
+          "FP50": 329463,
+          "FN50": 307094
+        },
+        "FIXED": {
+          "HOTA": 31.688724628375535,
+          "DetA": 20.585333256730244,
+          "AssA": 48.92547642094347,
+          "IDF1": 33.96785152075402,
+          "IDSW": 2212,
+          "DetRe": 34.62022442924767,
+          "rows": 513676,
+          "TP50": 184195,
+          "FP50": 329481,
+          "FN50": 307091
+        },
+        "ONLINE": {
+          "HOTA": 31.688724628375535,
+          "DetA": 20.585333256730244,
+          "AssA": 48.92547642094347,
+          "IDF1": 33.96785152075402,
+          "IDSW": 2212,
+          "DetRe": 34.62022442924767,
+          "rows": 513676,
+          "TP50": 184195,
+          "FP50": 329481,
+          "FN50": 307091
+        },
+        "ONLINE_AT_PARENT": {
+          "HOTA": 31.68494208325823,
+          "DetA": 20.5817022219449,
+          "AssA": 48.92244984854748,
+          "IDF1": 33.96281234732754,
+          "IDSW": 2214,
+          "DetRe": 34.616914105343724,
+          "rows": 513725,
+          "TP50": 184176,
+          "FP50": 329549,
+          "FN50": 307110
+        },
+        "PARENT_AT_ONLINE": {
+          "HOTA": 31.68710527370939,
+          "DetA": 20.585625537780917,
+          "AssA": 48.91957638801485,
+          "IDF1": 33.96685645825414,
+          "IDSW": 2212,
+          "DetRe": 34.62055653294029,
+          "rows": 513676,
+          "TP50": 184199,
+          "FP50": 329477,
+          "FN50": 307087
+        }
+      },
+      "effects": {
+        "MOTION-PARENT": {
+          "point": 0.00011797366183685654,
+          "ci95": null
+        },
+        "FIXED-PARENT": {
+          "point": -0.0002745086531206198,
+          "ci95": null
+        },
+        "ONLINE-PARENT": {
+          "point": -0.0002745086531206198,
+          "ci95": null
+        },
+        "ONLINE_AT_PARENT-PARENT": {
+          "point": -0.004057053770431196,
+          "ci95": null
+        },
+        "PARENT_AT_ONLINE-PARENT": {
+          "point": -0.0018938633192711052,
+          "ci95": null
+        },
+        "ONLINE-FIXED": {
+          "point": 0.0,
+          "ci95": null
+        }
+      },
+      "stats": {
+        "MOTION": {
+          "edges": 15,
+          "with_evidence": 14,
+          "offered": 30,
+          "eligible": 272
+        },
+        "FIXED": {
+          "edges": 17,
+          "with_evidence": 15,
+          "offered": 35,
+          "eligible": 336
+        },
+        "ONLINE": {
+          "edges": 17,
+          "with_evidence": 15,
+          "offered": 35,
+          "eligible": 336
+        }
+      },
+      "edits": {
+        "MOTION": {
+          "add_true": 6,
+          "add_false": 2,
+          "lost_true": 25,
+          "removed_false": 53
+        },
+        "FIXED": {
+          "add_true": 8,
+          "add_false": 28,
+          "lost_true": 26,
+          "removed_false": 59
+        },
+        "ONLINE": {
+          "add_true": 8,
+          "add_false": 28,
+          "lost_true": 26,
+          "removed_false": 59
+        },
+        "ONLINE_AT_PARENT": {
+          "add_true": 9,
+          "add_false": 75,
+          "lost_true": 46,
+          "removed_false": 38
+        },
+        "PARENT_AT_ONLINE": {
+          "add_true": 14,
+          "add_false": 22,
+          "lost_true": 26,
+          "removed_false": 59
+        }
+      },
+      "clusters": 4,
+      "replay_worker_seconds": 8.400385845918208,
+      "reproduction": 1.0658141036401503e-14
+    },
+    "C6": {
+      "metrics": {
+        "PARENT": {
+          "HOTA": 32.660212623894346,
+          "DetA": 31.597534143436928,
+          "AssA": 33.830314902323806,
+          "IDF1": 30.691796046636405,
+          "IDSW": 1734,
+          "DetRe": 52.71195972343663,
+          "rows": 257135,
+          "TP50": 118524,
+          "FP50": 138611,
+          "FN50": 94017
+        },
+        "MOTION": {
+          "HOTA": 32.660212623894346,
+          "DetA": 31.597534143436928,
+          "AssA": 33.830314902323806,
+          "IDF1": 30.691796046636405,
+          "IDSW": 1734,
+          "DetRe": 52.71195972343663,
+          "rows": 257135,
+          "TP50": 118524,
+          "FP50": 138611,
+          "FN50": 94017
+        },
+        "FIXED": {
+          "HOTA": 32.66021220475908,
+          "DetA": 31.597268527714327,
+          "AssA": 33.830597276873156,
+          "IDF1": 30.691861393516792,
+          "IDSW": 1733,
+          "DetRe": 52.711513989003734,
+          "rows": 257134,
+          "TP50": 118523,
+          "FP50": 138611,
+          "FN50": 94018
+        },
+        "ONLINE": {
+          "HOTA": 32.66021220475908,
+          "DetA": 31.597268527714327,
+          "AssA": 33.830597276873156,
+          "IDF1": 30.691861393516792,
+          "IDSW": 1733,
+          "DetRe": 52.711513989003734,
+          "rows": 257134,
+          "TP50": 118523,
+          "FP50": 138611,
+          "FN50": 94018
+        },
+        "ONLINE_AT_PARENT": {
+          "HOTA": 32.660212623894346,
+          "DetA": 31.597534143436928,
+          "AssA": 33.830314902323806,
+          "IDF1": 30.691796046636405,
+          "IDSW": 1734,
+          "DetRe": 52.71195972343663,
+          "rows": 257135,
+          "TP50": 118524,
+          "FP50": 138611,
+          "FN50": 94017
+        },
+        "PARENT_AT_ONLINE": {
+          "HOTA": 32.66021220475908,
+          "DetA": 31.597268527714327,
+          "AssA": 33.830597276873156,
+          "IDF1": 30.691861393516792,
+          "IDSW": 1733,
+          "DetRe": 52.711513989003734,
+          "rows": 257134,
+          "TP50": 118523,
+          "FP50": 138611,
+          "FN50": 94018
+        }
+      },
+      "effects": {
+        "MOTION-PARENT": {
+          "point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "FIXED-PARENT": {
+          "point": -4.19135268714399e-07,
+          "ci95": [
+            -2.072482258519415e-06,
+            0.0
+          ]
+        },
+        "ONLINE-PARENT": {
+          "point": -4.19135268714399e-07,
+          "ci95": [
+            -2.072482258519415e-06,
+            0.0
+          ]
+        },
+        "ONLINE_AT_PARENT-PARENT": {
+          "point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "PARENT_AT_ONLINE-PARENT": {
+          "point": -4.19135268714399e-07,
+          "ci95": [
+            -2.072482258519415e-06,
+            0.0
+          ]
+        },
+        "ONLINE-FIXED": {
+          "point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "stats": {
+        "feedback": {
+          "checks": 714,
+          "motion": 526.582224096673,
+          "appearance": 452.0266027247951
+        },
+        "MOTION": {
+          "eligible": 29,
+          "edges": 18,
+          "with_evidence": 3,
+          "offered": 3
+        },
+        "FIXED": {
+          "eligible": 40,
+          "edges": 37,
+          "with_evidence": 7,
+          "offered": 7
+        },
+        "ONLINE": {
+          "eligible": 40,
+          "edges": 36,
+          "with_evidence": 7,
+          "offered": 7
+        }
+      },
+      "edits": {
+        "MOTION": {
+          "add_true": 0,
+          "add_false": 0,
+          "lost_true": 0,
+          "removed_false": 0
+        },
+        "FIXED": {
+          "add_true": 0,
+          "add_false": 0,
+          "lost_true": 1,
+          "removed_false": 0
+        },
+        "ONLINE": {
+          "add_true": 0,
+          "add_false": 0,
+          "lost_true": 1,
+          "removed_false": 0
+        },
+        "ONLINE_AT_PARENT": {
+          "add_true": 0,
+          "add_false": 0,
+          "lost_true": 0,
+          "removed_false": 0
+        },
+        "PARENT_AT_ONLINE": {
+          "add_true": 0,
+          "add_false": 0,
+          "lost_true": 1,
+          "removed_false": 0
+        }
+      },
+      "clusters": 25,
+      "replay_worker_seconds": 29.898952242103405,
+      "reproduction": 0.0
+    }
+  },
+  "effects": {
+    "MOTION-PARENT": {
+      "point": 0.0008788485704360008,
+      "ci95": [
+        5.5493139899439234e-05,
+        0.0013277539931103068
+      ]
+    },
+    "FIXED-PARENT": {
+      "point": 0.0009217672339557245,
+      "ci95": [
+        2.1480668468084242e-05,
+        0.0014100704665978457
+      ]
+    },
+    "ONLINE-PARENT": {
+      "point": 0.0010319198714311046,
+      "ci95": [
+        7.69484833397597e-05,
+        0.0015805544133790901
+      ]
+    },
+    "ONLINE_AT_PARENT-PARENT": {
+      "point": -0.0015673783065229447,
+      "ci95": [
+        -0.002437370225632544,
+        6.333695637886874e-07
+      ]
+    },
+    "PARENT_AT_ONLINE-PARENT": {
+      "point": 0.00011036018151777682,
+      "ci95": [
+        -0.0003466641893855075,
+        0.0008291878403869763
+      ]
+    },
+    "ONLINE-FIXED": {
+      "point": 0.00011015263747538029,
+      "ci95": [
+        0.0,
+        0.0004010648240870532
+      ]
+    }
+  },
+  "promote": false,
+  "positive": 4,
+  "GT_open_attempts": 0,
+  "same_paid": 14038,
+  "new_calls": 0,
+  "generation_wall": 15.432634347002022,
+  "evaluation_wall": 49.777758022071794,
+  "source": "d1476004f099a149a5a24803face592e3adf11b03776854087f009680e27988d"
+}
