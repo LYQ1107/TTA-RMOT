@@ -18,10 +18,10 @@ gaze=join.gaze
 read,sha,write=run.read,run.sha,run.write
 
 
-def replay(direction, variant, original, unit):
+def replay(direction, variant, original, unit, *, source_root=None, readout=None):
     c=join.cold.benchmark_input(direction)['case']
     video,target=c['evaluated_video'],c['target']
-    join.OUT=run.OUT/variant
+    join.OUT=source_root if source_root is not None else run.OUT/variant
     record=join.dest_for(direction,'F25')
     with_credit=[]
     observed={}
@@ -45,13 +45,15 @@ def replay(direction, variant, original, unit):
         metadata=gaze.subset_metadata(target,video)
         obs=np.asarray(metadata['videos'][video]['observations'])
         pred=primary.masks(c,metadata,answers,observed,with_credit[0])
+        if readout is not None:
+            pred,_=readout(metadata,video,mode,record,pred,answers)
         np.testing.assert_array_equal(pred,gaze.mask_from_seal(Path(original['task']['folder']),metadata))
         order=operational_order(observed['DEPLOY_ORDER'],pred,obs)
         np.testing.assert_array_equal(project_framewise(order,pred,obs),pred)
         return metadata,obs,pred,order
 
     output={}
-    def keep(d,mode):
+    def keep(d,mode,*,owner=None,readout=None):
         output['value']=run_replay(d,mode)
 
     held=None
@@ -59,6 +61,10 @@ def replay(direction, variant, original, unit):
         seal=read(record/'held_margin_seal.json')
         held=Path(seal['file'])
         assert sha(held)==seal['margin_sha256'] and sha(record/'source/sealed.json')==seal['source_sha256']
+    elif variant=='REFRESH':
+        seal=read(record/'appearance.json')
+        held=record/'held_margin.npy'
+        assert sha(held)==seal['held_margin'] and sha(record/'source/sealed.json')==seal['source_sha256']
     with patch.object(join.cold,'arm',keep):
         join.arm(direction,'F25',held_margin=held)
     return output['value']
