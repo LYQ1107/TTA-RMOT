@@ -1,0 +1,313 @@
+"""Compare split acquisition and ranking against two previously sealed paid streams."""
+from argparse import ArgumentParser
+from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
+import os
+from pathlib import Path
+import subprocess
+import sys
+from time import perf_counter, time
+
+import numpy as np
+import torch
+
+from flex_uda.active.representative_fixation import covariance
+from flex_uda.active.schur_fixation import SchurStream
+from flex_uda.active.split_fixation import SplitFixation, count_design, count_projection, projected_covariance
+from flex_uda.presence.predictions import seal_mask, verify_predictions
+from flex_uda.teacher.peripheral_foveal_views import classify_semantic_cortical_route
+from scripts import a800_face_representative_fixation as parent
+
+ref=parent.ref
+NAME='face_split_fixation_20261202'
+OUT=parent.OUT.parent/NAME
+METHODS=('LOCAL','DESIGN','ROUTED_ALL','SPLIT','SPLIT_AT_LOCAL','LOCAL_AT_SPLIT')
+PLANNED=METHODS[2:]
+
+
+def contract():
+    rng=np.random.RandomState(7)
+    a=rng.normal(size=(3,3))
+    kernel=a@a.T+.3*np.eye(len(a))
+    s=SchurStream(kernel,'cpu')
+    tracks=np.array([4,18,21,22])
+    x=rng.normal(size=(len(tracks),3))
+    s.append([1,2],tracks[:2],x[:2],[-.1,.7])
+    points=np.array([(q,k) for q in range(len(kernel)) for k in range(len(tracks))])
+    p=rng.uniform(size=(len(kernel),len(tracks)))
+    proj=count_projection(points,p,p>.6)
+    candidates=[0,2,4,7]
+    full=covariance(s,tracks,x,s.track_cross(tracks,x),points).numpy()
+    a, b=projected_covariance(s,tracks,x,s.track_cross(tracks,x),points,candidates,s.tensor(proj))
+    np.testing.assert_allclose(a,full[np.ix_(candidates,candidates)],atol=1e-12)
+    np.testing.assert_allclose(b,proj@full[:,candidates],atol=1e-12)
+    chosen,gains=count_design(a[None],b[None],s.tensor([1]),[[0,1,2],[1,2,3]],
+                             s.tensor([.15]),points[candidates])
+    z=[list(map(tuple,points)).index(qk) for qk in map(tuple,chosen.T)]
+    assert len(set(z))==2
+    h=proj @ full[:,z]
+    assert abs(sum(gains)-np.trace(h@np.linalg.solve(full[np.ix_(z,z)]+.15*np.eye(2),h.T)))<1e-10
+    print('PASS projected count covariance, conditional gain, and separate rank scoring',flush=True)
+
+
+def root_for(scope):
+    return OUT/scope
+
+
+def plan(scope):
+    guard=ref.generation_guard()
+    prior=parent.OUT/scope/'plan.json'
+    raw=ref.read(prior)
+    assert not raw['GT_open_attempts'] and len(raw['rows'])==(24 if scope=='pilot' else 148)
+    src=parent.OUT/'pilot'/'before_GT.json'
+    sealed=ref.read(src)
+    assert not sealed['GT_open_attempts']
+    if scope=='pilot':
+        assert sealed['plan']==ref.file_sha(prior)
+    dest=root_for(scope)
+    dest.mkdir(exist_ok=True,parents=True)
+    ref.atomic_json(dest/'plan.json',dict(raw,previous=ref.file_sha(src),
+                                          dataset_plan=ref.file_sha(prior)))
+    assert not guard
+
+
+def old_unit(case):
+    d,v=case['pair'],case['evaluated_video']
+    f=parent.OUT/'pilot'/'units'/d/v/'sealed.json'
+    if not f.is_file():
+        return None
+    raw=ref.read(parent.OUT/'pilot'/'before_GT.json')
+    assert raw['units'][str(f.parent)]==ref.file_sha(f)
+    return ref.read(f)
+
+
+def stream_case(case,dest,teacher,guard,scope):
+    d,v,t=case['pair'],case['evaluated_video'],case['target']
+    root=dest/'units'/d/v
+    root.mkdir(exist_ok=True,parents=True)
+    finish=root/'sealed.json'
+    if finish.is_file():
+        record=ref.read(finish)
+        assert not record['GT_open_attempts'] and all(ref.file_sha(root/f)==h for f,h in record['files'].items())
+        for task in record['tasks']:
+            if task['method'] in PLANNED:
+                verify_predictions(Path(task['folder']))
+        return str(root),ref.file_sha(finish)
+    old=old_unit(case)
+    assert old is not None or scope=='full'
+    parent.student_features(case)
+    feature=parent.STUDENT/'student'/d
+    fs=feature/t/v/'sealed.json'
+    feature_sha=ref.file_sha(fs)
+    query_file=Path(case['temporal_queries'])
+    assert ref.file_sha(query_file)==case['temporal_queries_sha256']
+    qt=ref.read(query_file)['queries']
+    types=[classify_semantic_cortical_route(q['query_text'],q['view'])[0] for q in qt]
+    held=[]
+    def builder(*args):
+        agent=SplitFixation(*args,types=types)
+        held.append(agent)
+        return agent
+    readouts={}
+    teacher.start()
+    torch.cuda.reset_peak_memory_stats()
+    tick=perf_counter()
+    scores,actions,stats=parent.stream(case,teacher,root,ranker_class=builder,extra_readouts=readouts,
+                                      external_budget=False,feature_root=feature)
+    wall=perf_counter()-tick
+    assert stats['actual_calls']==len(actions)==teacher.usage['calls']
+    assert not guard and not any(a['cache_hit'] for a in actions)
+    assert all(max(a['causal_frames'])<=a['frame_id'] for a in actions)
+    calls=dict(held[-1].tally)
+    assert sum(calls.values())==len(actions)
+    md=ref.subset_metadata(t,v)
+    obs=np.asarray(md['videos'][v]['observations'])
+    cutoff=int(np.quantile(obs[:,0],.5,method='lower'))
+    part={}
+    prefix,_,audit=parent.stream(case,None,root,cutoff=cutoff,journal=actions,ranker_class=builder,
+                               extra_readouts=part,external_budget=False,feature_root=feature)
+    keep=obs[:,0]<=cutoff
+    np.testing.assert_allclose(scores[:,keep],prefix[:,keep],atol=1e-6,rtol=0)
+    for mode in ('ANCHOR_ORDER','ALL_ORDER'):
+        np.testing.assert_allclose(readouts[mode][:,keep],part[mode][:,keep],atol=1e-6,rtol=0)
+    assert audit['actual_calls']==sum(a['frame_id']<=cutoff for a in actions)
+    names=('actions.json','batches.json','acquisition.json','readouts.npz')
+    ref.atomic_json(root/'actions.json',actions)
+    ref.atomic_json(root/'batches.json',teacher.batches)
+    ref.atomic_json(root/'acquisition.json',held[0].acquisitions)
+    np.savez_compressed(root/'readouts.npz',anchor=readouts['ANCHOR_ORDER'],all=readouts['ALL_ORDER'])
+    outputs={'ROUTED_ALL':readouts['ALL_ORDER']>0,'SPLIT':scores>0}
+    np.testing.assert_array_equal(parent.project_framewise(readouts['ANCHOR_ORDER'],outputs['ROUTED_ALL'],obs), outputs['SPLIT'])
+    tasks=[]
+    if old:
+        assert len(qt)==old['queries'] and feature_sha==old['features_sha']
+        prior=parent.OUT/'pilot'/'units'/d/v/'LOCAL'
+        old_actions=prior/'actions.json'
+        assert ref.file_sha(old_actions)==old['unit']['LOCAL']['artifacts']['actions.json']
+        assert Counter(a['frame_id'] for a in actions)==Counter(a['frame_id'] for a in ref.read(old_actions))
+        old_scores=prior/'scores.npy'
+        assert ref.file_sha(old_scores)==old['unit']['LOCAL']['artifacts']['scores.npy']
+        base=np.load(old_scores,mmap_mode='r')
+        outputs['SPLIT_AT_LOCAL']=parent.project_framewise(readouts['ANCHOR_ORDER'],base>0,obs)
+        outputs['LOCAL_AT_SPLIT']=parent.project_framewise(base,outputs['SPLIT'],obs)
+        tasks=[r for r in old['tasks'] if r['method'] in ('LOCAL','DESIGN')]
+    for method,mask in outputs.items():
+        r=root/method
+        seal_mask(r,md,mask.ravel(),target=t,model=ref.PAIRS[d][0],method=method,GT_open_attempts=len(guard))
+        verify_predictions(r)
+        tasks.append(dict(pair=d,video=v,method=method,folder=str(r)))
+    assert not guard
+    ref.atomic_json(finish,dict(files={f:ref.file_sha(root/f) for f in names},features_sha=feature_sha,
+             GT_open_attempts=0,tasks=tasks,cost=teacher.usage,roles=calls,queries=len(qt),wall=wall,
+             unique=len({(a['query_id'],a['track_id']) for a in actions})))
+    print(d,v,dict(calls),f'{wall:.1f}s',flush=True)
+    return str(root),ref.file_sha(finish)
+
+
+def worker(scope,idx):
+    ref.configure_worker()
+    guard=ref.generation_guard()
+    root=root_for(scope)
+    a=root/'admission.json'
+    alloc=ref.read(a)
+    assert alloc['plan']==ref.file_sha(root/'plan.json')
+    rows=ref.read(root/'plan.json')['rows']
+    t=parent.MeteredTeacher(root/f'worker_{idx}.sqlite')
+    t.client=ref.PeripheralFovealTeacher(ref.ROOT,[],t.cache_path,pf_mode='FACE_V6')
+    files=dict(stream_case(rows[i],root,t,guard,scope) for i in alloc['shards'][idx])
+    proof=parent.close_teacher(t)
+    assert not guard
+    ref.atomic_json(root/f'worker_{idx}.json',dict(files=files,admission=ref.file_sha(a),
+               proof=proof,gpu=os.environ['CUDA_VISIBLE_DEVICES'],GT_open_attempts=0))
+
+
+def launch(scope):
+    guard=ref.generation_guard()
+    root=root_for(scope)
+    file=root/'admission.json'
+    plan_file=root/'plan.json'
+    plan=ref.read(plan_file)
+    assert not plan['GT_open_attempts']
+    cards,audit=ref.admit()
+    assert cards
+    if not file.exists():
+        shards=[[] for _ in cards]
+        costs=[0]*len(cards)
+        for r in sorted(plan['rows'],key=lambda x:-x['logical_budget']):
+            idx=int(np.argmin(costs))
+            shards[idx].append(r['i'])
+            costs[idx]+=r['logical_budget']
+        ref.atomic_json(file,dict(shards=shards,audit=audit,cards=cards,plan=ref.file_sha(plan_file)))
+    alloc=ref.read(file)
+    assert alloc['plan']==ref.file_sha(plan_file)
+    pending=[i for i in range(len(alloc['shards'])) if not (root/f'worker_{i}.json').exists()]
+    assert len(pending)<=len(cards)
+    def go(x):
+        i,c=x
+        cmd=[sys.executable,'-m','scripts.a800_face_split_fixation','worker',scope,'--shard',str(i)]
+        with (root/f'worker_{i}.log').open('a') as f:
+            subprocess.run(cmd,stdout=f,stderr=subprocess.STDOUT,check=True,env=dict(os.environ,CUDA_VISIBLE_DEVICES=c))
+    if pending:
+        with ThreadPoolExecutor(max_workers=len(pending)) as pool:
+            list(pool.map(go,zip(pending,cards,strict=False)))
+    units={}
+    tasks=[]
+    for i in range(len(alloc['shards'])):
+        r=ref.read(root/f'worker_{i}.json')
+        assert not r['GT_open_attempts'] and r['admission']==ref.file_sha(file)
+        assert r['proof']['final_parameter_sha256']==ref.EXPECTED_WEIGHT_SHA
+        for p,digest in r['files'].items():
+            unit=Path(p)/'sealed.json'
+            assert ref.file_sha(unit)==digest
+            units[p]=digest
+            tasks.extend(z for z in ref.read(unit)['tasks'] if z['method'] in PLANNED)
+    assert not guard and len(units)==len(plan['rows'])
+    ref.atomic_json(root/'before_GT.json',dict(units=units,tasks=tasks,plan=alloc['plan'],GT_open_attempts=0,
+                    wall=time()-file.stat().st_mtime))
+    print('sealed',len(units),len(tasks),flush=True)
+
+
+def evaluate(scope):
+    root=root_for(scope)
+    p=root/'before_GT.json'
+    source=ref.read(p)
+    assert not source['GT_open_attempts']
+    parent.official_part(p,root/'official.json')
+    dirs=defaultdict(list)
+    for f,h in source['units'].items():
+        s=Path(f)/'sealed.json'
+        assert ref.file_sha(s)==h
+        u=ref.read(s)
+        assert not u['GT_open_attempts']
+        dirs[u['tasks'][0]['pair']].append(u)
+    args=ref.read(parent.OUT/'pilot'/'before_GT.json')
+    assert not args['GT_open_attempts']
+    earlier=ref.read(ref.PUBLIC/(parent.NAME+'_pilot.json'))
+    assert earlier['seal']==ref.file_sha(parent.OUT/'pilot'/'before_GT.json')
+    scored,draws={},defaultdict(list)
+    for d,units in sorted(dirs.items()):
+        by=defaultdict(list)
+        for r in units:
+            for t in r['tasks']:
+                by[t['method']].append(t)
+        summary,vals={},{}
+        for m,ts in by.items():
+            metrics,rows,error=parent.result(ts)
+            summary[m]=dict(metrics,recompute_error=error)
+            groups=defaultdict(lambda:np.zeros((2,19)))
+            for v,a in rows.items():
+                groups[v.rsplit('_c',1)[0] if d in ('C3','C4') else v]+=a
+            vals[m]=groups
+        compare=[('SPLIT','ROUTED_ALL')]
+        if scope=='pilot':
+            assert set(METHODS)==set(summary)
+            compare += [('SPLIT','LOCAL'),('ROUTED_ALL','LOCAL'),('SPLIT','DESIGN'),
+                        ('SPLIT_AT_LOCAL','LOCAL'),('SPLIT','LOCAL_AT_SPLIT')]
+        delta={}
+        for m,b in compare:
+            vids=sorted(vals[b])
+            assert vids==sorted(vals[m])
+            draws_index=np.random.RandomState(0).randint(len(vids),size=(2000,len(vids)))
+            def stat(y):
+                num,den=np.stack([vals[y][v] for v in vids])[draws_index].sum(1).transpose(1,0,2)
+                return 100*np.sqrt(num/np.maximum(den,1)).mean(1)
+            boot=stat(m)-stat(b)
+            key=m+'-'+b
+            draws[key].append(boot)
+            delta[key]=dict(delta=summary[m]['HOTA']-summary[b]['HOTA'],
+                            CI=None if d in ('C2','C5') else np.quantile(boot,[.025,.975]).tolist())
+        usage=Counter()
+        role=Counter()
+        for u in units:
+            usage.update({k:v for k,v in u['cost'].items() if k!='peak'})
+            usage['peak']=max(usage['peak'],u['cost']['peak'])
+            usage.update(stream_wall=u['wall'],unique=u['unique'])
+            role.update(u['roles'])
+        scored[d]=dict(metrics=summary,delta=delta,cost=usage,alloc=role,queries=sum(u['queries'] for u in units),
+                        reference_cost=earlier['results'][d]['costs'] if scope=='pilot' else None)
+        print(d,{m:round(v['HOTA'],5) for m,v in summary.items()},flush=True)
+    macro={k:dict(delta=float(np.mean([r['delta'][k]['delta'] for r in scored.values()])),
+                   CI=np.quantile(np.mean(x,axis=0),[.025,.975]).tolist()) for k,x in draws.items()}
+    gate=None
+    if scope=='pilot':
+        plus=lambda c:sum(r['delta'][c]['delta']>0 for r in scored.values())
+        gate=dict(average=macro['SPLIT-LOCAL']['delta']>=.5, directions=plus('SPLIT-LOCAL')>=4,
+                  same_count_both=all(macro[k]['delta']>0 for k in ('SPLIT_AT_LOCAL-LOCAL','SPLIT-LOCAL_AT_SPLIT')),
+                  visual=all(r['cost']['tokens']<=1.03*r['reference_cost']['LOCAL']['tokens'] for r in scored.values()))
+    ref.atomic_json(ref.PUBLIC/(NAME+'_'+scope+'.json'),dict(seal=ref.file_sha(p),results=scored,macro=macro,
+                   gate=gate,passed=bool(gate and all(gate.values())),wall=source['wall']))
+    print(macro,gate,flush=True)
+
+
+if __name__=='__main__':
+    p=ArgumentParser(description=__doc__)
+    p.add_argument('stage',choices=('contract','plan','launch','worker','evaluate'))
+    p.add_argument('scope',choices=('pilot','full'),nargs='?',default='pilot')
+    p.add_argument('--shard',type=int)
+    z=p.parse_args()
+    if z.stage=='contract':
+        contract()
+    elif z.stage=='worker':
+        worker(z.scope,z.shard)
+    else:
+        globals()[z.stage](z.scope)
