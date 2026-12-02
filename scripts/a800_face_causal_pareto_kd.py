@@ -4,7 +4,6 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
-from select import POLLIN, poll
 import subprocess
 import sys
 from time import perf_counter
@@ -367,21 +366,11 @@ def view_smoke():
 def wait_primary():
     pid_file=primary.OUT/'controller.pid'
     pid=int(pid_file.read_text())
-    try:
-        descriptor=os.pidfd_open(pid)
-    except ProcessLookupError:
-        descriptor=None
-    if descriptor is not None:
-        try:
-            command=Path(f'/proc/{pid}/cmdline')
-            if command.exists():
-                assert 'scripts.a800_face_causal_pareto' in command.read_bytes().decode()
-            event=poll()
-            event.register(descriptor,POLLIN)
-            print('waiting on verified primary controller',pid,flush=True)
-            event.poll()
-        finally:
-            os.close(descriptor)
+    command=Path(f'/proc/{pid}/cmdline')
+    if command.is_file():
+        assert b'scripts.a800_face_causal_pareto' in command.read_bytes()
+        print('waiting on verified primary controller',pid,flush=True)
+        subprocess.run(['tail','--pid',str(pid),'-f','/dev/null'],check=True)
     f=primary.OUT/'before_GT.json'
     record=read(f)
     completion=read(primary.OUT/'official.json')
