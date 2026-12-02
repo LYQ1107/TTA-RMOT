@@ -65,7 +65,7 @@ def lock_cells(obs, qids, ledger):
     return locked
 
 
-def edit(obs, base, proposed, ranks, observed, categories, query_types, signs, locked):
+def edit(obs, base, proposed, ranks, observed, categories, query_types, signs, locked, origins=None):
     masks = {a:base.copy() for a in ARMS}
     total = {a:Counter() for a in ARMS}
     old_edges, old_in, old_out = {},{},{}
@@ -99,7 +99,10 @@ def edit(obs, base, proposed, ranks, observed, categories, query_types, signs, l
                 pair = (q,obs[inc[a],1],obs[exc[b],1])
                 age[a,b] = edges[pair] = old_edges.get(pair,0)+1
             persistent = assignment(feasible&(age>=3),score)
-            choices = (assignment(feasible,score),
+            immediate = assignment(feasible,score)
+            if origins is not None:
+                origins.extend((frame,q,obs[inc[i],1],obs[exc[j],1]) for i,j in immediate if age[i,j]==1)
+            choices = (immediate,
                        assignment(feasible&(in_age[:,None]>=3)&(out_age>=3),score),
                        persistent,assignment(feasible,score,len(persistent)))
             paired_set = {tuple(x) for x in persistent}
@@ -233,6 +236,73 @@ def transitions(obs, mask):
     return int(sum(np.count_nonzero(mask[:,a[1:]]!=mask[:,a[:-1]]) for a in runs))
 
 
+def interrupted(obs, base, proposed, ranks, observed, categories, query_types, signs, locked, origins):
+    columns = {tuple(x):j for j,x in enumerate(obs)}
+    last = obs[:,0].max()
+    causes = Counter()
+    for f,q,entrant,leaver in origins:
+        reason = 'persists'
+        for t in range(f+1,f+3):
+            if t>last:
+                reason = 'video_end'
+                break
+            i = columns.get((t,entrant))
+            j = columns.get((t,leaver))
+            if i is None or j is None:
+                reason = 'track_not_visible'
+                break
+            if not (categories[i]==categories[j]==query_types[q]):
+                reason = 'category'
+                break
+            if locked[q,i] or locked[q,j]:
+                reason = 'paid_lock'
+                break
+            if not (~base[q,i] and proposed[q,i] and base[q,j] and ~proposed[q,j]):
+                reason = 'proposal_reversed'
+                break
+            if not (observed[i] and observed[j]):
+                reason = 'no_geometry'
+                break
+            if signs[q]*(ranks[i]-ranks[j])<=0:
+                reason = 'rank_reversed'
+                break
+        causes[reason] += 1
+    assert sum(causes.values())==len(origins)
+    return causes
+
+
+def diagnose_unit(row):
+    guard = gaze.generation_guard()
+    before = OUT/'before_eval.json'
+    snapshots = read(before)
+    source = numeric.OUT/'predictions_before_eval.json'
+    assert snapshots['input']==sha(source) and not snapshots['GT_open_attempts']
+    d,v,md,obs,_,inputs = input_case(row,read(source))
+    p = OUT/'units'/d/v
+    assert sha(p/'sealed.json')==snapshots['units'][str(p)]
+    published = read(p/'sealed.json')
+    counts = {}
+    for donor in DONORS:
+        base,proposed = (gaze.mask_from_seal(Path(published['refs'][a+'_AT_'+donor]['folder']),md)
+                         for a in ('BASE','NUMERIC'))
+        origins = []
+        predictions,_ = edit(obs,base,proposed,*inputs,origins=origins)
+        immediate = next(t for t in published['tasks'] if t['method']=='DIRECT_AT_'+donor)
+        np.testing.assert_array_equal(predictions['DIRECT'],gaze.mask_from_seal(Path(immediate['folder']),md))
+        counts[donor] = interrupted(obs,base,proposed,*inputs,origins)
+    assert not guard
+    return f'{d}/{v}',counts
+
+
+def diagnose():
+    before = OUT/'before_eval.json'
+    with ProcessPoolExecutor(8) as pool:
+        values = dict(pool.map(diagnose_unit,joint.fixed.registration()))
+    assert len(values)==8
+    write(OUT/'interruptions.json',dict(units=values,seal=sha(before),GT_open_attempts=0))
+    print(values,flush=True)
+
+
 def offline_membership(stamp):
     from scripts.a800_face_proxy_risk import truth
 
@@ -335,5 +405,5 @@ def evaluate():
 
 if __name__=='__main__':
     ap = ArgumentParser(description=__doc__)
-    ap.add_argument('phase',choices=('contract','generate','evaluate'))
+    ap.add_argument('phase',choices=('contract','generate','evaluate','diagnose'))
     globals()[ap.parse_args().phase]()
