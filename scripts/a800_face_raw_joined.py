@@ -172,24 +172,35 @@ def report():
     rows, ratios, records = [], [], {}
     for direction, video in cold.WATCH:
         by = {}
+        requests = {}
         for mode in cold.ARMS:
             base = dest_for(direction, mode)
             wall, receipt = read(base / 'wall.json'), read(base / 'sealed.json')
             assert sha(base / 'sealed.json') == parent['units'][str(base)] == wall['unit']
             assert sha(base / 'appearance.json') == wall['fresh_appearance']
             assert sha(base / 'source/sealed.json') == wall['fresh_source']
+            assert wall['before']['index'] == wall['after']['index'] == CARDS[direction]
+            assert not receipt['GT_open_attempts'] and receipt['teacher']['cache_hits'] == 0
+            answers = base / 'answers.json'
+            assert sha(answers) == receipt['answers_sha']
+            if mode in cold.ARMS[-2:]:
+                assert receipt['optimizer']['steps'] == 4800
+                requests[mode] = [a['request'] for a in read(answers)]
             metrics, _, error = cold.result([receipt['task']])
             assert error <= 1e-9
             by[mode] = dict(wall=wall, receipt=receipt, metrics=metrics)
             rows.append([direction, video, CARDS[direction], mode,
                          *(round(wall['stages'][phase], 3) for phase in ('source','appearance','method')),
                          round(wall['wall_seconds'], 3), receipt['calls'], round(metrics['HOTA'], 6)])
+        assert requests['FULL_SINGLE'] == requests['FULL_FACE']
         records[direction] = by
         for mode in cold.ARMS[:3]:
             current = by[mode]['wall']['wall_seconds']
             ratios.append([direction, mode, *(round(by[n]['wall']['wall_seconds']/current, 4)
                                              for n in cold.ARMS[-2:])])
-    write(cold.primary.PUBLIC / (NAME + '.json'), dict(seal=sha(seal), official=official, by=records, ratios=ratios))
+    hits = sum(r >= 2 for row in ratios for r in row[2:])
+    write(cold.primary.PUBLIC / (NAME + '.json'), dict(seal=sha(seal), official=official, by=records, ratios=ratios,
+                                                ratios_at_least_2x=hits, uniform_request_addresses_equal=True))
     (cold.primary.PUBLIC / (NAME + '.md')).write_text('\n\n'.join((
         '# 同卡从原图到封存的独立冷启动',
         '三段固定视频每段五臂，同视频同物理 A800，所有臂现场抽取源特征和自身外观特征，'
@@ -197,6 +208,7 @@ def report():
         '同机器正常共享蒸馏负载，文件页缓存未做系统级清空。',
         table(['方向','视频','GPU','臂','源秒','外观秒','方法秒','端到端秒','教师调用','HOTA'],rows),
         table(['方向','方法','相较满预算单框','相较满预算双视野'],ratios),
+        f'18 个端到端墙钟倍率中，{hits} 个达到 2 倍。两个满预算对照在同视频逐步使用相同的查询地址，均执行 4,800 步。',
         '此表基于三段 DEV 视频，分别核对官方 TrackEval 复算。等墙钟精度及六方向公平统计另计。'
     )) + '\n')
 
