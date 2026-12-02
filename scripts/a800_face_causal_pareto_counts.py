@@ -15,6 +15,7 @@ from scripts.a800_face_stream25_counts import project_framewise
 
 gaze, read, write, sha = main.gaze, main.read, main.write, main.sha
 OUT=main.OUT.parent/'face_causal_pareto_counts_20261202'
+INDEPENDENT=main.OUT.parent/'face_causal_f25_independent_20261202'
 OPPONENTS=('SINGLE_SOFT_KD','SINGLE_POOLED','FACE_SOFT_KD','FACE_POOLED')
 
 
@@ -39,15 +40,25 @@ def contract():
     print('PASS frame-local order preserves the actual roster',flush=True)
 
 
-def reference_order(unit,tag,pin,*,source=None):
+def reference_order(unit,tag,pin,*,source=None,independent=False):
     c=unit['case']
     d,v=c['pair'],c['evaluated_video']
     t=c['target']
-    p=main.OUT/'units'/tag/d/v if source is None else source
+    if independent:
+        assert tag=='F25' and source is None
+        p=INDEPENDENT/'units'/d/v
+    else:
+        p=main.OUT/'units'/tag/d/v if source is None else source
     s=read(p/'sealed.json')
-    assert sha(p/'sealed.json')==pin and not s['GT_open_attempts'] and s['input']==unit['parent_sha']
-    book=Path(unit['book']) if tag=='F25' else p/'actions.json'
-    assert sha(book)==s['book']
+    assert sha(p/'sealed.json')==pin and not s['GT_open_attempts']
+    if independent:
+        assert s['old']==unit['parent'] and s['calls']==s['old_calls']
+        book=Path(s['book'])
+        assert sha(book)==s['answers_sha']
+    else:
+        assert s['input']==unit['parent_sha']
+        book=Path(unit['book']) if tag=='F25' else p/'actions.json'
+        assert sha(book)==s['book']
     actions=read(book)
     assert len(actions)==s['calls']
     learners=[]
@@ -68,20 +79,27 @@ def reference_order(unit,tag,pin,*,source=None):
     np.testing.assert_array_equal(pred,gaze.mask_from_seal(Path(s['task']['folder']),meta))
     scores=operational_order(states['DEPLOY_ORDER'],pred,obs)
     np.testing.assert_array_equal(project_framewise(scores,pred,obs),pred)
-    return meta,obs,scores,pred,s['task']
+    return meta,obs,scores,pred,s['task'],s['calls']
 
 
 def unit(job):
-    u,tag,pin,kd_pin=job
+    u,tag,pin,kd_pin,independent=job
     guard=gaze.generation_guard()
     c=u['case']
     d,v=c['pair'],c['evaluated_video']
-    meta,obs,scores,pred,ours=reference_order(u,tag,pin)
+    meta,obs,scores,pred,ours,calls=reference_order(u,tag,pin,independent=independent)
     ctrl=kd.OUT/'units'/tag/d/v/'sealed.json'
     assert sha(ctrl)==kd_pin
     r=read(ctrl)
-    assert not r['GT_open_attempts']
+    assert not r['GT_open_attempts'] and r['calls']==calls
     source=OUT/'units'/tag/d/v
+    existing=source/'sealed.json'
+    if existing.exists():
+        previous=read(existing)
+        assert previous['pin']==pin and previous['kd_pin']==kd_pin and not previous['GT_open_attempts']
+        for task in previous['tasks']:
+            gaze.verify_predictions(Path(task['folder']))
+        return str(source),sha(existing)
     tasks=[]
     for item in r['tasks']:
         name=item['method'].removeprefix(tag+'_')
@@ -104,18 +122,25 @@ def unit(job):
     return str(source),sha(file)
 
 
-def smoke():
+def smoke(independent=False):
     guard=gaze.generation_guard()
-    d,v=main.CASES[0]
+    d,v=main.CASES[1] if independent else main.CASES[0]
     tag='F25'
     u=next(u for u in read(main.OUT/'plan.json')['units']
            if (u['case']['pair'],u['case']['evaluated_video'])==(d,v))
     root=OUT/'smoke'
     root.mkdir(parents=True,exist_ok=True)
-    ref=main.verify_parent(u,root)
-    f=root/'sealed.json'
-    write(f,dict(ref,input=u['parent_sha']))
-    meta,obs,scores,pred,_=reference_order(u,tag,sha(f),source=root)
+    if independent:
+        reference=INDEPENDENT/'units'/d/v
+        ref=read(reference/'sealed.json')
+        digest=read(INDEPENDENT/'before_GT.json')['units'][str(reference)]
+        meta,obs,scores,pred,_,_=reference_order(u,tag,digest,independent=True)
+        f=reference/'sealed.json'
+    else:
+        ref=main.verify_parent(u,root)
+        f=root/'sealed.json'
+        write(f,dict(ref,input=u['parent_sha']))
+        meta,obs,scores,pred,_,_=reference_order(u,tag,sha(f),source=root)
     control=kd.OUT/'units'/tag/d/v/'sealed.json'
     r=read(control)
     assert not r['GT_open_attempts'] and r['calls']==ref['calls']
@@ -139,9 +164,10 @@ def smoke():
     print('PASS four real opponent masks and eight count-matched projections',flush=True)
 
 
-def generate():
+def generate(independent=False):
     guard=gaze.generation_guard()
-    m=main.OUT/'before_GT.json'
+    source=INDEPENDENT if independent else main.OUT
+    m=source/'before_GT.json'
     o=kd.OUT/'before_GT.json'
     a,b=read(m),read(o)
     assert not a['GT_open_attempts'] and not b['GT_open_attempts']
@@ -149,20 +175,23 @@ def generate():
     for u in read(main.OUT/'plan.json')['units']:
         c=u['case']
         d,v=c['pair'],c['evaluated_video']
-        for tag in main.TAGS:
-            jobs.append((u,tag,a['units'][str(main.OUT/'units'/tag/d/v)],b['units'][str(kd.OUT/'units'/tag/d/v)]))
+        for tag in ('F25',) if independent else main.TAGS:
+            reference=source/'units'/d/v if independent else source/'units'/tag/d/v
+            jobs.append((u,tag,a['units'][str(reference)],b['units'][str(kd.OUT/'units'/tag/d/v)],independent))
     with ProcessPoolExecutor(12) as pool:
         units=dict(pool.map(unit,jobs))
     tasks=[t for path in units for t in read(Path(path)/'sealed.json')['tasks']]
-    assert not guard and len(units)==740 and len(tasks)==5920
+    count=148 if independent else 740
+    assert not guard and len(units)==count and len(tasks)==8*count
     write(OUT/'before_GT.json',dict(units=units,tasks=tasks,primary=sha(m),control=sha(o),GT_open_attempts=0))
 
 
-def evaluate():
+def evaluate(independent=False):
     p=OUT/'before_GT.json'
     r=read(p)
     assert not r['GT_open_attempts']
-    assert r['primary']==sha(main.OUT/'before_GT.json') and r['control']==sha(kd.OUT/'before_GT.json')
+    source=INDEPENDENT if independent else main.OUT
+    assert r['primary']==sha(source/'before_GT.json') and r['control']==sha(kd.OUT/'before_GT.json')
     official=gaze.official_part(p,OUT/'official.json')['official']
     sets=defaultdict(lambda:defaultdict(list))
     for d in r['units']:
@@ -210,4 +239,11 @@ def evaluate():
 if __name__=='__main__':
     p=ArgumentParser(description=__doc__)
     p.add_argument('phase',choices=('contract','smoke','generate','evaluate'))
-    globals()[p.parse_args().phase]()
+    p.add_argument('--independent-f25',action='store_true')
+    args=p.parse_args()
+    if args.phase=='contract':
+        contract()
+    else:
+        if args.independent_f25:
+            OUT=OUT.with_name('face_causal_f25_independent_counts_20261202')
+        globals()[args.phase](args.independent_f25)
