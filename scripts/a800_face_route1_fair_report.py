@@ -165,11 +165,13 @@ def full():
     input_costs = costs_and_inputs(by_unit)
     control = read(face.PUBLIC / (kd.NAME + '.json'))
     assert control['seal'] == gates[kd.OUT.name]['seal'] and not control['GT_open_attempts']
-    source = dict()
+    source, macro_decomposition = {}, {}
     for slot, dirname in (('historical',counts.OUT.name),('independent',INDEP_COUNTS.name)):
         result = read(face.PUBLIC / (dirname + '.json'))
         assert result['seal'] == gates[dirname]['seal']
         source[slot] = result['directions']
+        macro_decomposition.update({tag: row for tag,row in result['macro_factorial'].items()
+                                    if (slot=='independent') == (tag=='F25')})
 
     agg = defaultdict(Counter)
     visual_match = defaultdict(Counter)
@@ -199,6 +201,15 @@ def full():
     bound=read(bound_path)['directions']
     method_rows, ranking_rows, cost_rows, summary, detailed = [], [], [], [], {}
     ceilings = {}
+    def cell(effect):
+        interval=effect['ci']
+        suffix=f" [{interval[0]:+.3f}, {interval[1]:+.3f}]" if interval else ''
+        return f"{effect['point']:+.3f}{suffix}"
+
+    factor_columns=('total','rank','count','interaction')
+    factors_macro=[[tag,opp,*(cell(macro_decomposition[tag][opp][k]) for k in factor_columns)]
+                   for tag in face.TAGS for opp in OPPONENTS]
+    factors_f25=[]
     for tag in face.TAGS:
         deltas, full_deltas, result_by_d = [], [], {}
         matrix = source['independent' if tag == 'F25' else 'historical'][tag]
@@ -214,6 +225,10 @@ def full():
                 assert s['error']==f['error']==0.
                 same_scores[opponent],full_scores[opponent] = s['scores'],f['scores']
                 assert actual['metrics'][opponent] == s['scores']
+                if tag=='F25':
+                    effect=actual['factorial'][opponent]
+                    factors_f25.append([d,opponent,cell(effect['rank_at_other']),cell(effect['rank_at_primary']),
+                                        *(cell(effect[k]) for k in factor_columns)])
                 for left,right in (('P',opponent), ('P_AT_'+opponent,opponent), ('P',opponent+'_AT_P')):
                     effect = actual['effects'][left+'-'+right]
                     ci = effect['ci']
@@ -262,6 +277,12 @@ def full():
         '固定人数 P@O 表示主排序与普通对照的数量，O@P 表示对照排序与主数量。'
         '方向内配对区间以上游合格的 2,000 次簇抽样为准，KITTI 仅点估计。完整方向指标及两类公平差值见机器表。',
         table(['档','方向','被比较方法','参照','差','95% CI'],ranking_rows),
+        '## 对称排序、数量贡献与交互',
+        '对称贡献等权平均两种交换顺序，求和精确等于原始 HOTA 差值。交互衡量固定人数来源改变后排序收益的变化。'
+        '六方向宏区间固定两个 KITTI 方向的点估计，按 2,000 次同组重采反映 Dance 与 SportsMOT 的不确定性。'
+        ' [登记与解释](face_causal_rank_count_factorial_20261202_PROTOCOL.md)',
+        table(['档','对照','宏总差','宏排序','宏人数','宏交互'],factors_macro),
+        table(['F25 方向','对照','固定 O 人数改排序','固定 P 人数改排序','总差','对称排序','对称人数','交互'],factors_f25),
         '## 固定框与 ID 对冲刺的上界',
         '已有固定候选关联上界允许任意选择身份，不依赖旧 F25 的排序。这里换成当前公平对照分数计算最大可能差。'
         '本轮不使用与旧 F25 排序绑定的只调人数上界。数值是离线排除证据，仍低于某一冲刺不表示其它候选协议也同样受限。',

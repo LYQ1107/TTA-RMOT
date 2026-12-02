@@ -3,6 +3,7 @@ from argparse import ArgumentParser
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+import fcntl
 
 import numpy as np
 
@@ -30,6 +31,23 @@ def operational_order(raw,mask,obs):
     return scores
 
 
+def factorial(cells):
+    other, primary_other_count, other_primary_count, primary = np.moveaxis(cells,-1,0)
+    rank_at_other = primary_other_count-other
+    rank_at_primary = primary-other_primary_count
+    count_at_other = other_primary_count-other
+    count_at_primary = primary-primary_other_count
+    return dict(total=primary-other, rank_at_other=rank_at_other, rank_at_primary=rank_at_primary,
+                count_at_other=count_at_other,count_at_primary=count_at_primary,
+                rank=.5*(rank_at_other+rank_at_primary),
+                count=.5*(count_at_other+count_at_primary),
+                interaction=rank_at_primary-rank_at_other)
+
+
+def paired_effect(point,draws,interval):
+    return dict(point=float(point),ci=np.quantile(draws,[.025,.975]).tolist() if interval else None)
+
+
 def contract():
     obs=np.array([[1,7],[1,9],[2,7],[2,9]])
     order=np.array([[1.,-1.,1.,-1.]],dtype=np.float32)
@@ -37,7 +55,12 @@ def contract():
     adjusted=operational_order(order,output,obs)
     np.testing.assert_array_equal(project_framewise(adjusted,output,obs),output)
     assert adjusted[0,1]>adjusted[0,0] and adjusted[0,2]>adjusted[0,3]
-    print('PASS frame-local order preserves the actual roster',flush=True)
+    f=factorial(np.array([[8,9,11,14],[14,11,9,8]]))
+    for key,expected in dict(total=[6,-6],rank=[2,-2],count=[4,-4],
+                             interaction=[2,2],rank_at_other=[1,-3],rank_at_primary=[3,-1]).items():
+        np.testing.assert_array_equal(f[key],expected)
+    np.testing.assert_array_equal(f['rank']+f['count'],f['total'])
+    print('PASS frame-local roster reconstruction and factorial exchange identities',flush=True)
 
 
 def reference_order(unit,tag,pin,*,source=None,independent=False):
@@ -87,11 +110,10 @@ def unit(job):
     guard=gaze.generation_guard()
     c=u['case']
     d,v=c['pair'],c['evaluated_video']
-    meta,obs,scores,pred,ours,calls=reference_order(u,tag,pin,independent=independent)
     ctrl=kd.OUT/'units'/tag/d/v/'sealed.json'
     assert sha(ctrl)==kd_pin
     r=read(ctrl)
-    assert not r['GT_open_attempts'] and r['calls']==calls
+    assert not r['GT_open_attempts']
     source=OUT/'units'/tag/d/v
     existing=source/'sealed.json'
     if existing.exists():
@@ -99,7 +121,10 @@ def unit(job):
         assert previous['pin']==pin and previous['kd_pin']==kd_pin and not previous['GT_open_attempts']
         for task in previous['tasks']:
             gaze.verify_predictions(Path(task['folder']))
+        assert not guard
         return str(source),sha(existing)
+    meta,obs,scores,pred,ours,calls=reference_order(u,tag,pin,independent=independent)
+    assert r['calls']==calls
     tasks=[]
     for item in r['tasks']:
         name=item['method'].removeprefix(tag+'_')
@@ -165,12 +190,27 @@ def smoke(independent=False):
 
 
 def generate(independent=False):
+    OUT.mkdir(parents=True,exist_ok=True)
+    with (OUT/'generate.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        generate_locked(independent)
+
+
+def generate_locked(independent):
     guard=gaze.generation_guard()
     source=INDEPENDENT if independent else main.OUT
     m=source/'before_GT.json'
     o=kd.OUT/'before_GT.json'
     a,b=read(m),read(o)
     assert not a['GT_open_attempts'] and not b['GT_open_attempts']
+    count=148 if independent else 740
+    master=OUT/'before_GT.json'
+    if master.is_file():
+        known=read(master)
+        assert not known['GT_open_attempts'] and known['primary']==sha(m) and known['control']==sha(o)
+        assert len(known['units'])==count and len(known['tasks'])==8*count
+        assert all(sha(Path(path)/'sealed.json')==h for path,h in known['units'].items()) and not guard
+        return
     jobs=[]
     for u in read(main.OUT/'plan.json')['units']:
         c=u['case']
@@ -181,9 +221,8 @@ def generate(independent=False):
     with ProcessPoolExecutor(12) as pool:
         units=dict(pool.map(unit,jobs))
     tasks=[t for path in units for t in read(Path(path)/'sealed.json')['tasks']]
-    count=148 if independent else 740
     assert not guard and len(units)==count and len(tasks)==8*count
-    write(OUT/'before_GT.json',dict(units=units,tasks=tasks,primary=sha(m),control=sha(o),GT_open_attempts=0))
+    write(master,dict(units=units,tasks=tasks,primary=sha(m),control=sha(o),GT_open_attempts=0))
 
 
 def evaluate(independent=False):
@@ -200,6 +239,7 @@ def evaluate(independent=False):
             tag,name=t['method'].split('_',1)
             sets[tag,t['pair']][name].append(t)
     series=defaultdict(list)
+    factorial_series=defaultdict(dict)
     data=defaultdict(dict)
     for (tag,d),arms in sorted(sets.items()):
         methods=tuple(sorted(arms))
@@ -226,14 +266,29 @@ def evaluate(independent=False):
             i,j=map(methods.index,(left,right))
             diff=draws[:,i]-draws[:,j]
             key=left+'-'+right
-            effects[key]=dict(point=float(point[i]-point[j]),ci=np.quantile(diff,[.025,.975]).tolist() if n>4 else None)
+            effects[key]=paired_effect(point[i]-point[j],diff,n>4)
             series[tag,key].append(diff)
-        data[tag][d]=dict(metrics=scores,effects=effects,clusters=n)
+        decompositions={}
+        for opponent in OPPONENTS:
+            columns=[methods.index(key) for key in (opponent,'P_AT_'+opponent,opponent+'_AT_P','P')]
+            point_effect=factorial(point[columns])
+            sampled=factorial(draws[:,columns])
+            np.testing.assert_allclose(sampled['rank']+sampled['count'],sampled['total'],atol=1e-10,rtol=0)
+            decompositions[opponent]={key:paired_effect(v,sampled[key],n>4) for key,v in point_effect.items()}
+            for key,values in sampled.items():
+                factorial_series[tag,opponent,key][d]=values
+        data[tag][d]=dict(metrics=scores,effects=effects,factorial=decompositions,clusters=n)
     overall=defaultdict(dict)
     for (tag,key),values in sorted(series.items()):
         overall[tag][key]=dict(point=float(np.mean([r['effects'][key]['point'] for r in data[tag].values()])),
                                ci=np.quantile(np.mean(values,axis=0),[.025,.975]).tolist())
-    write(main.PUBLIC/(OUT.name+'.json'),dict(seal=sha(p),official=official,macro=overall,directions=data))
+    macro_factorial=defaultdict(lambda:defaultdict(dict))
+    for (tag,opponent,key),values in sorted(factorial_series.items()):
+        assert set(values)==set(gaze.PAIRS)
+        points=[r['factorial'][opponent][key]['point'] for r in data[tag].values()]
+        macro_factorial[tag][opponent][key]=paired_effect(np.mean(points),np.mean(list(values.values()),axis=0),True)
+    write(main.PUBLIC/(OUT.name+'.json'),dict(seal=sha(p),official=official,macro=overall,directions=data,
+          macro_factorial=macro_factorial,macro_interval_scope='Conditional on the fixed KITTI point estimates'))
 
 
 if __name__=='__main__':
@@ -249,4 +304,9 @@ if __name__=='__main__':
         globals()[args.phase](args.independent_f25)
         if args.phase=='evaluate' and args.independent_f25:
             from scripts import a800_face_route1_fair_report as report
-            report.full()
+
+            historical=OUT.with_name('face_causal_pareto_counts_20261202')
+            if (main.PUBLIC/(historical.name+'.json')).is_file():
+                report.full()
+            else:
+                print('Independent F25 official results complete. Waiting for historical projections.',flush=True)
