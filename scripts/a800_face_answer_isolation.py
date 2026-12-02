@@ -236,6 +236,9 @@ def evaluate():
         per[d]=dict(f1=pooled,intervals=changes,lists=sum(m[c,'OPEN']['n'] for c in keys))
     macro={m:dict(delta=float(np.mean([x['f1'][m]-x['f1']['OPEN'] for x in per.values()])),
                   ci=np.nanquantile(np.mean(r,axis=0),[.025,.975]).tolist()) for m,r in reps.items()}
+    contrast=np.mean(np.asarray(reps['BLOCK'])-np.asarray(reps['SHAM']),axis=0)
+    macro['BLOCK_MINUS_SHAM']=dict(delta=macro['BLOCK']['delta']-macro['SHAM']['delta'],
+                                  ci=np.nanquantile(contrast,[.025,.975]).tolist())
     ref.atomic_json(ref.PUBLIC/(NAME+'.json'),dict(seal=ref.file_sha(src),directions=per,macro=macro,
                     sensor=[dict(keys=k,**v) for k,v in sorted(fit.items())],
                     cost=[dict(keys=k,**v) for k,v in sorted(gpu.items())],runtime=seal,

@@ -1,0 +1,426 @@
+{
+  "seal": "fa7a4eaf9b6f2467e061026fdd8093210a796582693307f93b7db65020158e92",
+  "directions": {
+    "C1": {
+      "f1": {
+        "OPEN": 0.2893362900715842,
+        "BLOCK": 0.32452147525676933,
+        "SHAM": 0.2948918456271397
+      },
+      "intervals": {
+        "BLOCK": [
+          0.0,
+          0.08333333333333333
+        ],
+        "SHAM": [
+          0.0,
+          0.015789473684210523
+        ]
+      },
+      "lists": 36
+    },
+    "C6": {
+      "f1": {
+        "OPEN": 0.2769203209663058,
+        "BLOCK": 0.3081259947251711,
+        "SHAM": 0.2792843871601593
+      },
+      "intervals": {
+        "BLOCK": [
+          0.0,
+          0.07801418439716312
+        ],
+        "SHAM": [
+          0.0,
+          0.007751937984496127
+        ]
+      },
+      "lists": 47
+    },
+    "C5": {
+      "f1": {
+        "OPEN": 0.1753086419753086,
+        "BLOCK": 0.1691358024691358,
+        "SHAM": 0.19999999999999998
+      },
+      "intervals": {
+        "BLOCK": null,
+        "SHAM": null
+      },
+      "lists": 54
+    },
+    "C2": {
+      "f1": {
+        "OPEN": 0.19206349206349205,
+        "BLOCK": 0.21811919736448035,
+        "SHAM": 0.23189577717879603
+      },
+      "intervals": {
+        "BLOCK": null,
+        "SHAM": null
+      },
+      "lists": 53
+    },
+    "C3": {
+      "f1": {
+        "OPEN": 0.46788641836103717,
+        "BLOCK": 0.5047635000494396,
+        "SHAM": 0.46500317302496164
+      },
+      "intervals": {
+        "BLOCK": [
+          0.020326050282733075,
+          0.05321173683983599
+        ],
+        "SHAM": [
+          -0.013742148083009434,
+          0.007729307926553438
+        ]
+      },
+      "lists": 159
+    },
+    "C4": {
+      "f1": {
+        "OPEN": 0.4730375195749157,
+        "BLOCK": 0.5165276004005228,
+        "SHAM": 0.46220266729269494
+      },
+      "intervals": {
+        "BLOCK": [
+          0.02549623921376371,
+          0.06591897174746006
+        ],
+        "SHAM": [
+          -0.018214308820197266,
+          -0.00422719237832877
+        ]
+      },
+      "lists": 152
+    }
+  },
+  "macro": {
+    "BLOCK": {
+      "delta": 0.02777348120881258,
+      "ci": [
+        0.009472639898063472,
+        0.047167091997872446
+      ]
+    },
+    "SHAM": {
+      "delta": 0.009787527878518018,
+      "ci": [
+        0.0008234570072039498,
+        0.019094720189520915
+      ]
+    },
+    "BLOCK_MINUS_SHAM": {
+      "delta": 0.01798595333029456,
+      "ci": [
+        0.0040654697550168584,
+        0.03322606624803446
+      ]
+    }
+  },
+  "sensor": [
+    {
+      "keys": [
+        "Dance",
+        "BLOCK"
+      ],
+      "joint_brier": 546.4887595554336,
+      "num": 460,
+      "yes": 115,
+      "positives": 158,
+      "falsely_yes": 353,
+      "negatives": 762
+    },
+    {
+      "keys": [
+        "Dance",
+        "OPEN"
+      ],
+      "joint_brier": 487.78519234673735,
+      "num": 460,
+      "yes": 113,
+      "positives": 158,
+      "falsely_yes": 343,
+      "negatives": 762
+    },
+    {
+      "keys": [
+        "Dance",
+        "SHAM"
+      ],
+      "joint_brier": 457.2057091180984,
+      "num": 460,
+      "yes": 110,
+      "positives": 158,
+      "falsely_yes": 317,
+      "negatives": 762
+    },
+    {
+      "keys": [
+        "KITTI-V2",
+        "BLOCK"
+      ],
+      "joint_brier": 225.57406138294058,
+      "num": 184,
+      "yes": 49,
+      "positives": 80,
+      "falsely_yes": 143,
+      "negatives": 288
+    },
+    {
+      "keys": [
+        "KITTI-V2",
+        "OPEN"
+      ],
+      "joint_brier": 232.16163889686746,
+      "num": 184,
+      "yes": 44,
+      "positives": 80,
+      "falsely_yes": 157,
+      "negatives": 288
+    },
+    {
+      "keys": [
+        "KITTI-V2",
+        "SHAM"
+      ],
+      "joint_brier": 232.50272732785226,
+      "num": 184,
+      "yes": 43,
+      "positives": 80,
+      "falsely_yes": 155,
+      "negatives": 288
+    },
+    {
+      "keys": [
+        "SportsMOT",
+        "BLOCK"
+      ],
+      "joint_brier": 917.7767161812325,
+      "num": 1022,
+      "yes": 528,
+      "positives": 721,
+      "falsely_yes": 584,
+      "negatives": 1323
+    },
+    {
+      "keys": [
+        "SportsMOT",
+        "OPEN"
+      ],
+      "joint_brier": 950.7179248125819,
+      "num": 1022,
+      "yes": 465,
+      "positives": 721,
+      "falsely_yes": 609,
+      "negatives": 1323
+    },
+    {
+      "keys": [
+        "SportsMOT",
+        "SHAM"
+      ],
+      "joint_brier": 1008.1047015517969,
+      "num": 1022,
+      "yes": 452,
+      "positives": 721,
+      "falsely_yes": 599,
+      "negatives": 1323
+    }
+  ],
+  "cost": [
+    {
+      "keys": [
+        "Dance",
+        "BLOCK"
+      ],
+      "rows": 460,
+      "seconds": 61.78663563739974,
+      "tokens": 98360
+    },
+    {
+      "keys": [
+        "Dance",
+        "OPEN"
+      ],
+      "rows": 460,
+      "seconds": 61.19411104451865,
+      "tokens": 98360
+    },
+    {
+      "keys": [
+        "Dance",
+        "SHAM"
+      ],
+      "rows": 460,
+      "seconds": 62.48768071481027,
+      "tokens": 98360
+    },
+    {
+      "keys": [
+        "KITTI-V2",
+        "BLOCK"
+      ],
+      "rows": 184,
+      "seconds": 23.76820907590445,
+      "tokens": 32200
+    },
+    {
+      "keys": [
+        "KITTI-V2",
+        "OPEN"
+      ],
+      "rows": 184,
+      "seconds": 23.42443565663416,
+      "tokens": 32200
+    },
+    {
+      "keys": [
+        "KITTI-V2",
+        "SHAM"
+      ],
+      "rows": 184,
+      "seconds": 24.599716729018837,
+      "tokens": 32200
+    },
+    {
+      "keys": [
+        "SportsMOT",
+        "BLOCK"
+      ],
+      "rows": 1022,
+      "seconds": 134.2425745781511,
+      "tokens": 216664
+    },
+    {
+      "keys": [
+        "SportsMOT",
+        "OPEN"
+      ],
+      "rows": 1022,
+      "seconds": 133.86427160096355,
+      "tokens": 216664
+    },
+    {
+      "keys": [
+        "SportsMOT",
+        "SHAM"
+      ],
+      "rows": 1022,
+      "seconds": 133.80199211870786,
+      "tokens": 216664
+    }
+  ],
+  "runtime": {
+    "plan": "2ff76354183e907c2eaa2b6a47262475c279406ad03bd958deabbc892cfdbac8",
+    "files": {
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/023.json": "62295d2a5ab8f4194dab89106caad6ff561db1c03da37003c7e2f1acbc813700",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/047.json": "e221704136b58e0ece9045e84073e78caed5c4b3408461666040b906712eab59",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/075.json": "4f60d3a612e7907e1d719eaf06d9607b8b86b943b4cfa9e0430da3227da5517d",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/065.json": "576e1fe59a2815385f2b3eb19b44ea03e5ea11bb8fb856ce8f3939289c24f1ac",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/041.json": "5ccb2ca8e989b9f3a4488df83113026fafd3d48b53985129fff0779a3444ccee",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/066.json": "b4951329ff7e543e4e088cdaef24db2d3a4b93d5f2abd6b47f671884a181f807",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/068.json": "d3ec07cb68899a60800806d1e2231e69e40458b6471f4e8a66048adf9058bd03",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/013.json": "969e3b25a1598e9d74e7b4a3e289c39996d2f3d1e2b81f1f3d9be9cbcad6e7a9",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/006.json": "e975a25bc2015da711c815129f63c629a3a94d429adbcccedb4b6144ca4580dc",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/024.json": "c11ef7cf08637f1b1cb0559773986201de4ee0f21cb95012621f2c1c700ab918",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/025.json": "36ebf4b775bebb3327dcbfaab3f0538717ed1b457e081d79522215180f04dd8f",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/081.json": "6ae8d74b93597ad1057ee2bd200bad52f33a3e0762922f4f9709b1bef122ae24",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/071.json": "ca8b31093fd82d2749c8ff4ff5512d07fe5ce2260b75e43058971360dbfbbe4e",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/070.json": "65e0bb3f86396a00b07524dd255400812bc0c154c3646722d83b84962d4e816f",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/064.json": "ad1815332bf187af5e8ab43e2ee2891afc59af609af24cb06b74ffb70cf5995e",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/039.json": "0c85291baade9e462aeedb89e8d0516e3e6c6778e9858e68fcd0a33d99d01d88",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/055.json": "c44d9bf21168e9ca439a41a3719baa3fd5f64a10f8f9ed5c3a72a68d2ed350b4",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/030.json": "d7dc5f6f38bcbeef0a6253c102b46fb42f25c6afb39480f1268e76404ead3807",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/004.json": "e275f453baf0b633b1c88797e49693accbfa25983e69cdae3d415c2d35987370",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/009.json": "9e5ecb8401c04b385255ed5f38c82b05aee9f51dd2c7a8cbb67df12665ed03c9",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/026.json": "2d0151233bd01b8e18a82cec23f3a93769cafc1fd9c77035e302b87c79363910",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/028.json": "ee91c9beb55607e223f36b2efb3c9c25f51c4a2356355d714406c25d799dc857",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/084.json": "5350c53bdbcac0fbd4f720d9c0c09de5dee703d67a8a14d3f2b77bfe20de0d62",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/037.json": "0b1351992afdc0cadf0bd313f58334956c0069f04770316d4c6c51603239e53f",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/054.json": "92ab5edf1577c03628c22fdc1bc8a0a8d22729a1441138d730295b4f72599545",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/016.json": "a50de014842b03796cb28fd8b6c4950c8873bcf19e5559af6c2729a9e15b4f65",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/077.json": "f704c252756971f22c182003254b243cb2757e8226e0d5a4e821ed2a86075c98",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/056.json": "d7162b54240896db5abf7e4fddbb9e7ca6ca5bf40898c15fa497eb9465335d60",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/043.json": "7e9192ba3e31399dc2d9ddd38426509d9bc389841421d3788a88efc2aedab2c3",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/011.json": "c6208dea1304bf1b76109f66cac62aeaec2bd7603bd57299ea90eb33bb1bc407",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/015.json": "12d8208e30c020682147a707e7d8b90864bc4dcdf74df5c64302f939e8078492",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/034.json": "b007decb955c813da5141cdef0690fbb330f682f39905a870e13d4cbacc1381b",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/033.json": "26fa873c9c38b227411ab528667e2e45f9ecb4a3029f84751020fac7f5694589",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/074.json": "6bfbdfb1a54e3a260ada15182a5465c2ad2b058ba4d4a3e7ba20b0533878963a",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/022.json": "4f0c75a1e19d7dcc6f4e9969a104898061852b2430207637c1c622331e2911a6",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/051.json": "0fa17f6829859ef3ad77f8dced75e61ef3cc4f82ae206a3b7a0eab2dea441bf0",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/079.json": "1ac323b4bf44af6eaa67d8dcd6ba3d54ce37ba2fdb62692a58bf4e6529706ff8",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/078.json": "46fadce03495d24b6e70a9b81ec4d662c2519018c49ac400eda8a4ab1d969c15",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/058.json": "8f02fe225b7b980ffc7d669195e7e0174513c9aef3d73bfba5ecaca686211771",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/049.json": "8474e38d2a1c92a3ffcb7a64339e048ff63e3823c71007f5dc936b0da0d39468",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/014.json": "3cd3d26a9fbca3f1b58b4414e30cb574986f5ee1986a95479cee04807ebb5bfc",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/029.json": "58e7c7d3ae110d3ed64cc077857ba2b0e2a5f6f88cdfe4dccef63e4de7694d58",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/035.json": "c3eef3b8ce033cc5e5186fe41baafb84beac5a306fb6362b69c2a64ea1c43bee",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/036.json": "45c251b311459dd356a11d22a40caf113289e6ef6a09cbac60d66228e0db04d2",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/021.json": "5180c00cea72b383554aba02bca0b12307cd0db8db2eb165bf20e1e5cf7d607d",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/020.json": "84edc77651d965fe93c4c42976b95fce4d9d4ecdf1c7a1c9b093293579ad07a2",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/061.json": "1604be37e63b081830f70b38d772cf3c8ae78abb02a574824b69f5d87c45c02d",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/050.json": "bc2e8a8458ff44b040d9f5f4267772a458403749635fe248730d780d01dbbf72",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/082.json": "649860a4e992d6ad038d83a0332ab0b5978641416a98b4234f9f4cb8e42dc962",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/060.json": "6a92b79c797a877d4d75f0e1588c47116502a985105ff1696e5f541082f5d68a",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/059.json": "c96801c5ab0426287bfb86c05d9ddd1c13dc308a5e4db524efd3a6a75ddf075e",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/032.json": "b61ef3266086e923664f1c5e1be6662bc315dafe534e58d167afda978ca0c057",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/057.json": "746a11a9b0e50c9902884a80b28a088034d790cea3ff5948ca113065766c612e",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/038.json": "2d232a1ffdf1588aa4e5d04cbf65061dc7b4768b2406cbcdd91a1f7e077f393d",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/040.json": "0001661de544fd7b00c24082b8124e667d446560539be703813635580878de4e",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/053.json": "bf0d411900e2e55041d406d4d67f743ad7ab38e39f432e0a10d75b62a1e87270",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/080.json": "eda214f381522bde8249ec220b589c7695c8c9153eec12dcef40522fe660f427",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/062.json": "c7783719b24ec16321a509ad8724e800da4c88ba6c25f02538f1bdfc3128abd0",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/063.json": "11f7dec450c8f8af042396e4af104f885b2dcf2d22692d545b6e9f8bc86c311e",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/031.json": "f569ac4b8ad07275e836dfac916a691bc718ab275a6f98a86d995c299ec26cba",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/042.json": "9413f3e5f86a18fc1c24efb82253abb2297012e8eb9f6b05a14a6835c26737b6",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/067.json": "04a8df0513d3c245224ec0c9e2d6bda295bae0729d312aa9ff2048440511b4e5",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/046.json": "71094a422557e3b0fdc60b063714169699ae7186c1cea022bc8605f4a01ab80f",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/003.json": "27a2f7c796228f97bb414ec7ac51ed5d8ee90f57662c464a585aacd97e8450cc",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/017.json": "2709ca1c44f08755cb443757d821e76b2210373074832417d70e0aa1be4f4334",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/073.json": "70c8f16736de1824110acc9c567876b4442de785fdb86e091b775a1171026232",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/018.json": "2e144544f5159c6ea025aacb4331bdc2e672ed44fec6860cb0bf729c5605c49a",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/048.json": "3cd7decdf4e05864a6736c513ff1b1789d938e408dba20e621336c22adcd90d1",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/076.json": "52be1a70e133ea97c9939e262b8cf59354a3fb658f940e6064adde009097d2d8",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/069.json": "9b0197b4084a40b2a6074507e76daffc8c04f36f390141c88ba912dba51bfdb0",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/044.json": "da6b4453f22eebdbd70108447c812a4e91f5ff13c41b1b9e71cf9053e5a2131b",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/007.json": "02ec49d27d990fed45825a6bd5b315fb4c58960a2c3eaa4f9b6244d69e6fc8ea",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/083.json": "0545d32107f12de8e0bee44eb61b4de22b6d76b31247ffb7da615071d63f10e1",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/005.json": "323b66c5c4df216f4f811a4fca0ab0f4ccd393b3b0e08410f9520d9afb88f951",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/027.json": "b64822c26d6e16ac4b372dade04a475d253dc85edd4ece8a591e915f252bc2e0",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/008.json": "b4fc3af616cc58c94c89490de8e8547eed6d9e35890242e2a7b38029594b57ec",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/012.json": "417470836026372d7adcf7e2b2215944e673010993b9be2b308557fc992e6555",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/052.json": "0716e458bc80440c8de0b35dd0a6b11979f071660a49bf755a647197331e7b38",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/010.json": "94f838dd7b39e143a890adf5d1a8d4dd0f5cfc07c13673662bb2625811c19aed",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/072.json": "81f5e3a722639956e427e10b02d7d66a13ca0abd769b4a012ee65069d68b3aa7",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/045.json": "b1527a56c3f7dad3504cceb4dd1bb35301d369730528400e22ca9004dce833bd",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/019.json": "ad6f54a961d80fa31c26fd04ced133eab71b74321072ffb39b0d4639adc547ed",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/002.json": "ff02c52e23cd3abcdf7f48060bf3199075e5d1d305421df33d760006cf9c2027",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/085.json": "3d908478fbfecf65daad390a25d6809d1067f0ab972d05da13f97663739a8ba6",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/000.json": "0a192a650965506bb2568b7c6440f4fcdfcc00e63a2b3a26b6bfa395225f43b3",
+      "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_answer_isolation_20261202/answers/001.json": "71a3c51cea69fd926664b47e1327312d2a4d292e58d1901ea5154c7fe2c8e5b3"
+    },
+    "wall": 128.6237461110577,
+    "GT_open_attempts": 0,
+    "GPU_seconds": {
+      "7": 100.53608088195324,
+      "1": 96.81758661894128,
+      "6": 116.14479515596759,
+      "5": 120.78072147397324,
+      "0": 117.73635805491358,
+      "3": 116.21271507197525,
+      "2": 97.61747672897764,
+      "4": 118.55879710894078
+    }
+  },
+  "parity": {
+    "mean": 0.009124778276129269,
+    "p99": 0.06124107133722081,
+    "max": 0.11702052309564448
+  },
+  "max_vram": 4434359808
+}
