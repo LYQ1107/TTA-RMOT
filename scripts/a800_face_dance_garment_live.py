@@ -1,7 +1,7 @@
 """Run the causal FACE F25 policy with whole or factored questions on Dance."""
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from hashlib import sha256
 from pathlib import Path
 from time import perf_counter
@@ -284,6 +284,69 @@ def evaluate():
     print('RESULT', {d:{a:z['HOTA'] for a,z in s.items()} for d,s in scores.items()},gates,flush=True)
 
 
+def attribute_video(case):
+    from scripts.a800_face_dance_scene_switch_report import label_presence
+
+    (direction,video), folders = case
+    md = gaze.subset_metadata('Dance',video)
+    obs = np.asarray(md['videos'][video]['observations'])
+    present,_,truth = label_presence(md,video)
+    index = {e['expression_id']:i for i,e in enumerate(md['episodes'])}
+    masks, gates, previously = {},{},{}
+    for arm,p in folders.items():
+        folder = Path(p)
+        gaze.verify_predictions(folder)
+        masks[arm] = gaze.mask_from_seal(folder,md)
+        paid = [(r['frame_id'],index[r['query_id']],r['track_id'],r['view'],r['probability'])
+                for r in read(folder.parent/'actions.json')]
+        gates[arm],previously[arm] = parent.rejection_scope(obs,len(index),paid)
+        assert not (masks[arm] & ~gates[arm]).any()
+    changed = {}
+    for a,b in [('TEXT','WHOLE'),('WHOLE','TEXT')]:
+        lost = masks[b] & truth & ~masks[a]
+        component = dict(before_yes=int((lost & ~previously[a]).sum()),
+                         after_closed=int((lost & previously[a] & ~gates[a]).sum()),
+                         open_mask=int((lost & gates[a]).sum()))
+        component['total'] = int(lost.sum())
+        left = present & masks[b].any(1) & ~masks[a].any(1)
+        component['lost_full_query'] = int(left.sum())
+        assert component['total'] == sum(component[k] for k in ('before_yes','after_closed','open_mask'))
+        changed[a] = component
+    empty = {a:int(m[~present].sum()) for a,m in masks.items()}
+    return direction,video,dict(shift=changed,empty_rows=empty)
+
+
+def attribute():
+    mf = OUT/'before_GT.json'
+    master = read(mf)
+    completed = read(OUT/'official_receipts.json')
+    assert completed['source'] == sha(mf) and len(completed['receipts'])==100
+    assert all(sha(Path(z))==h for z,h in (master['sets']|completed['receipts']).items())
+    cases = defaultdict(dict)
+    for p in master['sets']:
+        unit = read(Path(p))
+        task = unit['task']
+        path = Path(p).parent
+        assert not unit['GT_open_attempts']
+        assert sha(path/'actions.json') == unit['files']['actions.json']
+        cases[task['pair'],task['video']][task['method']] = task['folder']
+    assert len(cases)==50
+    with ProcessPoolExecutor(10) as pool:
+        results = list(pool.map(attribute_video,cases.items()))
+    checks = {}
+    for d in parent.DIRECTIONS:
+        rows = [r for k,_,r in results if d==k]
+        shifts = {a:{k:sum(r['shift'][a][k] for r in rows) for k in rows[0]['shift'][a]} for a in ARMS}
+        checks[d] = dict(shift=shifts,empty_rows={a:sum(r['empty_rows'][a] for r in rows) for a in ARMS})
+    write(OUT/'offline_attribution.json',{d:{v:r for k,v,r in results if k==d} for d in parent.DIRECTIONS})
+    jsonfile = parts.PUBLIC/(NAME+'.json')
+    data = read(jsonfile)
+    data.update(attribution=checks, attribution_sha=sha(OUT/'offline_attribution.json'))
+    write(jsonfile,data)
+    report(data)
+    print('ATTRIBUTION',checks,flush=True)
+
+
 def report(z):
     fields = ('HOTA','DetA','DetRe','AssA','IDF1','TP50','FP50','rows')
     cost = ('calls','tokens','language','forward','factored','batches','wall','peak_GiB')
@@ -307,12 +370,23 @@ def report(z):
         '100 套预测先封存，半片严格重放，官方复算误差 0。视频聚类成对 bootstrap 2,000 次，seed 0。',
         f'逐视频实际预算和完整日志位于 `{OUT}`。',
     ]
+    if 'attribution' in z:
+        lines.extend([
+            '## 对真匹配变化的封存后归因',
+            table(['方向','相对参照的丢失方','首次 Yes 前','曾开门后关闭','门开放时','总匹配损失',
+                   '新增有目标无输出表达','空表达预测行'],
+                  [[d,a,*[r['shift'][a][k] for k in ('before_yes','after_closed','open_mask',
+                                                    'total','lost_full_query')],r['empty_rows'][a]]
+                   for d,r in z['attribution'].items() for a in ('TEXT','WHOLE')]),
+            '正向与反向各自与另一方案比较。匹配按固定候选 IoU 一对一，因此与实际 TrackEval 的 TP50 有差异。'
+            '该统计在原有预测和官评封存之后运行，未更改阈值或晋级判据。',
+        ])
     (parts.PUBLIC/(NAME+'.md')).write_text('\n\n'.join(lines)+'\n')
 
 
 if __name__ == '__main__':
     cli = ArgumentParser()
-    cli.add_argument('stage',choices=('launch','worker','evaluate'))
+    cli.add_argument('stage',choices=('launch','worker','evaluate','attribute'))
     cli.add_argument('slot',type=int,nargs='?')
     args = cli.parse_args()
     if args.stage=='worker':

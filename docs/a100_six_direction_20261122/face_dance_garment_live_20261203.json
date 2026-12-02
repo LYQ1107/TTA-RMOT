@@ -1,0 +1,264 @@
+{
+  "scores": {
+    "C1": {
+      "WHOLE": {
+        "HOTA": 34.66439776594988,
+        "DetA": 35.83776569227816,
+        "AssA": 33.575755756731,
+        "IDF1": 32.11064290309798,
+        "IDSW": 1580,
+        "DetRe": 57.870790997848346,
+        "rows": 256861,
+        "TP50": 129998,
+        "FP50": 126863,
+        "FN50": 82543
+      },
+      "TEXT": {
+        "HOTA": 40.06278013950679,
+        "DetA": 49.55743054596407,
+        "AssA": 32.45818334246772,
+        "IDF1": 39.89799543263131,
+        "IDSW": 1674,
+        "DetRe": 60.848247483643405,
+        "rows": 181559,
+        "TP50": 136982,
+        "FP50": 44577,
+        "FN50": 75559
+      }
+    },
+    "C6": {
+      "WHOLE": {
+        "HOTA": 32.67574400604252,
+        "DetA": 31.62711502420283,
+        "AssA": 33.830740850101414,
+        "IDF1": 30.710354335490443,
+        "IDSW": 1733,
+        "DetRe": 52.70735380096323,
+        "rows": 256760,
+        "TP50": 118509,
+        "FP50": 138251,
+        "FN50": 94032
+      },
+      "TEXT": {
+        "HOTA": 36.375838633271925,
+        "DetA": 40.24687411539964,
+        "AssA": 32.951214854683485,
+        "IDF1": 36.6828917283471,
+        "IDSW": 1726,
+        "DetRe": 51.36368735295406,
+        "rows": 171022,
+        "TP50": 115532,
+        "FP50": 55490,
+        "FN50": 97009
+      }
+    }
+  },
+  "comparisons": {
+    "C1": {
+      "delta": 5.398382373556913,
+      "ci95": [
+        2.2059859172916347,
+        8.625256337659922
+      ]
+    },
+    "C6": {
+      "delta": 3.7000946272294044,
+      "ci95": [
+        0.9113485829663038,
+        6.015720966597718
+      ]
+    }
+  },
+  "costs": {
+    "C1": {
+      "WHOLE": {
+        "calls": 883,
+        "tokens": 88300,
+        "language": 50439,
+        "forward": 43.003871641587466,
+        "factored": 0,
+        "batches": 554,
+        "wall": 144.7531888030935,
+        "peak_GiB": 4.220798492431641
+      },
+      "TEXT": {
+        "calls": 883,
+        "tokens": 88300,
+        "language": 60846,
+        "forward": 43.08908189169597,
+        "factored": 364,
+        "batches": 554,
+        "wall": 144.8278705041157,
+        "peak_GiB": 4.220798492431641
+      }
+    },
+    "C6": {
+      "WHOLE": {
+        "calls": 883,
+        "tokens": 88300,
+        "language": 50709,
+        "forward": 43.33076653513126,
+        "factored": 0,
+        "batches": 554,
+        "wall": 145.83042453415692,
+        "peak_GiB": 4.220798492431641
+      },
+      "TEXT": {
+        "calls": 883,
+        "tokens": 88300,
+        "language": 65175,
+        "forward": 43.23373218299821,
+        "factored": 501,
+        "batches": 554,
+        "wall": 145.78565391874872,
+        "peak_GiB": 4.220798492431641
+      }
+    }
+  },
+  "unequal": {
+    "C1": {},
+    "C6": {}
+  },
+  "action_changes": {
+    "C1": {
+      "dancetrack0004": 0,
+      "dancetrack0005": 10,
+      "dancetrack0007": 0,
+      "dancetrack0010": 14,
+      "dancetrack0014": 46,
+      "dancetrack0018": 10,
+      "dancetrack0019": 0,
+      "dancetrack0025": 28,
+      "dancetrack0026": 60,
+      "dancetrack0030": 0,
+      "dancetrack0034": 60,
+      "dancetrack0035": 16,
+      "dancetrack0041": 138,
+      "dancetrack0043": 4,
+      "dancetrack0047": 18,
+      "dancetrack0058": 10,
+      "dancetrack0063": 190,
+      "dancetrack0065": 0,
+      "dancetrack0073": 40,
+      "dancetrack0077": 6,
+      "dancetrack0079": 48,
+      "dancetrack0081": 110,
+      "dancetrack0090": 56,
+      "dancetrack0094": 70,
+      "dancetrack0097": 4
+    },
+    "C6": {
+      "dancetrack0004": 0,
+      "dancetrack0005": 6,
+      "dancetrack0007": 16,
+      "dancetrack0010": 10,
+      "dancetrack0014": 54,
+      "dancetrack0018": 10,
+      "dancetrack0019": 14,
+      "dancetrack0025": 26,
+      "dancetrack0026": 54,
+      "dancetrack0030": 0,
+      "dancetrack0034": 68,
+      "dancetrack0035": 20,
+      "dancetrack0041": 150,
+      "dancetrack0043": 8,
+      "dancetrack0047": 28,
+      "dancetrack0058": 18,
+      "dancetrack0063": 208,
+      "dancetrack0065": 0,
+      "dancetrack0073": 40,
+      "dancetrack0077": 12,
+      "dancetrack0079": 30,
+      "dancetrack0081": 118,
+      "dancetrack0090": 76,
+      "dancetrack0094": 132,
+      "dancetrack0097": 0
+    }
+  },
+  "gates": {
+    "C1": {
+      "equivalent_paid_cost": true,
+      "positive_ci": true,
+      "recall": true
+    },
+    "C6": {
+      "equivalent_paid_cost": true,
+      "positive_ci": true,
+      "recall": false
+    }
+  },
+  "pass_gate": false,
+  "source": "57d2d4620649b8d70d08e44edbc2db3de0db66d59cf47bb018eb20ffe1f40b6b",
+  "official_sha": "1fe03f3a44b7ab78634d8219bedf9ddd71aed763340ed40f62ac895012be1225",
+  "official": {
+    "status": "PASS_FAST_BATCH_OFFICIAL_EVALUATION",
+    "total_tasks": 100,
+    "evaluated_tasks": 100,
+    "unique_episodes": 996,
+    "cache_hits": 0,
+    "unique_computed": 996,
+    "eval_phase_seconds": 10.186,
+    "total_wall_seconds": 13.618,
+    "max_workers": 16
+  },
+  "GT_open_attempts": 0,
+  "gpus": [
+    "0",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "1"
+  ],
+  "wall": 139.20629406406078,
+  "max_recompute_error": 0.0,
+  "attribution": {
+    "C1": {
+      "shift": {
+        "WHOLE": {
+          "before_yes": 8360,
+          "after_closed": 0,
+          "open_mask": 5507,
+          "total": 13867,
+          "lost_full_query": 3
+        },
+        "TEXT": {
+          "before_yes": 2110,
+          "after_closed": 0,
+          "open_mask": 4563,
+          "total": 6673,
+          "lost_full_query": 4
+        }
+      },
+      "empty_rows": {
+        "WHOLE": 91153,
+        "TEXT": 17083
+      }
+    },
+    "C6": {
+      "shift": {
+        "WHOLE": {
+          "before_yes": 1230,
+          "after_closed": 0,
+          "open_mask": 8747,
+          "total": 9977,
+          "lost_full_query": 2
+        },
+        "TEXT": {
+          "before_yes": 3971,
+          "after_closed": 0,
+          "open_mask": 9011,
+          "total": 12982,
+          "lost_full_query": 4
+        }
+      },
+      "empty_rows": {
+        "WHOLE": 107178,
+        "TEXT": 27071
+      }
+    }
+  },
+  "attribution_sha": "2624ddf8105a2ff52941b2a41ae99dc73a4dd4977f3955e52cc31115fc4f96d0"
+}
