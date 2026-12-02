@@ -50,7 +50,7 @@ def export_face_rgb(direction, video, dest):
                 asset=str(asset), hashes={'measurements.npz': ref['sha']}, peak_gpu_bytes=0)
 
 
-def export_kd_appearance(direction, video, dest):
+def export_kd_appearance(direction, video, dest, *, include_histograms=True):
     from flex_uda.active.color_cohort import part_histograms
     from flex_uda.active.frozen_appearance import WEIGHT, crop_tensor, load_model
 
@@ -69,7 +69,7 @@ def export_kd_appearance(direction, video, dest):
     assert not any(p.requires_grad for p in model.parameters())
     dino = np.zeros((len(obs), 768), dtype=np.float32)
     dino_valid = np.zeros(len(obs), dtype=bool)
-    rgb = np.empty((len(obs), 3, 104), dtype=np.float32)
+    rgb = np.empty((len(obs), 3, 104), dtype=np.float32) if include_histograms else None
     frame_cost = [0., 0., 0.]
     groups = gaze.by_frame(obs)
     suffix = 'jpg' if target == 'SportsMOT' else 'png'
@@ -82,7 +82,8 @@ def export_kd_appearance(direction, video, dest):
         start = perf_counter()
         packed, ids = [], []
         for row in ix:
-            rgb[row] = part_histograms(image, boxes[row]).astype(np.float32)
+            if rgb is not None:
+                rgb[row] = part_histograms(image, boxes[row]).astype(np.float32)
             tensor = crop_tensor(image, boxes[row])
             if tensor is not None:
                 packed.append(tensor)
@@ -97,10 +98,12 @@ def export_kd_appearance(direction, video, dest):
             dino[ids[part]] = vectors
             dino_valid[ids[part]] = True
         frame_cost[2] += perf_counter() - start
-    assert np.isfinite(dino).all() and np.isfinite(rgb).all()
+    assert np.isfinite(dino).all()
     assert tuple(p._version for p in model.parameters()) == versions
-    arrays = {'features.npy': dino, 'valid.npy': dino_valid, 'histograms.npy': rgb,
-              'valid_parts.npy': rgb.sum(2) > 0, 'observations.npy': obs}
+    arrays = {'features.npy': dino, 'valid.npy': dino_valid, 'observations.npy': obs}
+    if rgb is not None:
+        assert np.isfinite(rgb).all()
+        arrays.update({'histograms.npy': rgb, 'valid_parts.npy': rgb.sum(2) > 0})
     for basename, array in arrays.items():
         np.save(dest / basename, array)
     hashes = {k: sha(dest / k) for k in arrays}

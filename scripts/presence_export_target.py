@@ -1,6 +1,7 @@
 """Frozen complete-candidate PCD export. Independent of all evaluation GT."""
 from argparse import ArgumentParser
 from collections import defaultdict
+from contextlib import nullcontext
 import fcntl
 import json
 import os
@@ -13,12 +14,13 @@ sys.path.insert(0, str(ROOT))
 from flex_tta.runtime.pf_receipts import atomic_json, file_sha
 
 
-def export_video(model, tokenizer, transform, device, meta, video, target, name, output, reference, smoke, *, source=False, frame_ids=None):
+def export_video(model, tokenizer, transform, device, meta, video, target, name, output, reference, smoke, *, source=False, frame_ids=None, packed_transfer=False, profile=None, decode=None):
     import torch
     from flex_uda.presence.features import margins_and_features, sentence_vector
     from flex_uda.presence.runtime import episode_from_bank, cache_for
     from flex_uda.model.flexhook_uda import prepared_inputs
     from flex_uda.evaluation import query_margins
+    decode = margins_and_features if decode is None else decode
     folder = output / ('smoke' if smoke else 'videos') / video
     seal_path = folder / 'seal.json'
     if seal_path.exists():
@@ -32,7 +34,12 @@ def export_video(model, tokenizer, transform, device, meta, video, target, name,
     episode = episode_from_bank(video, bank, target, transform)
     cache = cache_for(model, tokenizer, episode, device)
     queries = [q for q in meta['episodes'] if q['video_id'] == video]
-    texts = [cache._text(q['query_text']) for q in queries]
+    phase = profile.phase if profile is not None else lambda _: nullcontext()
+    if profile is not None:
+        profile.wrap(episode, '_image', 'image_read_and_transform')
+        profile.wrap(model.backbone, 'forward_features', 'backbone_enqueue')
+    with phase('text'):
+        texts = [cache._text(q['query_text']) for q in queries]
     np.save(folder / 'sentence.npy', torch.stack([sentence_vector(t) for t in texts]).cpu().numpy())
     frames = (bank['image_frames'][::(3 if target == 'KITTI-V2' else 10)] if source else
               sorted(int(p.stem) for p in episode.image_root.glob('*' + episode.extension) if p.stem.isdigit()))
@@ -67,18 +74,21 @@ def export_video(model, tokenizer, transform, device, meta, video, target, name,
             candidates = list(episode.current_candidates(t)) if t in episode.observations_by_frame else []
             for ca in range(0, len(candidates), 8):
                 chosen = candidates[ca:ca+8]
-                prepared = prepared_inputs(cache, chosen, queries[0]['query_text'], t)
+                with phase('prepare_including_vision'):
+                    prepared = prepared_inputs(cache, chosen, queries[0]['query_text'], t)
                 local = np.asarray([positions[t, i] for i in prepared['track_ids']])
                 old = np.asarray([original[t, i] for i in prepared['track_ids']])
                 box[local] = prepared['boxes'][:, -1].cpu().numpy()
                 for qa in range(0, nq, 64):
                     qt = texts[qa:qa+64]
-                    value, feature = margins_and_features(model, prepared, qt)
+                    with phase('decode_enqueue'):
+                        value, feature = decode(model, prepared, qt)
                     # Same pre-existing near-zero query-isolation policy as sealed banks.
-                    for j in (value.abs() <= 1e-3).any(dim=0).nonzero().flatten().tolist():
-                        isolated, fi = margins_and_features(model, prepared, [qt[j]])
-                        value[:, j] = isolated[:, 0]; feature[:, j] = fi[:, 0]
-                    cpu = value.cpu().numpy()
+                    with phase('isolate_and_read_margin'):
+                        for j in (value.abs() <= 1e-3).any(dim=0).nonzero().flatten().tolist():
+                            isolated, fi = decode(model, prepared, [qt[j]])
+                            value[:, j] = isolated[:, 0]; feature[:, j] = fi[:, 0]
+                        cpu = value.cpu().numpy()
                     expected = (np.stack([reference[q['start'] + old] for q in queries[qa:qa+64]], 1)
                                 if reference is not None else cpu)
                     error = float(np.abs(cpu - expected).max())
@@ -105,12 +115,21 @@ def export_video(model, tokenizer, transform, device, meta, video, target, name,
                             sealed_max_error=error, sealed_sign_flips=flips, query_margins_error=err))
                         if err > 1e-3:
                             raise RuntimeError('Final-PCD hook changed query_margins')
-                    if not torch.isfinite(feature).all():
-                        raise FloatingPointError('Nonfinite frozen PCD feature')
-                    for j in range(len(qt)):
-                        dest = (qa+j)*n + local
-                        pcd[dest] = feature[:, j].cpu().numpy().astype('float16')
-                        margin[dest] = cpu[:, j]
+                    with phase('pcd_copy_and_write'):
+                        if packed_transfer:
+                            features = feature.cpu().numpy()
+                            if not np.isfinite(features).all():
+                                raise FloatingPointError('Nonfinite frozen PCD feature')
+                            dest = np.arange(qa, qa + len(qt))[:, None] * n + local
+                            pcd[dest] = features.transpose(1, 0, 2).astype('float16')
+                            margin[dest] = cpu.T
+                        else:
+                            if not torch.isfinite(feature).all():
+                                raise FloatingPointError('Nonfinite frozen PCD feature')
+                            for j in range(len(qt)):
+                                dest = (qa+j)*n + local
+                                pcd[dest] = feature[:, j].cpu().numpy().astype('float16')
+                                margin[dest] = cpu[:, j]
     pcd.flush(); margin.flush()
     np.save(folder / 'boxes.npy', box)
     if source:
@@ -132,7 +151,7 @@ def export_video(model, tokenizer, transform, device, meta, video, target, name,
         identity_input_policy='sealed complete official margins; replay margin.npy retained as audit',
         old_KITTI_replay_discrepancy_reference='results/multidomain_generality/smoke_V2-best.json',
         files_sha256={p: file_sha(folder / p) for p in files},
-        wall_seconds=time.perf_counter()-begin, cache=cache.stats)
+        packed_transfer=packed_transfer, wall_seconds=time.perf_counter()-begin, cache=cache.stats)
     atomic_json(seal_path, receipt)
     print(json.dumps({k: v for k, v in receipt.items() if k not in ('files_sha256', 'parity', 'cache')}), flush=True)
     return receipt

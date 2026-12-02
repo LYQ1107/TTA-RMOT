@@ -1,5 +1,9 @@
 """Fresh FlexHook export using the original inference Python and vendor code."""
 from argparse import ArgumentParser
+from collections import Counter
+from contextlib import contextmanager, nullcontext
+from functools import wraps
+import os
 from pathlib import Path
 import sys
 from time import perf_counter
@@ -10,7 +14,32 @@ from flex_uda.a100.mechanism import generation_guard, metadata, PAIRS
 FLEXHOOK = Path('/data2/user/FlexHook-TTA/vendor/FlexHook')
 
 
-def extract(direction, video, dest):
+class SourceProfile:
+    def __init__(self):
+        self.seconds = Counter()
+        self.calls = Counter()
+
+    @contextmanager
+    def phase(self, name):
+        start = perf_counter()
+        try:
+            yield
+        finally:
+            self.seconds[name] += perf_counter() - start
+            self.calls[name] += 1
+
+    def wrap(self, owner, name, phase):
+        original = getattr(owner, name)
+
+        @wraps(original)
+        def timed(*args, **kwargs):
+            with self.phase(phase):
+                return original(*args, **kwargs)
+
+        setattr(owner, name, timed)
+
+
+def extract(direction, video, dest, *, packed_transfer=False, profile=False, reuse_language=False):
     from flex_uda.a100.runtime import load_student
     from flex_uda.active.deterministic_observation_runtime import configure_before_cuda
     from scripts import multidomain_kitti_scores, multidomain_sports_smoke
@@ -38,8 +67,16 @@ def extract(direction, video, dest):
     versions = tuple(p._version for p in model.parameters())
     load_seconds = perf_counter() - load_at
     assert not any(p.requires_grad for p in model.parameters())
-    exported = export_video(model, tokenizer, transform, device, bank, video,
-                            target, model_name, dest, None, False, frame_ids=frames)
+    timings = SourceProfile() if profile else None
+    if reuse_language:
+        from flex_uda.presence.frozen_language_decode import FrozenLanguageDecode
+        context = FrozenLanguageDecode(model)
+    else:
+        context = nullcontext()
+    with context as decoder:
+        exported = export_video(model, tokenizer, transform, device, bank, video,
+                                target, model_name, dest, None, False, frame_ids=frames,
+                                packed_transfer=packed_transfer, profile=timings, decode=decoder)
     torch.cuda.synchronize(device)
     timed = perf_counter() - begin
     assert tuple(p._version for p in model.parameters()) == versions and not guard
@@ -49,6 +86,11 @@ def extract(direction, video, dest):
                 vendor=str(FLEXHOOK), vendor_config_sha256=vendor_config, torch_version=torch.__version__,
                 asset=exported['path'], hashes=exported['files_sha256'], phase='SOURCE',
                 direction=direction, video=video, GT_open_attempts=0, teacher_calls=0,
+                packed_transfer=packed_transfer, physical_gpu=os.environ.get('CUDA_VISIBLE_DEVICES'),
+                language_cache=(dict(hits=decoder.hits, misses=decoder.misses, peak_bytes=decoder.peak_bytes)
+                                if reuse_language else None),
+                profile_seconds=dict(timings.seconds) if timings else None,
+                profile_calls=dict(timings.calls) if timings else None,
                 peak_gpu_bytes=torch.cuda.max_memory_allocated(device)))
     print(direction, 'SOURCE', round(timed, 3), flush=True)
 
@@ -58,5 +100,9 @@ if __name__ == '__main__':
     p.add_argument('direction', choices=tuple(PAIRS))
     p.add_argument('video')
     p.add_argument('out', type=Path)
+    p.add_argument('--packed-transfer', action='store_true')
+    p.add_argument('--profile', action='store_true')
+    p.add_argument('--reuse-language', action='store_true')
     opts = p.parse_args()
-    extract(opts.direction, opts.video, opts.out)
+    extract(opts.direction, opts.video, opts.out, packed_transfer=opts.packed_transfer, profile=opts.profile,
+            reuse_language=opts.reuse_language)

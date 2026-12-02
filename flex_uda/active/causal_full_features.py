@@ -19,26 +19,30 @@ from scripts.a100_dino_fullsix_collect import OUT as DINO
 
 class CausalFullFeatures:
     """Only ingest() extends visibility. rows() can address queries in the current frame."""
-    def __init__(self, pair,video):
-        use_verified_local_features()
+    def __init__(self, pair,video, *, pcd_folder=None, appearance_folder=None):
         model,self.target=PAIRS[pair]
         md=metadata(self.target)
         self.bank=md['videos'][video]
         self.obs=np.asarray(self.bank['observations'],dtype=int)
         self.query_ids=[q['expression_id'] for q in md['episodes'] if q['video_id']==video]
-        folder=inputs.HISTORY/'features'/self.target/model/'videos'/video
+        if pcd_folder is None:
+            use_verified_local_features()
+            pcd_folder=inputs.HISTORY/'features'/self.target/model/'videos'/video
+        folder=pcd_folder
         source_obs=np.load(folder/'observations.npy')
         addresses={tuple(o):i for i,o in enumerate(source_obs)}
         self.rows_in_bank=np.array([addresses[tuple(o)] for o in self.obs])
         queries={q['expression_id']:i for i,q in enumerate(json.loads((folder/'metadata.json').read_text())['queries'])}
         self.query_offsets=np.array([queries[q] for q in self.query_ids])*len(source_obs)
         self.pcd=np.load(folder/'pcd.npy',mmap_mode='r')
-        for root in (RGB,DINO):
-            assert np.array_equal(np.load(root/self.target/video/'observations.npy'),self.obs)
-        self.rgb=np.load(RGB/self.target/video/'histograms.npy',mmap_mode='r')
-        self.rgb_flags=np.load(RGB/self.target/video/'valid_parts.npy',mmap_mode='r')
-        self.dino=np.load(DINO/self.target/video/'features.npy',mmap_mode='r')
-        self.dino_valid=np.load(DINO/self.target/video/'valid.npy',mmap_mode='r')
+        rgb = appearance_folder if appearance_folder is not None else RGB/self.target/video
+        dino = appearance_folder if appearance_folder is not None else DINO/self.target/video
+        for root in (rgb,dino):
+            assert np.array_equal(np.load(root/'observations.npy'),self.obs)
+        self.rgb=np.load(rgb/'histograms.npy',mmap_mode='r')
+        self.rgb_flags=np.load(rgb/'valid_parts.npy',mmap_mode='r')
+        self.dino=np.load(dino/'features.npy',mmap_mode='r')
+        self.dino_valid=np.load(dino/'valid.npy',mmap_mode='r')
         self.stride={'KITTI-V2':1,'Dance':2,'SportsMOT':3}[self.target]
         self.fps={'KITTI-V2':10,'Dance':20,'SportsMOT':25}[self.target]
         self.first_frame=None

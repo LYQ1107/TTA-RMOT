@@ -23,9 +23,10 @@ CASES = [('C1','dancetrack0004'),('C2','0005'),('C3','v_00HRwkvvjtQ_c001')]
 OUT = V6.parent / 'face_strict_prefix_pilot1_20261130'
 
 
-def frame_one_pcd(target, model, video, queries, observations):
-    use_verified_local_features()
-    path = observation_learning_inputs.HISTORY / 'features' / target / model / 'videos' / video
+def frame_one_pcd(target, model, video, queries, observations, *, path=None):
+    if path is None:
+        use_verified_local_features()
+        path = observation_learning_inputs.HISTORY / 'features' / target / model / 'videos' / video
     source_obs = np.load(path/'observations.npy')
     row_for = {tuple(o):i for i,o in enumerate(source_obs)}
     query_for = {q['expression_id']:i for i,q in enumerate(json.loads((path/'metadata.json').read_text())['queries'])}
