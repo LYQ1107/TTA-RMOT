@@ -46,6 +46,10 @@ def hash_order(x):
     return sha256(str(x).encode()).hexdigest()
 
 
+def recording(video):
+    return video.rsplit('_c',1)[0]
+
+
 def plan():
     guard = bank.generation_guard()
     audit_path = bank.PUBLIC/'face_paired_clock_20261202.json'
@@ -72,7 +76,15 @@ def plan():
         complete = [v for v,legs in videos.items() if len(legs)==2]
         count = 4 if target=='KITTI-V2' else 6
         assert len(complete)>=count
-        panel[target] = sorted(complete,key=hash_order)[:count]
+        if target=='SportsMOT':
+            old = {recording(v) for v in known[target]}
+            club = {}
+            for v in sorted(complete,key=lambda v:(recording(v) in old,hash_order(v))):
+                club.setdefault(recording(v),v)
+            assert len(club)>=count
+            panel[target] = list(club.values())[:count]
+        else:
+            panel[target] = sorted(complete,key=hash_order)[:count]
     items = []
     for case in cohort('full'):
         d,t,v = case['pair'],case['target'],case['evaluated_video']
@@ -86,7 +98,7 @@ def plan():
                           original=r['parent'],original_sha=r['parent_sha'],calls=r['calls']))
     assert len(items)==32 and not guard
     OUT.mkdir(exist_ok=True,parents=True)
-    bank.atomic_json(OUT/'plan.json',dict(units=items,clock=clock_sha,capacity=sha(audit_path),GT_open_attempts=0))
+    bank.atomic_json(OUT/'plan.json',dict(units=items,clock=clock_sha,capacity=sha(audit_path),GT_open_attempts=0,sports_previously_used_recordings=sorted({recording(v) for v in known['SportsMOT']})))
     print(dict(panel=panel,units=len(items),paired_frames=sum(len(i['times']) for i in items)),flush=True)
 
 
