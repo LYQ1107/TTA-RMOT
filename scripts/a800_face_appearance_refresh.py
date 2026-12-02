@@ -1,4 +1,6 @@
 """GT-free test of causal reuse of an already observed DINO descriptor."""
+from argparse import ArgumentParser
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
@@ -39,14 +41,20 @@ def addresses(obs, xywh, fps, policy):
 
 
 def unit(item):
-    (d, video), policy = item
+    (d, video), policy, scope = item
     guard = gaze.generation_guard()
     target = gaze.PAIRS[d][1]
-    directory = OUT / d / policy
+    directory = OUT / scope / d / video / policy
     folder = directory / 'student' / d / target / video
-    folder.mkdir(parents=True)
+    seal_path = directory / 'sealed.json'
+    if seal_path.exists():
+        saved = read(seal_path)
+        assert not saved['GT_open_attempts'] and sha(directory / 'addresses.npy') == saved['map']
+        return saved
+    folder.mkdir(parents=True, exist_ok=True)
     bank = gaze.metadata(target)['videos'][video]
     obs = np.asarray(bank['observations'])
+    assert (np.diff(obs[:, 0]) >= 0).all()
     box = np.array([row.split(',')[2:6] for row in bank['lines']], float)
     fps = dict(Dance=20, SportsMOT=25, **{'KITTI-V2': 10})[target]
     built = gaze.INPUT / 'student' / d / target / video
@@ -66,10 +74,22 @@ def unit(item):
     np.save(folder / 'observations.npy', obs)
     np.save(directory / 'addresses.npy', pick)
 
-    timing = cold.OUT / 'units' / d / 'F25'
-    parent = read(timing / 'sealed.json')
-    assert not parent['GT_open_attempts'] and not parent['teacher']['cache_hits']
-    book = timing / 'answers.json'
+    if scope == 'DANCE_FULL':
+        independent = cold.OUT.with_name('face_causal_f25_independent_20261202')
+        timing = independent / 'units' / d / video
+        seal = timing / 'sealed.json'
+        assert read(independent / 'before_GT.json')['units'][str(timing)] == sha(seal)
+        parent = read(seal)
+        book = Path(parent['book'])
+        registration = read(cold.primary.OUT / 'plan.json')
+        u = next(u for u in registration['units'] if (u['case']['pair'], u['case']['evaluated_video']) == (d, video))
+    else:
+        timing = cold.OUT / 'units' / d / 'F25'
+        parent = read(timing / 'sealed.json')
+        assert not parent['teacher']['cache_hits']
+        book = timing / 'answers.json'
+        u = cold.benchmark_input(d)
+    assert not parent['GT_open_attempts']
     assert sha(book) == parent['answers_sha']
     replies = read(book)
     used = 0
@@ -88,8 +108,7 @@ def unit(item):
 
     with patch.object(gaze, 'INPUT', directory):
         try:
-            mask, paid, state, _ = cold.primary.replay_case(cold.benchmark_input(d), 'F25', directory,
-                                                           teacher=SimpleNamespace(ask=respond))
+            mask, paid, state, _ = cold.primary.replay_case(u, 'F25', directory, teacher=SimpleNamespace(ask=respond))
         except MissingAnswer as change:
             result.update(first_different_requests=change.args, changed_prediction_rows=None)
         else:
@@ -106,14 +125,28 @@ def unit(item):
                    cosine=np.quantile(cos, [.05, .5]).tolist(), answers=used, reference_answers=len(replies),
                    bank=sha(built / 'features.npy'), book=sha(book), map=sha(directory / 'addresses.npy'),
                    GT_open_attempts=0, teacher_calls=0, **result)
-    write(directory / 'sealed.json', receipt)
+    write(seal_path, receipt)
     return receipt
 
 
 def main():
-    items = [(u, policy) for u in cold.WATCH for policy in POLICIES]
-    with ProcessPoolExecutor(3) as pool:
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('--dance-full', action='store_true')
+    args = parser.parse_args()
+    if args.dance_full:
+        videos = sorted(gaze.metadata('Dance')['videos'])
+        assert len(videos) == 25
+        units = [(d, v) for d in ('C1', 'C6') for v in videos]
+        scope, pool_size = 'DANCE_FULL', 6
+    else:
+        units = cold.WATCH
+        scope, pool_size = 'THREE_PILOT', 3
+    items = [(u, policy, scope) for u in units for policy in POLICIES]
+    with ProcessPoolExecutor(pool_size) as pool:
         receipts = list(pool.map(unit, items))
+    if args.dance_full:
+        write_dance(receipts)
+        return
     write(cold.primary.PUBLIC / (NAME + '.json'), dict(units=receipts))
     rows = [[r['direction'], r['policy'], f"{r['selected_rows']}/{r['rows']}",
              f"{r['selected_frames']}/{r['frames']}", *(round(x, 4) for x in r['cosine']),
@@ -125,6 +158,33 @@ def main():
     doc += '\n\n首次地址不同即停止严格重放。预测行变化为空表示未完成，三段均属开发数据。'
     doc += '零新教师调用、零 GPU、生成 GT 打开 0。 [事前登记](' + NAME + '_PROTOCOL.md)\n'
     (cold.primary.PUBLIC / (NAME + '.md')).write_text(doc)
+    print(rows, flush=True)
+
+
+def write_dance(receipts):
+    record = {}
+    rows = []
+    for direction in ('C1', 'C6'):
+        for policy in POLICIES:
+            options = [r for r in receipts if r['direction'] == direction and r['policy'] == policy]
+            tally = Counter()
+            for r in options:
+                tally.update({k:r[k] for k in ('rows','selected_rows','frames','selected_frames','answers','reference_answers')})
+                differences = r['changed_prediction_rows']
+                tally.update(videos=1, divergent=int(differences is None), identical=int(differences == 0),
+                             same_questions_changed_mask=int(differences is not None and differences > 0))
+            record[direction, policy] = dict(tally)
+            rows.append([direction, policy, tally['videos'], tally['identical'], tally['divergent'],
+                         tally['same_questions_changed_mask'], f"{tally['selected_rows']}/{tally['rows']}",
+                         f"{tally['selected_frames']}/{tally['frames']}"])
+    name = NAME + '_dance_full'
+    write(cold.primary.PUBLIC / (name + '.json'),
+          dict(units=receipts, summary={f'{k[0]}_{k[1]}':v for k,v in record.items()}))
+    doc = '# 25 视频 Dance 复核因果稀疏外观\n\n'
+    doc += 'C1 和 C6 各覆盖同一批 25 个视频与 425 条表达。使用已封存的独立 F25 答复，首次出现新问题即停止。\n\n'
+    doc += table(['方向','策略','视频','逐行一致','问题分叉','问题相同但输出变动','重算候选','重算帧'], rows)
+    doc += '\n\n结果只用于判断外观复用能否保持现行方法。零新教师、零 GPU、生成 GT 打开 0。\n'
+    (cold.primary.PUBLIC / (name + '.md')).write_text(doc)
     print(rows, flush=True)
 
 
