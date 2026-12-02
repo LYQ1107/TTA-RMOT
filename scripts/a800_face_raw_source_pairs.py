@@ -36,6 +36,16 @@ def card_status(gpu):
     return dict(name=name, free_mib=int(free), utilization=int(utilization), jobs=jobs)
 
 
+def verify_export(mode, result, reference):
+    current, previous = result['hashes'], reference['hashes']
+    assert current.keys()==previous.keys()
+    differing = {k for k,h in current.items() if h!=previous[k]}
+    allowed = {'margin.npy','pcd.npy','sentence.npy'} if mode=='source_tf32' else set()
+    if differing-allowed:
+        raise RuntimeError(f'{mode}: frozen export changed immutable files {sorted(differing-allowed)}')
+    return not differing
+
+
 def run(out, unit):
     direction, video, gpu, modes = unit
     reference = read(REF / direction / 'SOURCE/sealed.json')
@@ -51,7 +61,8 @@ def run(out, unit):
         if proof.is_file():
             old = read(proof)
             sealed = read(dest/'sealed.json')
-            assert old['job_mode']==mode and old['hashes']==sealed['hashes']==reference['hashes']
+            assert old['job_mode']==mode and old['hashes']==sealed['hashes']
+            assert old['byte_exact_to_reference']==verify_export(mode,sealed,reference)
             assert old['before']['name']==old['after']['name'] and old['physical_gpu']==gpu
             if 'receipt_sha256' in old:
                 assert old['receipt_sha256']==file_sha(dest/'sealed.json')
@@ -66,11 +77,12 @@ def run(out, unit):
                str(dest.absolute()), '--profile']
         if mode != 'legacy':
             cmd.append('--packed-transfer')
-        if mode in ('reuse_language', 'graph', 'graph_visual', 'graph_query_shape', 'host_margin_check', 'shared_graph_pool'):
+        if mode in ('reuse_language', 'graph', 'graph_visual', 'graph_query_shape', 'host_margin_check',
+                    'shared_graph_pool','source_tf32'):
             cmd.append('--reuse-language')
-        if mode in ('graph', 'graph_visual', 'graph_query_shape', 'host_margin_check', 'shared_graph_pool'):
+        if mode in ('graph', 'graph_visual', 'graph_query_shape', 'host_margin_check','shared_graph_pool','source_tf32'):
             cmd.append('--graph-decode')
-        if mode in ('graph_visual', 'graph_query_shape', 'host_margin_check', 'shared_graph_pool'):
+        if mode in ('graph_visual', 'graph_query_shape', 'host_margin_check','shared_graph_pool','source_tf32'):
             cmd.append('--graph-visual')
         if mode=='graph_query_shape':
             cmd.append('--graph-query-shape')
@@ -78,18 +90,19 @@ def run(out, unit):
             cmd.append('--host-margin-check')
         if mode=='shared_graph_pool':
             cmd.append('--shared-graph-pool')
+        if mode=='source_tf32':
+            cmd.append('--source-tf32')
         start = time.perf_counter()
         with dest.with_suffix('.log').open('a') as log:
             subprocess.run(cmd, env=env, check=True, stderr=subprocess.STDOUT, stdout=log)
         elapsed = time.perf_counter() - start
         result = read(dest / 'sealed.json')
-        if (result['GT_open_attempts'] or result['teacher_calls']
-                or result['hashes'] != reference['hashes']):
-            raise RuntimeError(f'{direction}/{mode}: frozen export does not match the sealed reference')
+        assert not result['GT_open_attempts'] and not result['teacher_calls']
+        exact = verify_export(mode,result,reference)
         trials.append(dict(result, before=before, after=card_status(gpu), subprocess_seconds=elapsed,
-                           job_mode=mode, byte_exact_to_reference=True, receipt_sha256=file_sha(dest/'sealed.json')))
+                           job_mode=mode, byte_exact_to_reference=exact, receipt_sha256=file_sha(dest/'sealed.json')))
         atomic_json(proof,trials[-1])
-        print(direction, mode, round(elapsed, 3), 'byte_exact', flush=True)
+        print(direction, mode, round(elapsed, 3), 'byte_exact' if exact else 'score_drift', flush=True)
     return direction, trials
 
 
