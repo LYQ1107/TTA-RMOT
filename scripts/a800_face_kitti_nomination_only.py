@@ -242,10 +242,30 @@ def worker(index):
         one(row)
 
 
+def selector_history(observations, before, after):
+    prior=HeldPrior()
+    age={}
+    for f,ids in sorted(gaze.by_frame(observations).items()):
+        prior.update(f,observations[ids,1],np.zeros((1,len(ids))))
+        age[int(f)]=prior.since
+    key=('frame_id','query_id','track_id','view')
+    a,b=[Counter(tuple(j[k] for k in key) for j in ledger) for ledger in (before,after)]
+    only_a,only_b=a-b,b-a
+    out={}
+    for group in ('FRESH_PRIOR','HELD_PRIOR'):
+        ref=group=='FRESH_PRIOR'
+        def total(counts):
+            return sum(n for (f,*_),n in counts.items() if (age[f]==0)==ref)
+        out[group]=dict(dense_calls=total(a),hold_calls=total(b),
+                        dense_only=total(only_a),hold_only=total(only_b))
+    return out
+
+
 def evaluate():
     from scripts.a800_face_deferred_gaze import result
     from scripts.a800_face_proxy_risk import truth
     from scripts.a800_face_student_refresh_attribution import answer_stats
+    from scripts.a800_face_kitti_nomination_slices import table_rows
 
     path=OUT/'before_GT.json'
     master=read(path)
@@ -255,6 +275,7 @@ def evaluate():
     comparisons=[]
     points=[]
     costs=[]
+    hypothesis_rows=[]
     budget_match=True
     for d in DIRECTIONS:
         group=[t for t in master['tasks'] if t['pair']==d]
@@ -285,21 +306,33 @@ def evaluate():
             costs.append([d,video,len(base),len(change),row['old']['tokens'],row['nomination']['tokens'],
                           row['shared_addresses'],x['true_address'],y['true_address'],x['true_yes'],y['true_yes'],
                           x['false_yes'],y['false_yes']])
+            for label,z in selector_history(obs,base,change).items():
+                hypothesis_rows.append([d,video,label,z['dense_calls'],z['hold_calls'],
+                                        z['dense_only'],z['hold_only']])
             a,b,p,q=(result([next(t for t in items if t['method']==k)])[0]['HOTA']
                      for k in ('DENSE','HOLD_NOMINATION','H_at_D','D_at_H'))
             points.append([d,video,a,b,b-a,p-a,b-q])
     passed=budget_match and all(min(r[4:])>0 for r in comparisons if r[1]=='ALL')
     passed &= all(r[4]>0 for r in comparisons if r[1]=='EXCLUDE_0005')
+    slice_rows, slices=table_rows(master['tasks'],directions)
     write(primary.PUBLIC/(NAME+'.json'),dict(seal=sha(path),official=official,directions=directions,
-          comparisons=comparisons,videos=points,costs=costs,budget_match=budget_match,passed=passed))
+          comparisons=comparisons,videos=points,costs=costs,slices=slices,history=hypothesis_rows,
+          budget_match=budget_match,passed=passed))
     (primary.PUBLIC/(NAME+'.md')).write_text('\n\n'.join((
-        '# KITTI 首次把过去分数只用于问哪里',
+        '# KITTI 只把过去分数用于选题',
         'C2 和 C5 两方向各四段。最终直接保持稠密源，HOLD 只替换提名用的即时先验。'
         '所有预测均先零 GT 封存再独立官评，直接教师实答保持冻结。所有视频为开发集。',
         table(['方向','范围','DENSE','HOLD','HOTA 差','同 DENSE 人数差','同 HOLD 人数差'],comparisons),
         table(['方向','视频','DENSE','HOLD','HOTA 差','同 DENSE 人数差','同 HOLD 人数差'],points),
+        '## 已登记语义切面',
+        '沿用封存的车／行人映射、方位词解析及动静分类。切面可重合，每个值均用官方 19 阈值 TP 加权重新合并。',
+        table(['方向','切面','表达','DENSE','HOLD','HOTA 差','同 DENSE 人数差','同 HOLD 人数差'],slice_rows),
         table(['方向','视频','原问答','新问答','原 token','新 token','共有问答',
                '原真地址','新真地址','真 Yes 原','真 Yes 新','错 Yes 原','错 Yes 新'],costs),
+        '## 源分刷新后提名是否仍不同',
+        '在 FRESH_PRIOR 帧两臂提名端当前源分相同。这些帧的新旧地址差反映了此前不同问答导致的路径差异。'
+        '两个累计状态不再可直接比较为单个递归算子的消融。HELD_PRIOR 的差异也包含当前持有的分数。',
+        table(['方向','视频','当前参考','原问答','新问答','仅原臂地址','仅新臂地址'],hypothesis_rows),
         f'次数及视觉 token 逐视频同时相等为 {budget_match}。事先登记的机制检验通过为 {passed}。'
         '真地址与 Yes 归因只使用封存后的固定匹配。两臂使用准备好的学生输入，无原图墙钟声称。',
         '[事前协议]('+NAME+'_PROTOCOL.md) · [上一轮输入与提名同时变化](face_student_refresh_joined_20261202.md)',

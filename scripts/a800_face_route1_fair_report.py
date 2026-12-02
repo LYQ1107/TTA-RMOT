@@ -37,7 +37,7 @@ def independent_cost(row, book):
     return total
 
 
-def costs_and_inputs():
+def costs_and_inputs(by_unit=None):
     """Read only the sealed evidence already available for every primary unit."""
     plan = read(face.OUT / 'plan.json')
     current, independent = (read(p / 'before_GT.json') for p in (face.OUT, f25.OUT))
@@ -62,6 +62,8 @@ def costs_and_inputs():
                 assert sha(root / 'actions.json') == row['book'] and sha(root / 'batches.json') == row['batches_sha']
                 cost, kind = row['cost'], 'BUDGET_FRESH'
             assert row['calls'] == cost['calls']
+            if by_unit is not None:
+                by_unit[tag,d,v]=dict(calls=cost['calls'],tokens=cost['tokens'])
             inputs[tag, d].update(calls=row['calls'], queries=row['queries'], videos=1,
                                   tokens=cost['tokens'], forward_seconds=cost['forward'], **{kind:1})
     assert all(sum(inputs[tag, d]['queries'] for d in face.gaze.PAIRS) == 3506 for tag in face.TAGS)
@@ -151,8 +153,10 @@ def completions():
     return gates
 
 
-def full(primary, input_costs):
+def full():
     gates = completions()
+    primary, by_unit = primary_metrics(), {}
+    input_costs = costs_and_inputs(by_unit)
     control = read(face.PUBLIC / (kd.NAME + '.json'))
     assert control['seal'] == gates[kd.OUT.name]['seal'] and not control['GT_open_attempts']
     source = dict()
@@ -162,10 +166,11 @@ def full(primary, input_costs):
         source[slot] = result['directions']
 
     agg = defaultdict(Counter)
+    visual_match = defaultdict(Counter)
     control_seal = read(kd.OUT / 'before_GT.json')
     for p, h in control_seal['units'].items():
         root = Path(p)
-        tag, d, _ = root.parts[-3:]
+        tag, d, video = root.parts[-3:]
         receipt = root / 'sealed.json'
         assert sha(receipt) == h
         row = read(receipt)
@@ -173,6 +178,12 @@ def full(primary, input_costs):
         for view, detail in row['outputs'].items():
             assert detail['steps'] == 4800 and detail['features'] == 9352
             assert detail['actual_calls'] == row['calls'] == detail['cost']['samples']
+            if tag!='FULL':
+                main=by_unit[tag,d,video]
+                assert main['calls']==row['calls']
+                main_tokens,other_tokens=main['tokens'],detail['cost']['visual_tokens']
+                visual_match[tag,d,view].update(videos=1, same=int(main_tokens==other_tokens),
+                    primary_lower=int(main_tokens<other_tokens), primary_higher=int(main_tokens>other_tokens))
             agg[tag,d,view].update(calls=row['calls'], videos=1, steps=4800,
                                    tokens=detail['cost']['visual_tokens'],
                                    worker_seconds=detail['wall_seconds'],
@@ -218,8 +229,11 @@ def full(primary, input_costs):
                                   delta_best_same=x, delta_best_full=y, paired=actual)
             for view in kd.VIEWS:
                 z=agg[tag,d,view]
+                compare=visual_match[tag,d,view]
+                assert compare['videos']==z['videos']==input_costs[tag,d]['videos']
                 cost_rows.append([tag,d,view,input_costs[tag,d]['calls'],input_costs[tag,d]['tokens'],
-                                  z['calls'],z['tokens'],z['teacher_forward_seconds'],z['fit_seconds'],z['worker_seconds']])
+                                  z['calls'],z['tokens'],compare['same'],compare['primary_lower'],compare['primary_higher'],
+                                  z['teacher_forward_seconds'],z['fit_seconds'],z['worker_seconds']])
         macro=float(np.mean([primary[tag,d]['HOTA'] for d in face.gaze.PAIRS]))
         summary.append([tag,macro,np.mean(deltas),sum(x>0 for x in deltas),np.mean(full_deltas),sum(x>0 for x in full_deltas)])
         detailed[tag]=result_by_d
@@ -229,6 +243,7 @@ def full(primary, input_costs):
              ', '.join(map(str,c['ruled_out_full'])) or '—'] for d,c in ceilings.items()]
     write(face.PUBLIC / (NAME + '.json'), dict(gates=gates, summary=summary, results=detailed,
           ceilings=ceilings, bound_sha256=sha(bound_path),
+          visual_comparison={f'{t}_{d}_{v}':x for (t,d,v),x in visual_match.items()},
           control_costs={f'{t}_{d}_{v}':x for (t,d,v),x in agg.items()}))
     (face.PUBLIC / (NAME + '.md')).write_text('\n\n'.join((
         '# 六方向五档公平检验和双向固定人数',
@@ -247,7 +262,10 @@ def full(primary, input_costs):
         table(['方向','固定 MOT 上限','25% 同量最高差','满额最高差','满额排除的增益档'],limits),
         '## 同量与满量成本',
         '此处工作进程时间含图、特征准备及普通拟合阶段的实际工作段。前端资产可能已缓存，工程端到端时延另见原图报告。',
-        table(['档','方向','教师视野','主问答','主视觉 token','对照问答','对照视觉 token','对照教师秒','拟合秒','worker 秒'],cost_rows),
+        '每个同量单元已经验证实际教师次数相同。不同地址可能触发不同视觉曝光，'
+        '逐视频的视觉 token 相等／主较少／主较多分别给出。主较多的单元不能支持同等或更低视觉费用的主张。',
+        table(['档','方向','教师视野','主问答','主视觉 token','对照问答','对照视觉 token',
+               '同 token 视频','主较少视频','主较多视频','对照教师秒','拟合秒','worker 秒'],cost_rows),
         table(['档','方向','视野','问答','视觉 token','优化步','拟合秒','worker 秒'],full_costs),
         '[共同截止与主成本](face_route1_fair_synthesis_20261202_INPUTS.md) · [原图实测](face_causal_raw_joined_20261202.md) · [机器表](face_route1_fair_synthesis_20261202.json)',
     ))+'\n', encoding='utf-8')
@@ -257,11 +275,10 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('phase', choices=('prepare','full'))
     phase=parser.parse_args().phase
-    inputs, metrics = costs_and_inputs(), primary_metrics()
     if phase=='prepare':
-        prepare(metrics, inputs)
+        prepare(primary_metrics(),costs_and_inputs())
     else:
-        full(metrics, inputs)
+        full()
 
 
 if __name__ == '__main__':

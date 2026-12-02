@@ -247,3 +247,6 @@ if __name__=='__main__':
         if args.independent_f25:
             OUT=OUT.with_name('face_causal_f25_independent_counts_20261202')
         globals()[args.phase](args.independent_f25)
+        if args.phase=='evaluate' and args.independent_f25:
+            from scripts import a800_face_route1_fair_report as report
+            report.full()
