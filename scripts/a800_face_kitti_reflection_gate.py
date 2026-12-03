@@ -47,11 +47,9 @@ def transform(arm, row, images, prompt):
         row['flipped'] if arm == 'MIRROR' else original) + reflect(rest)
 
 
-def preference(ledger, tr):
+def historical_gain(ledger, tr):
     others = [v for track, v in ledger.items() if track != tr]
-    if len(others) < 4:
-        return False
-    return np.mean([x / n for x, n in others]) >= .03
+    return float(np.mean([x / n for x, n in others])) if len(others) >= 4 else None
 
 
 def contract():
@@ -66,8 +64,8 @@ def contract():
     assert reflect(reflect(text)) == text
     assert transform('FOIL', row, [image, image], text)[1].count('right') == 1
     assert transform('RESIDUAL', row, [image, image], text)[0][0] is image
-    assert not preference({i:(.8,1) for i in range(4)}, 1)
-    assert preference({i:(.8,1) for i in range(5)}, 1)
+    assert historical_gain({i:(.8,1) for i in range(4)}, 1) is None
+    assert historical_gain({i:(.8,1) for i in range(5)}, 1) == .8
     print('PASS exact reflection, coordinate transport, side falsification and leave-track-out online gate', flush=True)
 
 
@@ -218,7 +216,8 @@ def stream(rows):
         numbers = {a: np.array([x['arms'][a]['prob'] for x in values]) for a in ASK}
         compatible = np.asarray([spec['compatible'][str(tr)] for tr in tracks])
         p,qf = numbers['ORIGINAL'], numbers['MIRROR']
-        flags = np.array([preference(done,tr) for tr in tracks])
+        gains = np.array([historical_gain(done,tr) for tr in tracks], dtype=float)
+        flags = gains >= .03
         probabilities = {**numbers,
                          'ORIGINAL_GEOM':p*compatible, 'MIRROR_GEOM':qf*compatible,
                          'PAIR_GEOM':.5*(p+qf)*compatible,
@@ -227,7 +226,7 @@ def stream(rows):
         for i,tr in enumerate(tracks):
             if not compatible[i]:
                 updates[tr].append(p[i]**2 - qf[i]**2)
-        yield t, q, tracks, spec, probabilities, flags
+        yield t, q, tracks, spec, probabilities, flags, gains
 
 
 def report():
@@ -247,7 +246,10 @@ def report():
         r = read(f)
         assert not r['GT_open_attempts'] and r['plan']==sha(f.parents[1]/'plan.json')
         assert r['scores_sha']==sha(f.with_name('scores.json'))
-        costs[shard] = dict(card=r['physical_gpu'], arms=r['costs'], n=r['rows'], wall=r['wall_seconds'])
+        teacher = r['teacher']
+        costs[shard] = dict(card=r['physical_gpu'], arms=r['costs'], n=r['rows'], wall=r['wall_seconds'],
+                            peak_allocated=teacher['peak_allocated_bytes'], cache_hits=teacher['cache_hits'],
+                            frozen_sha=teacher['teacher_weight_sha256'])
         assert len({a['tokens'] for a in r['costs'].values()})==1
         specs = {(x['frame'],x['query']['query_id']):x for x in read(f.parents[1]/'plan.json')['cases'][v]['lists']}
         for a in read(f.with_name('scores.json')):
@@ -274,32 +276,43 @@ def report():
             folder = Path(unit['task']['folder'])
             assert sha(folder/'predictions_seal.json') == unit['seal_sha256']
             donors[d] = gaze.mask_from_seal(folder,md)
-        used = Counter()
-        for t,q,tr,spec,a,flags in stream(rows):
+        used = Counter(addresses=0, independent_history=0, mirror=0, changed=0)
+        peak = None
+        for t,q,tr,spec,a,flags,gains in stream(rows):
             cols = [loc[t,i] for i in tr]
             i = queries[q]
             g = dict(prob=a, track_ids=tr, truth=labels[i,cols], counts={d:int(x[i,cols].sum()) for d,x in donors.items()})
             for s in ('overall', v, str(spec['kind']), 'left' if spec['side']<0 else 'right'):
                 all_groups[s].append(g)
             used['addresses'] += len(tr)
+            observed = gains[np.isfinite(gains)]
+            used['independent_history'] += len(observed)
+            if len(observed):
+                bound = float(max(observed))
+                peak = bound if peak is None else max(peak, bound)
             used['mirror'] += int(flags.sum())
             used['changed'] += int(np.count_nonzero(a['ORIGINAL_GEOM'] != a['PREQ_GEOM']))
-        steering[v] = dict(used)
+        steering[v] = dict(used, best_historical_gain=peak)
     measures = {k:probe.metrics(z,REPORT) for k,z in all_groups.items()}
     baseline, x = measures['overall'], measures['overall']['PREQ_GEOM']
     passed = all(x['Brier'] < baseline[a]['Brier'] and x['FP'] <= baseline[a]['FP'] and
                  all(x['matches'][d] > baseline[a]['matches'][d] for d in ('C2','C5'))
                  for a in ('ORIGINAL_GEOM','RESIDUAL_GEOM'))
+    peak = max(a['peak_allocated'] for a in costs.values()) / 1024**3
+    hour = sum(a['wall'] for a in costs.values()) / 3600
     report = dict(passed=passed, measures=measures, costs=costs, steering=steering, seal=sha(p), wall=master['wall'],
+                  GPU_hours=hour, peak_allocated_GiB=peak, admission_sha=sha(OUT/'admission.json'),
                   GT_open_attempts=0, real_teacher_calls=4*sum(x['n'] for x in costs.values()))
     write(PUBLIC/(NAME+'.json'),report)
     rows = [[k,a,r['Brier'],r['macro_AUC'],r['TP'],r['FP'],r['FN'],r['matches']['C2'],r['matches']['C5']]
             for k, m in measures.items() for a, r in m.items()]
     notes = ['# KITTI 冻结教师的方位镜像核验',
              f"预登记的单读出门槛{'通过' if passed else '未通过'}。8 个互斥分片共进行 {report['real_teacher_calls']} 次冻结教师推理。"
-             f"并行墙钟 {master['wall']:.2f} 秒。镜像前后逐地址视觉 token 相同。各臂 GPU、时间和读取数量见机器表。",
+             f"并行墙钟 {master['wall']:.2f} 秒，占用时长之和 {hour:.4f} GPU 小时，单卡峰值分配 {peak:.3f} GiB。"
+             '镜像前后逐地址视觉 token 相同。各臂 GPU、时间和读取数量见机器表。',
              table(['切面','读出','Brier','同帧 AUROC','TP','FP','FN','原 C2 数量命中','原 C5 数量命中'], rows),
-             table(['录像','探针地址','选择镜像','兼容概率改变'],[[v,*a.values()] for v,a in steering.items()]),
+             table(['录像','探针地址','有足量独立历史','选择镜像','兼容概率改变','最大历史 Brier 改善'],
+                   [[v,*a.values()] for v,a in steering.items()]),
              '在线读出只在已有证据来自其他物理轨迹、且严格早于当前帧时才选择镜像。历史探针对全部四臂都实际支付。'
              '生成 GT 打开为零，帧号和候选 ID 全部一致。此表为探针结果。'
              '固定数量命中只在本次采样的候选集合内按对应父方法数量计算。',
