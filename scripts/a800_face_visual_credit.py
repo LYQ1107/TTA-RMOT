@@ -80,7 +80,7 @@ def contract():
     print('PASS eye-route token roles, exact causal spending cutoff, prior-address exclusion',flush=True)
 
 
-def prepare():
+def prepare(keys=None):
     from transformers import AutoProcessor
     guard = gaze.generation_guard()
     contract()
@@ -91,7 +91,9 @@ def prepare():
     assert not manifest['GT_open_attempts'] and len(manifest['units']) == 148
     plan_path = face.OUT/'plan.json'
     cases = {(u['case']['pair'], u['case']['evaluated_video']):u for u in read(plan_path)['units']}
-    chosen = sorted({key for key in cases if key[0] in ('C2','C5')} | set(face.CASES))
+    if keys is None:
+        keys = {key for key in cases if key[0] in ('C2','C5')} | set(face.CASES)
+    chosen = sorted(keys)
     units, cards = {}, {}
     for d,v in chosen:
         unit = cases[d,v]
@@ -125,7 +127,7 @@ def prepare():
             if arm=='RESCALE' or original_tokens!=reduced_tokens:
                 units[f'{arm}/{d}/{v}']=list(range(len(original))) if original_tokens!=reduced_tokens else [0]
         print('input',d,v,len(original),original_tokens,original_tokens-reduced_tokens,flush=True)
-    assert len(cards)==12 and not guard
+    assert len(cards)==len(chosen) and not guard
     write(OUT/'plan.json',dict(cards=cards,units=units,source={str(seal):sha(seal),str(plan_path):sha(plan_path)},
                                GT_open_attempts=len(guard)))
 
@@ -352,8 +354,9 @@ def verify_clock(moves,original,tokens):
         assert meter['spent']<=meter['reserved']
 
 
-def score(key, plan, fingerprint, teacher):
+def score(key, plan, fingerprint, teacher, *, publish=compact_predictions, verify=None):
     arm,d,v=key.split('/')
+    verify = gaze.verify_predictions if verify is None else verify
     card=plan['cards'][f'{d}/{v}']
     root=OUT/'units'/key
     root.mkdir(parents=True,exist_ok=True)
@@ -362,7 +365,7 @@ def score(key, plan, fingerprint, teacher):
         z=read(f)
         assert z['plan']==fingerprint and not z['GT_open_attempts']
         for row in z['tasks']:
-            gaze.verify_predictions(Path(row['folder']))
+            verify(Path(row['folder']))
         return str(f),sha(f)
     context=input_for(card)
     base,original,meta,obs,_=context
@@ -391,7 +394,7 @@ def score(key, plan, fingerprint, teacher):
     assert not replay and earlier.charges==[r for r in agent.charges if r['frame']<=mid]
     np.testing.assert_array_equal(result[:,obs[:,0]<=mid],sub)
     path=root/'predictions'
-    tasks=[compact_predictions(path,meta,result.ravel(),card,arm,base['task'])]
+    tasks=[publish(path,meta,result.ravel(),card,arm,base['task'])]
     if swap:
         parent,rank,reused,_,_=walk(card,root/'base_order','BASE',context,journal=original,record_order=True)
         assert not reused
@@ -400,7 +403,7 @@ def score(key, plan, fingerprint, teacher):
         o=exchange.operational_order(rank,old,obs)
         for name,mat in [('REDIRECT_AT_BASE',project_framewise(p,old,obs)),
                          ('BASE_AT_REDIRECT',project_framewise(o,result,obs))]:
-            tasks.append(compact_predictions(root/name,meta,mat.ravel(),card,name,base['task']))
+            tasks.append(publish(root/name,meta,mat.ravel(),card,name,base['task']))
     write(root/'actions.json',paid)
     write(root/'batches.json',teacher.book)
     write(root/'credits.json',agent.charges)
