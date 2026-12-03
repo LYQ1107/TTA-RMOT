@@ -359,8 +359,10 @@ def launch(stage):
     source = {str(OUT/d/'plan.json'):sha(OUT/d/'plan.json') for d in DIRECTIONS}
     if stage=='replay_worker':
         source[str(OUT/'observations.json')] = sha(OUT/'observations.json')
+    tokens = sum(read(Path(read(OUT/d/'plan.json')['cases'][v]['statement'][0]))['unit']['tokens'] for d,v in units)
+    assert tokens==1927866
     write(OUT/(name+'.json'),dict(units={str(p):sha(p) for p in paths},sources=source,
-              totals=dict(queries=1724,calls=10456),seconds=perf_counter()-start,GT_open_attempts=0))
+              totals=dict(queries=1724,calls=10456,tokens=tokens),seconds=perf_counter()-start,GT_open_attempts=0))
     print('SEALED',name,len(paths),flush=True)
 
 
@@ -398,6 +400,25 @@ def ledger(d,v):
                                controls=data['costs'],source=sha(marker))
 
 
+def project_slots(meta,obs,raw,book,facts,v):
+    ids = {q['expression_id']:i for i,q in enumerate(meta['episodes'])}
+    scopes = [rules(q['query_text']) for q in meta['episodes']]
+    bank = meta['videos'][v]
+    with Image.open(Path(bank['image_root'])/f'{int(obs[0,0]):06d}.png') as frame:
+        mid = frame.width/2
+    xy = np.array([line.split(',')[2:6] for line in bank['lines']],float)
+    sides = np.where(xy[:,0]+xy[:,2]<=mid,-1,np.where(xy[:,0]>=mid,1,0))
+    indices = {tuple(x):i for i,x in enumerate(obs)}
+    tape = [(r['frame_id'],ids[r['query_id']],r['track_id'],r['probability']) for r in book]
+    values = {}
+    for slot,(name,p) in facts.items():
+        t,q,k,_ = tape[slot]
+        j = indices[t,k]
+        lo,hi = bounds(scopes[q],{name:p},sides[j])
+        values[slot] = float(np.clip(expit(raw[q,j]),lo,hi))
+    return values,tape,sides,scopes
+
+
 def replay_worker(d,v):
     from scripts.a800_face_causal_pareto_kd import configure
 
@@ -412,29 +433,17 @@ def replay_worker(d,v):
     f,pin = plan['independent']
     standard = read(Path(f))['task']
     assert sha(Path(f))==pin
-    _,_,_,_,meta,obs,independent_mask,raw = archive.bank(dict(original['unit'],task=formal))
+    _,_,_,_,meta,obs,_,raw = archive.bank(original['unit'])
     independent_mask = gaze.mask_from_seal(Path(standard['folder']),meta)
-    idx = {q['expression_id']:i for i,q in enumerate(meta['episodes'])}
-    scopes = [rules(q['query_text']) for q in meta['episodes']]
     tab = meta['videos'][v]
     kinds,_ = motion.typed_candidates(tab)
-    with Image.open(Path(tab['image_root'])/f'{int(obs[0,0]):06d}.png') as frame:
-        mid = frame.width/2
-    xy = np.array([line.split(',')[2:6] for line in tab['lines']],float)
-    sides = np.where(xy[:,0]+xy[:,2]<=mid,-1,np.where(xy[:,0]>=mid,1,0))
-    indices = {tuple(x):i for i,x in enumerate(obs)}
+    values,tape,sides,scopes = project_slots(meta,obs,raw,book,facts,v)
     addresses = defaultdict(list)
-    tape = []
-    for r in book:
-        t,q,k,p = r['frame_id'],idx[r['query_id']],r['track_id'],r['probability']
-        tape.append((t,q,k,p))
+    for t,q,k,_ in tape:
         addresses[t].append((q,k))
     replacement = list(book)
-    for slot,(a,vector) in facts.items():
-        t,q,k,p = tape[slot]
-        j = indices[t,k]
-        lo,hi = bounds(scopes[q],{a:vector},sides[j])
-        replacement[slot] = dict(book[slot],probability=float(np.clip(expit(raw[q,j]),lo,hi)))
+    for slot,prob in values.items():
+        replacement[slot] = dict(book[slot],probability=prob)
     base_class = PRIMARY.BudgetGaze
 
     class FixedClock(base_class):
@@ -484,6 +493,8 @@ def replay_worker(d,v):
 
 
 def evaluate():
+    from scripts.a800_face_proxy_risk import truth
+
     result = official.evaluate(OUT,methods=METHODS,expected_units=8)
     metrics = result['metrics']['native']
     summary = defaultdict(Counter)
@@ -498,7 +509,33 @@ def evaluate():
     n = sum(x['measurement']['new_calls'] for x in result['audits'].values())
     status = any(all(row.values()) for row in gates.values())
     teacher = read(OUT/'observations.json')
-    result.update(teacher_new_calls=n,eligible=status,checks=gates,summary=summary,teacher=teacher,root=str(OUT))
+    pairing = defaultdict(Counter)
+    for ref,digest in read(OUT/'before_GT.json')['units'].items():
+        path = Path(ref)
+        u = read(path)
+        assert sha(path)==digest and not u['GT_open_attempts']
+        d,v = u['key'].split('/')
+        plan,book,attributes,_ = ledger(d,v)
+        source,digest = plan['statement']
+        assert sha(Path(source))==digest
+        _,_,_,_,meta,observations,_,raw = archive.bank(read(Path(source))['unit'])
+        y = truth(meta,TARGET,v)
+        q = {a['expression_id']:i for i,a in enumerate(meta['episodes'])}
+        obs = {tuple(x):i for i,x in enumerate(meta['videos'][v]['observations'])}
+        projections,_,_,_ = project_slots(meta,observations,raw,book,attributes,v)
+        measured = {(r['frame_id'],r['query_id'],r['track_id']):r['arms']['ORIGINAL']['prob']
+                    for r in read(OUT/d/v/'scores.json')}
+        for j,prob in projections.items():
+            r = book[j]
+            f,k,query = r['frame_id'],r['track_id'],r['query_id']
+            target = bool(y[q[query],obs[f,k]])
+            controls = measured[f,query,k]
+            a = pairing[d,attributes[j][0]]
+            a.update(n=1,positive=int(target),direct_sq=(controls-target)**2,projected_sq=(prob-target)**2,
+                     correct_direct=int((controls>.5)==target),correct_projected=int((prob>.5)==target))
+    assert sum(x['n'] for x in pairing.values())*2==n
+    result.update(teacher_new_calls=n,eligible=status,checks=gates,summary=summary,teacher=teacher,root=str(OUT),
+                  matched_slot_diagnostic={f'{d}/{a}':dict(row) for (d,a),row in pairing.items()})
     write(PUBLIC/(NAME+'.json'),result)
     rows = [[d,m,x['HOTA'],x['HOTA']-g['BASE']['HOTA'],x['HOTA']-g['FORMAL']['HOTA'],x['DetA'],x['AssA'],x['IDF1'],x['rows']]
             for d,g in metrics.items() for m,x in g.items()]
@@ -510,6 +547,9 @@ def evaluate():
              [k,z['measurement']['new_calls']//2,z['measurement']['controls']['ORIGINAL']['tokens'],
               z['measurement']['controls']['ORIGINAL']['forward'],z['measurement']['controls']['ATTRIBUTE']['forward']]
              for k,z in result['audits'].items()]),
+        table(['方向／属性','配对地址','真候选','原问 Brier','属性投影 Brier','原问答对','投影答对'],[
+            [f'{d}/{a}',r['n'],r['positive'],r['direct_sq']/r['n'],r['projected_sq']/r['n'],
+             r['correct_direct'],r['correct_projected']] for (d,a),r in sorted(pairing.items())]),
         f'生成 GT 打开 0，严格因果前缀逐行一致，官方复算误差 0.0。真实问答采集墙钟 {teacher["seconds"]:.3f} 秒，回放墙钟 {result["generated_seconds"]:.3f} 秒。四个 KITTI DEV 视频只报点估计。',
         f'[预登记]({PROTOCOL.name}) · [逐属性、全量指标及封存]({NAME}.json)',
     ])+'\n',encoding='utf-8')
