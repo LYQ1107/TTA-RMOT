@@ -61,6 +61,44 @@ def continuity(obs, nominal, p, signs, locks, eligible, sham=False):
     return result,dict(stats)
 
 
+def matched_control(obs, nominal, stay, probability, signs, locks, key):
+    """Match the frame, query, sign, and number of actual exchanges."""
+    out=nominal.copy()
+    diagnostics=Counter()
+    for frame,cols in gaze.by_frame(obs).items():
+        previous,actual=nominal[:,cols],stay[:,cols]
+        changed=np.flatnonzero(np.any(previous!=actual,axis=1))
+        for q in changed:
+            incoming=cols[~previous[q]&actual[q]]
+            outgoing=cols[previous[q]&~actual[q]]
+            assert len(incoming)==len(outgoing)==1
+            a,b=int(incoming[0]),int(outgoing[0])
+            sign=signs[q,a]
+            assert signs[q,b]==sign and not (locks[q,a] or locks[q,b])
+            same=(signs[q,cols]==sign)&~locks[q,cols]
+            enter=cols[~previous[q]&same]
+            leave=cols[previous[q]&same]
+            loss=probability[q,a]-probability[q,b]
+            candidate=probability[q,enter][:,None]-probability[q,leave][None,:]
+            valid=(np.abs(candidate)<=BAND)&((enter[:,None]!=a)|(leave[None,:]!=b))
+            x,y=np.where(valid)
+            if len(x):
+                difference=np.abs(candidate[x,y]-loss)
+                closest=np.flatnonzero(difference==difference.min())
+                seed=int.from_bytes(sha256(f'0/{key}/{frame}/{q}'.encode()).digest()[:4],'big')
+                i=closest[np.random.RandomState(seed).randint(len(closest))]
+                a,b=int(enter[x[i]]),int(leave[y[i]])
+                diagnostics['different_pairs']+=1
+                diagnostics['posterior_gap_error']+=float(difference[i])
+            else:
+                diagnostics['same_pair']+=1
+            out[q,a],out[q,b]=True,False
+        np.testing.assert_array_equal(out[:,cols].sum(1),previous.sum(1))
+        np.testing.assert_array_equal((out[:,cols]!=previous).sum(1),(actual!=previous).sum(1))
+        np.testing.assert_array_equal(out[:,cols][locks[:,cols]],previous[locks[:,cols]])
+    return out,dict(diagnostics)
+
+
 def contract():
     obs=np.array([[1,8],[1,9],[2,8],[2,9],[4,8],[4,9]])
     original=np.array([[True,False,False,True,False,True]])
@@ -83,6 +121,13 @@ def contract():
     large_gap=prob.copy()
     large_gap[0,2]=0.2
     np.testing.assert_array_equal(continuity(obs,original,large_gap,zero,unlocked,enabled)[0],original)
+    obs2=np.array([[10,1],[10,2],[10,3],[10,4]])
+    m0=np.array([[False,False,True,True]])
+    m1=np.array([[True,False,False,True]])
+    p2=np.array([[.5,.7,.51,.71]])
+    m2,tr=matched_control(obs2,m0,m1,p2,np.zeros_like(m0,dtype=np.int8),np.zeros_like(m0),'test')
+    np.testing.assert_array_equal(m2,[[False,True,True,False]])
+    assert tr['different_pairs']==1
     print('PASS exact counts, query/track constraints, paid identity, gap reset, sham and causal prefix',flush=True)
 
 
@@ -126,13 +171,13 @@ def alias(row):
                 SHAM_AT_FORMAL=tasks['OURS_AT_FORMAL'],STAY_NATIVE=tasks['SCENE_ORIGINAL_LOCK'])
 
 
-def one(job):
+def one(job, diagnostic=False):
     import torch
     torch.set_num_threads(1)
     guard=gaze.generation_guard()
     key,scene_pin,inputs=job
     d,v=key.split('/')
-    root=OUT/'units'/key
+    root=OUT/('matched_control' if diagnostic else 'units')/key
     marker=root/'sealed.json'
     if marker.exists():
         previous=read(marker)
@@ -147,7 +192,10 @@ def one(job):
     assert not saved['GT_open_attempts'] and saved['repeat_official_bit_exact']
     if not saved['extra']:
         root.mkdir(parents=True,exist_ok=True)
-        write(marker,dict(tasks=alias(saved),parent_pin=scene_pin,GT_open_attempts=len(guard),teacher_calls=0,
+        inherited=alias(saved)
+        if diagnostic:
+            inherited={'MATCHED_SHAM':inherited['STAY_AT_FORMAL']}
+        write(marker,dict(tasks=inherited,parent_pin=scene_pin,GT_open_attempts=len(guard),teacher_calls=0,
                           stats={},ledger_cost=saved['budget'],extra=0,seconds=0))
         return str(marker),sha(marker)
     card=inputs['card']
@@ -210,6 +258,21 @@ def one(job):
         for res in (post,fixed_stay,sham):
             np.testing.assert_array_equal(res[:,cols].sum(1),known['FORMAL'][:,cols].sum(1))
         np.testing.assert_array_equal(native[:,cols].sum(1),known['SCENE_ORIGINAL_LOCK'][:,cols].sum(1))
+    if diagnostic:
+        baseline_path=OUT/'units'/key/'sealed.json'
+        original_pin=read(OUT/'before_GT.json')['units'][str(baseline_path)]
+        assert sha(baseline_path)==original_pin
+        measured=read(baseline_path)
+        np.testing.assert_array_equal(scene.read_decision(measured['tasks']['POST_AT_FORMAL'],meta),post)
+        np.testing.assert_array_equal(scene.read_decision(measured['tasks']['STAY_AT_FORMAL'],meta),fixed_stay)
+        value,account=matched_control(obs,post,fixed_stay,live,signs,locks,key)
+        assert sum(account.get(k,0) for k in ('same_pair','different_pairs'))==fstats.get('exchanges',0)
+        choice=measured['tasks']['STAY_AT_FORMAL'] if np.array_equal(value,fixed_stay) else (
+            stored.save_mask(root/'MATCHED_SHAM',meta,value.ravel(),card,'MATCHED_SHAM',baseline['task']))
+        assert not guard
+        write(marker,dict(tasks={'MATCHED_SHAM':choice},stats=account,parent_pin=scene_pin,primary_pin=original_pin,
+                          GT_open_attempts=0,teacher_calls=0,seconds=perf_counter()-start))
+        return str(marker),sha(marker)
     tasks={a:saved['tasks'][a] for a in REFS}
     cache=[(known[a],t) for a,t in tasks.items()]
     for name,new in zip(ARMS,(post,fixed_stay,sham,native),strict=True):
@@ -226,7 +289,11 @@ def one(job):
     return str(marker),sha(marker)
 
 
-def generate():
+def one_matched(job):
+    return one(job,diagnostic=True)
+
+
+def generate(diagnostic=False):
     guard=gaze.generation_guard()
     contract()
     origin=scene.OUT/'before_GT.json'
@@ -242,11 +309,15 @@ def generate():
         jobs.append((key,pin,cards[key]))
     started=perf_counter()
     with ProcessPoolExecutor(max_workers=12) as pool:
-        sealed=dict(pool.map(one,sorted(jobs)))
+        sealed=dict(pool.map(one_matched if diagnostic else one,sorted(jobs)))
     assert not guard and len(sealed)==90
-    write(OUT/'before_GT.json',dict(units=sealed,GT_open_attempts=0,new_teacher_calls=0,
+    write(OUT/('matched_before_GT.json' if diagnostic else 'before_GT.json'),dict(units=sealed,GT_open_attempts=0,new_teacher_calls=0,
                                     parent={str(origin):sha(origin)},generation_wall=perf_counter()-started))
     print('sealed fixed-count continuity',len(sealed),'units',flush=True)
+
+
+def generate_matched():
+    return generate(diagnostic=True)
 
 
 def archived_metric(task,scratch,hashes):
@@ -359,7 +430,71 @@ def evaluate():
     print(judgement,passed,flush=True)
 
 
+def evaluate_matched():
+    from flex_uda.a100.fast_evaluation_reuse import evaluate_many
+    source=OUT/'matched_before_GT.json'
+    z=read(source)
+    primary=read(OUT/'before_GT.json')
+    assert not z['GT_open_attempts'] and not z['new_teacher_calls']
+    dest=face.PUBLIC/NAME
+    original=read(dest.with_suffix('.json'))
+    cache=original['csv_archive']|read(face.PUBLIC/(scene.NAME+'.json'))['csv_archive']
+    rows={}
+    for path,fingerprint in z['units'].items():
+        file=Path(path)
+        assert sha(file)==fingerprint
+        r=read(file)
+        assert not r['GT_open_attempts']
+        key=str(file.parent.relative_to(OUT/'matched_control'))
+        parent=OUT/'units'/key/'sealed.json'
+        assert sha(parent)==primary['units'][str(parent)]
+        old=read(parent)
+        rows[key]=dict(r,tasks=dict(r['tasks'],**{m:old['tasks'][m] for m in ('FORMAL','STAY_AT_FORMAL')}))
+        assert old['stats'].get('STAY_AT_FORMAL',{}).get('exchanges',0)==sum(
+            r['stats'].get(k,0) for k in ('same_pair','different_pairs'))
+    assert len(rows)==90
+    assets={t['folder']:t for r in rows.values() for t in r['tasks'].values()}
+    with TemporaryDirectory(prefix='tta-credit-event-matched-',dir='/dev/shm') as directory:
+        paths={k:archived_metric(t,Path(directory),cache) for k,t in assets.items()}
+        uncached={k:t for k,t in paths.items() if not (Path(t['folder'])/'official_completion.json').exists()}
+        new=evaluate_many(list(uncached.values()),max_workers=16,use_cache=False) if uncached else {'evaluated':0}
+        archive=dict(stored.compact_official(t,assets[k]) for k,t in uncached.items())
+        results={}
+        for tag,omit in [('FULL45',False),('HOLDOUT44',True)]:
+            results[tag]={}
+            for d in ('C3','C4'):
+                case=[r for k,r in rows.items() if k.startswith(d+'/') and not (omit and k.endswith('/'+scene.PILOT))]
+                assert len(case)==(44 if omit else 45)
+                metrics,quality={},{}
+                for name in ('FORMAL','STAY_AT_FORMAL','MATCHED_SHAM'):
+                    metrics[name],quality[name],error=face.result([paths[r['tasks'][name]['folder']] for r in case])
+                    assert error==0.
+                original_metrics=original['panels'][tag][d]['metrics']['STAY_AT_FORMAL']
+                assert original_metrics==metrics['STAY_AT_FORMAL']
+                usage=Counter()
+                for r in case:
+                    usage.update(r['stats'])
+                results[tag][d]=dict(metrics=metrics,usage=dict(usage),
+                    bootstrap=stored.cluster(quality,metrics,[('STAY_AT_FORMAL','MATCHED_SHAM')]))
+    original['matched_sham_A1']=dict(panels=results,source={str(source):sha(source)},official=new,archived=archive,
+                                    teachers=0,GT_open_attempts=0,wall=z['generation_wall'])
+    write(dest.with_suffix('.json'),original)
+    marker='## 事后诊断 A1 交换事件与后验代价匹配'
+    doc=dest.with_suffix('.md').read_text().split(marker,1)[0].rstrip()
+    strings=[marker,
+           '固定每帧每表达的实际换入和换出次数。匹配队服符号与后验代价，保留同样的问答保护。',
+           table(['范围','方向','真实身份延续 HOTA','等交换对照 HOTA','配对 95% 区间','不同替换','共用替换','平均概率差偏移'],[
+              [tag,d,z['metrics']['STAY_AT_FORMAL']['HOTA'],z['metrics']['MATCHED_SHAM']['HOTA'],
+               str(z['bootstrap']['intervals']['STAY_AT_FORMAL-MATCHED_SHAM']),
+               z['usage'].get('different_pairs',0),z['usage'].get('same_pair',0),
+               f"{z['usage'].get('posterior_gap_error',0.)/max(1,z['usage'].get('different_pairs',0)):.6f}"]
+              for tag,u in results.items() for d,z in u.items()]),
+           '这项诊断在主评测完成后登记，门槛仍按原主实验计算。']
+    dest.with_suffix('.md').write_text(doc+'\n\n'+'\n\n'.join(strings)+'\n')
+    print({tag:{d:z['bootstrap'] for d,z in u.items()} for tag,u in results.items()},flush=True)
+
+
 if __name__ == '__main__':
     p=ArgumentParser()
-    p.add_argument('action',choices=('contract','generate','evaluate'))
+    p.add_argument('action',choices=('contract','generate','evaluate','generate_matched','evaluate_matched'))
     globals()[p.parse_args().action]()
