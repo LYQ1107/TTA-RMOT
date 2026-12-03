@@ -1,0 +1,421 @@
+{
+  "seal": "9120bf3d093b56624b51eb8d61e1c1164d785c149a045f71da8ae83ac934b1b0",
+  "metrics": {
+    "SINGLE_320": {
+      "candidate": {
+        "F1": 0.5822368421052632,
+        "TP": 177,
+        "FP": 236,
+        "FN": 18,
+        "recall": 0.9076923076923077,
+        "Brier": 0.06045016694177588,
+        "accuracy": 0.9252941176470588,
+        "AP": 0.6030633527650491,
+        "AUROC": 0.9700556022240889
+      },
+      "presence": {
+        "F1": 0.52,
+        "TP": 39,
+        "FP": 71,
+        "FN": 1,
+        "recall": 0.975,
+        "Brier": 0.14617589584931717,
+        "accuracy": 0.8305882352941176,
+        "AP": 0.5906842858263633,
+        "AUROC": 0.9591558441558442
+      },
+      "same_frame_AUC": 0.8528732193732194,
+      "mixed": 25,
+      "hits": {
+        "C1": 117,
+        "C6": 125
+      },
+      "detected_frame_episodes": 40
+    },
+    "SINGLE_224": {
+      "candidate": {
+        "F1": 0.5807560137457045,
+        "TP": 169,
+        "FP": 218,
+        "FN": 26,
+        "recall": 0.8666666666666667,
+        "Brier": 0.059885676681825074,
+        "accuracy": 0.928235294117647,
+        "AP": 0.5856317189427777,
+        "AUROC": 0.9681779271170847
+      },
+      "presence": {
+        "F1": 0.5416666666666666,
+        "TP": 39,
+        "FP": 65,
+        "FN": 1,
+        "recall": 0.975,
+        "Brier": 0.14137631698496,
+        "accuracy": 0.8447058823529412,
+        "AP": 0.5552591402579223,
+        "AUROC": 0.9550974025974026
+      },
+      "same_frame_AUC": 0.8695205905205906,
+      "mixed": 25,
+      "hits": {
+        "C1": 116,
+        "C6": 126
+      },
+      "detected_frame_episodes": 40
+    },
+    "PAIR_224": {
+      "candidate": {
+        "F1": 0.5372670807453416,
+        "TP": 173,
+        "FP": 276,
+        "FN": 22,
+        "recall": 0.8871794871794871,
+        "Brier": 0.06699140459198777,
+        "accuracy": 0.9123529411764706,
+        "AP": 0.5615071962956499,
+        "AUROC": 0.964499379975199
+      },
+      "presence": {
+        "F1": 0.5128205128205128,
+        "TP": 40,
+        "FP": 76,
+        "FN": 0,
+        "recall": 1.0,
+        "Brier": 0.16711417257397007,
+        "accuracy": 0.8211764705882353,
+        "AP": 0.5998765620465583,
+        "AUROC": 0.9617532467532468
+      },
+      "same_frame_AUC": 0.8366003626003626,
+      "mixed": 25,
+      "hits": {
+        "C1": 119,
+        "C6": 127
+      },
+      "detected_frame_episodes": 40
+    },
+    "PAIR_280": {
+      "candidate": {
+        "F1": 0.5139318885448917,
+        "TP": 166,
+        "FP": 285,
+        "FN": 29,
+        "recall": 0.8512820512820513,
+        "Brier": 0.07277807273241077,
+        "accuracy": 0.9076470588235294,
+        "AP": 0.5654420880204003,
+        "AUROC": 0.9628929157166287
+      },
+      "presence": {
+        "F1": 0.5,
+        "TP": 40,
+        "FP": 80,
+        "FN": 0,
+        "recall": 1.0,
+        "Brier": 0.17374992111260526,
+        "accuracy": 0.8117647058823529,
+        "AP": 0.6335827884725092,
+        "AUROC": 0.9627272727272728
+      },
+      "same_frame_AUC": 0.8394084434084433,
+      "mixed": 25,
+      "hits": {
+        "C1": 118,
+        "C6": 126
+      },
+      "detected_frame_episodes": 40
+    }
+  },
+  "costs": {
+    "SINGLE_320": {
+      "calls": 3400,
+      "forward": 101.1558113672072,
+      "vision": 340000,
+      "language": 196800
+    },
+    "SINGLE_224": {
+      "calls": 3400,
+      "forward": 92.9363931058906,
+      "vision": 227392,
+      "language": 196800
+    },
+    "PAIR_224": {
+      "calls": 1836,
+      "forward": 62.28794837417081,
+      "vision": 180472,
+      "language": 129640
+    },
+    "PAIR_280": {
+      "calls": 1836,
+      "forward": 69.0138473205734,
+      "vision": 280568,
+      "language": 129640
+    }
+  },
+  "shared_tail": {
+    "calls": 272,
+    "forward": 18.955623415648006,
+    "vision": 27200,
+    "language": 15744
+  },
+  "bootstrap": {
+    "SINGLE_224": {
+      "F1": [
+        -0.034062500901275015,
+        0.02483509060495092
+      ],
+      "Brier": [
+        -0.004594667295569336,
+        0.004069499788996957
+      ],
+      "presence_AP": [
+        -0.13162920806512163,
+        0.03553763835499433
+      ]
+    },
+    "PAIR_224": {
+      "F1": [
+        -0.10023796060627256,
+        -0.0019591149057703
+      ],
+      "Brier": [
+        -0.0020692314893707973,
+        0.015275002894600927
+      ],
+      "presence_AP": [
+        -0.059362545519362944,
+        0.10013507444802226
+      ]
+    },
+    "PAIR_280": {
+      "F1": [
+        -0.12100890419990791,
+        -0.02567126927489867
+      ],
+      "Brier": [
+        0.004207458449616577,
+        0.02059327641842816
+      ],
+      "presence_AP": [
+        -0.05558294991484049,
+        0.17938117419323227
+      ]
+    }
+  },
+  "gates": {
+    "F1": false,
+    "recall": true,
+    "Brier": true,
+    "presence_AP": true,
+    "vision": true
+  },
+  "wall": 66.26569718902465,
+  "actual": 9656,
+  "candidates": 3400,
+  "videos": 25,
+  "groups": 425,
+  "swaps": {
+    "1": 780,
+    "0": 784
+  },
+  "outside_options": {
+    "PAIR_224": 0,
+    "PAIR_280": 0
+  },
+  "GPU": [
+    {
+      "GPU": "0",
+      "plan": "2d6a87ac8431635f264f54a4b3cfb11a89444c8c12c4596d78dd9fc5abb1cc8d",
+      "frozen": {
+        "logical_calls": 0,
+        "new_calls": 0,
+        "cache_hits": 0,
+        "forward_seconds": 0.0,
+        "equivalent_forward_seconds": 0.0,
+        "batches": 0,
+        "cache": {
+          "complete_raw_responses": 0,
+          "pending_leases": 0,
+          "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_dance_pair_presence_20261203/teacher_0.sqlite"
+        },
+        "teacher_weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+        "backend_unmodified": true,
+        "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "model_load_seconds": 9.47356410510838,
+        "peak_allocated_bytes": 4596800512
+      },
+      "wall": 56.20392582390923,
+      "GT_open_attempts": 0
+    },
+    {
+      "GPU": "2",
+      "plan": "2d6a87ac8431635f264f54a4b3cfb11a89444c8c12c4596d78dd9fc5abb1cc8d",
+      "frozen": {
+        "logical_calls": 0,
+        "new_calls": 0,
+        "cache_hits": 0,
+        "forward_seconds": 0.0,
+        "equivalent_forward_seconds": 0.0,
+        "batches": 0,
+        "cache": {
+          "complete_raw_responses": 0,
+          "pending_leases": 0,
+          "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_dance_pair_presence_20261203/teacher_1.sqlite"
+        },
+        "teacher_weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+        "backend_unmodified": true,
+        "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "model_load_seconds": 8.190843119984493,
+        "peak_allocated_bytes": 4596800512
+      },
+      "wall": 55.23417498997878,
+      "GT_open_attempts": 0
+    },
+    {
+      "GPU": "3",
+      "plan": "2d6a87ac8431635f264f54a4b3cfb11a89444c8c12c4596d78dd9fc5abb1cc8d",
+      "frozen": {
+        "logical_calls": 0,
+        "new_calls": 0,
+        "cache_hits": 0,
+        "forward_seconds": 0.0,
+        "equivalent_forward_seconds": 0.0,
+        "batches": 0,
+        "cache": {
+          "complete_raw_responses": 0,
+          "pending_leases": 0,
+          "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_dance_pair_presence_20261203/teacher_2.sqlite"
+        },
+        "teacher_weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+        "backend_unmodified": true,
+        "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "model_load_seconds": 9.74396557896398,
+        "peak_allocated_bytes": 4596800512
+      },
+      "wall": 54.6734203560045,
+      "GT_open_attempts": 0
+    },
+    {
+      "GPU": "4",
+      "plan": "2d6a87ac8431635f264f54a4b3cfb11a89444c8c12c4596d78dd9fc5abb1cc8d",
+      "frozen": {
+        "logical_calls": 0,
+        "new_calls": 0,
+        "cache_hits": 0,
+        "forward_seconds": 0.0,
+        "equivalent_forward_seconds": 0.0,
+        "batches": 0,
+        "cache": {
+          "complete_raw_responses": 0,
+          "pending_leases": 0,
+          "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_dance_pair_presence_20261203/teacher_3.sqlite"
+        },
+        "teacher_weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+        "backend_unmodified": true,
+        "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "model_load_seconds": 8.349962037988007,
+        "peak_allocated_bytes": 4596800512
+      },
+      "wall": 56.13783031201456,
+      "GT_open_attempts": 0
+    },
+    {
+      "GPU": "5",
+      "plan": "2d6a87ac8431635f264f54a4b3cfb11a89444c8c12c4596d78dd9fc5abb1cc8d",
+      "frozen": {
+        "logical_calls": 0,
+        "new_calls": 0,
+        "cache_hits": 0,
+        "forward_seconds": 0.0,
+        "equivalent_forward_seconds": 0.0,
+        "batches": 0,
+        "cache": {
+          "complete_raw_responses": 0,
+          "pending_leases": 0,
+          "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_dance_pair_presence_20261203/teacher_4.sqlite"
+        },
+        "teacher_weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+        "backend_unmodified": true,
+        "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "model_load_seconds": 8.312667403020896,
+        "peak_allocated_bytes": 4596800512
+      },
+      "wall": 53.95902638405096,
+      "GT_open_attempts": 0
+    },
+    {
+      "GPU": "6",
+      "plan": "2d6a87ac8431635f264f54a4b3cfb11a89444c8c12c4596d78dd9fc5abb1cc8d",
+      "frozen": {
+        "logical_calls": 0,
+        "new_calls": 0,
+        "cache_hits": 0,
+        "forward_seconds": 0.0,
+        "equivalent_forward_seconds": 0.0,
+        "batches": 0,
+        "cache": {
+          "complete_raw_responses": 0,
+          "pending_leases": 0,
+          "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_dance_pair_presence_20261203/teacher_5.sqlite"
+        },
+        "teacher_weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+        "backend_unmodified": true,
+        "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "model_load_seconds": 9.828630610951222,
+        "peak_allocated_bytes": 4596800512
+      },
+      "wall": 51.63149018201511,
+      "GT_open_attempts": 0
+    },
+    {
+      "GPU": "7",
+      "plan": "2d6a87ac8431635f264f54a4b3cfb11a89444c8c12c4596d78dd9fc5abb1cc8d",
+      "frozen": {
+        "logical_calls": 0,
+        "new_calls": 0,
+        "cache_hits": 0,
+        "forward_seconds": 0.0,
+        "equivalent_forward_seconds": 0.0,
+        "batches": 0,
+        "cache": {
+          "complete_raw_responses": 0,
+          "pending_leases": 0,
+          "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_dance_pair_presence_20261203/teacher_6.sqlite"
+        },
+        "teacher_weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+        "backend_unmodified": true,
+        "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "model_load_seconds": 9.71072774392087,
+        "peak_allocated_bytes": 4596800512
+      },
+      "wall": 52.45473903010134,
+      "GT_open_attempts": 0
+    },
+    {
+      "GPU": "1",
+      "plan": "2d6a87ac8431635f264f54a4b3cfb11a89444c8c12c4596d78dd9fc5abb1cc8d",
+      "frozen": {
+        "logical_calls": 0,
+        "new_calls": 0,
+        "cache_hits": 0,
+        "forward_seconds": 0.0,
+        "equivalent_forward_seconds": 0.0,
+        "batches": 0,
+        "cache": {
+          "complete_raw_responses": 0,
+          "pending_leases": 0,
+          "path": "/data3/user/FlexHook-TTA-A800/a100_runs/visual_classical_20261121/six_direction_20261122/face_dance_pair_presence_20261203/teacher_7.sqlite"
+        },
+        "teacher_weight_sha256": "9a13380b4279bc98f4680bd083ff4995fdcfec120cfded459513be90d041a956",
+        "backend_unmodified": true,
+        "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "model_load_seconds": 9.553803461021744,
+        "peak_allocated_bytes": 4596800512
+      },
+      "wall": 58.192125320085324,
+      "GT_open_attempts": 0
+    }
+  ],
+  "evaluation_seconds": 7.991973986965604,
+  "GT_open_attempts": 0
+}

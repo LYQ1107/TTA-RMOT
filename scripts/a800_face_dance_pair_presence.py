@@ -277,18 +277,17 @@ def predictions(row, arm):
     return np.asarray(guesses), 1-no
 
 
-def classification(y,p,weight=None, *, always=False):
-    from sklearn.metrics import average_precision_score, roc_auc_score
+def classification(y,p,*, always=False):
+    from scripts.a800_face_kitti_reference_line import auc
+    from scripts.diag_pf_query_information import average_precision
 
-    w = np.ones(len(y)) if weight is None else weight
     hard = p>=.5
-    tp,fp,fn = w[y & hard].sum(),w[~y & hard].sum(),w[y & ~hard].sum()
+    tp,fp,fn = (y & hard).sum(),(~y & hard).sum(),(y & ~hard).sum()
     group = dict(F1=float(2*tp/max(1,2*tp+fp+fn)),TP=int(tp), FP=int(fp),FN=int(fn),
-                 recall=float(tp/max(1,tp+fn)),Brier=float(np.average(np.square(p-y),weights=w)),
-                 accuracy=float(np.average(y==hard,weights=w)),
-                 AP=float(average_precision_score(y,p,sample_weight=w)))
+                 recall=float(tp/max(1,tp+fn)),Brier=float(np.square(p-y).mean()),
+                 accuracy=float((y==hard).mean()),AP=average_precision(p,y))
     if always:
-        group['AUROC'] = float(roc_auc_score(y,p,sample_weight=w))
+        group['AUROC'] = auc(y,p)
     return group
 
 
@@ -326,8 +325,10 @@ def intervals(packs, index, frame_index):
             continue
         d = []
         for w in weights:
-            a,b = (classification(v[0],v[1],w[index]) for v in (data, source))
-            x,z = (classification(v[2],v[3],w[frame_index]) for v in (data,source))
+            ci = np.repeat(np.arange(len(index)),w[index])
+            fi = np.repeat(np.arange(len(frame_index)),w[frame_index])
+            a,b = (classification(v[0][ci],v[1][ci]) for v in (data,source))
+            x,z = (classification(v[2][fi],v[3][fi]) for v in (data,source))
             d.append([a['F1']-b['F1'],a['Brier']-b['Brier'],x['AP']-z['AP']])
         result[arm] = dict(zip(('F1','Brier','presence_AP'),np.quantile(d,[.025,.975],axis=0).T.tolist(),strict=True))
     return result
