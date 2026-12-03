@@ -32,7 +32,7 @@ METHODS = shared.METHODS
 ANCHOR_RECEIPT = PUBLIC/'face_kitti_packed_fixation_canonical_20261204.json'
 
 
-def shortlist(obs, raw, base, book, texts, names, target, types):
+def shortlist(obs, raw, base, book, texts, names, target, types, *, max_queries=3):
     frames = gaze.by_frame(obs)
     age = visible_age(obs)
     ttl = archive.FPS[target]
@@ -69,7 +69,7 @@ def shortlist(obs, raw, base, book, texts, names, target, types):
                          key=lambda p:(percent[p],names[p]))
         primary = missing[:1]+surplus[:1]
         rest = sorted(missing[1:]+surplus[1:],key=lambda p:(-abs(percent[p]-.5),names[p]))
-        query_set = (primary+rest)[:3]
+        query_set = (primary+rest)[:max_queries]
         addresses.append([[p,'REMOVE' if base[p,j] else 'ADD',float(percent[p])] for p in query_set])
         for p in [q,*query_set]:
             seen[p,k] = t
