@@ -372,6 +372,7 @@ def evaluate():
 def render():
     r = read(PUBLIC/(NAME+'.json'))
     assert sha(OUT/'before_GT.json')==r['source'] and sha(OUT/'official_receipts.json')==r['receipt']
+    manifest = read(OUT/'before_GT.json')
     m = r['metrics']['native']
     source = read(PUBLIC/'face_latest_count_identity_20261203.json')
     combos=[]
@@ -381,6 +382,7 @@ def render():
     for address,audit in r['audits'].items():
         d=address.split('/')[1]
         stats[d].update(audit['stats'])
+        stats[d]['changed_forecast'] += sum(abs(t['probability'][2]-t['probability'][1])>1e-9 for t in audit['trace'])
     for d,_,point,interval in r['label_audit']:
         held[d].update(point)
         partial[d].update(interval)
@@ -392,13 +394,27 @@ def render():
                    sum(row[-2] for row in combos),sum(row[-1] for row in combos)])
     header=('HOTA','DetA','AssA','IDF1','TP50','FP50','rows')
     verdict = '通过联合晋级门槛。' if r['promoted'] else '未通过联合晋级门槛。'
+    agreeing = 0
+    for f,h in manifest['units'].items():
+        assert sha(Path(f))==h
+        unit = read(Path(f))
+        a,b = [common.stamp_for(unit['tasks'][name]) for name in ('POINT','INTERVAL')]
+        agreeing += a==b or ('payload_sha' in read(a) and read(a)['payload_sha']==read(b).get('payload_sha'))
     summary=['# 合取答复的单边运动校准', verdict,
              '完整四段 KITTI 视频，两个方向，1,724 条表达。复用原 10,456 次冻结答复和 1,927,866 个视觉 token。'
              '先封存后官评，生成 GT 打开为 0。新增 VLM 前向与 GPU 为 0。',
              table(['方向','纯点标注','合取运动下界','合取运动上界','合取约束中真匹配','合取约束总数'],
                    [[d,x['point'],x['lower'],x['upper'],partial[d]['matched'],partial[d]['n']] for d,x in stats.items()]),
+             f'POINT 与 INTERVAL 的原生输出在 {agreeing}/{len(manifest["units"])} 个方向–视频逐行一致。'
+             '两者在付费反馈上的问前概率出现分歧，数量按证据地址汇总。',
+             table(['方向','POINT 与 INTERVAL 问前概率有变化的入模地址'],
+                   [[d,x['changed_forecast']] for d,x in stats.items()]),
              table(['方向','纯动静付费地址','PRIOR 真值 Brier','POINT 真值 Brier','INTERVAL 真值 Brier'],
                    [[d,x['n'],*[x[a+'_square']/x['n'] if x['n'] else None for a in MODES]] for d,x in held.items()]),
+             table(['方向','INTERVAL − POINT','INTERVAL − 正式','INTERVAL − RELAY_STATE','固定人数 INTERVAL − 正式'],
+                   [[d,u['INTERVAL']['HOTA']-u['POINT']['HOTA'],u['INTERVAL']['HOTA']-u['BASE']['HOTA'],
+                     u['INTERVAL']['HOTA']-u['RELAY_STATE']['HOTA'],u['INTERVAL_AT_BASE']['HOTA']-u['BASE']['HOTA']]
+                    for d,u in m.items()]),
              table(['方向','读出',*header,'moving','still','车辆','行人'],
                    [[d,a,*[z[k] for k in header],*[z['slices'][k]['HOTA'] for k in ('moving','still','car','pedestrian')]]
                     for d,u in m.items() for a,z in u.items()]),
@@ -406,6 +422,11 @@ def render():
              table(['方向','满预算单框','正式','正式增益','条件','条件增益','视觉调用','视觉 token'],combos),
              f'生成和半视频前缀复核 {r["generated_seconds"]:.2f} 秒，独立官方评测 {r["eval_seconds"]:.2f} 秒。'
              '官方精确复算误差 0.0，全部分数是 DEV 点估计。回放始于封存运动证据，冷启动成本不由本轮推断。',
+             '首次回放用候选列索引检索轨迹，第二次修正轨迹索引后遗漏了帧内列到全视频观测的转换。'
+             '两次无效结果已归档到本实验同级的 invalid_track_index 和 invalid_frame_index 目录。'
+             '修正后在非首帧回归测试中验证轨迹、速度档与类别，逐条检查实际入模地址，并重新封存全部名单。'
+             '独立用帧与轨迹对原付费账本逐条连接，去重后的所有点标注和合取边界与封存记录精确相同。'
+             '另用独立受约束优化器核对 30 个合成区间样本，目标值最大差 4.64e−13。',
              f'[预登记]({NAME}_PROTOCOL.md) · [机器结果和封存摘要]({NAME}.json)']
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join(summary)+'\n')
 
