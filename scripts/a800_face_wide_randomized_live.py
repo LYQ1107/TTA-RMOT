@@ -294,6 +294,25 @@ def check_active_repeat(items):
             for d,x in deltas.items()}
 
 
+def check_overlap(items):
+    guard = gaze.generation_guard()
+    by_direction = defaultdict(list)
+    for key,unit in items:
+        _,_,slots = addresses(unit)
+        marker,path = observation_paths(key)
+        assert read(marker)['scores']==sha(path)
+        with np.load(path,allow_pickle=False) as p:
+            books = []
+            for arm in SIDES:
+                positions = ((t,k,q,view) for t,root,k,view,others in slots[arm] for q in (root,*others))
+                books.append(dict(zip(positions,p[arm],strict=True)))
+        a,b = books
+        by_direction[key.split('/')[0]].extend(abs(float(a[k])-float(b[k])) for k in a.keys() & b.keys())
+    assert not guard
+    return {d:dict(n=len(x),mean=float(np.mean(x)),p99=float(np.quantile(x,.99)),max=max(x))
+            for d,x in by_direction.items()}
+
+
 def design_unit(item):
     guard=gaze.generation_guard()
     key,unit=item
@@ -650,6 +669,7 @@ def evaluate():
     macro = {m:{k:float(np.mean([v[k] for v in rows.values()])) for k in next(iter(rows.values()))} for m,rows in effects.items()}
     observation = read(OUT/'evidence_all.json')
     ablation_repeat = check_active_repeat(registry['units'].items())
+    overlap = check_overlap(registry['units'].items())
     support = read(OUT/'design.json')
     assert support['source']==sha(OUT/'registration.json') and not support['GT_open_attempts']
     absolute = [[d,a,r[a]['HOTA'],r[a]['DetA'],r[a]['AssA'],r[a]['IDF1']] for d,r in metrics.items()
@@ -684,6 +704,9 @@ def evaluate():
              '该实验共享原始图像输入，属于 DEV 对照。',
              table(['方向','重算原主动组答复','绝对差均值','绝对差 p99','最大绝对差'],
                    [[d,*[x[k] for k in ('n','mean','p99','max')]] for d,x in sorted(ablation_repeat.items())]),
+             '两个选址臂在完全相同的帧、视路、候选和文字上偶有重合。下表核对这些地址在不同同图问题组合中的答复差异。',
+             table(['方向','两臂重合答复','绝对差均值','绝对差 p99','最大绝对差'],
+                   [[d,*[x[k] for k in ('n','mean','p99','max')]] for d,x in sorted(overlap.items())]),
              '随机化以原时间表为条件。对每个实际有配额的帧、检测类别与查询组，单个候选–表达对的'
              '纳入概率为该组配额除以组大小。下表描述随机对照可以触及的组合范围。'
              '加权有效答复数只反映权重差异，区间仍按视频聚类。',
@@ -693,7 +716,8 @@ def evaluate():
              'WIDE 是已封存主方法的方向参照。当前固定人数的主动与随机之差仅解释两种相同学生读出。',
              f'[登记]({PROTOCOL.name}) · [完整收据、置信区间和结果]({NAME}.json)']
     write(PUBLIC/(NAME+'.json'),dict(scores=scores,macro=macro,effects=effects,quality=gt,fixed_query=fixed_query,
-                                    observation=observation,active_probability_repeat=ablation_repeat,design=support,
+                                    observation=observation,active_probability_repeat=ablation_repeat,
+                                    shared_address_probability_repeat=overlap,design=support,
                                     training=fit,before_GT=sha(OUT/'before_GT.json')))
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join(lines)+'\n')
     print('PAIRED ACQUISITION OFFICIAL',macro,flush=True)
