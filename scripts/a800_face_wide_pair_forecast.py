@@ -73,8 +73,9 @@ def interval(records):
     draws=np.random.RandomState(0).randint(len(ends),size=(2000,len(ends)))
     sums=ends[draws].sum(axis=1)
     ok=sums[:,1]>0
-    ci=np.quantile(sums[ok,0]/sums[ok,1],[.025,.975]).tolist() if ok.any() else None
-    return dict(clusters=len(ends),draws_with_evidence=int(ok.sum()),interval=ci)
+    supported=int(np.count_nonzero(ends[:,1]))
+    ci=np.quantile(sums[ok,0]/sums[ok,1],[.025,.975]).tolist() if supported>1 else None
+    return dict(clusters=len(ends),supported_clusters=supported,draws_with_evidence=int(ok.sum()),interval=ci)
 
 
 def study():
@@ -98,17 +99,25 @@ def study():
     for d,x in sorted(total.items()):
         rate=[x[p]/x['defined'] if x['defined'] else None for p in POLICIES]
         strong=[x[p+'_strong']/x['strong'] if x['strong'] else None for p in POLICIES]
-        bounds=intervals.get(d,{}).get('interval')
-        rows.append([d,x['comparisons'],x['repeat'],x['defined'],*rate,x['strong'],*strong,bounds])
+        ci=intervals.get(d,{})
+        rows.append([d,x['comparisons'],x['repeat'],x['defined'],*rate,x['strong'],*strong,
+                     ci.get('supported_clusters'),ci.get('draws_with_evidence'),ci.get('interval')])
     evidence_sha=run.sha(evidence)
     receipts=dict(units=result,total=total,intervals=intervals,source=evidence_sha,GT_open_attempts=0)
     run.write(OUT/'sealed.json',receipts)
     run.write(run.PUBLIC/(NAME+'.json'),receipts)
+    comparisons=sum(x['comparisons'] for x in total.values())
+    repeated=sum(x['repeat'] for x in total.values())
+    kitti=sum(total[d]['repeat'] for d in ('C2','C5'))
     doc=['# 同句异轨答复的前序预报',
          '完整 148 单元，按时间先预报后写入当次答复。间隔小于一个视频秒，两个轨迹全程可见。'
          '生成不访问 GT。区间为前次教师相对本帧冻结源的符号准确率差。',
-         table(['方向','异轨比较','可预报','方向已定','前次教师','冻结源','历史均值','高差子集',
-                '前次教师','冻结源','历史均值','视频聚类区间'],rows),
+         f'{comparisons:,} 个去重比较中，只有 {repeated:,} 个有同句同轨对的有效前序观察'
+         f'（{repeated/comparisons:.2%}），其中 {kitti} 个来自 KITTI。',
+         table(['方向','异轨比较','可预报','方向已定','前次教师','冻结源','历史均值','绝对差≥.5',
+                '高差前次教师','高差冻结源','高差历史均值','有证据的视频组','有效重采样','视频聚类区间'],rows),
+         '只有一个视频组有可预报比较时单列计数。区间按至少包含一个有证据视频组的重采样计算，'
+         '样本稀少时需结合有证据的视频组数。',
          '这里的标签为下一次冻结答复，判断真实排序修正需结合独立官方匹配结果。',
          f'[登记]({NAME}_PROTOCOL.md) · [逐视频统计]({NAME}.json)']
     (run.PUBLIC/(NAME+'.md')).write_text('\n\n'.join(doc)+'\n')
