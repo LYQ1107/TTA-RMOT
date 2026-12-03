@@ -132,7 +132,7 @@ def reference(unit,tag):
     return s['calls'],sha(file)
 
 
-def scores(case,tag,cap,teacher,*,saved=None,cutoff=None):
+def scores(case,tag,cap,teacher,*,saved=None,cutoff=None,tape_uses_observed_view=False):
     import torch
 
     f=FrameFeatures(case['pair'],case['evaluated_video'])
@@ -188,6 +188,8 @@ def scores(case,tag,cap,teacher,*,saved=None,cutoff=None):
                         cost.update(visual_tokens=v['visual_tokens'],input_tokens=v['input_tokens'])
             else:
                 ans=saved[cursor:cursor+len(calls)]
+                if tape_uses_observed_view:
+                    calls=[dict(req,view=row['request']['view']) for req,row in zip(calls,ans,strict=True)]
                 assert [r['request'] for r in ans]==calls
                 cursor+=len(ans)
             rows.extend(ans)

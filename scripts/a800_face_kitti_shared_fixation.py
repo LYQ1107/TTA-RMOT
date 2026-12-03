@@ -272,7 +272,10 @@ def launch():
     print('PARITY',passed,errors,flush=True)
 
 
-def replay(obs, raw, base, paid, answers, *, ttl=TTL):
+def replay(obs, raw, base, paid, answers, *, ttl=TTL, held_probabilities=None):
+    if held_probabilities is not None:
+        assert held_probabilities.shape==base.shape
+        held_probabilities.fill(.5)
     columns = {tuple(row):i for i,row in enumerate(obs)}
     lock = np.zeros_like(base)
     for t,q,k,*_ in paid:
@@ -304,12 +307,14 @@ def replay(obs, raw, base, paid, answers, *, ttl=TTL):
                 continue
             label = p>=.9
             trusted = p>=.98 or p<=.02 or (old is not None and old[0]<t and old[1]==label)
-            state[key] = (t,label,trusted)
+            state[key] = (t,label,trusted,p)
             results['POINT'][q,ix[j]] = label
-        for (q,k),(_,label,trusted) in state.items():
+        for (q,k),(_,label,trusted,p) in state.items():
             col=ix[pos[k]]
             assert not lock[q,col]
             results['HOLD'][q,col] = label
+            if held_probabilities is not None:
+                held_probabilities[q,col] = p
             if trusted:
                 results['CONFIRMED'][q,col] = label
         old, new = base[:,ix], results['HOLD'][:,ix]
