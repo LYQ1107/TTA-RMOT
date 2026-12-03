@@ -302,7 +302,7 @@ def launch():
 
 
 def metrics(rows, arm):
-    tp = fp = fn = hits = mixed = 0
+    tp = fp = fn = hits = ceiling = mixed = 0
     brier = rank = 0.
     for r, label in rows:
         answer = r['arms'][arm]
@@ -314,22 +314,23 @@ def metrics(rows, arm):
         brier += float(np.square(p - label).sum())
         ix = np.lexsort((r['tracks'], -s))[:r['count']]
         hits += int(label[ix].sum())
+        ceiling += min(r['count'], int(label.sum()))
         if label.sum() == 1:
             gap = s[label][0] - s[~label][0]
             mixed += 1
             rank += float(gap > 0) + .5 * float(gap == 0)
     return dict(lists=len(rows), mixed=mixed, rank=rank/mixed if mixed else None,
-                hits=hits, TP=tp, FP=fp, FN=fn, f1=2*tp/max(1, 2*tp+fp+fn),
+                hits=hits, count_ceiling=ceiling, TP=tp, FP=fp, FN=fn, f1=2*tp/max(1, 2*tp+fp+fn),
                 brier=brier/(2*len(rows)) if rows else None)
 
 
-def clustered(rows, arm):
+def clustered(rows, arm, reference='BASE'):
     values = defaultdict(lambda: np.zeros(2))
     for r, y in rows:
         if y.sum() != 1:
             continue
         pair = []
-        for k in (arm, 'BASE'):
+        for k in (arm, reference):
             s = np.asarray([a['yes_logit'] - a['no_logit'] for a in r['arms'][k]])
             rank = s[y][0] - s[~y][0]
             pair.append(float(rank > 0) + .5 * float(rank == 0))
@@ -375,26 +376,34 @@ def evaluate():
                 groups[f'{d}/{zone}'] = scoped
     stats = {g: {arm: metrics(rs, arm) for arm in ARMS} for g, rs in groups.items()}
     bootstrap = {g: {arm: clustered(groups[g], arm) for arm in ARMS[1:]} for g in ('Pooled', *DIRECTIONS)}
+    relative = {g: clustered(groups[g], 'TARGET', 'OTHER') for g in ('Pooled', *DIRECTIONS)}
     agg = stats['Pooled']
     gate = (bootstrap['Pooled']['TARGET']['difference'] >= .03 and bootstrap['Pooled']['TARGET']['ci'][0] > 0
             and all(bootstrap[d]['TARGET']['difference'] > 0 and stats[d]['TARGET']['hits'] > stats[d]['BASE']['hits']
                     for d in DIRECTIONS)
             and agg['TARGET']['rank'] > max(agg[k]['rank'] for k in ('OTHER', 'GRAY')))
     write(PUBLIC / (NAME + '.json'), dict(seal=sha(sealed), lists=len(rows), rejected=reject, metrics=stats,
-          bootstrap=bootstrap, GPU=audited, passed=gate, wall=s['wall'], evaluation=perf_counter() - start,
+          bootstrap=bootstrap, target_vs_other=relative, GPU=audited, passed=gate, wall=s['wall'],
+          evaluation=perf_counter() - start,
           GT_open_attempts=0))
     body = [
         '# SportsMOT 衣物颜色隔离',
         f'预登记通过：**{gate}**。共 {len(rows)} 个成对名单和 {2*len(rows)} 个候选，'
         f'跨 {len(y)} 个 SportsMOT 视频。因衣物区面积不足跳过 {reject} 组。'
         '所有候选同原 FACE-v6 净中央凹问法、视觉 token 和尺寸。封存后单独使用 v4 固定 IoU，结果为 DEV。',
-        table(['范围', '臂', '名单', '混合名单', '排序', '固定人数真命中', 'Brier', 'TP', 'FP', 'FN', 'F1'],
-              [[g, k, a['lists'], a['mixed'], a['rank'], a['hits'], a['brier'], a['TP'], a['FP'], a['FN'], a['f1']]
+        table(['范围', '臂', '名单', '混合名单', '排序', '固定人数真命中', '固定人数上界', 'Brier', 'TP', 'FP', 'FN', 'F1'],
+              [[g, k, a['lists'], a['mixed'], a['rank'], a['hits'], a['count_ceiling'], a['brier'],
+                a['TP'], a['FP'], a['FN'], a['f1']]
                for g, d in stats.items() for k, a in d.items()]),
         table(['范围', '干预', '相对 BASE 排序变化', '95% CI', '原录像簇'],
               [[g, k, a['difference'], a['ci'], a['clusters']] for g, d in bootstrap.items() for k, a in d.items()]),
-        table(['A800', '臂', '真实前向候选数', '视觉 token', '前向秒', '进程墙钟秒'],
-              [[r['GPU'], k, c['calls'], c['tokens'], c['forward'], r['elapsed']]
+        table(['探索性归因', 'TARGET − OTHER 排序差', '95% CI', '原录像簇'],
+              [[g, a['difference'], a['ci'], a['clusters']] for g, a in relative.items()]),
+        '本次实际支持的查询均为只写衣着颜色的描述，按登记取上半身。固定人数上界使用事后 GT，'
+        '只衡量这组名单中的排序空间。样本对通过原付费时钟抽取，不能直接外推到两方向所有衣物表达。',
+        table(['A800', '臂', '真实前向候选数', '视觉 token', '前向秒', '进程墙钟秒', '峰值 GiB'],
+              [[r['GPU'], k, c['calls'], c['tokens'], c['forward'], r['elapsed'],
+                r['frozen']['peak_allocated_bytes']/1024**3]
                for r in audited for k, c in r['cost'].items()]),
         f'调度到封存 {s["wall"]:.2f} 秒。生成打开 GT 0，未来帧 0，缓存命中 0，'
         f'原冻结模型每卡 SHA 校验通过。共 {8*len(rows)} 个真实候选前向。'
