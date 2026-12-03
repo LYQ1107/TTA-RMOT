@@ -2,6 +2,7 @@
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 from statistics import mean
 from time import perf_counter
@@ -12,7 +13,6 @@ from scipy.special import expit
 from scripts import a800_face_causal_association_gain as causal
 
 NAME = 'face_causal_answer_memory_20261203'
-OUT = causal.OUT.with_name(NAME)
 METHODS = ('SOURCE', 'ANSWER', 'RECURSIVE')
 gaze, archive = causal.gaze, causal.archive
 read, write, sha = causal.read, causal.write, causal.sha
@@ -82,6 +82,14 @@ def replay(obs, base, margin, lock, book, fps):
     return output, dict(stats, final_trust=feedback.weight)
 
 
+def paid_frame_lock(obs, shape, book):
+    positions = {tuple(row[:2]): j for j, row in enumerate(obs)}
+    mask = np.zeros(shape, dtype=bool)
+    for frame, q, track, *_ in book:
+        mask[q, positions[frame, track]] = True
+    return mask
+
+
 def contract():
     obs = np.array([[0, 1], [0, 2], [1, 1], [1, 2], [3, 1], [3, 2]])
     base = np.array([[1, 0, 1, 0, 1, 0]], dtype=bool)
@@ -98,10 +106,13 @@ def contract():
     locked[0, 2] = True
     result, _ = replay(obs, base, score, locked, book, 10)
     np.testing.assert_array_equal(result['ANSWER'], base)
+    frame_lock = paid_frame_lock(obs, base.shape, book)
+    np.testing.assert_array_equal(frame_lock, [[1, 1, 1, 0, 0, 0]])
+    assert (frame_lock <= causal.lock_rows(obs, base.shape, book)).all()
     print('PASS independent historical evidence, current-frame order, gap reset, lock and prefix', flush=True)
 
 
-def generate_one(item):
+def generate_one(item, out, lock_mode):
     guard = gaze.generation_guard()
     file, pin = item
     assert sha(Path(file)) == pin
@@ -110,9 +121,10 @@ def generate_one(item):
     unit = plan['unit']
     d, v, _, target, metadata, obs, base, margin = archive.bank(unit)
     old = unit['task']
-    path = OUT / 'native' / d / v
+    path = out / 'native' / d / v
     book = plan['paid']
-    lock = causal.lock_rows(obs, base.shape, book)
+    lock_fn = causal.lock_rows if lock_mode == 'suffix' else paid_frame_lock
+    lock = lock_fn(obs, base.shape, book)
     result, stats = replay(obs, base, margin, lock, book, archive.FPS[target])
     prefix = obs[:, 0] <= (int(obs[0, 0]) + int(obs[-1, 0])) // 2
     short, _ = replay(obs[prefix], base[:, prefix], margin[:, prefix], lock[:, prefix], book, archive.FPS[target])
@@ -124,10 +136,11 @@ def generate_one(item):
             path / arm, metadata, mask.ravel(), card, arm, old)
     assert not guard
     return causal.seal(path, dict(key=f'{d}/{v}', audit=stats, tasks=tasks, source=pin,
-                                 queries=len(metadata['episodes']), calls=unit['calls'], tokens=unit['tokens']))
+                                 lock_mode=lock_mode, queries=len(metadata['episodes']), calls=unit['calls'],
+                                 tokens=unit['tokens']))
 
 
-def generate():
+def generate(out, lock_mode):
     guard = gaze.generation_guard()
     start = perf_counter()
     contract()
@@ -136,19 +149,21 @@ def generate():
     assert not before['GT_open_attempts']
     assert all(sha(Path(v)) == h for v, h in before['margin_hashes'].items())
     with ProcessPoolExecutor(12) as pool:
-        units = dict(pool.map(generate_one, before['plans'].items()))
+        worker = partial(generate_one, out=out, lock_mode=lock_mode)
+        units = dict(pool.map(worker, before['plans'].items()))
     totals = Counter()
     for path in units:
         row = read(Path(path))
         totals.update({k: row[k] for k in ('queries', 'calls', 'tokens')})
     assert len(units) == 148 and dict(totals) == dict(queries=3506, calls=14038, tokens=2422554) and not guard
-    write(OUT / 'before_GT.json', dict(units=units, sources={str(source): sha(source)},
+    write(out / 'before_GT.json', dict(units=units, sources={str(source): sha(source)}, lock_mode=lock_mode,
                                       seconds=perf_counter()-start, totals=dict(totals), GT_open_attempts=0))
     print('SEALED', len(units), dict(totals), flush=True)
 
 
-def evaluate():
-    result = causal.evaluate(out=OUT, methods=METHODS, expected_units=148)
+def evaluate(out):
+    lock_mode = read(out / 'before_GT.json').get('lock_mode', 'suffix')
+    result = causal.evaluate(out=out, methods=METHODS, expected_units=148)
     groups = result['metrics']['native']
     fields = ('HOTA', 'DetA', 'AssA', 'IDF1')
     macro = {a: {k: mean(row[a][k] for row in groups.values()) for k in fields} for a in ('BASE', *METHODS)}
@@ -159,8 +174,8 @@ def evaluate():
     gate = (macro['RECURSIVE']['HOTA'] - macro['BASE']['HOTA'] >= .2
             and macro['RECURSIVE']['AssA'] > macro['BASE']['AssA']
             and sum(v > 0 for v in delta.values()) >= 4)
-    result.update(macro=macro, gate=gate, coverage=dict(coverage), recursive_HOTA_delta=delta)
-    write(causal.PUBLIC / f'{NAME}.json', result)
+    result.update(macro=macro, gate=gate, coverage=dict(coverage), recursive_HOTA_delta=delta, lock_mode=lock_mode)
+    write(causal.PUBLIC / f'{out.name}.json', result)
     table = causal.fair.table
     metrics = [[d, a, *[row[a][k] for k in fields]] for d, row in {**groups, '均值': macro}.items() for a in macro]
     support = ('observations', 'continuous_answer', 'replaceable_lists', 'reachable_lists',
@@ -172,13 +187,23 @@ def evaluate():
                        '可及观测', '在线复核', '源历史行变更', '真答复行变更', '递归行变更'],
                       [[d, *[z[k] for k in support]] for d, z in sorted(coverage.items())]),
                 f"生成 {result['generated_seconds']:.2f} 秒，独立官评与归因 {result['eval_seconds']:.2f} 秒。",
-                '所有方法保持原每帧每句人数，付费观测锁定。生成进程 GT 打开为 0，前缀一致。',
-                f'[实验规程]({NAME}_PROTOCOL.md) · [精确指标、配对区间及观测变动]({NAME}.json)']
-    (causal.PUBLIC / f'{NAME}.md').write_text('\n\n'.join(sections) + '\n')
+                f'所有方法保持原每帧每句人数。保护模式 {lock_mode}。生成进程 GT 打开为 0，前缀一致。',
+                f'[实验规程]({out.name}_PROTOCOL.md) · [精确指标、配对区间及观测变动]({out.name}.json)']
+    (causal.PUBLIC / f'{out.name}.md').write_text('\n\n'.join(sections) + '\n')
     print('FINAL', gate, macro, delta, flush=True)
 
 
 if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('phase', choices=('generate', 'evaluate', 'contract'))
-    globals()[parser.parse_args().phase]()
+    parser.add_argument('--lock-mode', choices=('suffix', 'frame'), default='suffix')
+    args = parser.parse_args()
+    if args.phase == 'contract':
+        contract()
+    else:
+        name = NAME if args.lock_mode == 'suffix' else NAME.replace('_2026', '_frame_lock_2026')
+        out = causal.OUT.with_name(name)
+        if args.phase == 'generate':
+            generate(out, args.lock_mode)
+        else:
+            evaluate(out)
