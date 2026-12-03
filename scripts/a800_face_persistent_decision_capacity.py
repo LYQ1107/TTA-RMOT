@@ -14,7 +14,7 @@ from scripts.a800_face_proxy_risk import truth
 
 NAME = method.NAME+'_CAPACITY'
 OUT = method.OUT/'oracle'
-clock, gaze, read, sha, write, table = method.clock, method.gaze, method.read, method.sha, method.write
+clock, gaze, read, sha, write, table = method.clock, method.gaze, method.read, method.sha, method.write, method.table
 
 
 def build(item):
@@ -37,12 +37,15 @@ def build(item):
     gaze.seal_mask(folder,md,mask.ravel(),target=target,model=model,method='ORACLE_PERSISTENT_SCOPE',
         GT_open_attempts=len(md['episodes']),status='SEALED_ORACLE_AFTER_GT',
         extra=dict(offline_oracle_uses_GT=True,source_GT_open_attempts=0,support_sha256=support_hash))
-    fs = obs[:,0]
-    ids = np.unique(obs[:,1],return_inverse=True)[1]
-    boxes = np.vstack((np.array([r.split(',')[2:6] for r in md['videos'][v]['lines']],float),np.zeros(4)))
+    raw_mot = np.array([r.split(',')[:6] for r in md['videos'][v]['lines']],float)
+    fs = raw_mot[:,0].astype(int)
+    ids = np.unique(raw_mot[:,1],return_inverse=True)[1]
+    np.testing.assert_array_equal(raw_mot[:,1],obs[:,1])
+    np.testing.assert_array_equal(fs,obs[:,0]+(target=='KITTI-V2'))
+    boxes = np.vstack((raw_mot[:,2:6],np.zeros(4)))
     nf = max(max(q['frame_count'] for q in md['episodes']),int(fs.max()))+1
     pad = np.full((nf,np.bincount(fs).max()),len(fs),int)
-    for frame,ix in gaze.by_frame(obs).items():
+    for frame,ix in gaze.by_frame(np.column_stack((fs,ids))).items():
         pad[frame,:len(ix)] = ix
     gold = envelope.gt_root(target)/'gt_template'/v
     stats = np.zeros((3,2,19))
@@ -58,7 +61,8 @@ def build(item):
     assert baseline['prediction_seal_sha256']==z['pins'][str(old.parent)]
     assert n_gt==int(baseline['metrics']['GT_Dets'])
     bound = envelope.bounds(stats)
-    assert baseline['HOTA_unrounded']<=bound[0]+1e-8 and bound[0]<=bound[1]+1e-8<=bound[2]+2e-8
+    assert baseline['HOTA_unrounded']<=bound[0]+1e-8, (d,v,baseline['HOTA_unrounded'],bound)
+    assert bound[0]<=bound[1]+1e-8 and bound[1]<=bound[2]+1e-8, (d,v,bound)
     path = folder/'bound.json'
     write(path,dict(
         task=dict(pair=d,video=v,method='ORACLE',folder=str(folder)),source=pin,
