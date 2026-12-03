@@ -361,7 +361,7 @@ def scope_summary(out=OUT):
     return values
 
 
-def evaluate(*, out=OUT, report=REPORT, name=NAME):
+def evaluate(*, out=OUT, report=REPORT, protocol_name=NAME):
     comparisons = [(a,'BASE') for a in ARMS]+[('COURT',a) for a in ('IMAGE_AT_COURT','TRACK_AT_COURT','COLOR')]
     r = common.evaluate(out,methods=ARMS,expected_units=90,comparisons=comparisons)
     m = r['metrics']['native']
@@ -392,7 +392,7 @@ def evaluate(*, out=OUT, report=REPORT, name=NAME):
         f'感知封存累计墙钟 {sensors["seconds"]:.2f} 秒。'
         '新增训练、教师、GPU、生成 GT 打开均为 0。其余视频和角色保留原名单。'
         '机器文件含原录像聚类成对区间。同费池化的双向名单验证和完整冷启动仍独立验收。均为 DEV 数据。',
-           f'[预登记]({name}_PROTOCOL.md)']
+        f'[预登记]({protocol_name}_PROTOCOL.md)']
     report.with_suffix('.md').write_text('\n\n'.join(text)+'\n',encoding='utf-8')
     print(gate,rows,flush=True)
 

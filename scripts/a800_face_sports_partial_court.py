@@ -167,7 +167,7 @@ def generate():
 
 
 def evaluate():
-    full.evaluate(out=OUT,report=REPORT,name=NAME)
+    full.evaluate(out=OUT,report=REPORT,protocol_name=NAME)
 
 
 if __name__=='__main__':
