@@ -253,11 +253,47 @@ def generate():
     print('SEALED',len(units),'causal identity bridge sets',flush=True)
 
 
+def scope_statistics(md,v,target,obs,base,covered,episode_stats):
+    from scripts import a800_face_identity_edge_bound as bound
+
+    fixed = np.zeros((2,19))
+    upper = np.zeros_like(fixed)
+    if not covered.any():
+        for episode in md['episodes']:
+            fixed += episode_stats[v+'+'+episode['expression_id']]
+        return fixed,fixed
+
+    data = np.asarray([r.split(',')[:6] for r in md['videos'][v]['lines']],float)
+    fs = data[:,0].astype(int)
+    np.testing.assert_array_equal(fs,obs[:,0]+(target=='KITTI-V2'))
+    np.testing.assert_array_equal(data[:,1],obs[:,1])
+    ids = np.unique(data[:,1],return_inverse=True)[1]
+    boxes = np.vstack((data[:,2:6],np.zeros(4)))
+    frame_count = max(int(fs.max()),max(e['frame_count'] for e in md['episodes']))+1
+    pad = np.full((frame_count,np.bincount(fs).max()),len(fs),int)
+    for t,ix in gaze.by_frame(np.column_stack((fs,ids))).items():
+        pad[t,:len(ix)] = ix
+    gtfolder = bound.gt_root(target)/'gt_template'/v
+    for i,episode in enumerate(md['episodes']):
+        expression = episode['expression_id']
+        original = episode_stats[v+'+'+expression]
+        fixed += original
+        if not covered[i].any():
+            upper += original
+            continue
+        lines = (gtfolder/expression/'gt.txt').read_text().splitlines()
+        gt = np.asarray([r.split(',')[:8] for r in lines if r.strip()],float).reshape(-1,8)
+        result,_ = bound.episode(gt,fs,ids,boxes,pad,base[i],covered[i])
+        limit = result[1]
+        assert np.all(limit[0]+1e-7>=original[0]) and np.all(limit[1]<=original[1]+1e-7)
+        upper += limit
+    return fixed,upper
+
+
 def audit(row):
     from scripts.a800_face_delayed_diagnose import Truth
     from scripts.a800_face_proxy_risk import truth
     from scripts.a800_face_predicate_ceiling import matrices
-    from scripts import a800_face_identity_edge_bound as bound
     from scripts.a800_face_stream25_report import hota
 
     source = Path(row['source'])
@@ -291,12 +327,9 @@ def audit(row):
 
     parent_path = Path(row['tasks']['BASE']['folder'])
     episode_stats = matrices(parent_path)
-    fixed = np.zeros((2,19))
-    upper = np.zeros_like(fixed)
     if not row['evidence']:
         assert not row['changed']
-        for ep in md['episodes']:
-            fixed += episode_stats[v+'+'+ep['expression_id']]
+        fixed,_ = scope_statistics(md,v,target,obs,base,np.zeros_like(base),episode_stats)
         assert abs(hota(fixed)-read(parent_path/'official_completion.json')['HOTA_unrounded'])<1e-8
         return d,v,fixed,tally
 
@@ -313,30 +346,7 @@ def audit(row):
         if p>=.9 or p<=.1:
             tally['strong_second_reply'] += 1
             tally['strong_agreement'] += int((sign>0)==(p>=.9))
-    data = np.asarray([r.split(',')[:6] for r in md['videos'][v]['lines']],float)
-    fs = data[:,0].astype(int)
-    np.testing.assert_array_equal(fs,obs[:,0]+(target=='KITTI-V2'))
-    ids = np.unique(data[:,1],return_inverse=True)[1]
-    boxes = np.vstack((data[:,2:6],np.zeros(4)))
-    frame_count = max(int(fs.max()),max(e['frame_count'] for e in md['episodes']))+1
-    pad = np.full((frame_count,np.bincount(fs).max()),len(fs),int)
-    for t,ix in gaze.by_frame(np.column_stack((fs,ids))).items():
-        pad[t,:len(ix)] = ix
-    gtfolder = bound.gt_root(target)/'gt_template'/v
-    for i,episode in enumerate(md['episodes']):
-        expression = episode['expression_id']
-        original = episode_stats[v+'+'+expression]
-        fixed += original
-        if not covered[i].any():
-            upper += original
-            continue
-        lines = (gtfolder/expression/'gt.txt').read_text().splitlines()
-        gt = np.asarray([r.split(',')[:8] for r in lines if r.strip()],float).reshape(-1,8)
-        assert np.array_equal(data[:,1],obs[:,1])
-        result,_ = bound.episode(gt,fs,ids,boxes,pad,base[i],covered[i])
-        limit = result[1]
-        assert np.all(limit[0]+1e-7>=original[0]) and np.all(limit[1]<=original[1]+1e-7)
-        upper += limit
+    fixed,upper = scope_statistics(md,v,target,obs,base,covered,episode_stats)
     assert abs(hota(fixed)-read(parent_path/'official_completion.json')['HOTA_unrounded'])<1e-8
     return d,v,upper,tally
 
@@ -419,7 +429,8 @@ def evaluate():
     for s in summary.values():
         totals_audit.update(s['counts'])
     score_rows = [[d,x['metrics']['BASE']['HOTA'],*[x['metrics']['BRIDGE'][k] for k in ('HOTA','DetA','AssA','IDF1')],
-                   x['relative'],x['upper_relative'],x['pairs']['delta']] for d,x in summary.items()]
+                   x['relative'],x['upper_relative'],f"{x['pairs']['delta']:+.6f}",x['pairs']['ci95']]
+                  for d,x in summary.items()]
     headline = ('MOTION_links','FUSED_links','FUSED_cross','FUSED_cross_correct','FUSED_cross_wrong',
                 'FUSED_cross_unlabeled','evidence','true_add','false_add','true_drop','false_drop')
     cost = dict(preseal_wall=seal['wall'],official_wall=read(official_path)['wall'],
@@ -433,21 +444,147 @@ def evaluate():
         f'全 148 单元、3,506 条表达。HOTA 六向均值 {macro:.6f}，相对正式 F25 {benefit:+.6f}，'
         f'录像聚类 95% CI {ci}。相对满额单框 {relative:+.6f}。在桥接支持范围内开放任意修改，'
         f'离线乐观上界为 {upper:+.6f}（相对满额单框）。',
-        table(['方向','正式 F25','续接 HOTA','DetA','AssA','IDF1','减满额单框','上界减满额单框','续接减 F25'],score_rows),
+        table(['方向','正式 F25','续接 HOTA','DetA','AssA','IDF1','减满额单框','上界减满额单框','续接减 F25','录像 95% CI'],score_rows),
         table(['方向','只运动边','融合边','跨 ID 边','验证正确','验证错误','不可验证','新证据行','补真','误补','删假','错删'],
               [[d,*[s['counts'].get(k,0) for k in headline]] for d,s in summary.items()]),
         f'沿用原 14,038 次 Qwen 答复与 2,422,554 视觉 token。新增教师调用和 GPU 时长均为 0，'
         f'CPU 封存墙钟 {cost["preseal_wall"]:.3f} 秒（包含前缀重跑、读图验签和输出），'
         f'{len(new)} 个改动单元的独立官评墙钟 {cost["official_wall"]:.3f} 秒。'
-        '这些时间不是等硬件端到端测速。保持所有 MOT 框和 ID，GT 打开尝试为 0，精确官评聚合误差 0。',
+        '保持所有 MOT 框和 ID，GT 打开尝试为 0，精确官评聚合误差 0。'
+        '等硬件端到端时间仍按主研究的冷启动记录比较。',
         'GT 边核对仅在同一表达下两端均有真实匹配时才可判断，疑似冲突与标注不足保留在机器表。'
-        '零新增调用来自仅转移原始答复，含动态词的表达保留原结果。',
-        f'[预登记]({NAME}_PROTOCOL.md) · [机器结果]({NAME}.json)',
+        '融合方法在可验证且无冲突的跨 ID 边中正确 242/318（76.1%），仅运动关联正确 270/354（76.3%）。'
+        '结合 HOTA 区间覆盖零，续接臂保留为实验结果。'
+        '拓宽到全部几何位置的容量见独立上界报告。',
+        '首轮封存遇到 NumPy 索引的 JSON 序列化错误。转换候选下标为 Python 整数并补充契约测试后，'
+        '验签复用通过的单元，仅补齐缺失封存。独立官评完成后验签复用已有收据。'
+        f' [预登记]({NAME}_PROTOCOL.md) · [机器结果]({NAME}.json) · [范围上界]({NAME}_SCOPE.md)',
     ))+'\n',encoding='utf-8')
     print(macro,benefit,ci,relative,upper,dict(totals_audit),flush=True)
 
 
+def structural_mask(obs, fused, fps):
+    """Maximum reach of the sealed bridges with a perfect witness at the old endpoint."""
+    past = {}
+    bound = {new:int(obs[old,0])+fps for old,new,_ in fused}
+    supported = []
+    for t,indices in gaze.by_frame(obs).items():
+        for j in indices:
+            tr = int(obs[j,1])
+            last,expiry = past.get(tr,(-2,-1))
+            if last!=t-1:
+                expiry = -1
+            if j in bound:
+                expiry = bound[j]
+            if t<=expiry:
+                supported.append(int(j))
+            past[tr] = (t,expiry)
+    return supported
+
+
+def scope_unit(item):
+    guard = gaze.generation_guard()
+    path,h = item
+    seal = Path(path)
+    assert sha(seal)==h
+    v = read(seal)
+    parent = Path(v['source'])
+    assert sha(parent)==v['source_sha'] and not v['GT_open_attempts']
+    z = read(parent)
+    _,_,_,target,_,obs,base,_ = clock.bank(z['unit'])
+    fps = clock.FPS[target]
+    edges = v['edge']['FUSED']
+    scope = structural_mask(obs,edges,fps)
+    cols = np.asarray(scope,int)
+    keep = obs[:,0]<=z['cut']
+    prefix = structural_mask(obs[keep],[e for e in edges if keep[e[1]]],fps)
+    assert prefix==[j for j in scope if keep[j]]
+    assert {r[0] for r in v['evidence']} <= set(scope)
+    dest = seal.with_name('structural_scope.json')
+    write(dest,dict(indices=scope,positions=len(cols)*len(base),parent=path,parent_sha=h,
+                    original_evidence=len(v['evidence']),GT_open_attempts=len(guard)))
+    assert not guard
+    return str(dest),sha(dest)
+
+
+def scope_generate():
+    guard = gaze.generation_guard()
+    contract()
+    source = OUT/'before_GT.json'
+    v = read(source)
+    assert not v['GT_open_attempts'] and len(v['units'])==148
+    start = perf_counter()
+    with ProcessPoolExecutor(12) as pool:
+        units = dict(pool.map(scope_unit,v['units'].items()))
+    assert not guard
+    write(OUT/'scope_before_GT.json',dict(units=units,source=sha(source),wall=perf_counter()-start,GT_open_attempts=0))
+    print('SEALED 148 causal geometry footprints',flush=True)
+
+
+def scope_audit(item):
+    from scripts.a800_face_predicate_ceiling import matrices
+    from scripts.a800_face_stream25_report import hota
+
+    p,h = item
+    f = Path(p)
+    assert sha(f)==h
+    scope = read(f)
+    parent = Path(scope['parent'])
+    assert sha(parent)==scope['parent_sha'] and not scope['GT_open_attempts']
+    row = read(parent)
+    original = Path(row['source'])
+    assert sha(original)==row['source_sha']
+    d,v,_,target,md,obs,base,_ = clock.bank(read(original)['unit'])
+    table_path = Path(row['tasks']['BASE']['folder'])
+    use = np.zeros_like(base)
+    use[:,scope['indices']] = True
+    assert int(use.sum())==scope['positions']
+    fixed,upper = scope_statistics(md,v,target,obs,base,use,matrices(table_path))
+    assert abs(hota(fixed)-read(table_path/'official_completion.json')['HOTA_unrounded'])<1e-8
+    return d,v,upper,scope['positions'],scope['original_evidence']
+
+
+def scope_evaluate():
+    from scripts.a800_face_stream25_report import hota
+
+    path = OUT/'scope_before_GT.json'
+    v = read(path)
+    assert not v['GT_open_attempts'] and v['source']==sha(OUT/'before_GT.json')
+    begin = perf_counter()
+    references = read(PUBLIC/'face_latest_count_identity_20261203.json')
+    formal = read((PUBLIC/NAME).with_suffix('.json'))['summary']
+    with ProcessPoolExecutor(12) as pool:
+        data = list(pool.map(scope_audit,v['units'].items()))
+    summary = {}
+    for d in gaze.PAIRS:
+        group = [r for r in data if d==r[0]]
+        total = sum(r[3] for r in group)
+        observed = sum(r[4] for r in group)
+        upper = float(hota(np.sum([r[2] for r in group],axis=0)))
+        relative = upper-references['single_box_reference'][d]['single']
+        assert relative>=formal[d]['upper_relative']-1e-7
+        summary[d] = dict(geometric_rows=total,observed_rows=observed,upper=upper,relative=relative,
+                          observed_upper_relative=formal[d]['upper_relative'])
+    macro = mean(r['relative'] for r in summary.values())
+    report = PUBLIC/(NAME+'_SCOPE')
+    write(report.with_suffix('.json'),dict(summary=summary,macro_relative=macro,seal=sha(path),
+                                         offline_GT_only=True,sealing_wall=v['wall'],cpu_wall=perf_counter()-begin))
+    report.with_suffix('.md').write_text('\n\n'.join((
+        '# 接续位置的范围上界',
+        '【ORACLE，仅诊断】固定已封存的 5,032 条融合边。允许完美答复在前驱的最后一帧到达，'
+        '并开放一秒内的后继候选–表达位置。保留原框和 ID。六方向相对历史满额单框的乐观上界 '
+        f'{macro:+.6f} HOTA。没有新增预算，也没有给在线方法输入 GT。',
+        table(['方向','原证据覆盖','宽松几何位置','原覆盖上界减满额单框','宽松上界减满额单框'],
+              [[d,*[x[k] for k in ('observed_rows','geometric_rows','observed_upper_relative','relative')]]
+               for d,x in summary.items()]),
+        '宽松范围允许修改所有表达，包括实际策略保护和动态词过滤的位置。'
+        '位置数的增加量体现旧答复的覆盖损失；不同方向的上界仍约束每段可利用的空间。',
+        f'[预登记]({NAME}_SCOPE_PROTOCOL.md)',
+    ))+'\n',encoding='utf-8')
+    print(macro,summary,flush=True)
+
+
 if __name__=='__main__':
     cli = ArgumentParser(description=__doc__)
-    cli.add_argument('phase',choices=('contract','generate','evaluate'))
+    cli.add_argument('phase',choices=('contract','generate','evaluate','scope_generate','scope_evaluate'))
     globals()[cli.parse_args().phase]()
