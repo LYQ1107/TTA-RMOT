@@ -292,8 +292,8 @@ def launch(exclude):
 
 
 def evaluation():
-    from sklearn.metrics import average_precision_score
     from scripts.a800_face_proxy_risk import truth
+    from scripts.diag_pf_query_information import average_precision
 
     p=OUT/'before_GT.json'
     master=read(p)
@@ -333,7 +333,7 @@ def evaluation():
             rates=np.divide(n[::2],n[1::2],out=np.full(5,np.nan),where=n[1::2]>0)
             output[arm]=dict(zip(('rank','Brier','recall_at_08','FPR_at_08','batch_seconds'),
                                  [float(x) if np.isfinite(x) else None for x in rates],strict=True))
-            output[arm].update(AP=float(average_precision_score(y.ravel(),p.ravel())) if y.any() else None,
+            output[arm].update(AP=average_precision(p.ravel(),y.ravel()),
                                pairs=len(rows),mixed=int(n[1]),positives=int(n[5]))
         return output
     def intervals(rows,d):
@@ -371,7 +371,7 @@ def evaluation():
             f'晋级 {all(gate.values())}。本次覆盖 {len(master["units"])} 个方向–视频、{len(combined)} 对真实候选，实际冻结教师调用 {output["teacher_calls"]} 次。预测先封存，生成 GT 打开 0。',
             table(['方向','方法','候选对','一真一假','配对正确率','Brier','高置信召回','高置信误确认率','AP','批次墙钟'],lines),
             '每臂使用完全相同的双视野像素、原问题、候选与冻结参数。只有 REVIEW 与 SHAM 在同一后层的最后一个文本 token 上加入等规模偏置。各臂两候选批次交替执行。',
-            'KitTI-V2 仅报告点值。Dance 和 SportsMOT 的方向级视频聚类区间、评测封存与实际成本见机器文件。',
+            'KITTI-V2 仅报告点值。SportsMOT 的录像聚类区间、评测封存与实际成本见机器文件。当前封存队列没有合格的 Dance 双图条目。',
             f'[固定口径]({NAME}_PROTOCOL.md) · [逐地址报告和收据]({NAME}.json)']
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join(report)+'\n')
     print('REVIEW RESULT',pooled,gate,flush=True)
