@@ -1,0 +1,2075 @@
+{
+  "gates": {
+    "C2": {
+      "GEOMETRY": false,
+      "retained": true,
+      "formal": true,
+      "own_count": true,
+      "geo_count": false
+    },
+    "C5": {
+      "GEOMETRY": false,
+      "retained": false,
+      "formal": false,
+      "own_count": true,
+      "geo_count": false
+    }
+  },
+  "metrics": {
+    "C2": {
+      "P": {
+        "HOTA": 32.155159712764366,
+        "DetA": 20.37640685321082,
+        "AssA": 50.84976872534684,
+        "IDF1": 33.8539724820212,
+        "IDSW": 1872,
+        "DetRe": 34.27273683653449,
+        "rows": 511840,
+        "TP50": 182225,
+        "FP50": 329615,
+        "FN50": 309061
+      },
+      "RETAIN": {
+        "HOTA": 33.15123251070423,
+        "DetA": 20.79297857925193,
+        "AssA": 52.99114973836714,
+        "IDF1": 34.265950788892916,
+        "IDSW": 2010,
+        "DetRe": 36.92440270079578,
+        "rows": 571279,
+        "TP50": 196158,
+        "FP50": 375121,
+        "FN50": 295128
+      },
+      "FORMAL": {
+        "HOTA": 33.855663381924934,
+        "DetA": 21.5481046121734,
+        "AssA": 53.30896421069756,
+        "IDF1": 35.323042565346746,
+        "IDSW": 2010,
+        "DetRe": 38.56750178961038,
+        "rows": 586962,
+        "TP50": 205284,
+        "FP50": 381678,
+        "FN50": 286002
+      },
+      "BALANCED": {
+        "HOTA": 33.497034183115844,
+        "DetA": 21.852720268034894,
+        "AssA": 51.49506876368651,
+        "IDF1": 35.71378651527322,
+        "IDSW": 2269,
+        "DetRe": 39.86582368036455,
+        "rows": 610479,
+        "TP50": 211755,
+        "FP50": 398724,
+        "FN50": 279531
+      },
+      "P_GEO": {
+        "HOTA": 33.472060544151624,
+        "DetA": 21.433265899070538,
+        "AssA": 52.38136892685951,
+        "IDF1": 35.267634011486,
+        "IDSW": 1974,
+        "DetRe": 36.622199053525904,
+        "rows": 537096,
+        "TP50": 194882,
+        "FP50": 342214,
+        "FN50": 296404
+      },
+      "RET_GEO": {
+        "HOTA": 34.34966212736242,
+        "DetA": 21.79498887505494,
+        "AssA": 54.2726493866092,
+        "IDF1": 35.619403191971095,
+        "IDSW": 2092,
+        "DetRe": 39.07548117004202,
+        "rows": 590804,
+        "TP50": 207764,
+        "FP50": 383040,
+        "FN50": 283522
+      },
+      "RET_CONTEXT": {
+        "HOTA": 34.35502116499729,
+        "DetA": 21.812294945695747,
+        "AssA": 54.24738563049335,
+        "IDF1": 35.637398742161615,
+        "IDSW": 2096,
+        "DetRe": 39.09743215282255,
+        "rows": 590729,
+        "TP50": 207886,
+        "FP50": 382843,
+        "FN50": 283400
+      },
+      "BAL_GEO": {
+        "HOTA": 34.6783723110356,
+        "DetA": 22.880009435850845,
+        "AssA": 52.70678655482365,
+        "IDF1": 37.05369316530843,
+        "IDSW": 2366,
+        "DetRe": 42.000436234269806,
+        "rows": 627199,
+        "TP50": 223254,
+        "FP50": 403945,
+        "FN50": 268032
+      },
+      "BAL_GAP": {
+        "HOTA": 34.673183509398186,
+        "DetA": 22.887364868458874,
+        "AssA": 52.675009112497726,
+        "IDF1": 37.060444345204864,
+        "IDSW": 2370,
+        "DetRe": 42.05364781624681,
+        "rows": 628339,
+        "TP50": 223553,
+        "FP50": 404786,
+        "FN50": 267733
+      },
+      "BAL_CONTEXT": {
+        "HOTA": 34.678243824910375,
+        "DetA": 22.872827041161532,
+        "AssA": 52.72407832224506,
+        "IDF1": 37.044059186785375,
+        "IDSW": 2368,
+        "DetRe": 41.976567620489895,
+        "rows": 626869,
+        "TP50": 223154,
+        "FP50": 403715,
+        "FN50": 268132
+      },
+      "BAL_RECURRENT": {
+        "HOTA": 34.6783723110356,
+        "DetA": 22.880009435850845,
+        "AssA": 52.70678655482365,
+        "IDF1": 37.05369316530843,
+        "IDSW": 2366,
+        "DetRe": 42.000436234269806,
+        "rows": 627199,
+        "TP50": 223254,
+        "FP50": 403945,
+        "FN50": 268032
+      },
+      "CONTEXT_AT_GEO": {
+        "HOTA": 34.65883459782827,
+        "DetA": 22.87821756542287,
+        "AssA": 52.6525357290058,
+        "IDF1": 37.04314318028405,
+        "IDSW": 2367,
+        "DetRe": 41.99750086614786,
+        "rows": 627199,
+        "TP50": 223244,
+        "FP50": 403955,
+        "FN50": 268042
+      },
+      "GEO_AT_CONTEXT": {
+        "HOTA": 34.65261394586091,
+        "DetA": 22.856152334417793,
+        "AssA": 52.68478129743226,
+        "IDF1": 37.01615607854009,
+        "IDSW": 2374,
+        "DetRe": 41.95175626074382,
+        "rows": 626869,
+        "TP50": 223018,
+        "FP50": 403851,
+        "FN50": 268268
+      }
+    },
+    "C5": {
+      "P": {
+        "HOTA": 31.876365851424353,
+        "DetA": 20.845350761217706,
+        "AssA": 48.89165706610534,
+        "IDF1": 34.26836287137555,
+        "IDSW": 2151,
+        "DetRe": 35.072496093496405,
+        "rows": 516454,
+        "TP50": 186656,
+        "FP50": 329798,
+        "FN50": 304630
+      },
+      "RETAIN": {
+        "HOTA": 32.97201914307673,
+        "DetA": 21.232217942253666,
+        "AssA": 51.36414134310815,
+        "IDF1": 34.71611462061345,
+        "IDSW": 2250,
+        "DetRe": 36.776809391978134,
+        "rows": 549539,
+        "TP50": 195680,
+        "FP50": 353859,
+        "FN50": 295606
+      },
+      "FORMAL": {
+        "HOTA": 34.141161473423765,
+        "DetA": 22.457894605730512,
+        "AssA": 52.05190189224565,
+        "IDF1": 36.40633850735847,
+        "IDSW": 2363,
+        "DetRe": 41.516657571310695,
+        "rows": 631502,
+        "TP50": 221404,
+        "FP50": 410098,
+        "FN50": 269882
+      },
+      "BALANCED": {
+        "HOTA": 32.54541519258676,
+        "DetA": 21.609778235106273,
+        "AssA": 49.163359574846474,
+        "IDF1": 35.25500789916172,
+        "IDSW": 2352,
+        "DetRe": 38.09503607824534,
+        "rows": 571485,
+        "TP50": 202479,
+        "FP50": 369006,
+        "FN50": 288807
+      },
+      "P_GEO": {
+        "HOTA": 33.23853261741481,
+        "DetA": 22.027538352051955,
+        "AssA": 50.30111080346495,
+        "IDF1": 35.85757228203788,
+        "IDSW": 2225,
+        "DetRe": 37.67689610318097,
+        "rows": 543653,
+        "TP50": 200640,
+        "FP50": 343013,
+        "FN50": 290646
+      },
+      "RET_GEO": {
+        "HOTA": 34.32500565540203,
+        "DetA": 22.525828084770875,
+        "AssA": 52.46234565806477,
+        "IDF1": 36.42856808358192,
+        "IDSW": 2366,
+        "DetRe": 39.58171432783177,
+        "rows": 576409,
+        "TP50": 210762,
+        "FP50": 365647,
+        "FN50": 280524
+      },
+      "RET_CONTEXT": {
+        "HOTA": 34.34524915115364,
+        "DetA": 22.554996461616543,
+        "AssA": 52.45681160732715,
+        "IDF1": 36.49193076258017,
+        "IDSW": 2377,
+        "DetRe": 39.61790291730596,
+        "rows": 576287,
+        "TP50": 210979,
+        "FP50": 365308,
+        "FN50": 280307
+      },
+      "BAL_GEO": {
+        "HOTA": 33.79455614348076,
+        "DetA": 22.72302226466906,
+        "AssA": 50.40633105041403,
+        "IDF1": 36.738757459899574,
+        "IDSW": 2429,
+        "DetRe": 40.38474105660825,
+        "rows": 590498,
+        "TP50": 214870,
+        "FP50": 375628,
+        "FN50": 276416
+      },
+      "BAL_GAP": {
+        "HOTA": 33.762180213150614,
+        "DetA": 22.71633067448887,
+        "AssA": 50.326068147457505,
+        "IDF1": 36.71683703887888,
+        "IDSW": 2432,
+        "DetRe": 40.37731693212465,
+        "rows": 590561,
+        "TP50": 214829,
+        "FP50": 375732,
+        "FN50": 276457
+      },
+      "BAL_CONTEXT": {
+        "HOTA": 33.78007941578691,
+        "DetA": 22.73037160624411,
+        "AssA": 50.348486615044344,
+        "IDF1": 36.73505271701057,
+        "IDSW": 2432,
+        "DetRe": 40.34995587306096,
+        "rows": 589295,
+        "TP50": 214689,
+        "FP50": 374606,
+        "FN50": 276597
+      },
+      "BAL_RECURRENT": {
+        "HOTA": 33.79455614348076,
+        "DetA": 22.72302226466906,
+        "AssA": 50.40633105041403,
+        "IDF1": 36.738757459899574,
+        "IDSW": 2429,
+        "DetRe": 40.38474105660825,
+        "rows": 590498,
+        "TP50": 214870,
+        "FP50": 375628,
+        "FN50": 276416
+      },
+      "CONTEXT_AT_GEO": {
+        "HOTA": 33.76757547109987,
+        "DetA": 22.719224158934985,
+        "AssA": 50.3354485902371,
+        "IDF1": 36.72655539368303,
+        "IDSW": 2435,
+        "DetRe": 40.379330980325115,
+        "rows": 590498,
+        "TP50": 214816,
+        "FP50": 375682,
+        "FN50": 276470
+      },
+      "GEO_AT_CONTEXT": {
+        "HOTA": 33.75279452107903,
+        "DetA": 22.708116642621157,
+        "AssA": 50.316493889345345,
+        "IDF1": 36.70617936091788,
+        "IDSW": 2435,
+        "DetRe": 40.31839530923889,
+        "rows": 589295,
+        "TP50": 214523,
+        "FP50": 374772,
+        "FN50": 276763
+      }
+    }
+  },
+  "slices": {
+    "C2": {
+      "P": {
+        "side": {
+          "seqs": 338,
+          "HOTA": 32.579552077497354
+        },
+        "car": {
+          "seqs": 481,
+          "HOTA": 33.000512062797135
+        },
+        "heading": {
+          "seqs": 97,
+          "HOTA": 29.295215210643484
+        },
+        "motion": {
+          "seqs": 158,
+          "HOTA": 27.162691652611887
+        },
+        "pedestrian": {
+          "seqs": 381,
+          "HOTA": 31.56201186041372
+        }
+      },
+      "RETAIN": {
+        "side": {
+          "seqs": 338,
+          "HOTA": 32.80727108877029
+        },
+        "car": {
+          "seqs": 481,
+          "HOTA": 35.14249727196485
+        },
+        "heading": {
+          "seqs": 97,
+          "HOTA": 35.73712709360872
+        },
+        "motion": {
+          "seqs": 158,
+          "HOTA": 30.2714265150954
+        },
+        "pedestrian": {
+          "seqs": 381,
+          "HOTA": 31.772477805719525
+        }
+      },
+      "FORMAL": {
+        "side": {
+          "seqs": 338,
+          "HOTA": 35.82175880191878
+        },
+        "car": {
+          "seqs": 481,
+          "HOTA": 34.97494578586928
+        },
+        "heading": {
+          "seqs": 97,
+          "HOTA": 29.82369100333772
+        },
+        "motion": {
+          "seqs": 158,
+          "HOTA": 28.428940048260927
+        },
+        "pedestrian": {
+          "seqs": 381,
+          "HOTA": 33.05878025358824
+        }
+      },
+      "BALANCED": {
+        "side": {
+          "seqs": 338,
+          "HOTA": 32.785535604537856
+        },
+        "car": {
+          "seqs": 481,
+          "HOTA": 35.81054733518617
+        },
+        "heading": {
+          "seqs": 97,
+          "HOTA": 32.294896048839526
+        },
+        "motion": {
+          "seqs": 158,
+          "HOTA": 29.46650592218454
+        },
+        "pedestrian": {
+          "seqs": 381,
+          "HOTA": 32.12658235640094
+        }
+      },
+      "P_GEO": {
+        "side": {
+          "seqs": 338,
+          "HOTA": 36.153824223896244
+        },
+        "car": {
+          "seqs": 481,
+          "HOTA": 34.917375951847184
+        },
+        "heading": {
+          "seqs": 97,
+          "HOTA": 29.295215210643484
+        },
+        "motion": {
+          "seqs": 158,
+          "HOTA": 28.14948272988678
+        },
+        "pedestrian": {
+          "seqs": 381,
+          "HOTA": 32.52679124604628
+        }
+      },
+      "RET_GEO": {
+        "side": {
+          "seqs": 338,
+          "HOTA": 36.1889499690665
+        },
+        "car": {
+          "seqs": 481,
+          "HOTA": 36.952944839053494
+        },
+        "heading": {
+          "seqs": 97,
+          "HOTA": 35.73712709360872
+        },
+        "motion": {
+          "seqs": 158,
+          "HOTA": 31.15099028801301
+        },
+        "pedestrian": {
+          "seqs": 381,
+          "HOTA": 32.579859165500295
+        }
+      },
+      "RET_CONTEXT": {
+        "side": {
+          "seqs": 338,
+          "HOTA": 36.232969719130566
+        },
+        "car": {
+          "seqs": 481,
+          "HOTA": 36.93538983683567
+        },
+        "heading": {
+          "seqs": 97,
+          "HOTA": 35.737439956199715
+        },
+        "motion": {
+          "seqs": 158,
+          "HOTA": 30.933732147047905
+        },
+        "pedestrian": {
+          "seqs": 381,
+          "HOTA": 32.60432356545817
+        }
+      },
+      "BAL_GEO": {
+        "side": {
+          "seqs": 338,
+          "HOTA": 36.115916706183995
+        },
+        "car": {
+          "seqs": 481,
+          "HOTA": 37.52623750689379
+        },
+        "heading": {
+          "seqs": 97,
+          "HOTA": 32.294896048839526
+        },
+        "motion": {
+          "seqs": 158,
+          "HOTA": 30.34644277206901
+        },
+        "pedestrian": {
+          "seqs": 381,
+          "HOTA": 33.00912555715795
+        }
+      },
+      "BAL_GAP": {
+        "side": {
+          "seqs": 338,
+          "HOTA": 36.14776275395627
+        },
+        "car": {
+          "seqs": 481,
+          "HOTA": 37.536656638507296
+        },
+        "heading": {
+          "seqs": 97,
+          "HOTA": 32.294896048839526
+        },
+        "motion": {
+          "seqs": 158,
+          "HOTA": 30.253837113683986
+        },
+        "pedestrian": {
+          "seqs": 381,
+          "HOTA": 32.995591373466134
+        }
+      },
+      "BAL_CONTEXT": {
+        "side": {
+          "seqs": 338,
+          "HOTA": 36.18417925683997
+        },
+        "car": {
+          "seqs": 481,
+          "HOTA": 37.4914268509731
+        },
+        "heading": {
+          "seqs": 97,
+          "HOTA": 32.294896048839526
+        },
+        "motion": {
+          "seqs": 158,
+          "HOTA": 29.970449303360375
+        },
+        "pedestrian": {
+          "seqs": 381,
+          "HOTA": 33.030256130710676
+        }
+      },
+      "BAL_RECURRENT": {
+        "side": {
+          "seqs": 338,
+          "HOTA": 36.115916706183995
+        },
+        "car": {
+          "seqs": 481,
+          "HOTA": 37.52623750689379
+        },
+        "heading": {
+          "seqs": 97,
+          "HOTA": 32.294896048839526
+        },
+        "motion": {
+          "seqs": 158,
+          "HOTA": 30.34644277206901
+        },
+        "pedestrian": {
+          "seqs": 381,
+          "HOTA": 33.00912555715795
+        }
+      },
+      "CONTEXT_AT_GEO": {
+        "side": {
+          "seqs": 338,
+          "HOTA": 36.098647778704404
+        },
+        "car": {
+          "seqs": 481,
+          "HOTA": 37.515693512652796
+        },
+        "heading": {
+          "seqs": 97,
+          "HOTA": 32.294896048839526
+        },
+        "motion": {
+          "seqs": 158,
+          "HOTA": 30.315184957649876
+        },
+        "pedestrian": {
+          "seqs": 381,
+          "HOTA": 32.98433858258553
+        }
+      },
+      "GEO_AT_CONTEXT": {
+        "side": {
+          "seqs": 338,
+          "HOTA": 36.1066320704087
+        },
+        "car": {
+          "seqs": 481,
+          "HOTA": 37.47792911970244
+        },
+        "heading": {
+          "seqs": 97,
+          "HOTA": 32.294896048839526
+        },
+        "motion": {
+          "seqs": 158,
+          "HOTA": 29.95849257695518
+        },
+        "pedestrian": {
+          "seqs": 381,
+          "HOTA": 32.99736423608859
+        }
+      }
+    },
+    "C5": {
+      "P": {
+        "side": {
+          "seqs": 338,
+          "HOTA": 30.676239988786353
+        },
+        "car": {
+          "seqs": 481,
+          "HOTA": 33.24948912484801
+        },
+        "heading": {
+          "seqs": 97,
+          "HOTA": 30.6120757400448
+        },
+        "motion": {
+          "seqs": 158,
+          "HOTA": 26.921112511233066
+        },
+        "pedestrian": {
+          "seqs": 381,
+          "HOTA": 30.964384409423186
+        }
+      },
+      "RETAIN": {
+        "side": {
+          "seqs": 338,
+          "HOTA": 29.95721727301871
+        },
+        "car": {
+          "seqs": 481,
+          "HOTA": 35.111861101488415
+        },
+        "heading": {
+          "seqs": 97,
+          "HOTA": 32.33002131785784
+        },
+        "motion": {
+          "seqs": 158,
+          "HOTA": 28.522847302995903
+        },
+        "pedestrian": {
+          "seqs": 381,
+          "HOTA": 31.636438952929602
+        }
+      },
+      "FORMAL": {
+        "side": {
+          "seqs": 338,
+          "HOTA": 34.61994017802784
+        },
+        "car": {
+          "seqs": 481,
+          "HOTA": 35.773919266921624
+        },
+        "heading": {
+          "seqs": 97,
+          "HOTA": 31.28970611076809
+        },
+        "motion": {
+          "seqs": 158,
+          "HOTA": 29.76407598663286
+        },
+        "pedestrian": {
+          "seqs": 381,
+          "HOTA": 33.06767895182854
+        }
+      },
+      "BALANCED": {
+        "side": {
+          "seqs": 338,
+          "HOTA": 30.484295186018713
+        },
+        "car": {
+          "seqs": 481,
+          "HOTA": 33.97895471683484
+        },
+        "heading": {
+          "seqs": 97,
+          "HOTA": 30.060644875502362
+        },
+        "motion": {
+          "seqs": 158,
+          "HOTA": 28.601417685352224
+        },
+        "pedestrian": {
+          "seqs": 381,
+          "HOTA": 31.65246527265726
+        }
+      },
+      "P_GEO": {
+        "side": {
+          "seqs": 338,
+          "HOTA": 34.5977322153306
+        },
+        "car": {
+          "seqs": 481,
+          "HOTA": 35.26693939246314
+        },
+        "heading": {
+          "seqs": 97,
+          "HOTA": 30.6120757400448
+        },
+        "motion": {
+          "seqs": 158,
+          "HOTA": 28.360349503934973
+        },
+        "pedestrian": {
+          "seqs": 381,
+          "HOTA": 31.938694966009834
+        }
+      },
+      "RET_GEO": {
+        "side": {
+          "seqs": 338,
+          "HOTA": 34.13119134369709
+        },
+        "car": {
+          "seqs": 481,
+          "HOTA": 36.96940046251193
+        },
+        "heading": {
+          "seqs": 97,
+          "HOTA": 32.33002131785784
+        },
+        "motion": {
+          "seqs": 158,
+          "HOTA": 29.810543861448174
+        },
+        "pedestrian": {
+          "seqs": 381,
+          "HOTA": 32.710246330537494
+        }
+      },
+      "RET_CONTEXT": {
+        "side": {
+          "seqs": 338,
+          "HOTA": 34.20098285716723
+        },
+        "car": {
+          "seqs": 481,
+          "HOTA": 36.98994121596337
+        },
+        "heading": {
+          "seqs": 97,
+          "HOTA": 32.35040190562229
+        },
+        "motion": {
+          "seqs": 158,
+          "HOTA": 29.717627239744914
+        },
+        "pedestrian": {
+          "seqs": 381,
+          "HOTA": 32.73573821606046
+        }
+      },
+      "BAL_GEO": {
+        "side": {
+          "seqs": 338,
+          "HOTA": 34.15693112488773
+        },
+        "car": {
+          "seqs": 481,
+          "HOTA": 35.73936108689138
+        },
+        "heading": {
+          "seqs": 97,
+          "HOTA": 30.060644875502362
+        },
+        "motion": {
+          "seqs": 158,
+          "HOTA": 29.502315545392232
+        },
+        "pedestrian": {
+          "seqs": 381,
+          "HOTA": 32.61482203530286
+        }
+      },
+      "BAL_GAP": {
+        "side": {
+          "seqs": 338,
+          "HOTA": 34.18883141575919
+        },
+        "car": {
+          "seqs": 481,
+          "HOTA": 35.74807226244779
+        },
+        "heading": {
+          "seqs": 97,
+          "HOTA": 30.060644875502362
+        },
+        "motion": {
+          "seqs": 158,
+          "HOTA": 29.297265372464743
+        },
+        "pedestrian": {
+          "seqs": 381,
+          "HOTA": 32.55975175672579
+        }
+      },
+      "BAL_CONTEXT": {
+        "side": {
+          "seqs": 338,
+          "HOTA": 34.25214908000478
+        },
+        "car": {
+          "seqs": 481,
+          "HOTA": 35.72841937692212
+        },
+        "heading": {
+          "seqs": 97,
+          "HOTA": 30.060644875502362
+        },
+        "motion": {
+          "seqs": 158,
+          "HOTA": 29.136318842110725
+        },
+        "pedestrian": {
+          "seqs": 381,
+          "HOTA": 32.59936755043729
+        }
+      },
+      "BAL_RECURRENT": {
+        "side": {
+          "seqs": 338,
+          "HOTA": 34.15693112488773
+        },
+        "car": {
+          "seqs": 481,
+          "HOTA": 35.73936108689138
+        },
+        "heading": {
+          "seqs": 97,
+          "HOTA": 30.060644875502362
+        },
+        "motion": {
+          "seqs": 158,
+          "HOTA": 29.502315545392232
+        },
+        "pedestrian": {
+          "seqs": 381,
+          "HOTA": 32.61482203530286
+        }
+      },
+      "CONTEXT_AT_GEO": {
+        "side": {
+          "seqs": 338,
+          "HOTA": 34.156236903639865
+        },
+        "car": {
+          "seqs": 481,
+          "HOTA": 35.71359196564837
+        },
+        "heading": {
+          "seqs": 97,
+          "HOTA": 30.060644875502362
+        },
+        "motion": {
+          "seqs": 158,
+          "HOTA": 29.37557950652625
+        },
+        "pedestrian": {
+          "seqs": 381,
+          "HOTA": 32.58767480511642
+        }
+      },
+      "GEO_AT_CONTEXT": {
+        "side": {
+          "seqs": 338,
+          "HOTA": 34.165886532948484
+        },
+        "car": {
+          "seqs": 481,
+          "HOTA": 35.72826950279716
+        },
+        "heading": {
+          "seqs": 97,
+          "HOTA": 30.060644875502362
+        },
+        "motion": {
+          "seqs": 158,
+          "HOTA": 29.152208572220783
+        },
+        "pedestrian": {
+          "seqs": 381,
+          "HOTA": 32.556574113036916
+        }
+      }
+    }
+  },
+  "category_mapping": "ec3f416ffb1e1306783147268ba62de141d20ccaf552dfebfc71dade03d37b9b",
+  "causal_row_changes": {
+    "C2/0019": {
+      "BAL_GAP": {
+        "recovered": 608,
+        "lost": 310,
+        "add_wrong": 1188,
+        "drop_wrong": 500
+      },
+      "BAL_CONTEXT": {
+        "recovered": 608,
+        "lost": 594,
+        "add_wrong": 1199,
+        "drop_wrong": 1567
+      },
+      "BAL_RECURRENT": {
+        "recovered": 0,
+        "lost": 0,
+        "add_wrong": 0,
+        "drop_wrong": 0
+      },
+      "CONTEXT_AT_GEO": {
+        "recovered": 336,
+        "lost": 324,
+        "add_wrong": 1061,
+        "drop_wrong": 1073
+      }
+    },
+    "C5/0019": {
+      "BAL_GAP": {
+        "recovered": 655,
+        "lost": 703,
+        "add_wrong": 1068,
+        "drop_wrong": 1011
+      },
+      "BAL_CONTEXT": {
+        "recovered": 655,
+        "lost": 807,
+        "add_wrong": 1068,
+        "drop_wrong": 2074
+      },
+      "BAL_RECURRENT": {
+        "recovered": 0,
+        "lost": 0,
+        "add_wrong": 0,
+        "drop_wrong": 0
+      },
+      "CONTEXT_AT_GEO": {
+        "recovered": 415,
+        "lost": 457,
+        "add_wrong": 1370,
+        "drop_wrong": 1328
+      }
+    },
+    "C2/0011": {
+      "BAL_GAP": {
+        "recovered": 0,
+        "lost": 0,
+        "add_wrong": 84,
+        "drop_wrong": 0
+      },
+      "BAL_CONTEXT": {
+        "recovered": 0,
+        "lost": 115,
+        "add_wrong": 84,
+        "drop_wrong": 15
+      },
+      "BAL_RECURRENT": {
+        "recovered": 0,
+        "lost": 0,
+        "add_wrong": 0,
+        "drop_wrong": 0
+      },
+      "CONTEXT_AT_GEO": {
+        "recovered": 6,
+        "lost": 22,
+        "add_wrong": 58,
+        "drop_wrong": 42
+      }
+    },
+    "C5/0011": {
+      "BAL_GAP": {
+        "recovered": 0,
+        "lost": 0,
+        "add_wrong": 77,
+        "drop_wrong": 22
+      },
+      "BAL_CONTEXT": {
+        "recovered": 0,
+        "lost": 35,
+        "add_wrong": 77,
+        "drop_wrong": 22
+      },
+      "BAL_RECURRENT": {
+        "recovered": 0,
+        "lost": 0,
+        "add_wrong": 0,
+        "drop_wrong": 0
+      },
+      "CONTEXT_AT_GEO": {
+        "recovered": 2,
+        "lost": 21,
+        "add_wrong": 61,
+        "drop_wrong": 42
+      }
+    },
+    "C2/0013": {
+      "BAL_GAP": {
+        "recovered": 0,
+        "lost": 0,
+        "add_wrong": 0,
+        "drop_wrong": 0
+      },
+      "BAL_CONTEXT": {
+        "recovered": 0,
+        "lost": 0,
+        "add_wrong": 0,
+        "drop_wrong": 0
+      },
+      "BAL_RECURRENT": {
+        "recovered": 0,
+        "lost": 0,
+        "add_wrong": 0,
+        "drop_wrong": 0
+      },
+      "CONTEXT_AT_GEO": {
+        "recovered": 0,
+        "lost": 0,
+        "add_wrong": 0,
+        "drop_wrong": 0
+      }
+    },
+    "C5/0013": {
+      "BAL_GAP": {
+        "recovered": 0,
+        "lost": 0,
+        "add_wrong": 0,
+        "drop_wrong": 0
+      },
+      "BAL_CONTEXT": {
+        "recovered": 0,
+        "lost": 0,
+        "add_wrong": 0,
+        "drop_wrong": 63
+      },
+      "BAL_RECURRENT": {
+        "recovered": 0,
+        "lost": 0,
+        "add_wrong": 0,
+        "drop_wrong": 0
+      },
+      "CONTEXT_AT_GEO": {
+        "recovered": 0,
+        "lost": 0,
+        "add_wrong": 33,
+        "drop_wrong": 33
+      }
+    },
+    "C2/0005": {
+      "BAL_GAP": {
+        "recovered": 0,
+        "lost": 0,
+        "add_wrong": 73,
+        "drop_wrong": 3
+      },
+      "BAL_CONTEXT": {
+        "recovered": 0,
+        "lost": 0,
+        "add_wrong": 73,
+        "drop_wrong": 3
+      },
+      "BAL_RECURRENT": {
+        "recovered": 0,
+        "lost": 0,
+        "add_wrong": 0,
+        "drop_wrong": 0
+      },
+      "CONTEXT_AT_GEO": {
+        "recovered": 0,
+        "lost": 7,
+        "add_wrong": 34,
+        "drop_wrong": 27
+      }
+    },
+    "C5/0005": {
+      "BAL_GAP": {
+        "recovered": 0,
+        "lost": 0,
+        "add_wrong": 0,
+        "drop_wrong": 1
+      },
+      "BAL_CONTEXT": {
+        "recovered": 0,
+        "lost": 1,
+        "add_wrong": 0,
+        "drop_wrong": 1
+      },
+      "BAL_RECURRENT": {
+        "recovered": 0,
+        "lost": 0,
+        "add_wrong": 0,
+        "drop_wrong": 0
+      },
+      "CONTEXT_AT_GEO": {
+        "recovered": 0,
+        "lost": 0,
+        "add_wrong": 1,
+        "drop_wrong": 1
+      }
+    }
+  },
+  "official": {
+    "status": "PASS_FAST_BATCH_OFFICIAL_EVALUATION",
+    "total_tasks": 57,
+    "evaluated_tasks": 57,
+    "unique_episodes": 5945,
+    "cache_hits": 0,
+    "unique_computed": 5945,
+    "eval_phase_seconds": 89.466,
+    "total_wall_seconds": 93.332,
+    "max_workers": 12
+  },
+  "provenance": {
+    "C2/0019": {
+      "plan": "b7477b96c830e182ac4e003fa1a3475f52946703f62386049ae9dba32cad7873",
+      "source": "522967ef5f34d74b86c2dc3751bbb181694aab9c7622fc31d1802ad73eed6e0b",
+      "outputs": {
+        "P": "1af163ed52072ab07e5daa8dede9e0e54759e30ac8eb34c13d197b058fe3c5b9",
+        "RETAIN": "f9f4a45623568e08f60edcd9e3ce7942181a06887185ae1b054e2ea9cce852fc",
+        "FORMAL": "01b8f70afc360562cd8eb8aae5a3668298572b6be2d3f0fb2af07a626730a09b",
+        "BALANCED": "8101069b4073cca0cf216cde58feec5c12a35cdc1f696d17c6b00f26d1d7c6c9",
+        "P_GEO": "52b5b65a10b1390477501a5dbc13568afff0d634cadf3e0e6c9f29c9218ffe72",
+        "RET_GEO": "75623607e12f58213702d12d5f649325a9aa8ec5823e45437e988f4324b0e223",
+        "RET_CONTEXT": "4b0879591afa5af5fcc44c98e1f6e6efd3257ceb81e5c0b0f4c1e47641f89e73",
+        "BAL_GEO": "87da46b81d8e22dc51c9557e93b5efee41a785e3fe108930e38b51c3ee0fa831",
+        "BAL_GAP": "125b0d92b0c2d12f93c79129281de5c40cbb38c385efec2e71d0a863aa7e035a",
+        "BAL_CONTEXT": "fcba17b38c4731d3dea841931bea249dd33337f793c565350aee92a8c076f55a",
+        "BAL_RECURRENT": "87da46b81d8e22dc51c9557e93b5efee41a785e3fe108930e38b51c3ee0fa831",
+        "CONTEXT_AT_GEO": "c638e05efd0c2e2a2067e1802c39e3da058d84ba280a17c7bac8b35dcad3a198",
+        "GEO_AT_CONTEXT": "fbc480402c3c547891b93f937495c30fa3c23f2de765751ae87ba41eed8507f4"
+      },
+      "provenance": {
+        "BAL": {
+          "coverage": {
+            "HOLD_protected": 149128,
+            "GAP_protected": 133825,
+            "CONTEXT_protected": 131077,
+            "RECURRENT_protected": 149128,
+            "gap_released": 15303,
+            "side_released": 1874,
+            "motion_released": 874,
+            "recursive_released": 0
+          },
+          "feedback": {
+            "1": {
+              "n": 61,
+              "gain": -9.775528235627835,
+              "tracks": 6
+            }
+          },
+          "book": "ab9b56fefdd64ed996ae6f3ac014d02f2e52c16d1eea016ccfded5795fa2308f",
+          "candidates": {
+            "gap": 15303,
+            "side": 1874,
+            "motion": 874
+          }
+        },
+        "RET": {
+          "coverage": {
+            "HOLD_protected": 130836,
+            "GAP_protected": 119047,
+            "CONTEXT_protected": 116750,
+            "RECURRENT_protected": 130836,
+            "gap_released": 11789,
+            "side_released": 1678,
+            "motion_released": 619,
+            "recursive_released": 0
+          },
+          "feedback": {
+            "1": {
+              "n": 35,
+              "gain": -6.865027477856376,
+              "tracks": 6
+            }
+          },
+          "book": "93ec2194ea2029e44bfc340ead0f7879166870ae4da2d45501f561d556a77680",
+          "candidates": {
+            "gap": 11789,
+            "motion": 619,
+            "side": 1678
+          }
+        }
+      },
+      "motion": "bc7471094bf750f4afc61b473a7812ae48fe9ad780c83feb93bc325d32924f11",
+      "changes": {
+        "P_GEO": [
+          89144,
+          164349
+        ],
+        "RET_GEO": [
+          94407,
+          154525
+        ],
+        "RET_CONTEXT": [
+          94065,
+          154137
+        ],
+        "BAL_GEO": [
+          0,
+          0
+        ],
+        "BAL_GAP": [
+          1796,
+          810
+        ],
+        "BAL_CONTEXT": [
+          1807,
+          2161
+        ],
+        "BAL_RECURRENT": [
+          0,
+          0
+        ],
+        "CONTEXT_AT_GEO": [
+          1397,
+          1397
+        ],
+        "GEO_AT_CONTEXT": [
+          1785,
+          2139
+        ]
+      },
+      "seconds": 253.96064896706957,
+      "GPU": "0",
+      "costs": {
+        "BAL": 127.03511837602127,
+        "RET": 124.86095613799989
+      },
+      "new_teacher_calls": 0,
+      "calls": 2984,
+      "tokens": 451322,
+      "GT_open_attempts": 0
+    },
+    "C5/0019": {
+      "plan": "b7477b96c830e182ac4e003fa1a3475f52946703f62386049ae9dba32cad7873",
+      "source": "8a59b71287fbf330e56f3594e9c8a228d2ea42cde512c3c10276e888fc13872c",
+      "outputs": {
+        "P": "fb135fc2c9d8e5900fa39a7e6fab2438149439d9bc86f0e645d5c3d2ea495282",
+        "RETAIN": "fe783aac1ba179a8676343cdea10745d4e73423d3aae8f8181e8ca8a79b58f4b",
+        "FORMAL": "a961df19dfe69b1df966313bb103df2cd343ad12d3ff05c76a6fc163dc901dcf",
+        "BALANCED": "5eb9972ad1ddd7e7ef2859646a49e2deb57ec76faf3100aeeaa46ff5fff93232",
+        "P_GEO": "e2854e68de3c759b26a2d8ac1dae12564636e633a36798d9a9be7bc5fecc1507",
+        "RET_GEO": "6a3b946dd1f8b1fffacf5ff7039becceaa24b242ab3ab443acc11560a2583c3c",
+        "RET_CONTEXT": "170c80aea7f7a1277bf198a6eaaabe9f113e31bf19d657c6b740cd4c7fbb0f04",
+        "BAL_GEO": "36fd450323dee179ae656d46867271ced06a501305fe7b11b8088f6ae613225d",
+        "BAL_GAP": "68aa1bd44c9e3a44f620bf6aefc08e98ac38271743a4c76b0522619017ea435a",
+        "BAL_CONTEXT": "f3e59f78815615ecbffb5ad4f63ce02dc662f75daaf85c6f18b6143089febad1",
+        "BAL_RECURRENT": "36fd450323dee179ae656d46867271ced06a501305fe7b11b8088f6ae613225d",
+        "CONTEXT_AT_GEO": "5ede7a27c9fa6cc80f0dfd2307f408d566bdc5b99ef546a56164c9b0b4046b2e",
+        "GEO_AT_CONTEXT": "dae689adce32013b2ab0638f8ca975650bffe4a8a52e701ea49f729aa0978761"
+      },
+      "provenance": {
+        "BAL": {
+          "coverage": {
+            "HOLD_protected": 154416,
+            "GAP_protected": 138566,
+            "CONTEXT_protected": 135646,
+            "RECURRENT_protected": 154416,
+            "gap_released": 15850,
+            "side_released": 1994,
+            "motion_released": 926,
+            "recursive_released": 0
+          },
+          "feedback": {
+            "1": {
+              "n": 47,
+              "gain": -2.992433017661154,
+              "tracks": 4
+            }
+          },
+          "book": "5a99b9ba0999474c855e1ce6202b2d3b3f6f403f6c35ed8cf06baec50328c37b",
+          "candidates": {
+            "gap": 15850,
+            "motion": 926,
+            "side": 1994
+          }
+        },
+        "RET": {
+          "coverage": {
+            "HOLD_protected": 141113,
+            "GAP_protected": 128151,
+            "CONTEXT_protected": 125007,
+            "RECURRENT_protected": 141113,
+            "gap_released": 12962,
+            "side_released": 2460,
+            "motion_released": 684,
+            "recursive_released": 0
+          },
+          "feedback": {
+            "1": {
+              "n": 23,
+              "gain": -11.180591701783152,
+              "tracks": 6
+            }
+          },
+          "book": "71954f0633efe39f07354f24beed70befbde284aac8c0e68c500ab1ce5638e15",
+          "candidates": {
+            "gap": 12962,
+            "motion": 684,
+            "side": 2460
+          }
+        }
+      },
+      "motion": "bc7471094bf750f4afc61b473a7812ae48fe9ad780c83feb93bc325d32924f11",
+      "changes": {
+        "P_GEO": [
+          86781,
+          127492
+        ],
+        "RET_GEO": [
+          99109,
+          114236
+        ],
+        "RET_CONTEXT": [
+          98718,
+          113737
+        ],
+        "BAL_GEO": [
+          0,
+          0
+        ],
+        "BAL_GAP": [
+          1723,
+          1714
+        ],
+        "BAL_CONTEXT": [
+          1723,
+          2881
+        ],
+        "BAL_RECURRENT": [
+          0,
+          0
+        ],
+        "CONTEXT_AT_GEO": [
+          1785,
+          1785
+        ],
+        "GEO_AT_CONTEXT": [
+          1702,
+          2860
+        ]
+      },
+      "seconds": 254.08798551408108,
+      "GPU": "2",
+      "costs": {
+        "BAL": 126.5229783419054,
+        "RET": 125.4858774059685
+      },
+      "new_teacher_calls": 0,
+      "calls": 2984,
+      "tokens": 458868,
+      "GT_open_attempts": 0
+    },
+    "C2/0011": {
+      "plan": "b7477b96c830e182ac4e003fa1a3475f52946703f62386049ae9dba32cad7873",
+      "source": "02be34dba9293ad47bac588becc978a15bc8bd52d802999df878b6ef1034c59a",
+      "outputs": {
+        "P": "0ff0b19991307b7921467b466a5b9fc8985866a1ac1e1e533435b528109dcb34",
+        "RETAIN": "86a1d4f8c03852dbbb7c4d9ca0c9d55de473a418643d3ed324aefe5be6e8ecd1",
+        "FORMAL": "9d81db8761c92067a63189059a70aea54b48e7106bb69c42115838796d45281d",
+        "BALANCED": "9249625a996f156e2e59cee809e0b55c6311d1740accfe41d05e975d9bde4919",
+        "P_GEO": "fdcf4984e9b7b1d5ab82634b8ebb09ec33d19c4c05073d4592acc79d46e5878a",
+        "RET_GEO": "6ae83716577189fa167cbc6f52ef52b2c3f09cda9ef4ea5cf6b3fd9311c13c5b",
+        "RET_CONTEXT": "20045d46b10cfab17db83c9cf056e1befe673d75b3c81b455ea022ea26bbcc4b",
+        "BAL_GEO": "885b53592d1b65775374d6906236db994e7cd1c805aa4eea8c22b32dbabe0db3",
+        "BAL_GAP": "cced2738767bc300576bc76fbd0bd14eac3d1b2d0462d43dd9d6246b0d419381",
+        "BAL_CONTEXT": "c5f449f678bb79807b50ac44aae4874ab02cbe9fde18c2025f27bea5e03b4e25",
+        "BAL_RECURRENT": "885b53592d1b65775374d6906236db994e7cd1c805aa4eea8c22b32dbabe0db3",
+        "CONTEXT_AT_GEO": "200aa83c187c2a472527d04a86cf8d0f59ab3d2d6d9e17977575446ac1dfd75a",
+        "GEO_AT_CONTEXT": "10d8848551bc7306f886112677b437d3184a9ea16bc5d6c52ab2f0192a4ada8b"
+      },
+      "provenance": {
+        "BAL": {
+          "coverage": {
+            "HOLD_protected": 58040,
+            "GAP_protected": 56641,
+            "CONTEXT_protected": 56448,
+            "RECURRENT_protected": 58040,
+            "gap_released": 1399,
+            "side_released": 0,
+            "motion_released": 193,
+            "recursive_released": 0
+          },
+          "feedback": {
+            "1": {
+              "n": 7,
+              "gain": -1.1601431074879671,
+              "tracks": 1
+            }
+          },
+          "book": "1eda724fce2ca6a34fb0031de8db7d4777d184af374b26969cf0f25c1586227c",
+          "candidates": {
+            "motion": 193,
+            "gap": 1399
+          }
+        },
+        "RET": {
+          "coverage": {
+            "HOLD_protected": 56397,
+            "GAP_protected": 55222,
+            "CONTEXT_protected": 55033,
+            "RECURRENT_protected": 56397,
+            "gap_released": 1175,
+            "side_released": 0,
+            "motion_released": 189,
+            "recursive_released": 0
+          },
+          "feedback": {
+            "3": {
+              "n": 1,
+              "gain": -0.3985085146432449,
+              "tracks": 1
+            },
+            "1": {
+              "n": 2,
+              "gain": -0.5357294790186985,
+              "tracks": 1
+            }
+          },
+          "book": "d77a991ba6e6426172ebd2762f0db283db8e17cf1f8bac19ba8b8c7c3a29b056",
+          "candidates": {
+            "gap": 1175,
+            "motion": 189
+          }
+        }
+      },
+      "motion": "2232c660c553c0cbaa6649cc05f3d6ad1127646bfc74b164ef67e419ef01c8d5",
+      "changes": {
+        "P_GEO": [
+          45186,
+          54346
+        ],
+        "RET_GEO": [
+          62365,
+          39945
+        ],
+        "RET_CONTEXT": [
+          62180,
+          39904
+        ],
+        "BAL_GEO": [
+          0,
+          0
+        ],
+        "BAL_GAP": [
+          84,
+          0
+        ],
+        "BAL_CONTEXT": [
+          84,
+          130
+        ],
+        "BAL_RECURRENT": [
+          0,
+          0
+        ],
+        "CONTEXT_AT_GEO": [
+          64,
+          64
+        ],
+        "GEO_AT_CONTEXT": [
+          84,
+          130
+        ]
+      },
+      "seconds": 25.692662046989426,
+      "GPU": "3",
+      "costs": {
+        "BAL": 12.471692400984466,
+        "RET": 12.195025276974775
+      },
+      "new_teacher_calls": 0,
+      "calls": 975,
+      "tokens": 234098,
+      "GT_open_attempts": 0
+    },
+    "C5/0011": {
+      "plan": "b7477b96c830e182ac4e003fa1a3475f52946703f62386049ae9dba32cad7873",
+      "source": "7da4603dde2c3aaccc4f369260d7f60a628e9ca73434a4891d158ea70aae03d3",
+      "outputs": {
+        "P": "cb8e7f8dfc0062b4431a57c5bfe609224fbb39e50a1d6100fc642cbc7d0adf1e",
+        "RETAIN": "a45dec923fffb188ac69c02625cd2709a83d956049abfcefa559a02126269302",
+        "FORMAL": "1f3d93358670a051458d4d51e1fb1ae2475021bb095e34e7a08e7ca9ae875bf9",
+        "BALANCED": "93d659878723e6b22b2ae50f00c0e708f3078d491904f0e978fe0d59b8f3b334",
+        "P_GEO": "83eb00a9f84aab3809007a266065c2c45e2037c655b1ec82526a57cda615c2ac",
+        "RET_GEO": "1be531a900f1fcf568154b9a92591130e29e9491549c1aef1a4528db3b9193e4",
+        "RET_CONTEXT": "e93408f2ae187a251190c60e59d7c404c1be69290188f0317d8604685488a854",
+        "BAL_GEO": "33ac83174b58de0c4f7ee522012bf4a1e126e5963e99367c4e91815b1e24174b",
+        "BAL_GAP": "5526c8911e37f15c4eb26380a90807bd3b24f23a745125cc304e3285be91c864",
+        "BAL_CONTEXT": "fc2dac8e53dc1bf32c59be5fd905241f220050b7e548b7d1481c335918d15738",
+        "BAL_RECURRENT": "33ac83174b58de0c4f7ee522012bf4a1e126e5963e99367c4e91815b1e24174b",
+        "CONTEXT_AT_GEO": "c992bd99deca98503f14a9bf4097127060ae4de16e630e7e73ff47ebd1f82eb7",
+        "GEO_AT_CONTEXT": "2a7ab0ed2524aff5175ef046f3d1daf218a30428c28688974c3aba70410cb9f5"
+      },
+      "provenance": {
+        "BAL": {
+          "coverage": {
+            "HOLD_protected": 52886,
+            "GAP_protected": 51743,
+            "CONTEXT_protected": 51626,
+            "RECURRENT_protected": 52886,
+            "gap_released": 1143,
+            "side_released": 0,
+            "motion_released": 117,
+            "recursive_released": 0
+          },
+          "feedback": {
+            "1": {
+              "n": 3,
+              "gain": -1.1892239314292685,
+              "tracks": 1
+            }
+          },
+          "book": "48b7d8792926dc3e2f99a329f353f9b9afff3e80b130b30c53eccd2cc3e500ac",
+          "candidates": {
+            "motion": 117,
+            "gap": 1143
+          }
+        },
+        "RET": {
+          "coverage": {
+            "HOLD_protected": 51663,
+            "GAP_protected": 50267,
+            "CONTEXT_protected": 49870,
+            "RECURRENT_protected": 51663,
+            "gap_released": 1396,
+            "side_released": 0,
+            "motion_released": 397,
+            "recursive_released": 0
+          },
+          "feedback": {
+            "1": {
+              "n": 5,
+              "gain": -0.8076454820460444,
+              "tracks": 1
+            }
+          },
+          "book": "49d30dfb0ffd7f748ef86be419dfb0e6e496d7963b571154906bf081b0778bad",
+          "candidates": {
+            "motion": 397,
+            "gap": 1396
+          }
+        }
+      },
+      "motion": "2232c660c553c0cbaa6649cc05f3d6ad1127646bfc74b164ef67e419ef01c8d5",
+      "changes": {
+        "P_GEO": [
+          41940,
+          40102
+        ],
+        "RET_GEO": [
+          43257,
+          41679
+        ],
+        "RET_CONTEXT": [
+          43021,
+          41642
+        ],
+        "BAL_GEO": [
+          0,
+          0
+        ],
+        "BAL_GAP": [
+          77,
+          22
+        ],
+        "BAL_CONTEXT": [
+          77,
+          57
+        ],
+        "BAL_RECURRENT": [
+          0,
+          0
+        ],
+        "CONTEXT_AT_GEO": [
+          63,
+          63
+        ],
+        "GEO_AT_CONTEXT": [
+          77,
+          57
+        ]
+      },
+      "seconds": 25.709444819949567,
+      "GPU": "4",
+      "costs": {
+        "BAL": 12.631313498946838,
+        "RET": 12.038671075017191
+      },
+      "new_teacher_calls": 0,
+      "calls": 975,
+      "tokens": 220700,
+      "GT_open_attempts": 0
+    },
+    "C2/0013": {
+      "plan": "b7477b96c830e182ac4e003fa1a3475f52946703f62386049ae9dba32cad7873",
+      "source": "997206c5606abd582037baffc2a555685325e301b5fd99419183c025482a54ae",
+      "outputs": {
+        "P": "df509b855623862286b0e6f32d303b92a6ae63f234b510204095e03691ad41b5",
+        "RETAIN": "b75093535ea6cb63b0bc40e537bf3a2105b35c8805d24137f9df72cadb6dc085",
+        "FORMAL": "bfd511e77866f6e3e08cdd600dd211bcfe88c2bb57eb3cbaa59ccf8a6e9d8bd6",
+        "BALANCED": "f55afcd82eaa90ba2d58037fd324c912e363a896b9aba60af0a5f3117fcc2bb3",
+        "P_GEO": "7dbbfbad799e84892a2415f1aa6a0917857a5b6475c5d2e6ea43476aaaaf032a",
+        "RET_GEO": "4cd0ac42abaa3978281386556bde3d5481da2a0549564a0ffb129bc5aee042f5",
+        "RET_CONTEXT": "4cd0ac42abaa3978281386556bde3d5481da2a0549564a0ffb129bc5aee042f5",
+        "BAL_GEO": "3394eae4ff3dcb6a32d11e3528df8106cd1f7f0734e3b8bb292c9aa80b0a634a",
+        "BAL_GAP": "3394eae4ff3dcb6a32d11e3528df8106cd1f7f0734e3b8bb292c9aa80b0a634a",
+        "BAL_CONTEXT": "3394eae4ff3dcb6a32d11e3528df8106cd1f7f0734e3b8bb292c9aa80b0a634a",
+        "BAL_RECURRENT": "3394eae4ff3dcb6a32d11e3528df8106cd1f7f0734e3b8bb292c9aa80b0a634a",
+        "CONTEXT_AT_GEO": "3394eae4ff3dcb6a32d11e3528df8106cd1f7f0734e3b8bb292c9aa80b0a634a",
+        "GEO_AT_CONTEXT": "3394eae4ff3dcb6a32d11e3528df8106cd1f7f0734e3b8bb292c9aa80b0a634a"
+      },
+      "provenance": {
+        "BAL": {
+          "coverage": {
+            "HOLD_protected": 12400,
+            "GAP_protected": 12400,
+            "CONTEXT_protected": 12337,
+            "RECURRENT_protected": 12400,
+            "gap_released": 0,
+            "side_released": 63,
+            "motion_released": 0,
+            "recursive_released": 0
+          },
+          "feedback": {},
+          "book": "90038c5433f2afad82246865c3f0ad72a5e4da5f78a63e5d39fc30505f5f5d83",
+          "candidates": {
+            "side": 63
+          }
+        },
+        "RET": {
+          "coverage": {
+            "HOLD_protected": 12472,
+            "GAP_protected": 12466,
+            "CONTEXT_protected": 12461,
+            "RECURRENT_protected": 12472,
+            "gap_released": 6,
+            "side_released": 5,
+            "motion_released": 0,
+            "recursive_released": 0
+          },
+          "feedback": {},
+          "book": "0870f9070513151d380d0efcd0bea5a169b9196eb408ed8c83561d42fc2bc579",
+          "candidates": {
+            "side": 5,
+            "gap": 6
+          }
+        }
+      },
+      "motion": "0fe467c2e90b11175fe51ec191a71f235d1148d6534817255548b4694520b677",
+      "changes": {
+        "P_GEO": [
+          9615,
+          15583
+        ],
+        "RET_GEO": [
+          13907,
+          13326
+        ],
+        "RET_CONTEXT": [
+          13907,
+          13326
+        ],
+        "BAL_GEO": [
+          0,
+          0
+        ],
+        "BAL_GAP": [
+          0,
+          0
+        ],
+        "BAL_CONTEXT": [
+          0,
+          0
+        ],
+        "BAL_RECURRENT": [
+          0,
+          0
+        ],
+        "CONTEXT_AT_GEO": [
+          0,
+          0
+        ],
+        "GEO_AT_CONTEXT": [
+          0,
+          0
+        ]
+      },
+      "seconds": 14.631086848094128,
+      "GPU": "5",
+      "costs": {
+        "BAL": 7.107182036037557,
+        "RET": 7.063219181960449
+      },
+      "new_teacher_calls": 0,
+      "calls": 796,
+      "tokens": 160604,
+      "GT_open_attempts": 0
+    },
+    "C5/0013": {
+      "plan": "b7477b96c830e182ac4e003fa1a3475f52946703f62386049ae9dba32cad7873",
+      "source": "df26b344130ca5497b9a2be01d1031b1a4f835cd5a11ad5229e24b4c9f1cea93",
+      "outputs": {
+        "P": "4316fb51ad627295a101ad40f9b88770207fa562c1f966dccf80d457aa510c04",
+        "RETAIN": "ed9edfaf18271b2f84908e211678d00f322c499f9ab7d94d84507ad6d06a78f4",
+        "FORMAL": "686e280d87a633ebbecf0255838ef7e723a568faf39b8eb74907f623d4bc2f98",
+        "BALANCED": "670e0068a492276fee2f7645f71e23c698b6fd5e6f3977113379b14dda652df0",
+        "P_GEO": "cd29dc382b75f5b61054b66790399aa58fafce607551ba02a87b13d647e25ce6",
+        "RET_GEO": "ec183c1decc1ef41d5e3548faf2c712f07fcf29336a78be803260d08a9182ee2",
+        "RET_CONTEXT": "18203ae3c66316683339587ce1645575ea12d3220468806f4eee8777172d2e8e",
+        "BAL_GEO": "4eb6e62035a718e907ee5b3f62e9db991a5033fe91c8317f3af52bf749bef338",
+        "BAL_GAP": "4eb6e62035a718e907ee5b3f62e9db991a5033fe91c8317f3af52bf749bef338",
+        "BAL_CONTEXT": "dcbd406b6cba2f75ea86a7f147553d184c4681e45ac03c94d959438bdfc3e6e6",
+        "BAL_RECURRENT": "4eb6e62035a718e907ee5b3f62e9db991a5033fe91c8317f3af52bf749bef338",
+        "CONTEXT_AT_GEO": "5810eb3c3d88e91050087b46126e29c4723830575d532c6760b6c16ccc8083bc",
+        "GEO_AT_CONTEXT": "973bed2f98f2fada7081fa8e93efae11e6a805b4f4cd39493ceba9916f0971cb"
+      },
+      "provenance": {
+        "BAL": {
+          "coverage": {
+            "HOLD_protected": 11937,
+            "GAP_protected": 11935,
+            "CONTEXT_protected": 11867,
+            "RECURRENT_protected": 11937,
+            "gap_released": 2,
+            "side_released": 68,
+            "motion_released": 0,
+            "recursive_released": 0
+          },
+          "feedback": {},
+          "book": "6581c6c59a5a17bfe05fcaa76ce768397c623c06c11f734a4ed757c2f3e0fcaa",
+          "candidates": {
+            "side": 68,
+            "gap": 2
+          }
+        },
+        "RET": {
+          "coverage": {
+            "HOLD_protected": 12075,
+            "GAP_protected": 12074,
+            "CONTEXT_protected": 11953,
+            "RECURRENT_protected": 12075,
+            "gap_released": 1,
+            "side_released": 121,
+            "motion_released": 0,
+            "recursive_released": 0
+          },
+          "feedback": {},
+          "book": "251ff1716d3d41907abade8f1180c1171b7019528465c872a17c2f47f3674a34",
+          "candidates": {
+            "side": 121,
+            "gap": 1
+          }
+        }
+      },
+      "motion": "0fe467c2e90b11175fe51ec191a71f235d1148d6534817255548b4694520b677",
+      "changes": {
+        "P_GEO": [
+          7992,
+          13434
+        ],
+        "RET_GEO": [
+          11443,
+          11887
+        ],
+        "RET_CONTEXT": [
+          11385,
+          11892
+        ],
+        "BAL_GEO": [
+          0,
+          0
+        ],
+        "BAL_GAP": [
+          0,
+          0
+        ],
+        "BAL_CONTEXT": [
+          0,
+          63
+        ],
+        "BAL_RECURRENT": [
+          0,
+          0
+        ],
+        "CONTEXT_AT_GEO": [
+          33,
+          33
+        ],
+        "GEO_AT_CONTEXT": [
+          0,
+          63
+        ]
+      },
+      "seconds": 14.723038629977964,
+      "GPU": "6",
+      "costs": {
+        "BAL": 7.143479952937923,
+        "RET": 7.031471269088797
+      },
+      "new_teacher_calls": 0,
+      "calls": 796,
+      "tokens": 161990,
+      "GT_open_attempts": 0
+    },
+    "C2/0005": {
+      "plan": "b7477b96c830e182ac4e003fa1a3475f52946703f62386049ae9dba32cad7873",
+      "source": "0a739159b9b165a18328751750f09a264564a26ec590fa90f1dfeb6f1f24ec91",
+      "outputs": {
+        "P": "215e9cdda5697841f3b33ea50b4370b3a03f0a90c368d958257cd0ad12f3da84",
+        "RETAIN": "f8ccc07d4fbe2ab4d2a41af857a8d0d7c704e1c9fc6d0f02caf30d9ca2da2e7e",
+        "FORMAL": "85c01af678b8eebcf501992f37c622238e6d32b1d83f43a2ea2d57ef435e475f",
+        "BALANCED": "d28beabb1104ff0db3cd1ac6253a7941e43b6f4ffff9736652a841527e88db91",
+        "P_GEO": "9925b9010fe21e651bb1af545fc3b669d2c7f35e29c08c45410adb27f48d1711",
+        "RET_GEO": "7a2732d2e58fac6a2b0b040d888b936ec00c6f5ef455d9ef4773c7e1c8f6ab58",
+        "RET_CONTEXT": "6bb978b8b061f25f5ada0d4e948ea69cbb8e44f8c05a9d471e0b2dce78a42e39",
+        "BAL_GEO": "8c57b7a23827015eb66d3f633b8d5ec74d2e3019bd24bdf12c0a16c3456622d9",
+        "BAL_GAP": "7bf3c2d52c7cba5e80a2a82ec8958da57b1f4e362e3fc30a67ffeed480f630f8",
+        "BAL_CONTEXT": "7bf3c2d52c7cba5e80a2a82ec8958da57b1f4e362e3fc30a67ffeed480f630f8",
+        "BAL_RECURRENT": "8c57b7a23827015eb66d3f633b8d5ec74d2e3019bd24bdf12c0a16c3456622d9",
+        "CONTEXT_AT_GEO": "5b22f7767ebc766278258bf60ed5f0e5bf40468b7d5dd806de4c49ac55ea744a",
+        "GEO_AT_CONTEXT": "107ae963d07ec134607dbbaca0c6b36f5aa07ca11374b5ff39a4edcc6fa323e1"
+      },
+      "provenance": {
+        "BAL": {
+          "coverage": {
+            "HOLD_protected": 19247,
+            "GAP_protected": 19051,
+            "CONTEXT_protected": 19051,
+            "RECURRENT_protected": 19247,
+            "gap_released": 196,
+            "side_released": 0,
+            "motion_released": 0,
+            "recursive_released": 0
+          },
+          "feedback": {},
+          "book": "337f0dace72611ce6a1c58ac6fd5aebd34ebeb744f71d12ceed99981feaa366b",
+          "candidates": {
+            "gap": 196
+          }
+        },
+        "RET": {
+          "coverage": {
+            "HOLD_protected": 15787,
+            "GAP_protected": 15691,
+            "CONTEXT_protected": 15691,
+            "RECURRENT_protected": 15787,
+            "gap_released": 96,
+            "side_released": 0,
+            "motion_released": 0,
+            "recursive_released": 0
+          },
+          "feedback": {
+            "1": {
+              "n": 3,
+              "gain": -1.1317337972619226,
+              "tracks": 1
+            }
+          },
+          "book": "660064959ea0222e890357cad3de068c5f526a76a017bc2ad08481fbf09c4f81",
+          "candidates": {
+            "gap": 96
+          }
+        }
+      },
+      "motion": "9fc1a9da2113994d7bb5522c6e4ed13a7e463d5bb1b74778cd87b118f187856b",
+      "changes": {
+        "P_GEO": [
+          16937,
+          16707
+        ],
+        "RET_GEO": [
+          16288,
+          15566
+        ],
+        "RET_CONTEXT": [
+          16301,
+          15556
+        ],
+        "BAL_GEO": [
+          0,
+          0
+        ],
+        "BAL_GAP": [
+          73,
+          3
+        ],
+        "BAL_CONTEXT": [
+          73,
+          3
+        ],
+        "BAL_RECURRENT": [
+          0,
+          0
+        ],
+        "CONTEXT_AT_GEO": [
+          34,
+          34
+        ],
+        "GEO_AT_CONTEXT": [
+          73,
+          3
+        ]
+      },
+      "seconds": 8.250228446093388,
+      "GPU": "0",
+      "costs": {
+        "BAL": 3.918294867966324,
+        "RET": 3.856223128037527
+      },
+      "new_teacher_calls": 0,
+      "calls": 473,
+      "tokens": 120142,
+      "GT_open_attempts": 0
+    },
+    "C5/0005": {
+      "plan": "b7477b96c830e182ac4e003fa1a3475f52946703f62386049ae9dba32cad7873",
+      "source": "384d45035cbafd70a9f2a8188accac6cffb7df02277ecc302640c19d118fa2b2",
+      "outputs": {
+        "P": "c6e581439da604dc9339756460e2d1050005c0d5180596c575fbffa65d8a8a92",
+        "RETAIN": "eed8720bfbf7651618e4a9f823089267ec2db4b0474d3765dafe39dc79ad295c",
+        "FORMAL": "cb413c6bd931f71a3edd2ae6da45dd8be6ad07a00239e1b68d90c3cb145ca389",
+        "BALANCED": "48d0b7b00fe35776c5e8cc31d2e721584f871925cf1f2b79454bf48b0d095343",
+        "P_GEO": "9e0988204b7019019375ca65eea1fd2424ce2308019516a5e7d1629da4663f08",
+        "RET_GEO": "bdc019057d17fbac6d01d2fb7fdb55d766c52d0241ec697d5db44cc64f67896f",
+        "RET_CONTEXT": "257791fa39c66cf0e3dab76cf7c4e3fff687f8288cb2f9fe5d8f1970eba371f9",
+        "BAL_GEO": "742858e6f12cfcd09a3fdef1a786ae093ac05f363dc66f5aeba0172fe51ec133",
+        "BAL_GAP": "8fd4d8c776da877259117e8d346a8d9d082e7f21218aa11c809049ee299d7cf6",
+        "BAL_CONTEXT": "cf8bbcaa2e4902b003268a1580837713b705c1e875881d613e9e9bc07bc9c5a1",
+        "BAL_RECURRENT": "742858e6f12cfcd09a3fdef1a786ae093ac05f363dc66f5aeba0172fe51ec133",
+        "CONTEXT_AT_GEO": "08ddd1bbb872e0f976c71c4959a164b4f5ab28110283bd04ef28dbd4c80fd9cf",
+        "GEO_AT_CONTEXT": "b8a69f0e1bc5f39e32d9da82a6c39d542390f723fc6bb474d3abffe0017edd01"
+      },
+      "provenance": {
+        "BAL": {
+          "coverage": {
+            "HOLD_protected": 19691,
+            "GAP_protected": 19649,
+            "CONTEXT_protected": 19646,
+            "RECURRENT_protected": 19691,
+            "gap_released": 42,
+            "side_released": 0,
+            "motion_released": 3,
+            "recursive_released": 0
+          },
+          "feedback": {},
+          "book": "291ff88c64ffba4e96f49cbb50d946d4d60ba90228fa7783297b97d3425c6f6e",
+          "candidates": {
+            "gap": 42,
+            "motion": 3
+          }
+        },
+        "RET": {
+          "coverage": {
+            "HOLD_protected": 17372,
+            "GAP_protected": 17120,
+            "CONTEXT_protected": 17120,
+            "RECURRENT_protected": 17372,
+            "gap_released": 252,
+            "side_released": 0,
+            "motion_released": 0,
+            "recursive_released": 0
+          },
+          "feedback": {},
+          "book": "3a94b91d4b768cb66d26a5c86d3bd7419bf5313ef409b5cf221c937636988a9e",
+          "candidates": {
+            "gap": 252
+          }
+        }
+      },
+      "motion": "9fc1a9da2113994d7bb5522c6e4ed13a7e463d5bb1b74778cd87b118f187856b",
+      "changes": {
+        "P_GEO": [
+          14133,
+          16663
+        ],
+        "RET_GEO": [
+          15411,
+          15507
+        ],
+        "RET_CONTEXT": [
+          15423,
+          15487
+        ],
+        "BAL_GEO": [
+          0,
+          0
+        ],
+        "BAL_GAP": [
+          0,
+          1
+        ],
+        "BAL_CONTEXT": [
+          0,
+          2
+        ],
+        "BAL_RECURRENT": [
+          0,
+          0
+        ],
+        "CONTEXT_AT_GEO": [
+          1,
+          1
+        ],
+        "GEO_AT_CONTEXT": [
+          0,
+          2
+        ]
+      },
+      "seconds": 8.511019913945347,
+      "GPU": "7",
+      "costs": {
+        "BAL": 3.9460848160088062,
+        "RET": 4.028333112015389
+      },
+      "new_teacher_calls": 0,
+      "calls": 473,
+      "tokens": 120142,
+      "GT_open_attempts": 0
+    }
+  },
+  "generation_seconds": 261.9219288210152,
+  "eval_seconds": 121.88541530410293,
+  "before_GT": "64d491ba7b21bbb901ea1ca40ab452b911ceaa0a5d4703f280a43ec3701b89c9",
+  "official_sha": "fe8ff1b3b0d884b07d26d3becc4b711fc0ac79ccca742ca33317b0fc50bcb9d1",
+  "new_calls": 0,
+  "GT_open_attempts": 0,
+  "posthoc_ret_geo_composite": {
+    "HOTA": 45.28283182123596,
+    "delta_historical": 11.463013821235961,
+    "status": "DEV_COMPOSITE_NOT_PROMOTED",
+    "basis": "replace only C2 and C5 with the same identified control"
+  },
+  "random_audit_support": {
+    "C2": {
+      "audits": 1308,
+      "queries": 570,
+      "queries_with_at_least_four_audits": 88,
+      "pool_median": 80,
+      "pool_max": 848,
+      "kish_pool_weight_effective_size": 633.610362971013
+    },
+    "C5": {
+      "audits": 1308,
+      "queries": 584,
+      "queries_with_at_least_four_audits": 92,
+      "pool_median": 75,
+      "pool_max": 997,
+      "kish_pool_weight_effective_size": 600.1233825318624
+    }
+  }
+}
