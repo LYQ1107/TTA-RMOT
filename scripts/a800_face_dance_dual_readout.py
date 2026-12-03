@@ -207,11 +207,12 @@ def evidence(actions,batches,qids):
     return seen
 
 
-def consume(c,root,teacher,md,*,journal=None,batches=None,cutoff=None,tag='F25'):
+def consume(c,root,teacher,md,*,journal=None,batches=None,cutoff=None,tag='F25',ranker_factory=None):
     d,v = c['pair'],c['evaluated_video']
     ranker=[]
     def make(*args):
-        g=primary.BudgetGaze(*args,reader=gaze.Reader(c),dest=root,tag=tag,mode='KEEP',video=v)
+        config=dict(reader=gaze.Reader(c),dest=root,tag=tag,mode='KEEP',video=v)
+        g=primary.BudgetGaze(*args,**config) if ranker_factory is None else ranker_factory(*args,**config)
         ranker.append(g)
         return g
     extra={}
@@ -239,7 +240,7 @@ def mask_digest(mask):
     return sha256(np.packbits(mask.ravel()).tobytes()).hexdigest()
 
 
-def run_dual(u,t,*,tag='F25',run_root=OUT,methods=ADDED,reference=True):
+def run_dual(u,t,*,tag='F25',run_root=OUT,methods=ADDED,reference=True,replay=consume):
     guard=gaze.generation_guard()
     c=u['case']
     d,v=c['pair'],c['evaluated_video']
@@ -255,11 +256,11 @@ def run_dual(u,t,*,tag='F25',run_root=OUT,methods=ADDED,reference=True):
     assert sha(Path(c['temporal_queries']))==c['temporal_queries_sha256'] and len(md['episodes'])==17
     t.begin('DUAL',md['episodes'])
     start=perf_counter()
-    baseline,outputs,actions,stats,fit=consume(c,folder,t,md,tag=tag)
+    baseline,outputs,actions,stats,fit=replay(c,folder,t,md,tag=tag)
     wall=perf_counter()-start
     assert len(actions)==stats['actual_calls']==t.usage['calls'] and t.usage['tokens']==100*len(actions)
     cut=(int(obs[0,0])+int(obs[-1,0]))//2
-    shorter,preview,*_=consume(c,folder,None,md,journal=actions,batches=t.batches,cutoff=cut,tag=tag)
+    shorter,preview,*_=replay(c,folder,None,md,journal=actions,batches=t.batches,cutoff=cut,tag=tag)
     np.testing.assert_array_equal(baseline[:,obs[:,0]<=cut],shorter)
     source,exact=None,{}
     if reference:
