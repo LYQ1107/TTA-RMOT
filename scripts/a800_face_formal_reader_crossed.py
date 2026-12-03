@@ -1,7 +1,7 @@
 """Run the four already paid policies through exactly the adopted domain readouts."""
 
 from argparse import ArgumentParser
-from collections import Counter, defaultdict
+from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from time import perf_counter
@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
+from scripts import a800_face_causal_pareto_counts as counts
 from scripts import a800_face_kitti_identity_boundary as identity
 from scripts import a800_face_sports_uniform_partition as sports
 from scripts import a800_face_wide_coupled_full as previous
@@ -60,6 +61,24 @@ class KITTIReader:
         self.opposing = signed.pairs(texts)
         self.direction = list(map(typed.parent.cue,texts))
 
+    def replay_rank(self, journal, root, obs, dest, cutoff):
+        dest.mkdir(parents=True,exist_ok=True)
+        c = self.case
+        learners = []
+        def factory(*args):
+            a = fold.joint.primary.BudgetGaze(*args,reader=run.gaze.Reader(c),dest=dest,tag='F25',mode='KEEP',
+                                               video=c['evaluated_video'],record_order=True)
+            learners.append(a)
+            return a
+        states = {}
+        _,fresh,stats = run.gaze.stream(c,None,dest,journal=journal,cutoff=cutoff,ranker_class=factory,
+                                       feature_root=run.gaze.INPUT/'student'/c['pair'],
+                                       extra_readouts=states,external_budget=False)
+        assert not fresh and stats['actual_calls']==len(journal)
+        expected = fold.joint.primary.masks(c,self.md,journal,states,learners[0],cutoff=cutoff)
+        np.testing.assert_array_equal(expected,root)
+        return counts.operational_order(states['DEPLOY_ORDER'],root,obs)
+
     def decode(self, root, book, dest, cutoff=None):
         chosen = np.ones(len(self.obs),bool) if cutoff is None else self.obs[:,0]<=cutoff
         obs, margin, side, kind, moving = (self.obs[chosen],self.margin[:,chosen],self.side[chosen],
@@ -74,8 +93,10 @@ class KITTIReader:
         # The physical view and old scores stay in the receipts. The replay API uses
         # the expression's nominal prompt view solely to index the paid answer.
         nominal = [dict(r,view=self.views[r['query_id']],observed_view=r['view']) for r in journal]
-        dest.mkdir(parents=True,exist_ok=True)
-        outputs, learner = fold.decode(self.case,dest,self.ids,nominal,self.groups,cutoff=cutoff)
+        rank = self.replay_rank(nominal,root,obs,dest/'rank',cutoff)
+        fold_root = dest/'fold'
+        fold_root.mkdir(parents=True,exist_ok=True)
+        outputs, learner = fold.decode(self.case,fold_root,self.ids,nominal,self.groups,cutoff=cutoff)
         peer = fold.joint.primary.masks(self.case,self.md,nominal,{'LEARNED':outputs['FOLD']},learner,cutoff=cutoff)
         added = root | (direct & peer & ~known)
         side_index = np.where(side==0,-1,(side>0).astype(int))
@@ -88,9 +109,9 @@ class KITTIReader:
         factor = compound.decode(geom,hold,side,kind,moving,self.clauses)[0]['FACTOR']
         facts = evidence_order.facts([q['query_text'] for q in self.md['episodes']],geom,side,kind,moving)
         signs = direct.astype(np.int8) + 2*peer.astype(np.int8)
-        final = identity.exchange(factor,margin,facts,signs,hold,obs)[0]['HOLD2']
+        final = identity.exchange(factor,rank,facts,signs,hold,obs)[0]['HOLD2']
         return final,dict(P_DIRECT=direct,FOLD=peer,ADD=added,SIDE=sided,UNION=union,
-                          ORIGINAL_SIDE=oriented,GEOMETRY=geom,FACTOR=factor,HOLD2=final)
+                          ORIGINAL_SIDE=oriented,GEOMETRY=geom,FACTOR=factor,HOLD2=final,DEPLOY_ORDER=rank)
 
 
 class SportsReader:
@@ -167,27 +188,37 @@ def historical_references(key):
     return candidates
 
 
-def certify_one(item):
+def certify_one(job):
     import torch
     torch.set_num_threads(1)
     guard = run.gaze.generation_guard()
+    item,namespace = job
     key,unit,_,source,_,target,md,obs,formal,margin,case = inputs(item)
     start = perf_counter()
     _,book,root = pilot.reference(key,unit,md)
-    allrows = [(r['frame_id'],next(i for i,q in enumerate(md['episodes']) if q['expression_id']==r['query_id']),
+    ids = {q['expression_id']:i for i,q in enumerate(md['episodes'])}
+    allrows = [(r['frame_id'],ids[r['query_id']],
                 r['track_id'],r['view'],r['probability']) for r in book]
     assert all(list(a)==b for a,b in zip(allrows,source['paid'],strict=True))
     reader = domain_reader(case,md,obs,margin)
-    built,stages = decode(reader,root,book,OUT/'reproduction'/key)
+    dest = OUT/namespace/key
+    built,stages = decode(reader,root,book,dest)
     differences = {}
     for name,directory in (historical_references(key) if target=='KITTI-V2' else {}).items():
         original = run.gaze.mask_from_seal(directory,md)
         differences[name] = int((stages[name]!=original).sum())
+    if target=='KITTI-V2':
+        root_path = fold.joint.OUT/'prior'/key
+        sig = read(root_path/'sealed.json')
+        bank = read(fold.joint.OUT/'priors.json')
+        assert not bank['GT_open_attempts'] and bank['units'][str(root_path)]==sha(root_path/'sealed.json')
+        assert not sig['GT_open_attempts'] and sig['order']==sha(root_path/'order.npy')
+        differences['DEPLOY_ORDER'] = int((stages['DEPLOY_ORDER']!=np.load(root_path/'order.npy')).sum())
     assert not guard
     result = dict(key=key,formal_flips=int((built!=formal).sum()),stages=differences,
                   rows=int(formal.sum()),teacher=len(book),formal_path=source['unit']['task']['folder'],
                   seconds=perf_counter()-start,GT_open_attempts=0)
-    path = OUT/'reproduction'/key/'unit.json'
+    path = dest/'unit.json'
     write(path,result)
     print(key,'formal flips',result['formal_flips'],differences,flush=True)
     return pinned(path)
@@ -204,8 +235,9 @@ def certify(pilot_only=False):
         items = {k:items[k] for k in run.PILOT}
     start = perf_counter()
     jobs = sorted(items.items(),key=lambda x:-x[1]['pin']['calls'])
+    namespace = 'pilot_reproduction' if pilot_only else 'reproduction'
     with ProcessPoolExecutor(12) as pool:
-        units = dict(pool.map(certify_one,jobs))
+        units = dict(pool.map(certify_one,((item,namespace) for item in jobs)))
     allrows = [verified(x) for x in units.items()]
     assert len(units)==(3 if pilot_only else 148) and not guard
     passed = all(not r['formal_flips'] and not any(r['stages'].values()) for r in allrows)
@@ -214,11 +246,157 @@ def certify(pilot_only=False):
     assert passed,'Historical reproduction failed. Inspect the per-stage differences.'
 
 
+def held(obs, margin, root, paid, peers, target):
+    probability = np.empty_like(margin)
+    mask = run.clock.shared.replay(obs,margin,root,paid,peers,ttl=run.archive.FPS[target],
+                                   held_probabilities=probability)['HOLD']
+    return mask,probability
+
+
+def generate_one(job):
+    import torch
+    torch.set_num_threads(1)
+    guard = run.gaze.generation_guard()
+    start = perf_counter()
+    item,evidence,old_roots,reproduction = job
+    key,unit,clock,source,slots,target,md,obs,base,margin,case = inputs(item)
+    folder=OUT/'predictions'/key
+    z=verified(reproduction)
+    assert z['key']==key and not z['formal_flips'] and not any(z['stages'].values())
+    receipt=folder/'complete.json'
+    if receipt.exists():
+        done=read(receipt)
+        sealed=verified(done['predictions'])
+        assert done['reproduction']==reproduction[1] and sealed['key']==key and not sealed['GT_open_attempts']
+        for name,task in sealed['tasks'].items():
+            stamp=run.official.stamp_for(task)
+            assert sha(stamp)==sealed['pins'][name]
+        return tuple(done['predictions'])
+    old,_,_=previous.old_reference(unit,source,md,obs,base,margin,target)
+    old_path=previous.OUT/'predictions'/key/'sealed.json'
+    replay=verified((str(old_path),old_roots[str(old_path)]))
+    reader=domain_reader(case,md,obs,margin)
+    slots.update(run.addresses(unit)[2])
+    cut=clock['mid']
+    keep=obs[:,0]<=cut
+    prefix=unit['pin']['audit'] or target=='KITTI-V2'
+    tasks={name:old['tasks'][name] for name in ('BASE','WIDE')}
+    card=dict(unit=dict(case=case),baseline_sha=old['pins']['BASE'])
+    results,ranks,audit={},{},{}
+    for arm in POLICIES:
+        phase=perf_counter()
+        book,paid,peers=previous.measured(key,arm,slots[arm],case,md,evidence)
+        label=f'{arm}_ROOT'
+        root=run.official.fair.source_mask(replay['tasks'][label],replay['pins'][label],md)
+        actual,_=decode(reader,root,book,folder/arm)
+        mask,prob=held(obs,margin,actual,paid,peers,target)
+        if prefix:
+            initial=root[:,keep]
+            if target!='KITTI-V2':
+                computed,_=pilot.coupled(case,book,md,folder/arm/'prefix_root',cutoff=cut)
+                np.testing.assert_array_equal(initial,computed)
+            # On KITTI the prefix decoder itself independently replays the root
+            # before reconstructing the order required by the identity exchange.
+            short,_=decode(reader,initial,book,folder/arm/'prefix_formal',cutoff=cut)
+            np.testing.assert_array_equal(short,actual[:,keep])
+            crop,_=held(obs[keep],margin[:,keep],short,[a for a in paid if a[0]<=cut],
+                        [a for a in peers if a['t']<=cut],target)
+            np.testing.assert_array_equal(crop,mask[:,keep])
+        ranks[arm]=run.controls.wide_order(mask,margin,prob,obs)
+        results[arm]=mask
+        for name,prediction in ((label,actual),(f'{arm}_HOLD',mask)):
+            tasks[name]=run.official.compact.save_mask(folder/name,md,prediction.ravel(),card,name,tasks['BASE'])
+        audit[arm]=dict(root=len(book),extras=sum(len(r['probabilities']) for r in peers),
+                        readout_edits=int((actual!=root).sum()),prefix=prefix,seconds=perf_counter()-phase)
+    lock=np.zeros_like(base)
+    for arm in POLICIES:
+        check=run.controls.project(ranks[arm],results[arm],lock,obs)
+        np.testing.assert_array_equal(check,results[arm])
+    for arm in OTHERS:
+        for order,donor in ((arm,'ACTIVE'),('ACTIVE',arm)):
+            name=f'{order}_AT_{donor}'
+            choice=run.controls.project(ranks[order],results[donor],lock,obs)
+            tasks[name]=run.official.compact.save_mask(folder/name,md,choice.ravel(),card,name,tasks['BASE'])
+    assert not guard
+    print(key,'sealed through formal reader',round(perf_counter()-start,2),flush=True)
+    prediction=run.official.seal(folder,dict(key=key,tasks=tasks,audit=audit))
+    write(receipt,dict(predictions=prediction,reproduction=reproduction[1]))
+    return prediction
+
+
+def generate():
+    guard=run.gaze.generation_guard()
+    start=perf_counter()
+    plan_path=OUT/'plan.json'
+    baseline_path=OUT/'reproduction.json'
+    baseline=read(baseline_path)
+    assert baseline['passed'] and baseline['plan']==sha(plan_path) and not baseline['GT_open_attempts']
+    setup=read(plan_path)
+    prior=verified(setup['previous_plan'])
+    units=verified(prior['registration'])['units']
+    assert len(units)==len(baseline['units'])==148 and setup['protocol']==sha(PROTOCOL)
+    source=verified(setup['roots'])
+    tapes={arm:verified(pin) for arm,pin in prior['evidence'].items()}
+    jobs=[]
+    for item in sorted(units.items(),key=lambda x:-x[1]['pin']['calls']):
+        root=OUT/'reproduction'/item[0]/'unit.json'
+        jobs.append((item,tapes,source['units'],(str(root),baseline['units'][str(root)])))
+    with ProcessPoolExecutor(16) as pool:
+        generated=dict(pool.map(generate_one,jobs))
+    assert len(generated)==148 and not guard
+    write(OUT/'before_GT.json',dict(units=generated,sources=dict(map(pinned,(plan_path,baseline_path,PROTOCOL))),
+                                   seconds=perf_counter()-start,GT_open_attempts=0,
+                                   totals=dict(videos=148,queries=3506,teacher_new_calls=0,GPU_calls=0)))
+
+
+def evaluate():
+    comparisons=[(f'{a}_HOLD','WIDE') for a in POLICIES]
+    comparisons.extend((left,right) for a in OTHERS for left,right in (
+        (f'{a}_HOLD','ACTIVE_HOLD'),(f'{a}_AT_ACTIVE','ACTIVE_HOLD'),(f'{a}_HOLD',f'ACTIVE_AT_{a}')))
+    score=run.official.evaluate(OUT,methods=METHODS,expected_units=148,comparisons=comparisons)
+    metrics=score['metrics']['native']
+    old=read(run.PUBLIC/(previous.NAME+'.json'))['scores']['metrics']['native']
+    assert all(metrics[d][a]['HOTA']==old[d][a]['HOTA'] for d in metrics for a in ('BASE','WIDE'))
+    macro={a:float(np.mean([r[a]['HOTA'] for r in metrics.values()])) for a in ('BASE','WIDE',*METHODS)}
+    native_effect={}
+    gains, positives={},{}
+    for d,r in metrics.items():
+        native_effect[d]=crossed.effects([r[f'{a}_HOLD']['HOTA'] for a in POLICIES])
+        gains[d]={a:[r[f'{a}_HOLD']['HOTA']-r['ACTIVE_HOLD']['HOTA'],
+                      r[f'{a}_AT_ACTIVE']['HOTA']-r['ACTIVE_HOLD']['HOTA'],
+                      r[f'{a}_HOLD']['HOTA']-r[f'ACTIVE_AT_{a}']['HOTA']] for a in OTHERS}
+    for arm in OTHERS:
+        positives[arm]=sum(min(v[arm])>0 for v in gains.values())
+    gates={a:positives[a]==6 and macro[f'{a}_HOLD']>macro['WIDE'] for a in OTHERS}
+    r=dict(scores=score,macro=macro,effects=native_effect,gains=gains,positive_directions=positives,promoted=gates)
+    path=run.PUBLIC/(NAME+'.json')
+    write(path,r)
+    ordered=('BASE','WIDE',*[f'{a}_{m}' for a in POLICIES for m in ('ROOT','HOLD')])
+    main_rows=[[d,*[v[k]['HOTA'] for k in ordered]] for d,v in metrics.items()]
+    main_rows.append(['六向宏',*[macro[a] for a in ordered]])
+    matched=[[d,a,*x] for d,g in gains.items() for a,x in g.items()]
+    prefix_checks=sum(a['prefix'] for u in score['audits'].values() for a in u.values())
+    text=['# 正式解码器逐行复现后的同预算四臂官评',
+          '148 个正式输入先逐行重建，随后对四种已实测地址施加相同正式解码。'
+          '每臂 14,038 个视觉槽、2,422,554 个视觉 token 和 146,857 条答复。ROOT 使用根答复，HOLD 同时使用同图附加答复。',
+          table(['方向',*ordered],main_rows),
+          table(['方向','相对联合主动的替换','原生差','固定联合主动人数差','固定替换臂人数差'],matched),
+          table(['方向','主动选轨','主动选句','交互','联合主动减联合随机'],
+                [[d,*[x[k] for k in ('track','query','interaction','active_minus_random')]] for d,x in native_effect.items()]),
+          f'生成与封存墙钟 {score["generated_seconds"]:.2f} 秒，独立官评 {score["eval_seconds"]:.2f} 秒。'
+          f'{prefix_checks} 次中点前缀一致。正式 BASE、WIDE 复用并保持旧 HOTA。'
+          '本轮推理复用已付答复，生成 GT 打开为 0，新增 GPU 调用为 0，官评复算误差为 0.0。',
+          table(['替换','原生和双向人数比较同时领先的方向','晋级'],[[a,positives[a],gates[a]] for a in OTHERS]),
+          f'[预设方案]({PROTOCOL.name}) · [类别、方位、动静及聚类区间]({path.name})']
+    path.with_suffix('.md').write_text('\n\n'.join(text)+'\n')
+    print('FORMAL LOCKED COMPARISON',macro,gates,flush=True)
+
+
 if __name__ == '__main__':
     cli = ArgumentParser(description=__doc__)
-    cli.add_argument('phase',choices=('register','pilot','certify'))
+    cli.add_argument('phase',choices=('register','pilot','certify','generate','evaluate'))
     phase = cli.parse_args().phase
-    if phase=='register':
-        register()
+    if phase=='pilot':
+        certify(pilot_only=True)
     else:
-        certify(pilot_only=phase=='pilot')
+        globals()[phase]()
