@@ -147,7 +147,7 @@ def plan():
     print('FULL CLOCK SEALED',dict(summary),flush=True)
 
 
-def prepare_for(t, meta, v, target, spec, frame, track, view, q):
+def prepare_for(t, meta, v, target, frame, track, view, q):
     e = meta['episodes'][q]
     req = dict(target=target,video_id=v,frame_id=frame,track_id=track,view=view,
                query_id=e['expression_id'],query_text=e['query_text'])
@@ -157,8 +157,7 @@ def prepare_for(t, meta, v, target, spec, frame, track, view, q):
     return key,images,prompt,info
 
 
-def acquire(file, proof, teacher):
-    guard = gaze.generation_guard()
+def acquire(file, proof, teacher, guard):
     start = perf_counter()
     assert sha(file)==proof
     p = read(file)
@@ -196,12 +195,12 @@ def acquire(file, proof, teacher):
                            for (a,b),box in zip(obs[old:end],boxes[old:end],strict=True))
             teacher.set_videos([spec])
             old=end
-        key,images,prompt,info=prepare_for(teacher,meta,v,target,spec,f,k,view,q)
+        key,images,prompt,info=prepare_for(teacher,meta,v,target,f,k,view,q)
         assert key==known['key'] and info['clip']['causal_frames']==known['causal_frames'],(d,v,slot,key,known['key'])
         prepared=[]
         names=[prompt]
         for other,decision,rank in options:
-            peer,_,text,ci=prepare_for(teacher,meta,v,target,spec,f,k,view,other)
+            peer,_,text,ci=prepare_for(teacher,meta,v,target,f,k,view,other)
             if ci['input']['visual']==info['input']['visual']:
                 prepared.append((other,peer,decision,rank))
                 names.append(text)
@@ -216,7 +215,7 @@ def acquire(file, proof, teacher):
             prior,repeated_visual=packed.score(backend,model,images,names[::-1])
             assert visual==repeated_visual
             reorder = np.abs(np.asarray(prior[::-1])-pyes).tolist()
-            cost.update(audit_queries=len(names),audit_visual_tokens=visual,audit_seconds=perf_counter()-finish)
+            cost.update(audit_forwards=1,audit_queries=len(names),audit_visual_tokens=visual,audit_seconds=perf_counter()-finish)
         if prepared:
             qualified=[[int(c),peer,float(prob),decision,float(rank)] for (c,peer,decision,rank),prob in zip(prepared,pyes[1:],strict=True)]
             answers.append(dict(t=f,q=q,track=k,slot=slot,known=ref,replay=pyes[0],visual=info['input']['visual'],
@@ -253,7 +252,7 @@ def worker(gpu):
     outputs={}
     for path in batch['cards'][gpu]:
         f=Path(path)
-        acquire(f,units[path],temp)
+        acquire(f,units[path],temp,guard)
         target=OUT/'evidence'/f.parent.name/f.stem/'sealed.json'
         outputs[str(target)] = sha(target)
     frozen=temp.close()
@@ -386,7 +385,7 @@ def verify_answers(item):
 
 
 def evaluate():
-    refs=read(PUBLIC/'face_latest_count_identity_20261203.json')['reference']
+    refs=read(PUBLIC/'face_latest_count_identity_20261203.json')['single_box_reference']
     result=official.evaluate(OUT,methods=METHODS,expected_units=148,comparisons=[(a,'BASE') for a in METHODS])
     sealed=read(OUT/'evidence_seal.json')
     with ProcessPoolExecutor(12) as pool:
@@ -401,7 +400,9 @@ def evaluate():
     macro={a:mean(x[a] for x in delta.values()) for a in METHODS}
     wins=sum(x['HOLD']>0 for x in delta.values())
     passed=macro['HOLD']>=.5 and wins>=4 and all(delta[d]['HOLD_AT_BASE']>0 for d in ('C2','C5'))
-    result.update(teacher_new_calls=sum(x['calls']+x.get('audit_queries',0) for x in sealed['cost'].values()),
+    result.update(teacher_new_calls=sum(x['calls']+x.get('audit_forwards',0) for x in sealed['cost'].values()),
+                  teacher_scored_answers=sum(x['calls']+x['new_queries']+x.get('audit_queries',0)
+                                             for x in sealed['cost'].values()),
                   extra_text_answers=sum(x['new_queries'] for x in sealed['cost'].values()),formal=formal,
                   macro_delta=macro,deltas=delta,hold_wins=wins,passed=passed,quality=quality,costs=sealed['cost'],
                   parity=sealed['parity'],engine_wall=sealed['wall'],future_frames=0)
