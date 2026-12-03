@@ -170,7 +170,7 @@ def query_routes(texts):
 def mixed_scores(scores, weight):
     g, a, f = scores
     return dict(GLOBAL=g, LOCAL=a, DUAL=f, FIXED_BLEND=.5 * (g + f),
-                ONLINE_BLEND=g + weight * (f - g))
+                ONLINE_BLEND=(1. - weight) * g + weight * f)
 
 
 def decode(obs, base, scores, types, routes, events, locked):
@@ -350,6 +350,12 @@ def generate():
     guard = gaze.generation_guard()
     contract()
     plan = parent.source.official_parent.OUT / 'comparison_plan.json'
+    previous = OUT / 'before_GT.json'
+    if previous.is_file():
+        saved = read(previous)
+        assert saved['source'] == sha(plan) and not saved['GT_open_attempts']
+        assert all(sha(Path(p)) == h for p, h in (saved['units'] | saved['sensors']).items())
+        return
     jobs = [z for z in read(plan)['rows'] if z['case']['pair'] in ('C2', 'C5')]
     videos = sorted({z['case']['evaluated_video'] for z in jobs})
     assert len(jobs) == 8 and len(videos) == 4

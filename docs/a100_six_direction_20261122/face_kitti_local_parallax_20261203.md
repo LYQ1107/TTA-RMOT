@@ -68,3 +68,5 @@
 条件列将 C1/C6 替换为已封存 Dance 双读出，C2/C5 替换为本次 ONLINE_BLEND，C3/C4 保留正式 F25。KITTI 的 CPU 额外测量秒数单列。其它方向的时间沿用对应已测版本。新增教师与 GPU 调用为 0，40 份新预测独立官评，精确复算误差 0。
 
 [原图端到端计时总表](face_pcd_refresh_speed_gate_20261202.md) · [Dance 最新原图计时](face_dance_latest_cold_20261203.md) · [预登记](face_kitti_local_parallax_20261203_PROTOCOL.md)
+
+同权数值复核确认，八个单元的前缀校准都没有获得合格物理 ID。不同浮点运算顺序在 C5/0011 的并列位置改动 6 行。统一混合公式后，逐行复现 FIXED_BLEND，C2/C5 较正式父名单为 −0.000813／−0.006599。原 40 套收据保留，两向晋级结果不变。共同支持率为 2.16%，所有实际可重排名单都在 0011。 [同权复算](face_kitti_local_parallax_20261203_ARITHMETIC.json)
