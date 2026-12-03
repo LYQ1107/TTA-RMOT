@@ -386,11 +386,22 @@ def evaluate():
           bootstrap=bootstrap, target_vs_other=relative, GPU=audited, passed=gate, wall=s['wall'],
           evaluation=perf_counter() - start,
           GT_open_attempts=0))
+    orig, local, gray = (agg[k] for k in ('BASE', 'TARGET', 'GRAY'))
+    delta = bootstrap['Pooled']['TARGET']
+    belt = relative['Pooled']
+    lower, upper = (100 * v for v in delta['ci'])
+    belt_lower, belt_upper = (100 * v for v in belt['ci'])
     body = [
         '# SportsMOT 衣物颜色隔离',
         f'预登记通过：**{gate}**。共 {len(rows)} 个成对名单和 {2*len(rows)} 个候选，'
         f'跨 {len(y)} 个 SportsMOT 视频。因衣物区面积不足跳过 {reject} 组。'
         '所有候选同原 FACE-v6 净中央凹问法、视觉 token 和尺寸。封存后单独使用 v4 固定 IoU，结果为 DEV。',
+        f'原 crop 的同帧排序为 {orig["rank"]:.2%}，仅保留对应部位颜色为 {local["rank"]:.2%}，'
+        f'差 {100*delta["difference"]:+.2f} 个百分点，录像聚类 95% CI [{lower:+.2f}, {upper:+.2f}]。'
+        f'只保留对应部位颜色较等面积另一部位差 {100*belt["difference"]:+.2f} 个百分点，'
+        f'区间 [{belt_lower:+.2f}, {belt_upper:+.2f}]。全灰为 {gray["rank"]:.2%}。'
+        f'固定原人数的真命中为 {orig["hits"]}→{local["hits"]}（上界 {orig["count_ceiling"]}）。'
+        f'在原 Yes/No 阈值上，TP {orig["TP"]}→{local["TP"]}，FP {orig["FP"]}→{local["FP"]}。',
         table(['范围', '臂', '名单', '混合名单', '排序', '固定人数真命中', '固定人数上界', 'Brier', 'TP', 'FP', 'FN', 'F1'],
               [[g, k, a['lists'], a['mixed'], a['rank'], a['hits'], a['count_ceiling'], a['brier'],
                 a['TP'], a['FP'], a['FN'], a['f1']]
