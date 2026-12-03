@@ -564,8 +564,7 @@ def quality(item):
     return key.split('/')[0],report,paired
 
 
-def same_query_pairs(slots,captured,index,labels,raw):
-    totals = Counter()
+def iter_paired_scores(slots,captured):
     offsets = dict.fromkeys(SIDES,0)
     full = {arm:captured[arm] for arm in SIDES}
     for left,right in zip(*slots.values(),strict=True):
@@ -578,22 +577,28 @@ def same_query_pairs(slots,captured,index,labels,raw):
         offsets['RANDOM'] += len(qb)
         if k1==k2:
             continue
-        col_a,col_b = index[t,k1],index[t,k2]
         pa = dict(zip(qa,full['ACTIVE'][a:offsets['ACTIVE']],strict=True))
         pb = dict(zip(qb,full['RANDOM'][b:offsets['RANDOM']],strict=True))
         for q in pa.keys() & pb.keys():
-            y,z = labels[q,col_a],labels[q,col_b]
-            totals.update(pairs=1,both_true=int(y and z),both_false=int(not y and not z))
-            if y==z:
-                continue
-            sign=1 if y else -1
-            margin=sign*float(pa[q]-pb[q])
-            reference=sign*float(raw[q,col_a]-raw[q,col_b])
-            totals.update(opposite=1,teacher_right=float(margin>0)+.5*int(margin==0),
-                          frozen_right=float(reference>0)+.5*int(reference==0),
-                          teacher_right_frozen_wrong=int(margin>0 and reference<0),
-                          frozen_right_teacher_wrong=int(reference>0 and margin<0))
+            yield t,q,k1,k2,view,float(pa[q]-pb[q])
     assert all(offsets[a]==len(full[a]) for a in SIDES)
+
+
+def same_query_pairs(slots,captured,index,labels,raw):
+    totals = Counter()
+    for t,q,k1,k2,_,delta in iter_paired_scores(slots,captured):
+        col_a,col_b = index[t,k1],index[t,k2]
+        y,z = labels[q,col_a],labels[q,col_b]
+        totals.update(pairs=1,both_true=int(y and z),both_false=int(not y and not z))
+        if y==z:
+            continue
+        sign=1 if y else -1
+        margin=sign*delta
+        reference=sign*float(raw[q,col_a]-raw[q,col_b])
+        totals.update(opposite=1,teacher_right=float(margin>0)+.5*int(margin==0),
+                      frozen_right=float(reference>0)+.5*int(reference==0),
+                      teacher_right_frozen_wrong=int(margin>0 and reference<0),
+                      frozen_right_teacher_wrong=int(reference>0 and margin<0))
     return totals
 
 
