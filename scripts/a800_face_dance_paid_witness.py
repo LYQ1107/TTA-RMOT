@@ -29,7 +29,7 @@ def fixed_clock(meta, actions):
     return clock
 
 
-def shortlist(rows, cols, tracks, factored, history, state):
+def shortlist(rows, cols, tracks, factored, history, state, threshold=.70):
     """Only change one coordinate of an address, with a measured same-track witness."""
     original = set(zip(rows,cols,strict=True))
     taken = set(cols)
@@ -40,7 +40,7 @@ def shortlist(rows, cols, tracks, factored, history, state):
             if side is None:
                 continue
             for q in (np.flatnonzero(factored==factored[a]) if j==b else (a,)):
-                if (q,j) in original or (q,tr) in history or side[q]<.70:
+                if (q,j) in original or (q,tr) in history or side[q]<threshold:
                     continue
                 if j!=b and j in taken:
                     continue
