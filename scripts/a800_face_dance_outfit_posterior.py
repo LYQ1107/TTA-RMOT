@@ -219,6 +219,155 @@ def pairs():
     return interest
 
 
+def paid_coverage(obs, events, graph):
+    starts, previous, by_track = {}, set(), {}
+    evidence, pairs = set(), set()
+    comparisons = concordant = contradictory = 0
+    last = None
+    for f, ix in gaze.by_frame(obs).items():
+        if last is None or f != last + 1:
+            previous = set()
+        tracks = set(obs[ix,1])
+        for tr in tracks - previous:
+            starts[tr] = f
+            by_track[tr] = {}
+        for q,tr,value,_ in events.get(f, ()):
+            for other, (old, probability) in by_track[tr].items():
+                if q == other or f-old > 20:
+                    continue
+                a,b = sorted((q,other))
+                key = (tr, starts[tr], a, b)
+                if key in evidence:
+                    continue
+                evidence.add(key)
+                pairs.add((a,b))
+                comparisons += 1
+                if value >= .8 and probability >= .8:
+                    if graph[a,b]:
+                        contradictory += 1
+                    else:
+                        concordant += 1
+        for q,tr,value,_ in events.get(f, ()):
+            by_track[tr][q] = (f,value)
+        previous, last = tracks, f
+    return dict(pairs=sorted(pairs), relations=comparisons, conflicting_both_yes=contradictory,
+                compatible_both_yes=concordant)
+
+
+def assignment_diagnostic(item):
+    from scripts.a100_mechanism_offline import gt_root
+    from scripts.a800_face_proxy_risk import truth
+    from scripts.analyze_pf_full_offline import load_eval_gt, matched_pairs, overlaps
+
+    filename, digest = item
+    f = Path(filename)
+    assert sha(f) == digest
+    unit = read(f)
+    d, v = unit['key'].split('/')
+    case = independent.primary.case_table()[d, v]
+    cue = Path(case['temporal_queries'])
+    assert sha(cue) == unit['source'][str(cue)]
+    queries = read(cue)['queries']
+    graph, _, _ = wardrobe.graph([q['query_text'] for q in queries])
+    major, minor = np.nonzero(np.triu(graph, k=1))
+    metadata = gaze.subset_metadata('Dance', v)
+    labels = truth(metadata, 'Dance', v)
+    obs = np.asarray(metadata['videos'][v]['observations'])
+    ids = {tuple(row): i for i, row in enumerate(obs)}
+    prior = np.asarray([ids.get((t-1, k), -1) for t, k in obs])
+    adjacent = (prior >= 0) & labels & labels[:, prior]
+    pairs = labels.sum(axis=0)
+    conflict_rows = labels[major] & labels[minor]
+    stats = dict(matched_query_pairs=int(np.sum(pairs*(pairs-1)//2)),
+                 conflicting_matched_pairs=int(np.count_nonzero(conflict_rows)), same_exact_gt=0,
+                 different_or_shifted_gt=0, different_gt_id=0, cross_gt_iou_at_50=0)
+    conflicts = {}
+    if conflict_rows.any():
+        frames = gaze.by_frame(obs)
+        geometry = np.array([line.split(',')[:6] for line in metadata['videos'][v]['lines']], float)
+        np.testing.assert_array_equal(geometry[:, :2], obs)
+        rectangles = geometry[:, 2:6]
+        rectangles[:, 2:] += rectangles[:, :2]
+        active, points = np.nonzero(conflict_rows)
+        used = sorted(set(major[active]) | set(minor[active]))
+        trajectories = {q: load_eval_gt(gt_root('Dance'), v, queries[q]['query_id']) for q in used}
+        mapping = {}
+        for at in np.unique(obs[points,0]):
+            ix = frames[at]
+            for q in used:
+                objects = trajectories[q].get(at, ())
+                selected = matched_pairs(overlaps(rectangles[ix], [box for _,box in objects]), list(range(len(ix))))
+                for j,k in selected.items():
+                    identifier, box = objects[k]
+                    mapping[q,ix[j]] = (identifier, tuple(box))
+        for row,j in zip(active,points,strict=True):
+            q,k = major[row], minor[row]
+            lhs,rhs = mapping[q,j], mapping[k,j]
+            same = lhs == rhs
+            key = queries[q]['query_id']+' | '+queries[k]['query_id']
+            pair = conflicts.setdefault(key, dict(same_exact_gt=0, different_or_shifted_gt=0))
+            column = 'same_exact_gt' if same else 'different_or_shifted_gt'
+            pair[column] += 1
+            stats[column] += 1
+            stats['different_gt_id'] += lhs[0] != rhs[0]
+            stats['cross_gt_iou_at_50'] += bool(overlaps([lhs[1]], [rhs[1]])[0,0] >= .5)
+    arms = {}
+    for b in order.SOURCES:
+        previous = None
+        for arm in ('H100', *ARMS):
+            tag = f'{arm}_P_AT_{b}'
+            task = unit['tasks'][tag]
+            mask = common.fair.source_mask(task, unit['pins'][tag], metadata)
+            broken = adjacent & mask[:, prior] & ~mask
+            edits = dict(conflicting_pairs=int(np.count_nonzero(mask[major] & mask[minor])),
+                         interrupted_matches=int(np.count_nonzero(broken)),
+                         selected_matches=int(np.count_nonzero(mask & labels)))
+            if previous is None:
+                previous = broken
+            else:
+                edits.update(repaired=int(np.count_nonzero(previous & mask[:, prior] & mask)),
+                             lost_origin=int(np.count_nonzero(previous & ~mask[:, prior])),
+                             introduced=int(np.count_nonzero(broken & ~previous)))
+            arms[tag] = edits
+    origin, = [Path(path) for path in unit['source'] if Path(path).name == 'sealed.json']
+    assert sha(origin) == unit['source'][str(origin)]
+    events, _ = order.action_inputs(read(origin), metadata)
+    coverage = {arm: paid_coverage(obs, events[arm], graph) for arm in order.SOURCES}
+    return f'{d}/{v}', dict(same_observation=stats, conflicting_query_pairs=conflicts, arms=arms,
+                          paid_coverage=coverage)
+
+
+def diagnostics():
+    from collections import Counter
+
+    seal = OUT/'before_GT.json'
+    master = read(seal)
+    official = read(OUT/'official_receipts.json')
+    assert official['predictions'] == sha(seal) and official['exact_recompute_error'] == 0.0
+    assert not master['GT_open_attempts'] and len(master['units']) == 50
+    with ProcessPoolExecutor(8) as pool:
+        records = dict(pool.map(assignment_diagnostic, master['units'].items()))
+    summaries = defaultdict(lambda: defaultdict(Counter))
+    support = {}
+    for key, z in records.items():
+        d = key.split('/')[0]
+        summaries[d]['MATCHED'].update(z['same_observation'])
+        for arm, stats in z['arms'].items():
+            summaries[d][arm].update(stats)
+    for d in summaries:
+        support[d] = {}
+        for arm in order.SOURCES:
+            z = [v['paid_coverage'][arm] for key,v in records.items() if key.startswith(d+'/')]
+            support[d][arm] = dict(same_run_relations=sum(x['relations'] for x in z),
+                                   unique_query_pairs=len({tuple(p) for x in z for p in x['pairs']}),
+                                   conflicting_both_yes=sum(x['conflicting_both_yes'] for x in z),
+                                   compatible_both_yes=sum(x['compatible_both_yes'] for x in z))
+    write(PUBLIC/(NAME+'_ASSOCIATION.json'), dict(source=sha(seal), summaries=summaries,
+                                                  paid_coverage=support, videos=records))
+    print('ASSOCIATION', {d: {a: dict(z[a]) for a in ('MATCHED', 'H100_P_AT_P', 'FEEDBACK_P_AT_P')}
+                          for d,z in summaries.items()}, flush=True)
+
+
 def evaluate():
     compare = pairs()
     # The fixed-count contrasts are defined above, so do not compute unmatched base-row contrasts.
@@ -270,5 +419,5 @@ def evaluate():
 
 if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('phase', choices=('contract','generate','evaluate'))
+    parser.add_argument('phase', choices=('contract','generate','evaluate','diagnostics'))
     globals()[parser.parse_args().phase]()
