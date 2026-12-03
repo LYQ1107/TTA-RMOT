@@ -327,7 +327,7 @@ def evaluate():
     coverage = [[v,len(c['lists']),*[(c['stats'].get(k,0)) for k in
                     ('clock','times_with_history','times_with_road_fit')]]
                 for v,c in plan_data['cases'].items()]
-    text = ['# 静止落点提示的 KITTI 官评探针',
+    text = ['# 静止落点提示的 KITTI 固定人数探针',
             f"道路投影晋级结果 {gate}。{len(total)} 个名单，GT 打开 0 次的输入生成和教师阶段均先封存。",
             table(['视频','名单','父时钟帧','有共同过去观测','3/7 帧道路拟合均通过'],coverage),
             table(['范围','读出','名单','可区分名单','Brier','AUROC','TP','FP','固定 C2 命中','固定 C5 命中'],row_labels),
@@ -335,7 +335,7 @@ def evaluate():
             '三种标记臂共用提示和像素大小，同对照逐候选视觉 token 一致。结果限于当前计划的候选子集。固定人数使用封存正式名单在该子集上的人数，其它候选保留。',
             f'[规程]({NAME}_PROTOCOL.md) · [封存和精确值]({NAME}.json)']
     before_sha=sha(before)
-    write(PUBLIC / (NAME+'.json'),dict(official_probe=True,results=results,gates=effects,pass_gate=gate,
+    write(PUBLIC / (NAME+'.json'),dict(official_filtered_matching=True,results=results,gates=effects,pass_gate=gate,
                                   costs=costs,coverage=coverage,source=before_sha,GT_open_attempts=0,
                                   reused_original=sha(BASE_OUT/'before_GT.json') if ADDITIVE else None))
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join(text)+'\n')
