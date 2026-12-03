@@ -699,9 +699,77 @@ def report(z):
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join(body)+'\n')
 
 
+def diagnose_one(entry):
+    from scripts.a800_face_proxy_risk import truth
+
+    file, pin = entry
+    p = Path(file)
+    assert sha(p)==pin
+    z = read(p)
+    assert not z['GT_open_attempts']
+    source = Path(z['original_input'])
+    assert sha(source)==z['original_sha']
+    rec = read(source)
+    d,v,_,_,meta,obs,base,_ = archive.bank(rec['unit'])
+    assert z['tasks']['BASE']['pair']==d and z['tasks']['BASE']['video']==v
+    lock = lock_rows(obs,base.shape,rec['paid'])
+    loc = {tuple(row):i for i,row in enumerate(obs)}
+    y = truth(meta,'KITTI-V2',v)
+    clock = Path(z['clock'])
+    assert sha(clock)==z['clock_sha']
+    answers = clock.with_name('answers.json')
+    assert sha(answers)==read(clock)['answers']
+    groups = defaultdict(Counter)
+    for row in read(answers):
+        f,q = row['frame'],row['query']
+        measurement = {tuple(a['tracks']):a for a in row['measurements']}
+        for selector,tr in row['pairs'].items():
+            ix = [loc[f,x] for x in tr]
+            flag = y[q,ix]
+            reachable = bool(base[q,ix[0]] and not base[q,ix[1]] and not lock[q,ix].any())
+            label = 0 if flag[0] and not flag[1] else 1 if flag[1] and not flag[0] else 2 if flag.all() else 3
+            strong = label < 2
+            act = measurement[tuple(tr)]
+            ab,ba = [reordered(a['logits'],a['reverse']) for a in act['ordered']]
+            single = independent([a['yes_probability'] for a in act['controls']])
+            for g in (selector,selector+'/'+row['family']):
+                groups[g].update(eligible=1,distinct_residual=int(row['pairs'].get('RESIDUAL') != row['pairs']['GAP']
+                                                and 'RESIDUAL' in row['pairs']),
+                                 current_roles=int(reachable), direct_oracle=int(reachable and label==1),
+                                 one_true=int(strong), both=int(label==2), neither=int(label==3),
+                                 swap_rank_single=int(strong and (single[1]>single[0])==(label==1) and single[1]!=single[0]),
+                                 swap_rank_one=int(strong and (ab[1]>ab[0])==(label==1) and ab[1]!=ab[0]),
+                                 swap_rank_pooled=int(strong and ((ab[1]+ba[1])>(ab[0]+ba[0]))==(label==1)
+                                                      and ab[1]+ba[1]!=ab[0]+ba[0]),
+                                 both_order_other=int(ab.argmax()==ba.argmax() and ab.argmax()>=2),
+                                 both_order_same_candidate=int(ab.argmax()==ba.argmax() and ab.argmax()<2),
+                                 brier_single=float(np.square(single-np.eye(4)[label]).sum()),
+                                 brier_one=float(np.square(ab-np.eye(4)[label]).sum()))
+    return d,v,dict(groups)
+
+
+def diagnose():
+    before = OUT/'before_GT.json'
+    official = OUT/'official_receipts.json'
+    z = read(before)
+    assert not z['GT_open_attempts'] and read(official)['source']==sha(before)
+    result = {d:defaultdict(Counter) for d in DIRECTIONS}
+    clips = {}
+    with ProcessPoolExecutor(4) as pool:
+        for d,v,rows in pool.map(diagnose_one,z['units'].items()):
+            clips[f'{d}/{v}'] = rows
+            for name,g in rows.items():
+                result[d][name].update(g)
+    p = PUBLIC/(NAME+'_AUDIT.json')
+    values = dict(official=sha(official), prediction=sha(before), groups=result, clips=clips,
+                  oracle_not_used_in_model=True)
+    write(p,values)
+    print({d: {k:r[k] for k in SELECTORS} for d,r in result.items()},flush=True)
+
+
 if __name__=='__main__':
     p=ArgumentParser()
-    p.add_argument('step',choices=('contract','plan','launch','worker','generate','evaluate'))
+    p.add_argument('step',choices=('contract','plan','launch','worker','generate','evaluate','diagnose'))
     p.add_argument('name',nargs='?')
     args=p.parse_args()
     if args.step=='worker':
