@@ -134,7 +134,7 @@ def report():
     groups = defaultdict(list)
     tasks = []
     for p in master['units']:
-        z = read(p)
+        z = read(Path(p))
         path, expected = next(iter(z['source'].items()))
         assert sha(Path(path)) == expected and not z['GT_open_attempts']
         for name, task in z['tasks'].items():
