@@ -282,6 +282,9 @@ def evaluate():
             n=a.get('used',0)
             soft.append([key,s,a['changed_rank'],n,*[a.get(m,0)/n if n else None
                         for m in ('raw_brier','held_brier','adapt_brier')],*label['cost'][s]])
+    for unit in r["audits"].values():
+        for forecast in unit["ranks"].values():
+            forecast.pop("forecasts")
     r.update(gate=gate,by_video=by_video,matched=matched,same_count_edits=edits)
     write(REPORT.with_suffix('.json'),r)
     body=[
