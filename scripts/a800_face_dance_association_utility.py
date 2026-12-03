@@ -31,10 +31,25 @@ def increment(a,g,d,p):
     return p*(2*a+1)/(u+1) - (1-p)*a*a/(u*(u+1))
 
 
-def causal_ranks(obs, soft, prior_order, own):
+def ratio_ranks(a, g, d, p, gain, k, prior_order):
+    u = g+d-a
+    numerator = (a*a*((1-p)/u+p/(u+1))).sum(axis=1,keepdims=True)
+    denominator = (u+p).sum(axis=1,keepdims=True)+k
+    value = np.zeros_like(numerator)
+    for _ in range(20):
+        ranked = np.argsort(np.lexsort((-prior_order,-p,-(gain+value*p)),axis=1),axis=1)
+        chosen = ranked<k
+        current = (numerator+(chosen*gain).sum(axis=1,keepdims=True))/(denominator-(chosen*p).sum(axis=1,keepdims=True))
+        if np.max(np.abs(current-value))<=1e-12:
+            return ranked
+        value = current
+    raise RuntimeError('fractional roster ranking did not converge in 20 iterations')
+
+
+def causal_ranks(obs, soft, prior_order, own, *, arms=ARMS):
     """Keep per-query sufficient statistics on the model's own decisions."""
-    order = {arm: np.empty_like(prior_order) for arm in ARMS}
-    states = {arm: None for arm in ARMS}
+    order = {arm: np.empty_like(prior_order) for arm in arms}
+    states = {arm: None for arm in arms}
     previous, last = {}, None
     for frame, ix in gaze.by_frame(obs).items():
         ids = obs[ix,1]
@@ -43,7 +58,7 @@ def causal_ranks(obs, soft, prior_order, own):
         curr, past = map(np.asarray,zip(*paired)) if paired else ([],[])
         p = soft[:,ix]
         k = own[:,ix].sum(axis=1,keepdims=True)
-        for arm in ARMS:
+        for arm in arms:
             history = np.zeros((3,*p.shape),dtype=np.float64)
             if paired:
                 history[:,:,curr] = states[arm][:,:,past]*DECAY
@@ -52,8 +67,12 @@ def causal_ranks(obs, soft, prior_order, own):
                 ranked = history.copy()
                 ranked[:,:,curr] = history[:,:,np.roll(curr,1)]
             a,g,d = ranked
-            gain = increment(a+1,g+2,d+2,p)
-            rank = np.argsort(np.lexsort((-prior_order[:,ix],-p,-gain),axis=1),axis=1)
+            a,g,d = a+1,g+2,d+2
+            gain = increment(a,g,d,p)
+            if arm=='RATIO':
+                rank = ratio_ranks(a,g,d,p,gain,k,prior_order[:,ix])
+            else:
+                rank = np.argsort(np.lexsort((-prior_order[:,ix],-p,-gain),axis=1),axis=1)
             order[arm][:,ix] = -rank
             chosen = rank<k
             history[0] += p*chosen
@@ -86,7 +105,7 @@ def contract():
     print('PASS association increment, past-state contrast and causal expiry',flush=True)
 
 
-def probabilities(old,md,obs,cut,rosters):
+def probabilities(old,md,obs,cut,rosters,*,arms=ARMS):
     control,primary = (Path(p) for p in old['source'])
     assert sha(control)==old['control'] and sha(primary)==old['primary']
     records = [read(p) for p in (control,primary)]
@@ -99,7 +118,7 @@ def probabilities(old,md,obs,cut,rosters):
     uniform = [dict(a['request'],probability=a['answer']['yes_probability'],key=a['answer']['request_id'],
                     causal_frames=a['causal_frames'],cache_hit=False) for a in act]
     control_events = order.dual.evidence(uniform,read(control.parent/'batches.json'),qids)
-    all_ranks = {arm:{} for arm in ('OPEN',*ARMS)}
+    all_ranks = {arm:{} for arm in ('OPEN',*arms)}
     with np.load(control.parent/'sorting.npz') as raw:
         for source in order.SOURCES:
             native = rosters[source]
@@ -110,8 +129,8 @@ def probabilities(old,md,obs,cut,rosters):
                 {f:v for f,v in events.items() if f<=cut},half_life=1.,return_soft=True)
             np.testing.assert_array_equal(orig[:,prefix],earlier)
             np.testing.assert_array_equal(soft[:,prefix],p)
-            r = causal_ranks(obs,soft,orig,native)
-            short = causal_ranks(obs[prefix],p,earlier,native[:,prefix])
+            r = causal_ranks(obs,soft,orig,native,arms=arms)
+            short = causal_ranks(obs[prefix],p,earlier,native[:,prefix],arms=arms)
             for arm,values in r.items():
                 np.testing.assert_array_equal(values[:,prefix],short[arm])
                 all_ranks[arm][source] = values
