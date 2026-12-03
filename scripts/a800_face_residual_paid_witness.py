@@ -268,9 +268,75 @@ def evaluate():
     print('RESULT',gates,data,flush=True)
 
 
+def quota():
+    """Compare paired measured candidates with the same video-level acceptance count."""
+    source=plan.retrieval.PUBLIC/(NAME+'.json')
+    funded=read(source)
+    assert funded['source']==sha(OUT/'before_GT.json')
+    by_direction=defaultdict(lambda:defaultdict(list))
+    reciprocal=('prior_count','residual_count')
+    scoped=defaultdict(lambda:defaultdict(list))
+    for address,video in funded['units'].items():
+        d,v=address.split('/')
+        target=gaze.PAIRS[d][1]
+        group=recording(v) if target=='SportsMOT' else v
+        measured=video['rows']
+        p=np.array([r['teacher'] for r in measured])
+        keys=[(r['frame'],r['query'],r['track']) for r in measured]
+        y=np.array([r['true'] for r in measured])
+        n=(p>=.8).sum(axis=0)
+        result=np.zeros((2,3),int)
+        for mode,m in enumerate(n):
+            result[mode,0]=m
+            for arm in (0,1):
+                order=sorted(range(len(y)),key=lambda j:(-p[j,arm],*keys[j][:2],keys[j][2][arm]))
+                result[mode,1+arm]=int(y[order[:m],arm].sum())
+        by_direction[d][group].append(result)
+        for pair in measured:
+            label='same_query' if pair['same_query'] else 'other_query_same_route'
+            scoped[d][label].append(pair)
+    quota_stats={}
+    for d,groups in by_direction.items():
+        values=np.asarray([np.sum(rows,axis=0) for rows in groups.values()])
+        total=values.sum(0)
+        bounds={}
+        if gaze.PAIRS[d][1]!='KITTI-V2':
+            count=len(values)
+            draws=np.random.RandomState(0).randint(count, size=(2000,count))
+            sampled=values[draws].sum(axis=1)
+            rate=np.divide(sampled[:,:,2]-sampled[:,:,1],np.maximum(1,sampled[:,:,0]))
+            bounds=dict(zip(reciprocal,np.quantile(rate,[.025,.975],axis=0).T.tolist(),strict=True))
+        quota_stats[d]={arm:dict(shared_count=int(n),prior_TP=int(a),residual_TP=int(b),
+                                prior_FP=int(n-a),residual_FP=int(n-b),
+                                tp_rate_diff_ci95=bounds.get(arm))
+                        for arm,(n,a,b) in zip(reciprocal,total,strict=True)}
+    scopes={}
+    for d,kinds in scoped.items():
+        scopes[d]={}
+        for group,rows in kinds.items():
+            # Columns match those from the main sealed paired evaluation.
+            z=np.sum([p['metrics'] for p in rows],axis=0)
+            scopes[d][group]=dict(pairs=len(rows),matched=z[:,0].astype(int).tolist(),
+                                  true_confirmed=z[:,2].astype(int).tolist(),
+                                  false_confirmed=z[:,3].astype(int).tolist())
+    result=dict(source=sha(source),shared_video_counts=quota_stats,query_scopes=scopes)
+    write(plan.retrieval.PUBLIC/(NAME+'_QUOTA.json'),result)
+    a=[[d,k,*[r[f] for f in ('shared_count','prior_TP','residual_TP','prior_FP','residual_FP','tp_rate_diff_ci95')]]
+       for d,z in sorted(quota_stats.items()) for k,r in z.items()]
+    b=[[d,k,*[r[f] for f in ('pairs','matched','true_confirmed','false_confirmed')]]
+       for d,z in sorted(scopes.items()) for k,r in z.items()]
+    text=['# 核验反馈的固定人数归因',
+          '事后校验。每个视频分别以原提名和新提名的 Yes≥.8 数量作为共同名额，按两边各自的真实答复概率填充。匹配标签仅用于计算最后的真确认和假确认。名额和视频排序使用完整封存结果。',
+          table(['方向','人数捐赠','名额','原提名 TP','新提名 TP','原提名 FP','新提名 FP','真确认率差95%区间'],a),
+          table(['方向','改问类型','配对数','可匹配 原/新','强确认真 原/新','强确认假 原/新'],b),
+          f'[主实验及全部原始准入判据]({NAME}.md) · [机器输出]({NAME}_QUOTA.json)']
+    (plan.retrieval.PUBLIC/(NAME+'_QUOTA.md')).write_text('\n\n'.join(text)+'\n')
+    print('QUOTA',quota_stats,flush=True)
+
+
 if __name__=='__main__':
     parser=ArgumentParser(description=__doc__)
-    parser.add_argument('phase',choices=('launch','worker','evaluate'))
+    parser.add_argument('phase',choices=('launch','worker','evaluate','quota'))
     parser.add_argument('lane',nargs='?')
     args=parser.parse_args()
     if args.phase=='worker':
