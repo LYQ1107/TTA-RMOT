@@ -213,7 +213,7 @@ def generate():
     print('sealed all',len(done),'units',flush=True)
 
 
-def proposal_rows(row, materialized, direction, video):
+def proposal_rows(row, materialized, video):
     from scripts.a800_face_proxy_risk import truth
     meta=gaze.subset_metadata('SportsMOT',video)
     y=truth(meta,'SportsMOT',video)
@@ -234,8 +234,6 @@ def point_tables(loaded, shadow, leave_pilot):
         metrics,weights={},{}
         errors=[]
         for arm in ('FORMAL',*ARMS):
-            if not selected:
-                continue
             metrics[arm],weights[arm],err=face.result([shadow[z['tasks'][arm]['folder']] for z in selected.values()])
             errors.append(err)
         comparisons=[(a,'FORMAL') for a in ARMS]+[('SCENE_ORIGINAL_LOCK','SCENE_CREDIT')]
@@ -272,7 +270,7 @@ def evaluate():
         interpretation=defaultdict(lambda:defaultdict(Counter))
         for key,z in sealed.items():
             d,v=key.split('/')
-            for name,values in proposal_rows(z,shadow,d,v).items():
+            for name,values in proposal_rows(z,shadow,v).items():
                 interpretation[d][name].update(values)
     budget=defaultdict(lambda:defaultdict(Counter))
     costs=defaultdict(Counter)
@@ -330,7 +328,111 @@ def evaluate():
     print(gate,passed,flush=True)
 
 
+def diagnose():
+    import csv
+    import gzip
+    from hashlib import sha256
+    import io
+    from statistics import mean
+
+    dest=face.PUBLIC/NAME
+    z=read(dest.with_suffix('.json'))
+    before=OUT/'before_GT.json'
+    assert sha(before)==z['source'][str(before)]
+    manifest=read(before)
+    attrs=('HOTA_TP','HOTA_FP','HOTA_FN','AssA')
+    methods=('FORMAL','SCENE_ORIGINAL_LOCK','OURS_AT_FORMAL','FORMAL_AT_OURS')
+    groups=defaultdict(Counter)
+    accum=defaultdict(lambda:np.zeros((4,19)))
+    for file,fingerprint in manifest['units'].items():
+        f=Path(file)
+        assert sha(f)==fingerprint
+        run=read(f)
+        direction,video=f.parent.relative_to(OUT/'units').parts
+        meta=gaze.subset_metadata('SportsMOT',video)
+        texts=[e['query_text'] for e in meta['episodes']]
+        jersey=scene.parsed(texts)
+        families={}
+        for i,e in enumerate(meta['episodes']):
+            tags=scene.workflow.describe(e['query_text'])
+            generic=tags and tags-scene.workflow.SPORTS=={'player'}
+            family='JERSEY' if i in jersey else 'GENERIC_PLAYER' if generic else 'OTHER'
+            families[video+'+'+e['expression_id']]=family
+            groups[direction][family]+=1
+        for method in methods:
+            task=run['tasks'][method]
+            root=Path(task['folder'])
+            if (root/'packed.json').exists():
+                file=root/'official_metrics.json'
+                assert sha(file)==z['csv_archive'][str(file)]
+                stamp=read(file)
+                compressed=root/'official_detailed.csv.gz'
+                assert sha(compressed)==stamp['compressed_sha']
+                raw=gzip.decompress(compressed.read_bytes())
+                assert sha256(raw).hexdigest()==stamp['detailed_sha']
+            else:
+                raw=(root/'results/pedestrian_detailed.csv').read_bytes()
+                assert sha256(raw).hexdigest()==read(root/'official_completion.json')['detailed_sha256']
+            used=set()
+            for row in csv.DictReader(io.StringIO(raw.decode())):
+                if row['seq']=='COMBINED':
+                    continue
+                seq=row['seq']
+                assert seq in families and seq not in used
+                used.add(seq)
+                arr=np.array([[float(row[f'{k}___{j}']) for j in range(5,100,5)] for k in attrs])
+                arr[3]*=arr[0]
+                accum[direction,families[seq],method]+=arr
+            assert used==families.keys()
+    def score(x):
+        tp,fp,fn,a=x
+        return dict(HOTA=float(100*np.mean(np.sqrt(a/np.maximum(tp+fp+fn,1)))),
+                    DetA=float(100*np.mean(tp/np.maximum(tp+fp+fn,1))),
+                    AssA=float(100*np.mean(a/np.maximum(tp,1))))
+    values={}
+    lines=[]
+    archive=face.PUBLIC/'face_latest_count_identity_20261203.json'
+    historical=read(archive)
+    composition={}
+    for direction,arms in historical['metrics'].items():
+        base=arms['BASE']['HOTA']
+        metrics=z['panels']['FULL45'].get(direction,{}).get('metrics',{})
+        new=metrics['SCENE_ORIGINAL_LOCK']['HOTA'] if metrics else base
+        if metrics:
+            assert abs(base-metrics['FORMAL']['HOTA'])<1e-9
+        composition[direction]=dict(formal=base,conditional=new,delta=new-base,
+                                    vs_full_single=new-historical['single_box_reference'][direction]['single'])
+    composed={k:mean(v[k] for v in composition.values()) for k in composition['C1']}
+    for direction,g in sorted(groups.items()):
+        values[direction]={}
+        primary=z['panels']['FULL45'][direction]['metrics']
+        for m in methods:
+            total=sum(accum[direction,k,m] for k in g)
+            assert abs(score(total)['HOTA']-primary[m]['HOTA'])<1e-9
+        for family,n in sorted(g.items()):
+            part={m:score(accum[direction,family,m]) for m in methods}
+            values[direction][family]=dict(episodes=n,metrics=part)
+            b,r=[part[a] for a in ('FORMAL','OURS_AT_FORMAL')]
+            lines.append([direction,family,n,b['HOTA'],r['HOTA'],r['HOTA']-b['HOTA'],
+                          r['DetA']-b['DetA'],r['AssA']-b['AssA']])
+    z.update(query_slices=values,conditional_composition=composition,conditional_macro=composed,
+             conditional_historical={str(archive):sha(archive)})
+    write(dest.with_suffix('.json'),z)
+    prefix='## 固定原人数的表达切面与条件组合'
+    text=dest.with_suffix('.md').read_text().split(prefix,1)[0].rstrip()
+    notes=[prefix,
+           '用已封存的官方逐表达统计按原词表分组，并对每组重新按 TP 聚合。不把分组差值加总为整集差值。',
+           table(['方向','表达类型','序列数','正式 HOTA','固定人数 HOTA','HOTA 差','DetA 差','AssA 差'],lines),
+           '将新 SportsMOT 原生输出并入原有四方向的条件 DEV 对照。当前正式版、独立验收和双向排序门槛继续采用原登记标准。',
+           table(['方向','当前正式 HOTA','条件组合 HOTA','增益','条件组合较历史满额单框'],[
+               [d,*r.values()] for d,r in ((*composition.items(),('宏平均',composed)))]),
+           f"CPU 逐方向–视频生成秒之和 {sum(read(Path(f))['seconds'] for f in manifest['units']):.2f}。"
+           '上表生成墙钟只计恢复后最后一次调用。首次运行的辅助保护断言已按地址核验修正，复用当时封存的单位。']
+    dest.with_suffix('.md').write_text(text+'\n\n'+'\n\n'.join(notes)+'\n')
+    print(composed,lines,flush=True)
+
+
 if __name__ == '__main__':
     p=ArgumentParser()
-    p.add_argument('action',choices=('contract','register','generate','evaluate'))
+    p.add_argument('action',choices=('contract','register','generate','evaluate','diagnose'))
     globals()[p.parse_args().action]()
