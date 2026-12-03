@@ -306,7 +306,7 @@ def row_edits(u, methods=METHODS):
     return r
 
 
-def evaluate(out=OUT, methods=METHODS, expected_units=164, slice_report=context.slices):
+def evaluate(out=OUT, methods=METHODS, expected_units=164, slice_report=context.slices, comparisons=None):
     from flex_uda.a100.fast_evaluation_reuse import evaluate_many
     from scripts.a800_face_visual_credit_validation import cluster
     t0=perf_counter()
@@ -375,7 +375,7 @@ def evaluate(out=OUT, methods=METHODS, expected_units=164, slice_report=context.
                     metrics[method]=score
                 sections[g][d]=metrics
                 if g=='native' and target!='KITTI-V2':
-                    pairs=[(a,'BASE') for a in methods]+[('RECURSIVE',methods[0])]
+                    pairs=comparisons or [(a,'BASE') for a in methods]+[('RECURSIVE',methods[0])]
                     intervals[d]=cluster(weights,metrics,pairs)
     with ProcessPoolExecutor(8) as pool:
         rows={f'{g}/{key}':row for (g,key),row in zip(raw,pool.map(partial(row_edits,methods=methods),raw.values()),strict=True)}
