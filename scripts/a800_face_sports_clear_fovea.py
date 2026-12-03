@@ -303,7 +303,7 @@ def worker(index):
     write(home/'receipt.json',dict(units=checks,weights=unchanged,GT_open_attempts=0))
 
 
-def launch(output=OUT,module=__spec__.name):
+def launch(output=OUT,module='scripts.a800_face_sports_clear_fovea'):
     guard = gaze.generation_guard()
     master = output/'plan.json'
     plan = read(master)
