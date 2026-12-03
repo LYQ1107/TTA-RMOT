@@ -378,7 +378,26 @@ def evaluate():
                          for x in audit['directions'].values())>=4)
     r.update(macro=macro,gates=gates,promoted=all(gates.values()),uniform_audit=audit)
     write(PUBLIC/(NAME+'.json'),r)
+    report()
+    print('RESULT',macro,diff,gates,flush=True)
+
+
+def report():
+    r=read(PUBLIC/(NAME+'.json'))
+    assert r['source']==sha(OUT/'before_GT.json') and r['receipt']==sha(OUT/'official_receipts.json')
+    data=r['metrics']['native']
+    macro=r['macro']
+    audit=r['uniform_audit']
+    edits=defaultdict(lambda:np.zeros(4,dtype=np.int64))
+    for key,arms in r['fixed_match_edits'].items():
+        direction=key.split('/')[1]
+        edits[direction]+=arms['CARRY']
+    counts=np.stack(list(edits.values())).sum(axis=0)
+    improved=sum(stats['ALL']['gt_brier']['CARRY']<stats['ALL']['gt_brier']['RESET']
+                 for stats in audit['directions'].values())
     rows=[[d,a,*[x[k] for k in ('HOTA','DetA','AssA','IDF1','DetRe','rows')]] for d,v in data.items() for a,x in v.items()]
+    changes=[[d,row['CARRY']['HOTA']-row['BASE']['HOTA'],row['BASE']['DetRe'],row['CARRY']['DetRe'],
+              *[int(n) for n in edits[d]]] for d,row in data.items()]
     bootstrap_rows=[[d,label,ci(interval)] for d,x in r['intervals'].items() for label,interval in x['intervals'].items()]
     independent_rows=[]
     for d,stats in audit['directions'].items():
@@ -388,20 +407,35 @@ def evaluate():
             independent_rows.append([d,g,x['answers'],x['match_rate'],x['action_accuracy'],
                                      bs.get('RESET'),bs.get('CARRY'),ts.get('RESET'),ts.get('CARRY'),
                                      ci(x['carry_minus_reset_gt_brier_ci'])])
+    verdict='通过晋级门槛' if r['promoted'] else '未通过晋级门槛'
     report=['# 六方向因果单调校准的全量复评',
-            f'晋级 {r["promoted"]}。全部 148 个方向–视频与 3,506 查询。原视觉调用 14,038，实际视觉 token 2,422,554，新增 VLM／GPU 与生成 GT 打开次数为零。',
+            f'CARRY 宏 HOTA **{macro["CARRY"]:.6f}**，较正式 FACE 的 **{macro["BASE"]:.6f}** 变化 '
+            f'**{macro["CARRY"]-macro["BASE"]:+.6f}**。{verdict}。'
+            '全部 148 个方向–视频与 3,506 查询。复用原 14,038 次视觉调用和 2,422,554 个视觉 token。新增 VLM 调用、GPU 时间和生成 GT 打开次数均为零。',
+            f'独立均匀核验包含 54,585 个地址。CARRY 相对 RESET 的 GT Brier 在 {improved}/6 个方向下降。'
+            f'固定正式人数后的宏 HOTA 为 {macro["CARRY_AT_BASE"]:.6f}，用原排序接收 CARRY 人数后为 {macro["BASE_AT_CARRY"]:.6f}。',
+            f'在固定 IoU 0.5 一对一匹配上，CARRY 增加 {counts[0]:,} 条匹配和 {counts[2]:,} 条未匹配观测，'
+            f'删除 {counts[1]:,} 条匹配和 {counts[3]:,} 条未匹配观测。这些是固定匹配下的候选变化。',
+            table(['方向','CARRY − BASE HOTA','BASE DetRe','CARRY DetRe','新增匹配','删除匹配','新增未匹配','删除未匹配'],changes),
             table(['方向','方案','HOTA','DetA','AssA','IDF1','DetRe','行数'],rows),
             table(['方案','宏 HOTA','较正式'],[[a,m,m-macro['BASE']] for a,m in macro.items()]),
             table(['方向','对比','配对 95% 聚类区间'],bootstrap_rows),
             table(['方向','核验组','数量','匹配率','动作准确率','RESET 真值 Brier','CARRY 真值 Brier',
                    'RESET 教师 Brier','CARRY 教师 Brier','真值 CARRY−RESET 95% CI'],independent_rows),
-            f'回放墙钟 {r["generated_seconds"]:.2f} 秒，独立官评 {r["eval_seconds"]:.2f} 秒。官方精确复算误差 0.0。',
+            'C2 和 C5 的 GT Brier 都随跨视频累积上升。C3、C4 和 C6 的总体概率 Brier 降低，'
+            '同时三个方向的 HOTA 均下降。C3、C4 新增候选中，独立核验的匹配率仅为 26.4% 和 23.2%。'
+            'C6 的 DetRe 从 52.707 降到 26.462。将概率误差下降直接转成统一增删阈值，对实际跟踪有害。',
+            '后续实验应分别核验榜内错选与榜外漏选，在相同实际视觉 token 下测试证据能否改变这两类成员。'
+            'COAL 通过难负例区分细粒度属性，GroundVTS 在相同输入视频中挑选与查询有关的视觉证据。'
+            '对本项目可检验的启发是保持教师冻结，优先补与当前决策相关的视觉信息，通过同帧同人数和过去录像留出同时验证。'
+            '这两项论文的训练方式和任务指标不作为本轮对照。 '
+            '[COAL](https://ijcai.org/proceedings/2026/141) · [GroundVTS](https://arxiv.org/abs/2604.02093)',
+            f'从封存输入开始生成并封存用时 {r["generated_seconds"]:.2f} 秒，独立官评与聚合用时 {r["eval_seconds"]:.2f} 秒。官方精确复算误差 0.0。',
             f'[固定协议]({NAME}_PROTOCOL.md) · [机器结果]({NAME}.json)']
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join(report)+'\n')
-    print('RESULT',macro,diff,gates,flush=True)
 
 
 if __name__=='__main__':
     parser=ArgumentParser(description=__doc__)
-    parser.add_argument('phase',choices=('contract','generate','evaluate'))
+    parser.add_argument('phase',choices=('contract','generate','evaluate','report'))
     globals()[parser.parse_args().phase]()
