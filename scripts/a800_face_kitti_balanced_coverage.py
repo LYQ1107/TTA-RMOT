@@ -332,7 +332,31 @@ def packed_read(f):
         return json.load(u)
 
 
-def inspect(file, pin, ctx):
+def restore_official(original, staged):
+    root=Path(original['folder'])
+    record=root/'official_metrics.json'
+    if not record.exists():
+        return False
+    o=read(record)
+    assert o['status']=='PASS' and o['packed_sha']==sha(root/'packed.json')
+    compressed=root/'official_detailed.csv.gz'
+    assert sha(compressed)==o['compressed_sha']
+    fresh=Path(staged['folder'])
+    target=fresh/'results/pedestrian_detailed.csv'
+    target.parent.mkdir(exist_ok=True)
+    target.write_bytes(gzip.decompress(compressed.read_bytes()))
+    assert sha(target)==o['detailed_sha']
+    write(fresh/'official_completion.json',dict(status=o['status'],metrics=o['metrics'],
+                                            HOTA_unrounded=o['HOTA_unrounded'],detailed_sha256=o['detailed_sha'],
+                                            prediction_seal_sha256=sha(fresh/'predictions_seal.json')))
+    return True
+
+
+def inspect(entry, ctx):
+    from scripts.a800_face_kitti_coverage_audit import coverage
+    from scripts.a800_face_proxy_risk import truth
+
+    file,pin=entry
     p=Path(file)
     assert sha(p)==pin
     z=read(p)
@@ -341,13 +365,30 @@ def inspect(file, pin, ctx):
     md=gaze.subset_metadata('KITTI-V2',v)
     assert z['inputs']['answers.json.gz']==sha(p.with_name('answers.json.gz'))
     book=packed_read(p.with_name('answers.json.gz'))
-    prior,_,first,*_=joint.input_for(ctx['input'])
+    _,_,first,_,obs,setup=joint.input_for(ctx['input'])
     old=Path(ctx['retained'])
     assert sha(old/'sealed.json')==ctx['retained_sha']
     ret=read(old/'sealed.json')
     assert ret['actions']==sha(old/'actions.json')
-    scores=joint.address_diagnostic(v,z['tasks']['FORMAL'],
-                                    {'P':first,'RETAIN':read(old/'actions.json'),'BALANCED':book})
+    ledgers={'P':first,'RETAIN':read(old/'actions.json'),'BALANCED':book}
+    scores=joint.address_diagnostic(v,z['tasks']['FORMAL'],ledgers)
+    h=Path(ctx['formal'][0])
+    assert sha(h)==ctx['formal'][1]
+    _,_,_,_,_,ordered,base,source=bank(read(h)['unit'])
+    np.testing.assert_array_equal(obs,ordered)
+    labels=truth(md,'KITTI-V2',v)
+    missing=labels & ~base
+    index={tuple(row):i for i,row in enumerate(obs)}
+    queries={q['expression_id']:i for i,q in enumerate(md['episodes'])}
+    clock=defaultdict(set)
+    for t,slots in setup['clock'].items():
+        for route,_,_ in slots:
+            clock[route].add(t)
+    reach={}
+    for method,events in ledgers.items():
+        refs=np.array([(queries[a['query_id']],index[a['frame_id'],a['track_id']]) for a in events])
+        yes=np.array([a['probability']>.5 for a in events])
+        reach[method]=coverage(obs,setup['routes'],clock,refs,yes,missing,labels,source)
     trace_path=p.with_name('trace.json.gz')
     assert sha(trace_path)==z['inputs']['trace.json.gz']
     trace=packed_read(trace_path)
@@ -359,7 +400,7 @@ def inspect(file, pin, ctx):
             assert r['probability']==1/r['pool']
             before['audit'].update(audits=1,pool=r['pool'])
     seen=len(set(a['query_id'] for a in book))
-    return d,v,dict(scores),dict(queries=len(md['episodes']),seen=seen,trace=trace_path.name,
+    return d,v,dict(scores),reach,dict(queries=len(md['episodes']),seen=seen,trace=trace_path.name,
                                cost=z['cost'],streaming=z['streaming'],runtime=z['seconds'],
                                gpu=z['card'],prequential=z['audit'],**before['audit'])
 
@@ -367,6 +408,7 @@ def inspect(file, pin, ctx):
 def evaluate():
     from flex_uda.a100.fast_evaluation_reuse import evaluate_many
     from scripts.a800_face_deferred_gaze import result
+    from scripts.a800_face_causal_fair_kitti_slices import CATEGORY
 
     f=OUT/'before_GT.json'
     master=read(f)
@@ -382,14 +424,27 @@ def evaluate():
         units.append((rec.parts[-3],rec.parts[-2],z))
     assert len(units)==8
     metrics,sub,official={}, {}, {}
+    category=read(CATEGORY)['mapping']
     start=perf_counter()
     with TemporaryDirectory(prefix='face-balance-eval-',dir='/dev/shm') as temp:
         tasks={(d,v,k):compact.rehydrate(t,Path(temp)) if k in ARMS else t
                for d,v,z in units for k,t in z['tasks'].items()}
-        evaluation=evaluate_many([t for (d,v,k),t in tasks.items() if k in ARMS],max_workers=12,use_cache=False)
+        pending=[]
+        restored=0
+        for d,v,z in units:
+            for k in ARMS:
+                if restore_official(z['tasks'][k],tasks[d,v,k]):
+                    restored+=1
+                else:
+                    pending.append(tasks[d,v,k])
+        evaluation=evaluate_many(pending,max_workers=12,use_cache=False) if pending else {}
+        evaluation.update(restored_official=restored,new_tasks=len(pending))
         for d in DIRECTIONS:
             clips=sorted(v for r,v,_ in units if r==d)
             groups={v:group_queries(gaze.subset_metadata('KITTI-V2',v)) for v in clips}
+            for v,ids in groups.items():
+                for q,tags in ids.items():
+                    tags.append(category[v+'+'+q])
             metrics[d],sub[d]={},{}
             for arm in ('P','RETAIN','FORMAL',*ARMS):
                 block = [tasks[d,v,arm] for v in clips]
@@ -399,15 +454,22 @@ def evaluate():
                 sub[d][arm]=slices(block,groups)
         for d,v,z in units:
             for k in ARMS:
-                address,digest=compact.compact_official(tasks[d,v,k],z['tasks'][k])
-                official[address]=digest
+                stable=Path(z['tasks'][k]['folder'])/'official_metrics.json'
+                if not stable.exists():
+                    compact.compact_official(tasks[d,v,k],z['tasks'][k])
+                official[str(stable)]=sha(stable)
+    write(OUT/'official_receipts.json',dict(source=sha(f),sealed=official,recompute_error=0.))
     pairs = [((file,pin),plan['cases']['/'.join(Path(file).parts[-3:-1])]) for file,pin in master['units'].items()]
     calls = defaultdict(lambda:defaultdict(Counter))
+    coverage = defaultdict(lambda:defaultdict(lambda:dict(rows=Counter(),runs=Counter())))
     audit={}
     with ProcessPoolExecutor(4) as pool:
-        for d,v,stats,r in pool.map(inspect,[a for (a,b) in pairs],[b for (a,b) in pairs]):
+        for d,v,stats,reach,r in pool.map(inspect,[a for (a,b) in pairs],[b for (a,b) in pairs]):
             for m,entry in stats.items():
                 calls[d][m].update(entry)
+            for m,ranges in reach.items():
+                for key,level in ranges.items():
+                    coverage[d][m][key].update(level)
             audit[f'{d}/{v}']=r
     gate={}
     for d in DIRECTIONS:
@@ -416,8 +478,8 @@ def evaluate():
         gate[d]=dict(above_retain=h('BALANCED')>h('RETAIN'),
                      at_old=h('BALANCED_AT_P')>=h('P'), at_new=h('BALANCED')>=h('P_AT_BALANCED'),
                      misses=calls[d]['BALANCED']['old_missed']>calls[d]['P']['old_missed'])
-    write(OUT/'official_receipts.json',dict(source=sha(f),sealed=official,recompute_error=0.))
-    z=dict(metrics=metrics,slices=sub,diagnostics=calls,passes=gate,units=audit,evaluation=evaluation,
+    z=dict(metrics=metrics,slices=sub,category_mapping=sha(CATEGORY),diagnostics=calls,coverage=coverage,
+           passes=gate,units=audit,evaluation=evaluation,
            generation_wall=master['time'],eval_wall=perf_counter()-start,GT_open_attempts=0,
            certified=sha(OUT/'official_receipts.json'),seal=sha(f),root=str(OUT))
     write(PUBLIC/(NAME+'.json'),z)
@@ -429,7 +491,16 @@ def report(z):
     fields=('HOTA','DetA','AssA','IDF1','DetRe','rows')
     counts=('calls','first_ask','old_missed','old_false_positive','true_yes','false_yes','oracle_net_rows')
     rows=[[d,a,*(x[k] for k in fields)] for d,g in z['metrics'].items() for a,x in g.items()]
+    subset=[[d,a,*(g[a].get(k,{}).get('HOTA') for k in ('car','pedestrian','motion','side','heading'))]
+            for d,g in z['slices'].items() for a in ('P','RETAIN','FORMAL',*ARMS)]
     footprint=[[d,a,*(r.get(k,0) for k in counts)] for d,g in z['diagnostics'].items() for a,r in sorted(g.items())]
+    missing=[]
+    for d,ledgers in z['coverage'].items():
+        for a,g in sorted(ledgers.items()):
+            rows_g,runs=g['rows'],g['runs']
+            missing.append([d,a,rows_g['all_missed'],rows_g['before_route'],rows_g['unasked'],
+                            rows_g['no_only'],rows_g['yes_seen'],
+                            runs['eligible_runs_asked'],runs['eligible_runs']])
     usage=[]
     for k,u in z['units'].items():
         a=u['prequential']
@@ -441,19 +512,87 @@ def report(z):
     text=['# 原付费时钟的查询均衡与新身份发现',
           f"预登记晋级门槛{'通过' if passed else '未通过'}。两方向各四段完整录像、各 862 条表达。",
           table(['方向','读出',*fields],rows),
+          table(['方向','读出','车辆 HOTA','行人 HOTA','动静 HOTA','方位 HOTA','朝向 HOTA'],subset),
           table(['方向','账本','调用','首问','当前漏选目标','当前误选','真肯定','假肯定','真值净行容量'],footprint),
+          table(['方向','账本','父名单漏选行','此前无路由槽','有槽未问','只获否定','曾获肯定',
+                 '已问漏选段','可问漏选段'],missing),
           table(['方向/视频','GPU','问过的句子','句子','调用','视觉 token','随机审计','源 Brier','递归 Brier',
                  '流式秒','全流程秒'],usage),
-          f"并行生成墙钟 {z['generation_wall']:.2f} 秒，官评和独立真值诊断 {z['eval_wall']:.2f} 秒。"
+          f"并行生成墙钟 {z['generation_wall']:.2f} 秒，最终汇总与独立归因 {z['eval_wall']:.2f} 秒。"
+          f"最终汇总重新核对了 {z['evaluation']['restored_official']} 份已完成的官评明细。",
+          (
           '全部视觉 slot 逐视频逐帧同比配平。生成阶段打开 GT 为 0，先封存图像问答与预测，官评独立复算误差为 0。'
-          '四个物理视频只提供点估计，HOTA 与同人数结果分别报告。',
+          '四个物理视频只提供点估计，HOTA 与同人数结果分别报告。'),
           '[预登记](face_kitti_balanced_coverage_20261203_PROTOCOL.md) · [机器结果](face_kitti_balanced_coverage_20261203.json)']
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join(text)+'\n')
 
 
+def audit_outcomes(entry):
+    from scripts.a800_face_proxy_risk import truth
+
+    marker, pin = entry
+    path = Path(marker)
+    assert sha(path) == pin
+    u = read(path)
+    assert not u['GT_open_attempts']
+    d,v = path.parts[-3:-1]
+    md=gaze.subset_metadata('KITTI-V2',v)
+    obs=np.asarray(md['videos'][v]['observations'])
+    index={tuple(row):i for i,row in enumerate(obs)}
+    queries={q['expression_id']:i for i,q in enumerate(md['episodes'])}
+    gt=truth(md,'KITTI-V2',v)
+    bank=Path(u['tasks']['FORMAL']['folder'])
+    assert sha(bank/'predictions_seal.json')==u['prediction_seals']['FORMAL']
+    older=gaze.mask_from_seal(bank,md)
+    report=defaultdict(Counter)
+    a,t = (path.with_name(f'{name}.json.gz') for name in ('answers','trace'))
+    assert all(sha(f)==u['inputs'][f.name] for f in (a,t))
+    seen=set()
+    for row, event in zip(packed_read(a),packed_read(t),strict=True):
+        assert (row['frame_id'],queries[row['query_id']],row['track_id'])==(
+            event['frame'],event['query'],event['track'])
+        q,j=event['query'],index[event['frame'],event['track']]
+        y=bool(gt[q,j])
+        teacher=row['probability']
+        asked_before=(q,event['track']) in seen
+        seen.add((q,event['track']))
+        if not event['audit']:
+            continue
+        previous=event['previous_member']
+        z=float(y!=previous)
+        p=float(1-teacher if previous else teacher)
+        base_risk,updated_risk=event['frozen_risk'],event['recursive_risk']
+        for k in ('all','deletion' if previous else 'addition',
+                  'seen_pair' if asked_before else 'unseen_pair'):
+            report[k].update(n=1,teacher_base=(base_risk-p)**2,teacher_feedback=(updated_risk-p)**2,
+                             GT_base=(base_risk-z)**2,GT_feedback=(updated_risk-z)**2,
+                             actual_wrong=int(z),teacher_wrong=int((teacher>.5)!=y),
+                             formal_missed=int(y and not older[q,j]),pool=event['pool'])
+    assert report['all']['n']==u['audit']['audits']
+    return d,v,dict(report)
+
+
+def audit():
+    f=OUT/'before_GT.json'
+    official=OUT/'official_receipts.json'
+    master=read(f)
+    assert not master['GT_open_attempts'] and read(official)['source']==sha(f)
+    counts={d:defaultdict(Counter) for d in DIRECTIONS}
+    units={}
+    with ProcessPoolExecutor(4) as pool:
+        for d,v,results in pool.map(audit_outcomes,master['units'].items()):
+            units[f'{d}/{v}']=results
+            for k,r in results.items():
+                counts[d][k].update(r)
+    p=PUBLIC/(NAME+'_AUDIT.json')
+    write(p,dict(official=sha(official),input=sha(f),groups=counts,units=units,
+                 GT_read_only_after_prediction_seal=True))
+    print({d:dict(s['all']) for d,s in counts.items()},flush=True)
+
+
 if __name__=='__main__':
     parser=ArgumentParser()
-    parser.add_argument('step',choices=('contract','plan','launch','worker','evaluate'))
+    parser.add_argument('step',choices=('contract','plan','launch','worker','evaluate','audit'))
     parser.add_argument('name',nargs='?')
     args=parser.parse_args()
     if args.step=='worker':
