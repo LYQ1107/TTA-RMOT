@@ -148,7 +148,7 @@ def oracle():
     print('ORACLE MASKS SEALED',len(units),flush=True)
 
 
-def evaluate():
+def evaluate(*, title='打包实际选题的一秒范围容量', observation='实际新增问题', section=None):
     from scripts.a800_face_deferred_gaze import result
     from scripts.a800_face_delayed_oracle import oracle_evaluate
 
@@ -199,9 +199,10 @@ def evaluate():
     write(full.PUBLIC/(NAME+'.json'),dict(metrics=scores,scope_counts=counts,summary=summary,predictions=sha(p),
                      scope_seal=receipt['scope'],completions=completions,elapsed_seconds=perf_counter()-start,
                      exact_recompute_error=0.,GT_open_attempts_scope=0,offline_oracle_uses_GT=True))
-    text=['# 打包实际选题的一秒范围容量',
-          f'【ORACLE，仅诊断】固定 148 个方向–视频上的实际新增问题、可见段和原地址。理想范围内纠正后，'
+    text=[f'# {title}',
+          f'【ORACLE，仅诊断】固定 148 个方向–视频上的{observation}、可见段和原地址。理想范围内纠正后，'
           f'宏 HOTA 从 {summary["base"]:.6f} 到 {summary["task"]:.6f}，差 {delta:+.6f}。',
+          *([f'## {section}'] if section else []),
           table(['方向','正式 BASE','ORACLE_FILL','增益','可达漏选','可达漏选 %','可达误选','可达误选 %'],rows),
           '该诊断允许只在已封存范围中逐帧使用当前一对一匹配标签。原付费问题覆盖的同一对不受早期新答案影响。'
           '作用域构造 GT 打开数为 0，理想标签替换在单独评测进程进行。'
