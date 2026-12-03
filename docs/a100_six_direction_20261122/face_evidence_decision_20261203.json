@@ -1,0 +1,319 @@
+{
+  "summary": {
+    "Dance": {
+      "arms": {
+        "JOINT": {
+          "n": 159,
+          "positive": 21,
+          "tp": 20,
+          "fp": 24,
+          "correct": 134,
+          "recall": 0.9523809523809523,
+          "brier": 0.13409778526403407,
+          "top": 159,
+          "delta": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "DIRECT2": {
+          "n": 159,
+          "positive": 21,
+          "tp": 20,
+          "fp": 57,
+          "correct": 101,
+          "recall": 0.9523809523809523,
+          "brier": 0.3230045517489126,
+          "top": 159,
+          "delta": -0.20754716981132076,
+          "ci": [
+            -0.3006134969325153,
+            -0.1298607866953191
+          ]
+        },
+        "DIRECT3": {
+          "n": 159,
+          "positive": 21,
+          "tp": 21,
+          "fp": 74,
+          "correct": 85,
+          "recall": 1.0,
+          "brier": 0.36441210582039507,
+          "top": 159,
+          "delta": -0.3081761006289308,
+          "ci": [
+            -0.3988447424823018,
+            -0.22146285312938982
+          ]
+        },
+        "MATCHED_COVERAGE": {
+          "n": 159,
+          "positive": 21,
+          "tp": 18,
+          "fp": 20,
+          "correct": 136,
+          "recall": 0.8571428571428571,
+          "brier": 0.14405530334223937,
+          "top": 159,
+          "delta": 0.012578616352201259,
+          "ci": [
+            -0.03496810207336523,
+            0.06707544594102656
+          ]
+        }
+      },
+      "budget": {
+        "JOINT": {
+          "calls": 159,
+          "visual": 15900,
+          "language": 9115,
+          "batches": 55,
+          "wall": 5.121194378822111,
+          "forward": 4.922698092996143,
+          "peak": 4940193792
+        },
+        "DIRECT2": {
+          "calls": 159,
+          "visual": 15900,
+          "language": 13407,
+          "batches": 55,
+          "wall": 5.1522171079413965,
+          "forward": 4.951478856150061,
+          "peak": 4940193792
+        },
+        "DIRECT3": {
+          "calls": 159,
+          "visual": 15900,
+          "language": 16110,
+          "batches": 55,
+          "wall": 5.180941139347851,
+          "forward": 4.98055291606579,
+          "peak": 4940193792
+        }
+      },
+      "unknown": 62,
+      "unknown_fallback": 60,
+      "unknown_positive": 0,
+      "gates": {
+        "accuracy": false,
+        "brier": false,
+        "recall": true,
+        "matched": false,
+        "time": true,
+        "interval": true
+      }
+    },
+    "KITTI-V2": {
+      "arms": {
+        "JOINT": {
+          "n": 220,
+          "positive": 43,
+          "tp": 40,
+          "fp": 44,
+          "correct": 173,
+          "recall": 0.9302325581395349,
+          "brier": 0.17715436480074703,
+          "top": 220,
+          "delta": 0.0,
+          "ci": null
+        },
+        "DIRECT2": {
+          "n": 220,
+          "positive": 43,
+          "tp": 39,
+          "fp": 79,
+          "correct": 137,
+          "recall": 0.9069767441860465,
+          "brier": 0.2565246293670068,
+          "top": 220,
+          "delta": -0.16363636363636364,
+          "ci": null
+        },
+        "DIRECT3": {
+          "n": 220,
+          "positive": 43,
+          "tp": 40,
+          "fp": 93,
+          "correct": 124,
+          "recall": 0.9302325581395349,
+          "brier": 0.3181427573118588,
+          "top": 220,
+          "delta": -0.22272727272727272,
+          "ci": null
+        },
+        "MATCHED_COVERAGE": {
+          "n": 220,
+          "positive": 43,
+          "tp": 41,
+          "fp": 48,
+          "correct": 170,
+          "recall": 0.9534883720930233,
+          "brier": 0.21624650851396524,
+          "top": 220,
+          "delta": -0.013636363636363636,
+          "ci": null
+        }
+      },
+      "budget": {
+        "JOINT": {
+          "calls": 220,
+          "visual": 53570,
+          "language": 20988,
+          "batches": 57,
+          "wall": 10.098058184958063,
+          "forward": 9.907187588978559,
+          "peak": 4819579904
+        },
+        "DIRECT2": {
+          "calls": 220,
+          "visual": 53570,
+          "language": 26918,
+          "batches": 57,
+          "wall": 12.044561498332769,
+          "forward": 11.865813881740905,
+          "peak": 4819579904
+        },
+        "DIRECT3": {
+          "calls": 220,
+          "visual": 53570,
+          "language": 30658,
+          "batches": 57,
+          "wall": 9.623837755294517,
+          "forward": 9.450524020474404,
+          "peak": 4819579904
+        }
+      },
+      "unknown": 64,
+      "unknown_fallback": 56,
+      "unknown_positive": 1,
+      "gates": {
+        "accuracy": false,
+        "brier": false,
+        "recall": true,
+        "matched": false,
+        "time": true,
+        "interval": true
+      }
+    },
+    "SportsMOT": {
+      "arms": {
+        "JOINT": {
+          "n": 306,
+          "positive": 80,
+          "tp": 69,
+          "fp": 68,
+          "correct": 227,
+          "recall": 0.8625,
+          "brier": 0.20671862308577177,
+          "top": 306,
+          "delta": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "DIRECT2": {
+          "n": 306,
+          "positive": 80,
+          "tp": 68,
+          "fp": 75,
+          "correct": 219,
+          "recall": 0.85,
+          "brier": 0.18002147973732047,
+          "top": 306,
+          "delta": -0.026143790849673203,
+          "ci": [
+            -0.0707395498392283,
+            0.00374567035566444
+          ]
+        },
+        "DIRECT3": {
+          "n": 306,
+          "positive": 80,
+          "tp": 69,
+          "fp": 88,
+          "correct": 207,
+          "recall": 0.8625,
+          "brier": 0.24980844568713706,
+          "top": 306,
+          "delta": -0.06535947712418301,
+          "ci": [
+            -0.1478645414429494,
+            -0.010306648432568918
+          ]
+        },
+        "MATCHED_COVERAGE": {
+          "n": 306,
+          "positive": 80,
+          "tp": 64,
+          "fp": 47,
+          "correct": 243,
+          "recall": 0.8,
+          "brier": 0.18759392836810423,
+          "top": 306,
+          "delta": 0.05228758169934641,
+          "ci": [
+            -0.009805534055727554,
+            0.11385017421602771
+          ]
+        }
+      },
+      "budget": {
+        "JOINT": {
+          "calls": 306,
+          "visual": 62808,
+          "language": 20511,
+          "batches": 105,
+          "wall": 12.603775221388787,
+          "forward": 12.197293201927096,
+          "peak": 4940193792
+        },
+        "DIRECT2": {
+          "calls": 306,
+          "visual": 62808,
+          "language": 28668,
+          "batches": 105,
+          "wall": 12.659400772303343,
+          "forward": 12.260521061602049,
+          "peak": 4940193792
+        },
+        "DIRECT3": {
+          "calls": 306,
+          "visual": 62808,
+          "language": 33870,
+          "batches": 105,
+          "wall": 12.646897608647123,
+          "forward": 12.243249350576662,
+          "peak": 4940193792
+        }
+      },
+      "unknown": 55,
+      "unknown_fallback": 45,
+      "unknown_positive": 8,
+      "gates": {
+        "accuracy": false,
+        "brier": false,
+        "recall": true,
+        "matched": false,
+        "time": true,
+        "interval": false
+      }
+    }
+  },
+  "advance": false,
+  "source": "2c63fc4dab66607d8e9066f974ef05eb532d4845ae2d5c82d377d202b3e14dc6",
+  "wall": 48.84474473504815,
+  "calls": 2055,
+  "GPUs": [
+    "0",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "1"
+  ],
+  "GT_open_attempts": 0
+}

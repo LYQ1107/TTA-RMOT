@@ -75,16 +75,8 @@ def prepare():
     print('SEALED',len(z['units']),'units, 685 exact image addresses',flush=True)
 
 
-def score_unit(name,rows,reference,plan_pin,teacher):
-    guard = gaze.generation_guard()
+def render_unit(name, rows, reference, teacher, compile_prompt):
     d,v = name.split('/')
-    root = OUT/'answers'/d/v
-    result = root/'scores.json'
-    manifest = root/'sealed.json'
-    if manifest.exists():
-        old = read(manifest)
-        assert not old['GT_open_attempts'] and old['plan']==plan_pin and old['scores']==sha(result)
-        return str(manifest),sha(manifest)
     target = gaze.PAIRS[d][1]
     bank = gaze.subset_metadata(target,v)['videos'][v]
     obs = np.asarray(bank['observations'],int)
@@ -94,7 +86,6 @@ def score_unit(name,rows,reference,plan_pin,teacher):
                 image_offset=0,extension='.jpg' if target=='SportsMOT' else '.png',delta=1)
     previous = 0
     render = []
-    begin = perf_counter()
     for r in rows:
         t = r['frame']
         end = int(np.searchsorted(obs[:,0],t,side='right'))
@@ -113,7 +104,22 @@ def score_unit(name,rows,reference,plan_pin,teacher):
         assert sha256(p.encode()).hexdigest()==joint['prompt_sha']
         record = dict(r,causal_frames=frames,source_key=k,visual_sha=visual,tokens=joint['visual_tokens'],
                       route=info['clip']['route'],previous_logit=[joint['yes_logit'],joint['no_logit']])
-        render.append((record,images,prompts(p,r['text'])))
+        render.append((record,images,compile_prompt(p,r['text'])))
+    return render
+
+
+def score_unit(name,rows,reference,plan_pin,teacher):
+    guard = gaze.generation_guard()
+    d,v = name.split('/')
+    root = OUT/'answers'/d/v
+    result = root/'scores.json'
+    manifest = root/'sealed.json'
+    if manifest.exists():
+        old = read(manifest)
+        assert not old['GT_open_attempts'] and old['plan']==plan_pin and old['scores']==sha(result)
+        return str(manifest),sha(manifest)
+    begin = perf_counter()
+    render = render_unit(name,rows,reference,teacher,prompts)
     render_seconds = perf_counter()-begin
 
     output = []
