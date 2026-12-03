@@ -91,7 +91,7 @@ def addresses(unit):
     active = [[t,q,k,view,peers.get(i,[])] for i,(t,q,k,view,_) in enumerate(source['paid'])]
     random = verified(unit['random'])['slots']
     assert [(t,view,len(extra)) for t,q,k,view,extra in active]==[(t,view,len(extra)) for t,q,k,view,extra in random]
-    return plan,source,dict(zip(SIDES,(active,random),strict=True))
+    return plan,source,{'ACTIVE':active,'RANDOM':random}
 
 
 def observation_paths(key):
@@ -113,7 +113,7 @@ def score_group(teacher,md,v,target,slot):
     return key,images,prompts,frames
 
 
-def observe_unit(key,unit,teacher,guard):
+def observe_unit(key,unit,teacher,guard,*,address_loader=addresses,cost_loader=None):
     marker,output = observation_paths(key)
     registry = sha(OUT/'registration.json')
     if marker.exists():
@@ -122,9 +122,15 @@ def observe_unit(key,unit,teacher,guard):
         return
     start = perf_counter()
     d,v = key.split('/')
-    plan,source,slots = addresses(unit)
+    plan,source,slots = address_loader(unit)
+    arms = tuple(slots)
     ref = verified(plan['book'])
-    expect = verified(unit['cost'])['stats']
+    if cost_loader is None:
+        expected = verified(unit['cost'])['stats']
+        costs = {a:(expected['roots'],expected[side+'_visual'],expected['questions'],expected[side+'_tree_text'])
+                 for a,side in zip(arms,('original','random'),strict=True)}
+    else:
+        costs = cost_loader(unit)
     _,_,_,target,metadata,obs,_,_ = archive.bank(source['unit'])
     video = metadata['videos'][v]
     boxes = np.array([line.split(',')[2:6] for line in video['lines']],float)
@@ -133,22 +139,22 @@ def observe_unit(key,unit,teacher,guard):
                 extension='.jpg' if target=='SportsMOT' else '.png',
                 delta={'KITTI-V2':1,'Dance':2,'SportsMOT':3}[target])
     teacher.set_videos([spec])
-    budget = {a:Counter() for a in SIDES}
-    probabilities = {a:[] for a in SIDES}
-    frontier = {a:[] for a in SIDES}
-    errors = {a:[] for a in SIDES}
+    budget = {a:Counter() for a in arms}
+    probabilities = {a:[] for a in arms}
+    frontier = {a:[] for a in arms}
+    errors = {a:[] for a in arms}
     cursor = 0
-    for i,(active,random) in enumerate(zip(*slots.values(),strict=True)):
-        t = active[0]
+    for i,observations in enumerate(zip(*slots.values(),strict=True)):
+        t = observations[0][0]
         end = obs[:,0].searchsorted(t,side='right')
         if end!=cursor:
             history.extend(dict(frame_id=int(f),track_id=int(k),bbox_xywh=b.tolist()) for (f,k),b in
                            zip(obs[cursor:end],boxes[cursor:end],strict=True))
             teacher.set_videos([spec])
             cursor = end
-        paired = dict(zip(SIDES,(active,random),strict=True))
+        paired = dict(zip(arms,observations,strict=True))
         before = {}
-        for arm in SIDES[::1 if i%2==0 else -1]:
+        for arm in arms[::1 if i%2==0 else -1]:
             tick = perf_counter()
             token,images,prompts,frames = score_group(teacher,metadata,v,target,paired[arm])
             if arm=='ACTIVE':
@@ -167,12 +173,11 @@ def observe_unit(key,unit,teacher,guard):
                 errors[arm].append(abs(ps[0]-check['p'][0]))
                 assert check['visual_tokens']==result['visual_tokens']
                 budget[arm].update(audit_calls=1,audit_tokens=check['visual_tokens'],audit_seconds=check['seconds'])
-        assert before['ACTIVE']==before['RANDOM']
+        assert len(set(before.values()))==1
     teacher.backend.check_versions()
-    for arm,side in zip(SIDES,('original','random'),strict=True):
+    for arm in arms:
         b=budget[arm]
-        assert (b['calls'],b['tokens'],b['answers'],b['language'])==(
-            expect['roots'],expect[side+'_visual'],expect['questions'],expect[side+'_tree_text'])
+        assert (b['calls'],b['tokens'],b['answers'],b['language'])==costs[arm]
     assert not guard
     output.parent.mkdir(parents=True,exist_ok=True)
     temp=output.with_suffix('.tmp.npz')
@@ -182,10 +187,10 @@ def observe_unit(key,unit,teacher,guard):
     temp.replace(output)
     write(marker,dict(key=key,registration=registry,scores=sha(output),budget=budget,errors=errors,
                       seconds=perf_counter()-start,device=os.environ['CUDA_VISIBLE_DEVICES'],GT_open_attempts=0))
-    print('PAIRED REAL REPLIES SEALED',key,expect['questions'],flush=True)
+    print('PAIRED REAL REPLIES SEALED',key,{a:b['answers'] for a,b in budget.items()},flush=True)
 
 
-def scout(gpu,wave):
+def scout(gpu,wave,*,collector=observe_unit):
     import torch
     from scripts.a800_face_raw_reuse import IncrementalTeacher
 
@@ -200,7 +205,7 @@ def scout(gpu,wave):
     live.packed.PADDED=live.packed.CANONICAL=live.packed.FP32_HEAD=True
     start = perf_counter()
     for key in plan['cards'][gpu]:
-        observe_unit(key,units[key],teacher,guard)
+        collector(key,units[key],teacher,guard)
     locked = teacher.close()
     assert locked['backend_unmodified'] and not locked['cache_hits'] and not guard
     assert locked['teacher_weight_sha256']==controls.kd.EXPECTED_WEIGHT_SHA
@@ -248,7 +253,7 @@ def admit(keys,wave,mode,scope=None):
         list(pool.map(run,enumerate(workers)))
 
 
-def summarize_observations(keys):
+def summarize_observations(keys,arms=SIDES):
     result,stats,parity = {},defaultdict(lambda:defaultdict(Counter)),defaultdict(lambda:defaultdict(list))
     for key in keys:
         f,prob=observation_paths(key)
@@ -256,7 +261,7 @@ def summarize_observations(keys):
         assert r['scores']==sha(prob) and not r['GT_open_attempts'] and r['registration']==sha(OUT/'registration.json')
         result[str(f)]=sha(f)
         d=key.split('/')[0]
-        for arm in SIDES:
+        for arm in arms:
             stats[d][arm].update(r['budget'][arm])
             parity[d][arm].extend(r['errors'][arm])
     checks = {d:{a:dict(n=len(x),mean=float(np.mean(x)),p99=float(np.quantile(x,.99)),max=max(x))
