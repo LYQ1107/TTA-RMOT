@@ -17,7 +17,8 @@ from scripts.a800_face_observable_clock import blocks
 from scripts.a800_face_measurement_tables import table
 
 NAME = 'face_kitti_foreground_flow_20261203'
-OUT = archive.OUT.with_name(NAME)
+FIRST_ATTEMPT = archive.OUT.with_name(NAME)
+OUT = archive.OUT.with_name(NAME+'_typed')
 PUBLIC = archive.full.run.PUBLIC
 gaze, read, sha, write = archive.gaze, archive.read, archive.sha, archive.write
 DIRECTIONS = ('C2','C5')
@@ -148,9 +149,9 @@ def allocate(obs,base,speed,types,queries,locked):
     foot,flow,width=speed
     output={a:base.copy() for a in ARMS}
     eligible=np.isfinite(speed).all(0)
-    mask=np.array([t in ('moving','still') and c in ('car','pedestrian') for t,c in queries])
+    mask=np.array([t in ('moving','still') and c in (1,2) for t,c in queries])
     for frame,rows in gaze.by_frame(obs).items():
-        by_type={c:(types[rows]==k)&eligible[rows] for c,k in (('car',1),('pedestrian',2))}
+        by_type={c:(types[rows]==c)&eligible[rows] for c in (1,2)}
         for j in np.flatnonzero(mask):
             intent,c=queries[j]
             sign=1 if intent=='moving' else -1
@@ -187,6 +188,12 @@ def contract():
     width=np.array([.1,0.,0.,0.,.2])
     np.testing.assert_array_equal(exchange(old,options,mean,width,id,1),[0,0,0,1,1])
     np.testing.assert_array_equal(exchange(old,options,mean,width,id,-1),old)
+    obs=np.array([[4,10],[4,11],[4,12]])
+    base=np.array([[True,False,False]])
+    speeds=np.array([[.1,.3,1.],[.1,.3,1.],[.01,.02,.01]])
+    actual=allocate(obs,base,speeds,np.array([1,1,2]),[('moving',1)],np.zeros_like(base))
+    for row in actual.values():
+        np.testing.assert_array_equal(row,[[False,True,False]])
     print('PASS occlusion exclusions, equal counts, first-choice uncertainty and protected rows',flush=True)
 
 
@@ -206,7 +213,7 @@ def measure(entry):
     cv2.setRNGSeed(0)
     v,reference=entry
     md=gaze.subset_metadata('KITTI-V2',v)['videos'][v]
-    out=OUT/'measurements'/v
+    out=FIRST_ATTEMPT/'measurements'/v
     rec=out/'seal.json'
     fp=out/'flows.npz'
     if rec.exists():
@@ -241,12 +248,15 @@ def generate():
     contract()
     cases,source=sources()
     source_sha=sha(source)
+    first=read(FIRST_ATTEMPT/'before_GT.json')
+    assert first['source']==source_sha and not first['GT_open_attempts']
+    assert all(sha(Path(p))==h for p,h in first['sensors'].items())
     t=perf_counter()
     with ProcessPoolExecutor(4) as pool:
         outputs=dict(pool.map(measure,[(v,source_sha) for d,v in cases if d=='C2']))
     assert len(outputs)==4 and not guard
     with ProcessPoolExecutor(8) as pool:
-        units=dict(pool.map(replay,[(k,plan,outputs[str(OUT/'measurements'/k[1]/'seal.json')])
+        units=dict(pool.map(replay,[(k,plan,outputs[str(FIRST_ATTEMPT/'measurements'/k[1]/'seal.json')])
                                     for k,plan in cases.items()]))
     assert len(units)==8 and not guard
     write(OUT/'before_GT.json',dict(source=source_sha,units=units,sensors=outputs,seconds=perf_counter()-t,
@@ -258,7 +268,7 @@ def replay(arg):
     (d,v),(path,pin),observation=arg
     path=Path(path)
     assert sha(path)==pin
-    file=OUT/'measurements'/v/'seal.json'
+    file=FIRST_ATTEMPT/'measurements'/v/'seal.json'
     assert sha(file)==observation
     z=read(file)
     plan=read(path)
@@ -326,7 +336,7 @@ def quantify(entry):
     md=gaze.subset_metadata('KITTI-V2',v)
     obs=np.asarray(md['videos'][v]['observations'])
     valid=road.typed_candidates(md['videos'][v])[0]
-    probe=OUT/'measurements'/v/'flows.npz'
+    probe=FIRST_ATTEMPT/'measurements'/v/'flows.npz'
     with np.load(probe) as z:
         speed=z['speed']
     gt=truth(md,'KITTI-V2',v)
@@ -334,11 +344,11 @@ def quantify(entry):
     q=[road.query_group(e['query_text']) for e in md['episodes']]
     summary=defaultdict(list)
     for j,(group,kind) in enumerate(q):
-        if group not in ('moving','still') or kind not in ('car','pedestrian'):
+        if group not in ('moving','still') or kind not in (1,2):
             continue
         sign=1 if group=='moving' else -1
         for frame in gaze.by_frame(obs).values():
-            cols=frame[np.isfinite(speed[:,frame]).all(0)&(valid[frame]==(1 if kind=='car' else 2))]
+            cols=frame[np.isfinite(speed[:,frame]).all(0)&(valid[frame]==kind)]
             point=road.compare(gt[j,cols],sign*speed[:2,cols])
             if point is not None:
                 summary[group].append(point)
@@ -388,7 +398,7 @@ def evaluate():
             grade,category=road.query_group(e['query_text'])
             keys=[]
             if category:
-                keys.append(category)
+                keys.append({1:'car',2:'pedestrian'}[category])
             if grade in ('moving','still'):
                 keys.extend([grade,'motion'])
             grouped[e['expression_id']]=keys
@@ -413,9 +423,12 @@ def evaluate():
         x,b=metrics[d]['FLOW_BOUNDS'],metrics[d]['BASE']
         gates[d]=dict(hota=x['HOTA']>b['HOTA'],association=x['AssA']>=b['AssA'],
                       motion=sliced[d]['FLOW_BOUNDS']['motion']['HOTA']>sliced[d]['BASE']['motion']['HOTA'])
-    z=dict(metrics=metrics,slices=sliced,gates=gates,swaps=swaps,per_video=rows,official=official,
+    z=dict(metrics=metrics,slices=sliced,gates=gates,swaps=swaps,per_video=rows,
+           first_attempt=dict(reason='string versus integer tracker category',seal=sha(FIRST_ATTEMPT/'before_GT.json'),
+                              official=sha(FIRST_ATTEMPT/'official_receipts.json')),official=official,
            sensor=[read(Path(p)) for p in master['sensors']],source=sha(file),seconds=master['seconds'],
            official_sha=sha(OUT/'official_receipts.json'),GT_open_attempts=0,recompute_error=0.)
+    z['first_attempt']['geometry_wall']=read(FIRST_ATTEMPT/'before_GT.json')['seconds']
     write(PUBLIC/(NAME+'.json'),z)
     report(z)
     print('RESULT',{d:{a:x['HOTA'] for a,x in t.items()} for d,t in metrics.items()},gates,flush=True)
@@ -423,6 +436,13 @@ def evaluate():
 
 def report(z):
     all_metrics=('HOTA','DetRe','DetA','AssA','IDF1','rows')
+    discrimination=[]
+    for direction, videos in z['per_video'].items():
+        for group in ('moving','still'):
+            pool=[r['auroc'][group] for r in videos.values() if group in r['auroc']]
+            count=sum(r['n'] for r in pool)
+            foot,flow=np.sum([r['sum'] for r in pool],axis=0)/count
+            discrimination.append([direction,group,count,foot,flow,flow-foot])
     message=['# KITTI 框内像素与框脚点的同人数对照',
              'C2/C5 各四段 DEV、862 表达。引用同一正式候选、每向 5,228 个已有问答。GPU 和新问答为零。'
              '固定考察运动切面，其他候选默认逐行保留。三个评测臂共享可观测支持。',
@@ -430,15 +450,21 @@ def report(z):
                   for d,rs in z['metrics'].items() for a,x in rs.items()]),
              table(['方向','臂','切面','表达','HOTA'],[[d,a,g,m['seqs'],m['HOTA']] for d,rs in z['slices'].items()
                   for a,ss in rs.items() for g,m in ss.items()]),
+             '官方 GT 仅用于这张离线排序诊断。切面只保留同时含正负例的同帧列表。两方向使用同一物理几何和 GT，因此这一组 AUROC 相同。',
+             table(['方向','切面','列表','脚点 AUROC','像素 AUROC','差'],discrimination),
              table(['方向','臂','新增真匹配','移除真匹配','新增未匹配'],
                    [[d,a,*b] for d,x in z['swaps'].items() for a,b in x.items()]),
              table(['方向','总体 HOTA 提升','AssA 不下降','动静 HOTA 提升'],
                    [[d,*['通过' if a else '未过' for a in group.values()]] for d,group in z['gates'].items()]),
              table(['录像','原物理录像候选','共同支持','滞后 1','滞后 3','CPU 秒'],
                    [[r['video'],r['candidates'],r['supported'],*r['lag_support'],r['seconds']] for r in z['sensor']]),
-             '几何与名单均通过半片前缀。24 套预测先封存后独立官评，生成 GT 打开、未来帧、复算误差均为 0。'
+             '首轮类别键类型错误导致全部候选跳过，原始收据保留。修复后复用四套已封存的感知结果。几何与名单均通过半片前缀。24 套预测先封存后独立官评，生成 GT 打开、未来帧、复算误差均为 0。'
              '同支持逐录像点估计及翻转归因在机器记录。'
-             f'双向并行 CPU 墙钟 {z["seconds"]:.2f} 秒，含独立半片测量和封存。',
+             f'初次双向测量与生成墙钟 {z["first_attempt"]["geometry_wall"]:.2f} 秒，含独立半片测量。复用该测量重新生成和封存用 {z["seconds"]:.2f} 秒，官评另行执行。',
+             '在共享候选上，前景运动的帧内 AUROC 略高。替换名单时 C2/C5 的 HOTA 和 AssA 均下降。'
+             '下一轮应优先诊断可改变人数的直接语义答复，因为同人数运动换位受到较窄的候选支撑与误保约束。',
+             '同场运动补偿借鉴视频运动理解中的几何分离思路，前景和背景的测量来自本轮的固定候选。 '
+             '[Geometry-Guided Camera Motion Understanding, CVPRW 2026](https://openaccess.thecvf.com/content/CVPR2026W/PVUW/html/Feng_Geometry-Guided_Camera_Motion_Understanding_in_VideoLLMs_CVPRW_2026_paper.html)',
              f'逐组输出在 `{OUT}`。 [预登记](face_kitti_foreground_flow_20261203_PROTOCOL.md)']
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join(message)+'\n')
 

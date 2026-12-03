@@ -204,11 +204,11 @@ def evidence(actions,batches,qids):
     return seen
 
 
-def consume(c,root,teacher,md,*,journal=None,batches=None,cutoff=None):
+def consume(c,root,teacher,md,*,journal=None,batches=None,cutoff=None,tag='F25'):
     d,v = c['pair'],c['evaluated_video']
     ranker=[]
     def make(*args):
-        g=primary.BudgetGaze(*args,reader=gaze.Reader(c),dest=root,tag='F25',mode='KEEP',video=v)
+        g=primary.BudgetGaze(*args,reader=gaze.Reader(c),dest=root,tag=tag,mode='KEEP',video=v)
         ranker.append(g)
         return g
     extra={}
@@ -232,11 +232,15 @@ def consume(c,root,teacher,md,*,journal=None,batches=None,cutoff=None):
     return baseline,outputs,actual,stats,fit.tolist()
 
 
-def run_dual(u,t):
+def mask_digest(mask):
+    return sha256(np.packbits(mask.ravel()).tobytes()).hexdigest()
+
+
+def run_dual(u,t,*,tag='F25',run_root=OUT,methods=ADDED,reference=True):
     guard=gaze.generation_guard()
     c=u['case']
     d,v=c['pair'],c['evaluated_video']
-    folder=OUT/d/v
+    folder=run_root/d/v
     receipt=folder/'dual_sealed.json'
     if receipt.exists():
         old=read(receipt)
@@ -248,24 +252,31 @@ def run_dual(u,t):
     assert sha(Path(c['temporal_queries']))==c['temporal_queries_sha256'] and len(md['episodes'])==17
     t.begin('DUAL',md['episodes'])
     start=perf_counter()
-    baseline,outputs,actions,stats,fit=consume(c,folder,t,md)
+    baseline,outputs,actions,stats,fit=consume(c,folder,t,md,tag=tag)
     wall=perf_counter()-start
     assert len(actions)==stats['actual_calls']==t.usage['calls'] and t.usage['tokens']==100*len(actions)
     cut=(int(obs[0,0])+int(obs[-1,0]))//2
-    shorter,preview,*_=consume(c,folder,None,md,journal=actions,batches=t.batches,cutoff=cut)
+    shorter,preview,*_=consume(c,folder,None,md,journal=actions,batches=t.batches,cutoff=cut,tag=tag)
     np.testing.assert_array_equal(baseline[:,obs[:,0]<=cut],shorter)
-    reference=live.OUT/d/v/'TEXT'/'sealed.json'
-    control=read(reference)
-    assert not control['GT_open_attempts'] and sha(reference.parent/'actions.json')==control['files']['actions.json']
-    previous=read(reference.parent/'actions.json')
-    assert sha(reference.parent/'predictions'/'predictions_seal.json')==control['files']['predictions/predictions_seal.json']
-    old=gaze.mask_from_seal(reference.parent/'predictions',md)
-    exact=dict(replies=actions==previous,output=bool(np.array_equal(old,baseline)))
+    source,exact=None,{}
+    if reference:
+        previous_seal=live.OUT/d/v/'TEXT'/'sealed.json'
+        control=read(previous_seal)
+        assert not control['GT_open_attempts']
+        assert sha(previous_seal.parent/'actions.json')==control['files']['actions.json']
+        previous=read(previous_seal.parent/'actions.json')
+        dest=previous_seal.parent/'predictions'
+        assert sha(dest/'predictions_seal.json')==control['files']['predictions/predictions_seal.json']
+        old=gaze.mask_from_seal(dest,md)
+        exact=dict(replies=actions==previous,output=bool(np.array_equal(old,baseline)))
+        source=sha(previous_seal)
+    direct_digest=mask_digest(baseline)
     write(folder/'dual_actions.json',actions)
     write(folder/'dual_batches.json',t.batches)
     tasks=[]
     files=['dual_actions.json','dual_batches.json']
-    for a,x in outputs.items():
+    for a in methods:
+        x=outputs[a]
         np.testing.assert_array_equal(x[:,obs[:,0]<=cut],preview[a])
         assert np.all(x>=baseline)
         dest=folder/a/'predictions'
@@ -273,7 +284,7 @@ def run_dual(u,t):
         tasks.append(dict(pair=d,video=v,method=a,folder=str(dest)))
         files.append(f'{a}/predictions/predictions_seal.json')
     assert not guard
-    write(receipt,dict(tasks=tasks,source=sha(reference),exact=exact,fit=fit,calls=len(actions),
+    write(receipt,dict(tasks=tasks,source=source,exact=exact,direct_digest=direct_digest,tag=tag,fit=fit,calls=len(actions),
                        cost=dict(t.usage),wall=wall,files={p:sha(folder/p) for p in files},GT_open_attempts=0))
     print(d,v,'DUAL',len(actions),t.usage['side_calls'],fit[0],exact,round(wall,2),flush=True)
     return str(receipt),sha(receipt)
