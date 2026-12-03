@@ -491,11 +491,17 @@ def report(result):
             for k in COUNTS:
                 interval_rows.append([d,c['clusters'],method,k,*[c['intervals'].get(f'{method}_{k}_{e}')
                     for e in ('track','query','interaction')]])
+    gpu_fits=Counter(x['device'] for x in result['train'])
+    kitti_kl=[x['fit']['excess_kl'] for x in result['train'] if x['key'].startswith(('C2/','C5/'))]
+    gpu_summary='，'.join(f'{gpu} 号卡 {n} 次' for gpu,n in sorted(gpu_fits.items()))
     doc=['# 交叉选轨与选句的全量 TrackEval',
          '全部 148 个方向–视频、3,506 条表达。两条混合臂各有 14,038 次主视觉前向、'
          '146,857 条冻结教师答复及 2,422,554 个视觉 token。原主动和联合随机的封存评测直接复用。',
          '选轨效应比较是否主动选轨，并分别在主动和随机表达下计算后取等权均值。选句效应采用对称定义。'
          '两项相加等于联合主动减联合随机。人数固定时，同一列四格共享逐帧逐句输出人数。',
+         '原生读出中，选句效应比选轨效应更负。Dance 的 C1 与 SportsMOT 的 C3 在两种读出上，'
+         '原生选句效应的视频聚类区间均低于零。冻结随机人数后，联合主动在两种读出上仍落后。'
+         '冻结主动人数时方向反转，说明排序结论受人数提供方影响。',
          table(head,macro),table(head,directions),
          table(['方向','视频组数','读出','人数','选轨区间','选句区间','交互区间'],interval_rows),
          table(['方向','地址','答复','真匹配','Brier','高置信肯定','真肯定','原漏选覆盖','真肯定原漏选'],teach),
@@ -505,6 +511,10 @@ def report(result):
          f'{result["fit_wall"]:.2f} 秒，部分运行重叠。独立 TrackEval {result["scores"]["eval_seconds"]:.2f} 秒。'
          '新拟合全部使用 9,352 维与 4,800 步。生成 GT 打开为 0，原始轨迹检测框和 ID 复用，'
          '预测封存后官评及聚合，复算误差 0.0。',
+         f'八卡拟合分布为 {gpu_summary}。峰值已分配显存 '
+         f'{max(x["peak_bytes"] for x in result["train"])/2**30:.3f} GiB。'
+         f'KITTI-V2 的 {len(kitti_kl)} 次拟合终点 KL 范围 {min(kitti_kl):.5f}–{max(kitti_kl):.5f}，'
+         '均高于历史 .005 参考值。这轮采用固定步数比较。',
          f'[登记]({PROTOCOL.name}) · [完整指标及审核信息]({NAME}.json)']
     (run.PUBLIC/(NAME+'.md')).write_text('\n\n'.join(doc)+'\n')
     print('CROSSED OFFICIAL FACTORS',result['macro'],flush=True)
