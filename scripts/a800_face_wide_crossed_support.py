@@ -94,19 +94,28 @@ def main():
     run.write(run.PUBLIC / (NAME + '.json'), output)
     summary = []
     pairs = []
+    whole = defaultdict(lambda: defaultdict(Counter))
     for direction, methods in counts.items():
         for arm in crossed.POLICIES:
             for group, row in sorted(methods[arm].items()):
+                whole[arm][group.split('/')[1]].update(row)
                 summary.append([direction, arm, group, row['answers'], row['true'], row['brier']/row['answers'],
                                 row['high'], row['high_false'], row['missed'], row['high_missed']])
         for arm, row in matches[direction].items():
             common = row['shared']
             pairs.append([direction, arm, row['active_unique'], row['other_unique'], common,
                           row['absolute_difference']/common if common else None, row['disagreements_above_0_1']])
+    totals = []
+    for arm in crossed.POLICIES:
+        for kind in HISTORY:
+            row = whole[arm][kind]
+            totals.append([arm, kind, row['answers'], row['true'], row['brier']/row['answers'],
+                           row['high_false'], row['high_missed']])
     doc = ['# 已付费答复的覆盖与复核',
            '在 148 个交叉预测全部封存之后，独立匹配固定候选与 GT。按根问题和同视野额外问题分别统计。'
            '首次指本臂从未问过该轨迹–表达对。同秒含同帧复问与一秒内的复问。原漏选指正式名单没有输出的真匹配候选。'
            '同一观测上的重复答复会分别计数，跨臂样本难度与正例比例有差异。',
+           table(['地址','时序','答复','GT 真','Brier','高置信假肯定','高置信原漏选'], totals),
            table(['方向','地址','类型','答复','GT 真','Brier','置信≥.9','高置信假肯定','原漏选的答复','高置信原漏选'], summary),
            '交集按帧、表达、轨迹以及实际付费视路一致计算，再对重复地址保留第一次答复。'
            '这项检查量化同址答复的一致性。视觉源图像和渲染时钟均由原账本的签名固定。',
