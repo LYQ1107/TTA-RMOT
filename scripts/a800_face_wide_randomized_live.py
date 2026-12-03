@@ -3,6 +3,7 @@
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from itertools import groupby
 from pathlib import Path
 from time import perf_counter
 import os
@@ -206,7 +207,7 @@ def scout(gpu,wave):
                                     peak=torch.cuda.max_memory_allocated(),GT_open_attempts=0))
 
 
-def admit(keys,wave,mode):
+def admit(keys,wave,mode,scope=None):
     from scripts.a800_face_causal_cold import snapshot
 
     registry = OUT/'registration.json'
@@ -228,6 +229,9 @@ def admit(keys,wave,mode):
         write(OUT/f'admission_{wave}.json',dict(registration=sha(registry),usage=usage,
                                               cards={g:k for g,k in zip(slots,cards,strict=True) if k}))
     workers = [(g,rows) for g,rows in zip(slots,cards,strict=True) if rows]
+    if mode=='train_worker':
+        write(OUT/f'admission_{wave}.json',dict(registration=sha(registry),usage=usage,
+                                              workers=workers,evidence=pinned(OUT/f'evidence_{scope}.json')))
     print('PAIRED A800 ADMISSION',wave,len(keys),len(workers),len({g for g,_ in workers}),flush=True)
     logs = OUT/'logs'
     logs.mkdir(exist_ok=True)
@@ -235,7 +239,7 @@ def admit(keys,wave,mode):
     def run(item):
         index,(gpu,work)=item
         with (logs/f'{wave}_{gpu}_{index}.log').open('a') as log:
-            command = [gpu,wave] if mode=='scout' else work
+            command = [gpu,wave] if mode=='scout' else [scope,*work]
             subprocess.run([sys.executable,'-u','-m',MODULE,mode,*command],check=True,
                            env=dict(os.environ,CUDA_VISIBLE_DEVICES=gpu),stdout=log,stderr=subprocess.STDOUT)
 
@@ -258,6 +262,80 @@ def summarize_observations(keys):
                  for a,x in by_arm.items()} for d,by_arm in parity.items()}
     passed=all(x['mean']<=.015 and x['p99']<=.075 for row in checks.values() for x in row.values())
     return dict(units=result,cost=stats,parity=checks,passed=passed,GT_open_attempts=0)
+
+
+def check_active_repeat(items):
+    guard = gaze.generation_guard()
+    deltas = defaultdict(list)
+    for key,unit in items:
+        _,_,slots = addresses(unit)
+        original_path = Path(unit['pin']['evidence'][0])
+        original = verified(unit['pin']['evidence'])
+        old = original_path.with_name('scores.json')
+        reference = {x['slot']:x for x in verified((str(old),original['scores']))}
+        p,output = observation_paths(key)
+        assert read(p)['scores']==sha(output)
+        with np.load(output,allow_pickle=False) as data:
+            values = data['ACTIVE']
+            start = 0
+            for i,(t,q,k,_,peers) in enumerate(slots['ACTIVE']):
+                stop = start+len(peers)+1
+                if peers:
+                    record = reference[i]
+                    assert (record['t'],record['q'],record['track'])==(t,q,k)
+                    assert [x[0] for x in record['probabilities']]==[q,*peers]
+                    earlier = np.asarray([x[2] for x in record['probabilities']])
+                    deltas[key.split('/')[0]].extend(np.abs(values[start:stop]-earlier).tolist())
+                start = stop
+            assert start==len(values)
+    assert not guard
+    return {d:dict(n=len(x),mean=float(np.mean(x)),p99=float(np.quantile(x,.99)),max=max(x))
+            for d,x in deltas.items()}
+
+
+def design_unit(item):
+    guard=gaze.generation_guard()
+    key,unit=item
+    _,v=key.split('/')
+    _,source,slots=addresses(unit)
+    _,_,_,target,md,obs,_,_=archive.bank(source['unit'])
+    kind=clock.KINDS.typed_candidates(md['videos'][v])[0] if target=='KITTI-V2' else np.ones(len(obs),int)
+    groups=[tuple(clock.shared.query_family(e['query_text'],view) for view in random_plan.VIEWS)
+            for e in md['episodes']]
+    sizes=Counter(groups)
+    frames=gaze.by_frame(obs)
+    total=Counter(population=len(groups)*len(obs))
+    for t,paired in groupby(zip(*slots.values(),strict=True),key=lambda x:x[0][0]):
+        cols=frames[t]
+        typed=dict(zip(obs[cols,1],kind[cols],strict=True))
+        counts=Counter(typed.values())
+        stratum={a:Counter() for a in SIDES}
+        for arms in paired:
+            for arm,(_,q,k,_,extras) in zip(SIDES,arms,strict=True):
+                stratum[arm].update((typed[k],groups[i]) for i in (q,*extras))
+        assert stratum['ACTIVE']==stratum['RANDOM']
+        for (category,g),n in stratum['ACTIVE'].items():
+            eligible=counts[category]*sizes[g]
+            assert 0<n<=eligible
+            total.update(support=eligible,observed=n,weight_square=eligible**2/n)
+        total.update(clock_population=len(cols)*len(groups),clock_frames=1)
+    assert total['observed']==unit['pin']['calls']+unit['pin']['additional'] and not guard
+    return key,total
+
+
+def design():
+    guard=gaze.generation_guard()
+    path=OUT/'registration.json'
+    with ProcessPoolExecutor(8) as pool:
+        units=dict(pool.map(design_unit,read(path)['units'].items()))
+    assert len(units)==148 and not guard
+    groups=defaultdict(Counter)
+    for key,row in units.items():
+        groups[key.split('/')[0]].update(row)
+    for stats in groups.values():
+        stats['effective_samples']=stats['support']**2/stats['weight_square']
+    write(OUT/'design.json',dict(source=sha(path),groups=groups,units=units,GT_open_attempts=0))
+    print('CONDITIONAL RANDOM DESIGN',dict(groups),flush=True)
 
 
 def observe():
@@ -364,14 +442,57 @@ def train_unit(key,unit,evidence,guard):
     print('PAIRED KD PREDS SEALED',key,flush=True)
 
 
-def train_worker(*keys):
+def train_worker(scope,*keys):
     guard = gaze.generation_guard()
     controls.kd.configure()
     units = read(OUT/'registration.json')['units']
-    evidence = read(OUT/'evidence_all.json')
-    assert evidence['passed'] and not evidence['GT_open_attempts'] and len(evidence['units'])==148
+    evidence = read(OUT/f'evidence_{scope}.json')
+    assert evidence['passed'] and not evidence['GT_open_attempts']
+    assert evidence['registration']==sha(OUT/'registration.json')
     for key in keys:
         train_unit(key,units[key],evidence,guard)
+
+
+def train_pilot():
+    assert read(OUT/'evidence_pilot.json')['passed']
+    keys = [k for k in PILOT if not (OUT/'training'/k/'sealed.json').exists()]
+    if keys:
+        admit(keys,'paired_fit_pilot','train_worker','pilot')
+
+
+def train_ready():
+    guard = gaze.generation_guard()
+    registry = OUT/'registration.json'
+    assert read(OUT/'evidence_pilot.json')['passed']
+    keys = [k for k in read(registry)['units'] if k not in PILOT and observation_paths(k)[0].exists()
+            and not (OUT/'training'/k/'sealed.json').exists()]
+    if not keys:
+        return
+    seal = summarize_observations(keys)
+    scope = f'ready_{len(keys)}_{os.getpid()}'
+    assert not guard
+    write(OUT/f'evidence_{scope}.json',dict(seal,registration=sha(registry)))
+    if seal['passed']:
+        admit(keys,scope,'train_worker',scope)
+    else:
+        print('Waiting for the complete reply audit before training',scope,flush=True)
+
+
+def train_remaining(scope):
+    guard = gaze.generation_guard()
+    evidence = read(OUT/'evidence_all.json')
+    assert len(evidence['units'])==148 and evidence['passed'] and not evidence['GT_open_attempts']
+    ongoing = read(OUT/f'evidence_{scope}.json')
+    registry = OUT/'registration.json'
+    assert ongoing['registration']==evidence['registration']==sha(registry)
+    assert ongoing['passed'] and not ongoing['GT_open_attempts']
+    assert all(evidence['units'][path]==pin for path,pin in ongoing['units'].items())
+    reserved = {read(Path(p))['key'] for p in ongoing['units']}
+    units = read(registry)['units']
+    keys = [k for k in units if k not in reserved and not (OUT/'training'/k/'sealed.json').exists()]
+    assert not guard
+    if keys:
+        admit(keys,'paired_fit_remaining','train_worker','all')
 
 
 def train():
@@ -389,8 +510,8 @@ def train():
         return
     keys = [k for k in units if not (OUT/'training'/k/'sealed.json').exists()]
     if keys:
-        admit(keys,'paired_fit','train_worker')
-    predictions, workers = {},{}
+        admit(keys,'paired_fit','train_worker','all')
+    predictions, workers, windows = {},{},[]
     for key in units:
         r = OUT/'training'/key/'sealed.json'
         run = read(r)
@@ -401,10 +522,13 @@ def train():
                    for x in run['fits'].values())
         predictions[f] = h
         workers[str(r)]=sha(r)
+        ended = r.stat().st_mtime
+        windows.append((ended-run['seconds'],ended))
     assert len(predictions)==148 and not guard
     write(sealed,dict(units=predictions,sources=dict([pinned(evidence_file),pinned(registry)]),
                       totals=dict(queries=3506,visual_calls_per_arm=14038,answers_per_arm=146857),
-                      training=workers,seconds=perf_counter()-start,GT_open_attempts=0))
+                      training=workers,seconds=perf_counter()-start,
+                      overlap_wall=max(b for _,b in windows)-min(a for a,_ in windows),GT_open_attempts=0))
     print('PAIRED TRAINING SEALED',len(predictions),flush=True)
 
 
@@ -458,6 +582,9 @@ def evaluate():
         for d,r in metrics.items()} for m in DECODERS}
     macro = {m:{k:float(np.mean([v[k] for v in rows.values()])) for k in next(iter(rows.values()))} for m,rows in effects.items()}
     observation = read(OUT/'evidence_all.json')
+    ablation_repeat = check_active_repeat(registry['units'].items())
+    support = read(OUT/'design.json')
+    assert support['source']==sha(OUT/'registration.json') and not support['GT_open_attempts']
     absolute = [[d,a,r[a]['HOTA'],r[a]['DetA'],r[a]['AssA'],r[a]['IDF1']] for d,r in metrics.items()
                 for a in ('WIDE',*ARMS)]
     fit = [read(Path(f)) for f in seal['training']]
@@ -479,18 +606,28 @@ def evaluate():
                      float(np.median([r['fits'][a]['fit']['excess_kl'] for r in fit if r['key'].startswith(d+'/')]))]
                     for d,r in sorted(observation['cost'].items()) for a,x in r.items()]),
              f'冻结答复调度到全量封存 {observation["wall"]:.2f} 秒，'
-             f'两轨学生调度到封存 {seal["seconds"]:.2f} 秒。该实验共享原始图像输入，属于 DEV 对照。',
+             f'两轨学生最早启动到末单元封存 {seal["overlap_wall"]:.2f} 秒，部分训练与推理重叠。'
+             '该实验共享原始图像输入，属于 DEV 对照。',
+             table(['方向','重算原主动组答复','绝对差均值','绝对差 p99','最大绝对差'],
+                   [[d,*[x[k] for k in ('n','mean','p99','max')]] for d,x in sorted(ablation_repeat.items())]),
+             '随机化以原时间表为条件。对每个实际有配额的帧、检测类别与查询组，单个候选–表达对的'
+             '纳入概率为该组配额除以组大小。下表描述随机对照可以触及的组合范围。',
+             table(['方向','所有候选–表达','原时钟帧候选–表达','纳入概率非零','真实答复','加权有效答复数'],
+                   [[d,*[x[k] for k in ('population','clock_population','support','observed','effective_samples')]]
+                    for d,x in sorted(support['groups'].items())]),
              'WIDE 是已封存主方法的方向参照。当前固定人数的主动与随机之差仅解释两种相同学生读出。',
              f'[登记]({PROTOCOL.name}) · [完整收据、置信区间和结果]({NAME}.json)']
     write(PUBLIC/(NAME+'.json'),dict(scores=scores,macro=macro,effects=effects,quality=gt,
-                                    observation=observation,training=fit,before_GT=sha(OUT/'before_GT.json')))
+                                    observation=observation,active_probability_repeat=ablation_repeat,design=support,
+                                    training=fit,before_GT=sha(OUT/'before_GT.json')))
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join(lines)+'\n')
     print('PAIRED ACQUISITION OFFICIAL',macro,flush=True)
 
 
 if __name__=='__main__':
     cli=ArgumentParser(description=__doc__)
-    cli.add_argument('phase',choices=('registration','observe','scout','train','train_worker','evaluate'))
+    cli.add_argument('phase',choices=('registration','design','observe','scout','train_pilot','train_ready',
+                                      'train_remaining','train','train_worker','evaluate'))
     cli.add_argument('extra',nargs='*')
     args=cli.parse_args()
     globals()[args.phase](*args.extra)
