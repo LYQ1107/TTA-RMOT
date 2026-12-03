@@ -483,7 +483,126 @@ def evaluate():
           {d:{a:z[f'{a}_P_AT_P']['HOTA'] for a in ('H100',*ARMS)} for d,z in scores.items()},flush=True)
 
 
+ORACLES=('PHYSICAL_ORACLE','REFER_ANCHORED_ORACLE','REFER_ALL_ORACLE')
+
+
+def oracle_unit(item):
+    from scripts.a800_face_delayed_oracle import seal_mask
+    from scripts.a800_face_stay_switch_analysis import labels
+
+    filename,digest,physical=item
+    p=Path(filename)
+    assert sha(p)==digest
+    u=read(p)
+    d,v=u['key'].split('/')
+    seal=OUT/'oracle'/d/v/'sealed.json'
+    if seal.exists():
+        cache=read(seal)
+        assert cache['source']==digest and cache['oracle']
+        return str(seal),sha(seal)
+    assert not u['GT_open_attempts'] and all(sha(Path(g))==h for g,h in u['source'].items())
+    f,=[Path(f) for f in u['source'] if Path(f).name=='sealed.json']
+    sensor,=[Path(f) for f in u['source'] if Path(f).stem==v]
+    src=read(f)
+    bank=read(sensor)['events']
+    md=gaze.subset_metadata('Dance',v)
+    obs,truth=labels(md,'Dance',v)
+    ref=u['tasks']['BASE']
+    base=gaze.mask_from_seal(Path(ref['folder']),md)
+    ranks=f.parent/'rank.npz'
+    assert sha(ranks)==src['data'] and sha(common.stamp_for(ref))==u['pins']['BASE']
+    actions,_=order.action_inputs(src,md)
+    swaps=[dict(time=x['frame'],current=x['current'],anchor=x['anchor'],assignments={'CHAIN':[1,None]})
+           for x in physical if x['actual']==1]
+    with np.load(ranks) as archive:
+        paired,_=adjust(archive['P'],obs,swaps,actions['P'])
+    fixed=order.order.fair.project_framewise(paired['CHAIN'],base,obs)
+    limited,full=base.copy(),base.copy()
+    for pair in bank:
+        i,j=pair['current']
+        use=(base[:,i]!=base[:,j])&(truth[:,i]!=truth[:,j])
+        for roster in (limited,full) if pair['anchor'] is not None else (full,):
+            roster[use,i],roster[use,j]=truth[use,i],truth[use,j]
+    tasks,edits,pins={'BASE':ref},{},{}
+    for arm,roster in zip(ORACLES,(fixed,limited,full),strict=True):
+        for ix in gaze.by_frame(obs).values():
+            np.testing.assert_array_equal(base[:,ix].sum(1),roster[:,ix].sum(1))
+        edits[arm]=dict(added_match=int(np.count_nonzero(roster&~base&truth)),
+                        lost_match=int(np.count_nonzero(base&~roster&truth)),
+                        exchanged=int(np.count_nonzero(base&~roster)))
+        if np.array_equal(base,roster):
+            tasks[arm]=ref
+        else:
+            dst=seal.parent/arm
+            seal_mask(dst,md,roster.ravel(),target='Dance',model=gaze.PAIRS[d][0],method=arm,
+                      status='SEALED_ORACLE_AFTER_GT',GT_open_attempts=len(md['episodes']),
+                      extra=dict(offline_oracle_uses_GT=True,online_source_sha=digest))
+            tasks[arm]=dict(pair=d,video=v,method=arm,folder=str(dst))
+        pins[arm]=sha(common.stamp_for(tasks[arm]))
+    write(seal,dict(oracle=True,source=digest,key=u['key'],tasks=tasks,pins=pins,edits=edits,
+                    offline_gt_files=len(md['episodes'])))
+    return str(seal),sha(seal)
+
+
+def oracle():
+    from scripts.a800_face_delayed_oracle import oracle_evaluate
+    from scripts.a800_face_deferred_gaze import result
+
+    pre=OUT/'before_GT.json'
+    physical=PUBLIC/(NAME+'_PHYSICAL.json')
+    primary=read(PUBLIC/(NAME+'.json'))
+    assert primary['source']==read(physical)['source']==sha(pre) and primary['physical_report']==sha(physical)
+    master=read(pre)
+    data=read(physical)['clips']
+    assert not master['GT_open_attempts'] and len(master['units'])==50 and len(data)==25
+    items=[(path,h,data[read(Path(path))['key'].split('/')[1]]['events']) for path,h in master['units'].items()]
+    from collections import defaultdict
+    start=perf_counter()
+    with ProcessPoolExecutor(12) as pool:
+        sealed=dict(pool.map(oracle_unit,items))
+    evaluation=OUT/'oracle_before_eval.json'
+    write(evaluation,dict(units=sealed,physical=sha(physical),source=sha(pre),ORACLE_GT=True))
+    tasks=defaultdict(lambda:defaultdict(list))
+    edits=defaultdict(lambda:defaultdict(Counter))
+    active=[]
+    for path,h in sealed.items():
+        assert sha(Path(path))==h
+        u=read(Path(path))
+        d=u['key'].split('/')[0]
+        for arm,task in u['tasks'].items():
+            tasks[d][arm].append(task)
+            if arm!='BASE':
+                assert sha(common.stamp_for(task))==u['pins'][arm]
+                edits[d][arm].update(u['edits'][arm])
+                if task!=u['tasks']['BASE']:
+                    active.append(task)
+    print('SEALED ORACLE',len(sealed),len(active),flush=True)
+    with ProcessPoolExecutor(20) as pool:
+        evaluated=list(pool.map(oracle_evaluate,active))
+    receipts={str(Path(p)/'official_completion.json'):sha(Path(p)/'official_completion.json') for p in evaluated}
+    metrics={}
+    table_rows=[]
+    for d,values in tasks.items():
+        metrics[d]={}
+        for arm,job in values.items():
+            measure,_,err=result(job)
+            assert err==0.0
+            metrics[d][arm]=measure
+            x=edits[d][arm]
+            table_rows.append([d,arm,measure['HOTA'],measure['HOTA']-metrics[d]['BASE']['HOTA'],
+                               measure['AssA'],x['exchanged'],x['added_match'],x['lost_match']])
+    path=PUBLIC/(NAME+'_CAPACITY.json')
+    write(path,dict(seal=sha(evaluation),source=sha(pre),metrics=metrics,edits=edits,receipts=receipts,
+                   wall=perf_counter()-start,oracle=True))
+    report=['# 遮挡范围内的物理与指代容量','【ORACLE，仅诊断】封存后使用真值选择候选。保持原 H100 人数且不改 tracker ID。',
+            table(['方向','方法','HOTA','HOTA 差','AssA','交换','新增匹配','失去匹配'],table_rows),
+            f'全部 50 单元，实际新增官评 {len(receipts)} 份。差值衡量这三种真值介入的实际表现。',
+            f'[另行登记]({NAME}_CAPACITY_PROTOCOL.md) · [完整记录]({NAME}_CAPACITY.json)']
+    (PUBLIC/(NAME+'_CAPACITY.md')).write_text('\n\n'.join(report)+'\n')
+    print('ORACLE RESULT',table_rows,flush=True)
+
+
 if __name__=='__main__':
     parser=ArgumentParser(description=__doc__)
-    parser.add_argument('phase',choices=('contract','generate','evaluate'))
+    parser.add_argument('phase',choices=('contract','generate','evaluate','oracle'))
     globals()[parser.parse_args().phase]()
