@@ -1,4 +1,4 @@
-"""Fit adequate uniform controls at the verified Dance F15 observation budget."""
+"""Fit adequate uniform controls at a sealed Dance observation budget."""
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -16,6 +16,7 @@ from scripts.a800_face_measurement_tables import PUBLIC, ci, table
 NAME = 'face_dance_f15_same_prompt_20261203'
 OUT = fair.OUT.with_name(NAME)
 TAG = 'F15'
+BUDGETS = ('F10', 'F15', 'F20', 'EARLY')
 curve, kd, dual, gaze = fair.curve, fair.kd, fair.dual, fair.gaze
 read, sha, write = fair.read, fair.sha, fair.write
 
@@ -132,13 +133,14 @@ def worker(index):
           seconds=perf_counter() - start, GT_open_attempts=0))
 
 
-def launch():
+def launch(exclude=()):
     guard = gaze.generation_guard()
     path = OUT / 'admission.json'
     cards, inventory = dual.parts.admit()
+    reserved = set(exclude) | ({'0'} if TAG == 'F15' else set())
     if not path.exists():
         base = preflight()
-        cards = [g for g in cards if g != '0']
+        cards = [g for g in cards if g not in reserved]
         assert cards
         loads = [0] * len(cards)
         shards = [[] for _ in cards]
@@ -149,14 +151,14 @@ def launch():
         write(path, dict(base, cards=cards, shards=shards, inventory=inventory))
     plan = read(path)
     jobs = [(i, g) for i, g in enumerate(plan['cards']) if not (OUT / f'worker_{i}.json').exists()]
-    assert all(g in cards and g != '0' for _, g in jobs)
+    assert all(g in cards and g not in reserved for _, g in jobs)
     start = perf_counter()
 
     def run(job):
         i, gpu = job
         with (OUT / f'worker_{i}.log').open('a') as log:
             subprocess.run([sys.executable, '-u', '-m', 'scripts.a800_face_dance_f15_same_prompt',
-                            'worker', str(i)], stdout=log, stderr=subprocess.STDOUT,
+                            'worker', str(i), '--tag', TAG], stdout=log, stderr=subprocess.STDOUT,
                            env=dict(os.environ, CUDA_VISIBLE_DEVICES=gpu), check=True)
 
     if jobs:
@@ -230,14 +232,14 @@ def report():
     write(PUBLIC / f'{NAME}.json', dict(seal=sha(path), official=sha(OUT / 'official_receipts.json'),
           records=records, parallel_wall_seconds=sealed['elapsed']))
     (PUBLIC / f'{NAME}.md').write_text('\n\n'.join((
-        '# Dance F15 同提示等预算的足量控制',
+        f'# Dance {TAG} 同提示等预算的足量控制',
         '两方向各 25 个完整 DEV 视频。逐录像匹配冻结教师的视觉编码和旁证调用。普通控制使用 9,352 维和 4,800 步。',
         table(['方向', '预测', 'HOTA', 'DetA', 'AssA', 'IDF1', '预测行数'], rows),
         table(['方向', '方法', '参照', 'HOTA 差', '95% 视频区间'], paired),
         table(['方向', '视觉编码', '旁证', '视觉 token', '主方法秒', '控制秒'], costs),
         f'从已封存特征起算的并行拟合墙钟为 {sealed["elapsed"]:.2f} 秒。生成 GT 打开 0 次。'
         '400 份新预测独立官评并精确复算。既有主方法保留原封存。',
-        '[预登记](face_dance_f15_same_prompt_20261203_PROTOCOL.md)',
+        f'[预登记]({NAME}_PROTOCOL.md)',
     )) + '\n')
 
 
@@ -245,11 +247,18 @@ if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=('preflight', 'worker', 'launch', 'report'))
     parser.add_argument('index', nargs='?', type=int)
+    parser.add_argument('--tag', choices=BUDGETS, default='F15')
+    parser.add_argument('--reserve', nargs='*', default=())
     args = parser.parse_args()
+    TAG = args.tag
+    NAME = f'face_dance_{TAG.lower()}_same_prompt_20261203'
+    OUT = fair.OUT.with_name(NAME)
     if args.action == 'worker':
         worker(args.index)
     elif args.action == 'preflight':
         z = preflight()
         print('PASS', len(z['units']), sum(u['calls'] for u in z['units']), sum(u['side'] for u in z['units']))
+    elif args.action == 'launch':
+        launch(args.reserve)
     else:
         globals()[args.action]()
