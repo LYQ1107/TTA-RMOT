@@ -9,3 +9,9 @@
 主读出是 SHAM−NAMED 的软肯定差。集中报告 FULL p≥0.8 下真肯定和误肯定的差异、覆盖分母、差分与纯像素所需色相占比区分真假的 AUROC，并以 FULL 软分数为参照。失去图像必要性不等于误匹配。以录像配对重抽 2,000 次（KITTI 点值）。只在 KITTI 和 SportsMOT 两者高信样本均有至少 12 真、12 假、真假均值差至少 0.05，且 SportsMOT 录像重抽下界为正时，才将颜色依赖性作为发起后续等费改进的证据。保留边界例和覆盖不足的方向。此步骤评估颜色证据，正式 HOTA 按既有整集官评。
 
 [DiG: Differential Grounding](https://openaccess.thecvf.com/content/CVPR2026/papers/Tao_DiG_Differential_Grounding_for_Enhancing_Fine-Grained_Perception_in_Multimodal_Large_CVPR_2026_paper.pdf) · [VLM Reality Check](https://openaccess.thecvf.com/content/CVPR2026W/DataMFM/html/Sar_VLM_Reality_Check_A_Causal_Counterfactual_Benchmark_for_Diagnosing_Cognitive_CVPRW_2026_paper.html)
+
+## 首次视觉干预前的覆盖修订
+
+预检把一个有色词与白、黑、灰搭配的表达误作多色部位歧义。部位匹配改为只检查当前有色词对应的部位。明确「全身同色」用目标中心的全身区域。如果同一个彩色标签在两个部位出现、表达没有指定全身同色，则仅登记为歧义。预检只读取文本，还未渲染候选或运行 GPU。
+
+在原 685 地址之外补一个固定的 DEV 高置信层。仅从已封存的正式 F25 账本中选原软肯定≥0.8、可解析同一部位、可见年龄至少半秒的地址。按场景轮转、场景内用地址 SHA 排序，每方向最多 48 个，且排除旧 685 个地址在同一目标域、录像、表达、帧、轨迹上的重复。原始 F25 请求键用于逐址重建校验。两层分别报告、联合使用原证据门槛。所有配对和干预常数保持原协议。
