@@ -104,7 +104,7 @@ def reference_input(arm,row,images,prompt):
     return [guide(images[0],.5 if arm=='CENTER' else row['shifted']),images[1]],prompt+CONTEXT
 
 
-def worker(video, *, output=OUT, arms=ARMS, variant=reference_input, render=None, observe=None):
+def worker(video, *, output=OUT, arms=ARMS, variant=reference_input, render=None, observe=None, native_routes=False):
     from scripts.a800_face_causal_pareto_kd import configure
 
     guard = gaze.generation_guard()
@@ -151,7 +151,9 @@ def worker(video, *, output=OUT, arms=ARMS, variant=reference_input, render=None
         for start in range(0,len(ordered),4):
             batch = ordered[start:start+4]
             prepared = [te.prepare(a) for a in batch]
-            assert all(len(images)==2 and max(info['clip']['causal_frames'])<=time for _,images,_,info in prepared)
+            assert all(max(info['clip']['causal_frames'])<=time and
+                       len(images)==(1 if native_routes and info['clip']['route']=='FOVEAL_CLEAN' else 2)
+                       for _,images,_,info in prepared)
             arm_data = {}
             for arm in arms:
                 timer = perf_counter()
@@ -176,7 +178,7 @@ def worker(video, *, output=OUT, arms=ARMS, variant=reference_input, render=None
                                  for a,imgs,p in zip(answers,inputs,prompts,strict=True)]
             for j,row_req in enumerate(batch):
                 key,imgs,p,info = prepared[j]
-                values.append(dict(row_req,side=row['side'],key=key,local_sha256=images_sha([imgs[1]]),
+                values.append(dict(row_req,side=row['side'],key=key,local_sha256=images_sha([imgs[-1]]),
                                    causal_frames=info['clip']['causal_frames'],arms={n:arm_data[n][j] for n in arms}))
     model = te.close()
     assert not guard and not model['cache_hits'] and model['backend_unmodified']

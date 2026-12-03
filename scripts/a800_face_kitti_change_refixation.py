@@ -106,7 +106,8 @@ def plan():
 
 
 def worker(direction,video):
-    PROBE.worker(video,output=OUT/direction,arms=('REQUERY',),variant=lambda _,row,images,p:(images,p))
+    PROBE.worker(video,output=OUT/direction,arms=('REQUERY',),
+                 variant=lambda _,row,images,p:(images,p),native_routes=True)
 
 
 def launch():
