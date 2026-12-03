@@ -272,7 +272,7 @@ def launch():
     print('PARITY',passed,errors,flush=True)
 
 
-def replay(obs, raw, base, paid, answers):
+def replay(obs, raw, base, paid, answers, *, ttl=TTL):
     columns = {tuple(row):i for i,row in enumerate(obs)}
     lock = np.zeros_like(base)
     for t,q,k,*_ in paid:
