@@ -121,9 +121,10 @@ def view(frame, box):
     return result
 
 
-def prompts(row, width, height, template):
-    x,y,w,h = row['box']
-    center = f'{(x+w*.5)/width:.3f} {(y+h*.5)/height:.3f}'
+def prompts(row, width, height, template, *, center=None):
+    if center is None:
+        x,y,w,h = row['box']
+        center = f'{(x+w*.5)/width:.3f} {(y+h*.5)/height:.3f}'
     whole = template.format(coord=center, sentence=row['text'])
     top, bottom = row['parts']
     states = ('neither matches', 'only the upper garment matches', 'only the lower garment matches',

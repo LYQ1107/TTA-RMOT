@@ -170,7 +170,14 @@ def contract():
     assert fake.side_indices({},[dict(track_id=5)])==[0]
     fake.usage.update(calls=1,side_calls=1)
     assert fake.side_indices({},[dict(track_id=5)])==[]
-    print('PASS same-count exchange and monotone secondary budget release',flush=True)
+    # Real FULL schedule reaches an exact decimal midpoint skipped by F25.
+    x,y,w,h=411.4,270.7,320.3,554.8
+    center=f'{(x+(x+w))/2/1920:.3f} {(y+(y+h))/2/1080:.3f}'
+    row=dict(box=(x,y,(x+w)-x,(y+h)-y),text='white shirt and blue pants',
+             parts=('white shirt','blue pants'),permutation=[0,1,2,3])
+    whole,factored=dual.parts.prompts(row,1920,1080,'{coord} {sentence}',center=center)
+    assert center=='0.298 0.508' and whole.startswith(center) and center in factored
+    print('PASS same-count exchange, monotone secondary release and official midpoint',flush=True)
 
 
 def worker(slot,tag):

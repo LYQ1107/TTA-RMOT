@@ -69,7 +69,9 @@ class LiveTeacher(gaze.MeteredTeacher):
                 frame = self.client.views.frame(key,t)[0]
                 row = dict(box=(x1,y1,x2-x1,y2-y1),parts=describe,permutation=permutation,
                            text=request['query_text'])
-                whole,text = parts.prompts(row,frame.width,frame.height,self.client.prompts['official_single'])
+                center = f'{(x1+x2)/2/frame.width:.3f} {(y1+y2)/2/frame.height:.3f}'
+                whole,text = parts.prompts(row,frame.width,frame.height,self.client.prompts['official_single'],
+                                           center=center)
                 assert whole == info['input']['prompt']
                 identity = sha256(f'{identity}\n{text}'.encode()).hexdigest()
             prepared.append((identity,images,text,info,permutation))
