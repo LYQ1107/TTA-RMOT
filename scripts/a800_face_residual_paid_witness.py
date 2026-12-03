@@ -101,32 +101,33 @@ def acquire(source, digest, teacher):
     return str(seal),sha(seal)
 
 
-def worker(lane):
+def worker(lane, *, output=OUT, source=None, acquire_unit=acquire):
     from scripts.a800_face_causal_pareto_kd import configure, ROOT
     from scripts.a800_face_raw_reuse import IncrementalTeacher
 
     configure()
     guard=gaze.generation_guard()
-    admission=read(OUT/'admission.json')
-    assert admission['plan']==sha(plan.OUT/'before_GT.json')
+    source=source or plan.OUT/'before_GT.json'
+    admission=read(output/'admission.json')
+    assert admission['plan']==sha(source)
     work=admission['lanes'][lane]
-    teacher=IncrementalTeacher(ROOT,[],OUT/f'lane_{lane}_observations.sqlite',pf_mode='FACE_V6')
-    receipts=dict(acquire(f,h,teacher) for f,h in work)
+    teacher=IncrementalTeacher(ROOT,[],output/f'lane_{lane}_observations.sqlite',pf_mode='FACE_V6')
+    receipts=dict(acquire_unit(f,h,teacher) for f,h in work)
     frozen=teacher.backend.seal_frozen()
     close=teacher.close()
     assert frozen['final_parameter_sha256']==close['teacher_weight_sha256']==EXPECTED_WEIGHT_SHA
     assert close['backend_unmodified'] and not close['cache_hits'] and not guard
-    write(OUT/f'lane_{lane}.json',dict(receipts=receipts,proof=frozen,engine=close,
-                                       source=sha(OUT/'admission.json'),GT_open_attempts=0))
+    write(output/f'lane_{lane}.json',dict(receipts=receipts,proof=frozen,engine=close,
+                                       source=sha(output/'admission.json'),GT_open_attempts=0))
     print('SEALED LANE',lane,len(receipts),flush=True)
 
 
-def launch():
+def launch(*, output=OUT, source=None, module=MODULE, expected_pairs=532):
     guard=gaze.generation_guard()
-    source=plan.OUT/'before_GT.json'
+    source=source or plan.OUT/'before_GT.json'
     manifest=read(source)
     assert not manifest['GT_open_attempts'] and len(manifest['units'])==148
-    if (OUT/'before_GT.json').exists():
+    if (output/'before_GT.json').exists():
         return
     todo=[]
     all_units={}
@@ -137,7 +138,12 @@ def launch():
         if n:
             todo.append((n,f,h))
         all_units[f] = n
-    assert sum(all_units.values())==532
+    assert sum(all_units.values())==expected_pairs
+    if not todo:
+        assert not guard
+        write(output/'before_GT.json',dict(plan=sha(source),proofs={},units={},coverage=all_units,
+                                          wall=0.,GT_open_attempts=0))
+        return
     census=snapshot()
     candidates=[gpu for gpu,z in census.items() if 'A800' in z['name'] and int(z['memory.free'])>=24*1024]
     candidates.sort(key=lambda gpu:(len(census[gpu]['jobs']),int(census[gpu]['utilization.gpu']),
@@ -149,7 +155,8 @@ def launch():
         lane=min(candidates,key=lambda g:count[g])
         lanes[lane].append((f,h))
         count[lane]+=n
-    admission=OUT/'admission.json'
+    lanes={gpu:jobs for gpu,jobs in lanes.items() if jobs}
+    admission=output/'admission.json'
     if not admission.exists():
         write(admission,dict(lanes=lanes,snapshot=census,plan=sha(source),memory_fraction=.14))
     admission_data=read(admission)
@@ -157,12 +164,12 @@ def launch():
     clock=perf_counter()
 
     def execute(lane):
-        with (OUT/f'lane_{lane}.log').open('a') as handle:
-            subprocess.run([sys.executable,'-u','-m',MODULE,'worker',lane],check=True,
+        with (output/f'lane_{lane}.log').open('a') as handle:
+            subprocess.run([sys.executable,'-u','-m',module,'worker',lane],check=True,
                            env=dict(os.environ,CUDA_VISIBLE_DEVICES=lane),
                            stdout=handle,stderr=subprocess.STDOUT)
 
-    outstanding=[gpu for gpu in admission_data['lanes'] if not (OUT/f'lane_{gpu}.json').exists()]
+    outstanding=[gpu for gpu in admission_data['lanes'] if not (output/f'lane_{gpu}.json').exists()]
     if outstanding:
         assert all(gpu in candidates for gpu in outstanding)
         with ThreadPoolExecutor(len(outstanding)) as pool:
@@ -170,16 +177,16 @@ def launch():
     pins={}
     proofs={}
     for gpu in admission_data['lanes']:
-        receipt=OUT/f'lane_{gpu}.json'
+        receipt=output/f'lane_{gpu}.json'
         got=read(receipt)
         assert not got['GT_open_attempts'] and got['source']==sha(admission)
         proofs[str(receipt)]=sha(receipt)
         pins.update(got['receipts'])
     assert not guard and len(pins)==len(todo)
-    assert sum(read(Path(f))['pairs'] for f in pins)==532
-    write(OUT/'before_GT.json',dict(plan=sha(source),proofs=proofs,units=pins,coverage=all_units,
+    assert sum(read(Path(f))['pairs'] for f in pins)==expected_pairs
+    write(output/'before_GT.json',dict(plan=sha(source),proofs=proofs,units=pins,coverage=all_units,
                                    wall=perf_counter()-clock,GT_open_attempts=0))
-    print('SEALED',len(pins),'videos and 532 pairs',flush=True)
+    print('SEALED',len(pins),'videos and',expected_pairs,'pairs',flush=True)
 
 
 def outcome(item):
