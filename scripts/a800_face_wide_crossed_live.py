@@ -347,6 +347,48 @@ def cluster_effects(weights,metrics):
     return dict(clusters=len(labels),intervals=intervals)
 
 
+def support_one(item):
+    guard=run.gaze.generation_guard()
+    key,unit=item
+    _,source,slots=addresses(unit)
+    slots.update(run.addresses(unit)[2])
+    _,_,_,target,_,_,_,_=run.archive.bank(source['unit'])
+    fps=run.archive.FPS[target]
+    result={}
+    for arm,rows in slots.items():
+        last={}
+        roots=set()
+        stats=Counter()
+        for t,root,k,_,extra in rows:
+            roots.add(k)
+            for q in (root,*extra):
+                prev=last.get((k,q))
+                stats.update(answers=1,first=int(prev is None),
+                             repeat_within_second=int(prev is not None and 0<t-prev<fps))
+                last[k,q]=t
+        assert stats['first']==len(last)
+        stats['physical_tracks']=len(roots)
+        result[arm]=stats
+    assert not guard
+    return key,result
+
+
+def support():
+    guard=run.gaze.generation_guard()
+    registry=OUT/'registration.json'
+    with ProcessPoolExecutor(8) as pool:
+        rows=dict(pool.map(support_one,read(registry)['units'].items()))
+    counts=defaultdict(lambda:defaultdict(Counter))
+    for key,values in rows.items():
+        for a,x in values.items():
+            counts[key.split('/')[0]][a].update(x)
+    assert len(rows)==148 and not guard
+    assert all(sum(v[a]['answers'] for v in counts.values())==146857 for a in POLICIES)
+    doc=dict(registration=sha(registry),rows=rows,counts=counts,GT_open_attempts=0)
+    write(OUT/'coverage.json',doc)
+    print('CROSSED ADDRESS EXPOSURE SEALED',len(rows),flush=True)
+
+
 def reply_quality(item):
     from scripts.a800_face_proxy_risk import truth
 
@@ -397,6 +439,8 @@ def evaluate():
                     suffix='_AT_OTHER' if k not in ('NATIVE',p) else ''
                     assert row[cell(d,k,p)]['HOTA']==old['scores']['metrics']['native'][direction][f'{p}_{d}{suffix}']['HOTA']
     registry=read(OUT/'registration.json')
+    exposure=read(OUT/'coverage.json')
+    assert exposure['registration']==sha(OUT/'registration.json') and not exposure['GT_open_attempts']
     with ProcessPoolExecutor(8) as pool:
         per=list(pool.map(reply_quality,registry['units'].items()))
     quality=defaultdict(lambda:defaultdict(Counter))
@@ -412,7 +456,7 @@ def evaluate():
                              for p in POLICIES]) for k in COUNTS}
     births=[v['ended']-v['seconds'] for v in fits]
     fit_wall=max(v['ended'] for v in fits)-min(births)
-    result=dict(scores=scores,effects=factorials,macro=macro,observation=observation,
+    result=dict(scores=scores,effects=factorials,macro=macro,observation=observation,exposure=exposure,
                 quality=quality,train=fits,fit_wall=fit_wall,before_GT=sha(seal_path),GT_open_attempts=0)
     path=run.PUBLIC/(NAME+'.json')
     write(path,result)
@@ -438,6 +482,8 @@ def report(result):
            for d,v in sorted(result['quality'].items()) for a,x in v.items()]
     costs=[[d,a,x['language'],x['prepare_seconds'],x['score_seconds'],x['audit_calls'],x['audit_seconds']]
            for d,v in sorted(result['observation']['cost'].items()) for a,x in v.items()]
+    exposure=[[d,a,x['physical_tracks'],x['first'],x['repeat_within_second'],x['answers']]
+              for d,v in sorted(result['exposure']['counts'].items()) for a,x in v.items()]
     csv_intervals=result['scores']['posthoc_diagnostic']
     interval_rows=[]
     for d,c in csv_intervals.items():
@@ -453,6 +499,7 @@ def report(result):
          table(head,macro),table(head,directions),
          table(['方向','视频组数','读出','人数','选轨区间','选句区间','交互区间'],interval_rows),
          table(['方向','地址','答复','真匹配','Brier','高置信肯定','真肯定','原漏选覆盖','真肯定原漏选'],teach),
+         table(['方向','地址','触及轨迹','首次触及轨迹–表达','一秒内复问同一轨迹–表达','答复'],exposure),
          table(['方向','混合臂','语言节点','准备累计秒','评分累计秒','独立审计数','审计累计秒'],costs),
          f'真实教师采集墙钟 {result["observation"]["wall"]:.2f} 秒，学生首个开始到最后封存 '
          f'{result["fit_wall"]:.2f} 秒，部分运行重叠。独立 TrackEval {result["scores"]["eval_seconds"]:.2f} 秒。'
@@ -465,7 +512,7 @@ def report(result):
 
 if __name__=='__main__':
     cli=ArgumentParser(description=__doc__)
-    cli.add_argument('phase',choices=('registration','observe','scout','contract','fit_stream','worker','evaluate'))
+    cli.add_argument('phase',choices=('registration','observe','scout','contract','fit_stream','worker','support','evaluate'))
     cli.add_argument('extra',nargs='*')
     args=cli.parse_args()
     run.OUT,run.MODULE=OUT,MODULE

@@ -1,0 +1,317 @@
+{
+  "pilot": {
+    "units": {
+      "/dev/shm/face_wide_crossed_live_20261204/evidence/C1/dancetrack0004/sealed.json": "2e27e3258d1252424fabd9d87b4ea255a6c40bc38c68b3f8a5ff668a3dbe3302",
+      "/dev/shm/face_wide_crossed_live_20261204/evidence/C2/0005/sealed.json": "183241833ac1b0fd23584090ee76aecd9efe693cbc5153b215ed37c07793c5f7",
+      "/dev/shm/face_wide_crossed_live_20261204/evidence/C3/v_00HRwkvvjtQ_c001/sealed.json": "f75608b279168454a7a7bea42745dc156eb6654ab00fe837b85c0ca0b4199f07"
+    },
+    "cost": {
+      "C1": {
+        "RANDOM_TRACK": {
+          "calls": 14,
+          "tokens": 1400,
+          "answers": 131,
+          "language": 2559,
+          "prepare_seconds": 0.10650219104718417,
+          "score_seconds": 1.523598594008945,
+          "audit_calls": 1,
+          "audit_tokens": 100,
+          "audit_seconds": 0.07871490297839046
+        },
+        "RANDOM_QUERY": {
+          "calls": 14,
+          "tokens": 1400,
+          "answers": 131,
+          "language": 2585,
+          "prepare_seconds": 0.09290610102470964,
+          "score_seconds": 1.0302863148972392,
+          "audit_calls": 1,
+          "audit_tokens": 100,
+          "audit_seconds": 0.06945327704306692
+        }
+      },
+      "C2": {
+        "RANDOM_TRACK": {
+          "calls": 473,
+          "tokens": 120142,
+          "answers": 9478,
+          "language": 199016,
+          "prepare_seconds": 6.942483598017134,
+          "score_seconds": 44.223071160609834,
+          "audit_calls": 8,
+          "audit_tokens": 2032,
+          "audit_seconds": 0.6201626471010968
+        },
+        "RANDOM_QUERY": {
+          "calls": 473,
+          "tokens": 120142,
+          "answers": 9478,
+          "language": 202181,
+          "prepare_seconds": 6.837866154732183,
+          "score_seconds": 43.64740399841685,
+          "audit_calls": 8,
+          "audit_tokens": 2032,
+          "audit_seconds": 0.6141029617283493
+        }
+      },
+      "C3": {
+        "RANDOM_TRACK": {
+          "calls": 11,
+          "tokens": 2156,
+          "answers": 33,
+          "language": 996,
+          "prepare_seconds": 0.11440784693695605,
+          "score_seconds": 1.4878751140786335,
+          "audit_calls": 1,
+          "audit_tokens": 100,
+          "audit_seconds": 0.07886942103505135
+        },
+        "RANDOM_QUERY": {
+          "calls": 11,
+          "tokens": 2156,
+          "answers": 33,
+          "language": 994,
+          "prepare_seconds": 0.09597323485650122,
+          "score_seconds": 0.8796371759381145,
+          "audit_calls": 1,
+          "audit_tokens": 100,
+          "audit_seconds": 0.07208124897442758
+        }
+      }
+    },
+    "parity": {
+      "C1": {
+        "RANDOM_TRACK": {
+          "n": 1,
+          "mean": 6.973743438720703e-05,
+          "p99": 6.973743438720703e-05,
+          "max": 6.973743438720703e-05
+        },
+        "RANDOM_QUERY": {
+          "n": 1,
+          "mean": 3.031539381481707e-05,
+          "p99": 3.031539381481707e-05,
+          "max": 3.031539381481707e-05
+        }
+      },
+      "C2": {
+        "RANDOM_TRACK": {
+          "n": 8,
+          "mean": 0.005510109476745129,
+          "p99": 0.020258459150791167,
+          "max": 0.02081841230392456
+        },
+        "RANDOM_QUERY": {
+          "n": 8,
+          "mean": 0.0014336152817122638,
+          "p99": 0.004964669831097126,
+          "max": 0.005110267549753189
+        }
+      },
+      "C3": {
+        "RANDOM_TRACK": {
+          "n": 1,
+          "mean": 8.118152618408203e-05,
+          "p99": 8.118152618408203e-05,
+          "max": 8.118152618408203e-05
+        },
+        "RANDOM_QUERY": {
+          "n": 1,
+          "mean": 0.00017982721328735352,
+          "p99": 0.00017982721328735352,
+          "max": 0.00017982721328735352
+        }
+      }
+    },
+    "passed": true,
+    "GT_open_attempts": 0,
+    "registration": "b08bdd51c605eba9b0d232f97b8be47c16a382d9fc6ec25995ae8cdaa8b986aa",
+    "wall": 124.70530655002221
+  },
+  "pilot_sha": "0f63e5ab06c391a3e40e4236f30171b143d1593e3c75e093f0c09f924e245a35",
+  "training": {
+    "C1/dancetrack0004": {
+      "RANDOM_TRACK": {
+        "key": "C1/dancetrack0004",
+        "arm": "RANDOM_TRACK",
+        "input": [
+          "/dev/shm/face_wide_crossed_live_20261204/evidence/C1/dancetrack0004/sealed.json",
+          "2e27e3258d1252424fabd9d87b4ea255a6c40bc38c68b3f8a5ff668a3dbe3302"
+        ],
+        "output": [
+          "/dev/shm/face_wide_crossed_live_20261204/predictions/C1/dancetrack0004/RANDOM_TRACK/sealed.json",
+          "526c4bff1af16d9f81427a11eeab4f5a3285551191c6e1ceb61992cf336b6eec"
+        ],
+        "steps": 4800,
+        "features": 9352,
+        "fit": {
+          "excess_kl": 0.0018843986503782279,
+          "rows": 131
+        },
+        "prefix": true,
+        "optimizer_seconds": 32.83861317974515,
+        "device": "2",
+        "ended": 1796333804.3253958,
+        "seconds": 62.33864607696887,
+        "peak_bytes": 126224384,
+        "GT_open_attempts": 0
+      },
+      "RANDOM_QUERY": {
+        "key": "C1/dancetrack0004",
+        "arm": "RANDOM_QUERY",
+        "input": [
+          "/dev/shm/face_wide_crossed_live_20261204/evidence/C1/dancetrack0004/sealed.json",
+          "2e27e3258d1252424fabd9d87b4ea255a6c40bc38c68b3f8a5ff668a3dbe3302"
+        ],
+        "output": [
+          "/dev/shm/face_wide_crossed_live_20261204/predictions/C1/dancetrack0004/RANDOM_QUERY/sealed.json",
+          "0c9baa6ae509306445d8c6ef084bbe4a512683e0dd2ab6642140d7b38eac1eb6"
+        ],
+        "steps": 4800,
+        "features": 9352,
+        "fit": {
+          "excess_kl": 0.003779630472039868,
+          "rows": 131
+        },
+        "prefix": true,
+        "optimizer_seconds": 33.15931610320695,
+        "device": "2",
+        "ended": 1796333803.3907666,
+        "seconds": 61.40090784896165,
+        "peak_bytes": 126224384,
+        "GT_open_attempts": 0
+      }
+    },
+    "C2/0005": {
+      "RANDOM_TRACK": {
+        "key": "C2/0005",
+        "arm": "RANDOM_TRACK",
+        "input": [
+          "/dev/shm/face_wide_crossed_live_20261204/evidence/C2/0005/sealed.json",
+          "183241833ac1b0fd23584090ee76aecd9efe693cbc5153b215ed37c07793c5f7"
+        ],
+        "output": [
+          "/dev/shm/face_wide_crossed_live_20261204/predictions/C2/0005/RANDOM_TRACK/sealed.json",
+          "ed08d144853ade3b89f726acb4c8ab862c07533acf8d7a0746874295f3fa623d"
+        ],
+        "steps": 4800,
+        "features": 9352,
+        "fit": {
+          "excess_kl": 0.032800341178435,
+          "rows": 9478
+        },
+        "prefix": true,
+        "optimizer_seconds": 33.56381422083359,
+        "device": "0",
+        "ended": 1796333809.9612398,
+        "seconds": 68.03086316701956,
+        "peak_bytes": 870455808,
+        "GT_open_attempts": 0
+      },
+      "RANDOM_QUERY": {
+        "key": "C2/0005",
+        "arm": "RANDOM_QUERY",
+        "input": [
+          "/dev/shm/face_wide_crossed_live_20261204/evidence/C2/0005/sealed.json",
+          "183241833ac1b0fd23584090ee76aecd9efe693cbc5153b215ed37c07793c5f7"
+        ],
+        "output": [
+          "/dev/shm/face_wide_crossed_live_20261204/predictions/C2/0005/RANDOM_QUERY/sealed.json",
+          "81ac8a59326fa186e2f972c1c7f6a2829b31e7b0a02327c621dec8a9022468ce"
+        ],
+        "steps": 4800,
+        "features": 9352,
+        "fit": {
+          "excess_kl": 0.03818783753356056,
+          "rows": 9478
+        },
+        "prefix": true,
+        "optimizer_seconds": 31.104334683390334,
+        "device": "0",
+        "ended": 1796333807.8763974,
+        "seconds": 65.95176048204303,
+        "peak_bytes": 870455808,
+        "GT_open_attempts": 0
+      }
+    },
+    "C3/v_00HRwkvvjtQ_c001": {
+      "RANDOM_TRACK": {
+        "key": "C3/v_00HRwkvvjtQ_c001",
+        "arm": "RANDOM_TRACK",
+        "input": [
+          "/dev/shm/face_wide_crossed_live_20261204/evidence/C3/v_00HRwkvvjtQ_c001/sealed.json",
+          "f75608b279168454a7a7bea42745dc156eb6654ab00fe837b85c0ca0b4199f07"
+        ],
+        "output": [
+          "/dev/shm/face_wide_crossed_live_20261204/predictions/C3/v_00HRwkvvjtQ_c001/RANDOM_TRACK/sealed.json",
+          "8b6142f8b50df5fbeb645dbe0969243921839f354d702f79456cb86ae33b6835"
+        ],
+        "steps": 4800,
+        "features": 9352,
+        "fit": {
+          "excess_kl": 0.0010559198719971845,
+          "rows": 33
+        },
+        "prefix": true,
+        "optimizer_seconds": 32.9560933758039,
+        "device": "3",
+        "ended": 1796333818.2391531,
+        "seconds": 76.3140475860564,
+        "peak_bytes": 119474688,
+        "GT_open_attempts": 0
+      },
+      "RANDOM_QUERY": {
+        "key": "C3/v_00HRwkvvjtQ_c001",
+        "arm": "RANDOM_QUERY",
+        "input": [
+          "/dev/shm/face_wide_crossed_live_20261204/evidence/C3/v_00HRwkvvjtQ_c001/sealed.json",
+          "f75608b279168454a7a7bea42745dc156eb6654ab00fe837b85c0ca0b4199f07"
+        ],
+        "output": [
+          "/dev/shm/face_wide_crossed_live_20261204/predictions/C3/v_00HRwkvvjtQ_c001/RANDOM_QUERY/sealed.json",
+          "c89310ea91520dd8dc1b101e1c89fafdfd43803a5375d919b3416edcb25bdee8"
+        ],
+        "steps": 4800,
+        "features": 9352,
+        "fit": {
+          "excess_kl": 0.0010815026600354567,
+          "rows": 33
+        },
+        "prefix": true,
+        "optimizer_seconds": 31.217352553154342,
+        "device": "3",
+        "ended": 1796333815.6257582,
+        "seconds": 73.63761520490516,
+        "peak_bytes": 119474688,
+        "GT_open_attempts": 0
+      }
+    }
+  },
+  "exposure": {
+    "RANDOM": {
+      "physical_tracks": 2450,
+      "first": 72132,
+      "repeat_within_second": 34144,
+      "answers": 146857
+    },
+    "RANDOM_QUERY": {
+      "physical_tracks": 2757,
+      "first": 83134,
+      "repeat_within_second": 23636,
+      "answers": 146857
+    },
+    "RANDOM_TRACK": {
+      "physical_tracks": 2450,
+      "first": 72559,
+      "repeat_within_second": 32027,
+      "answers": 146857
+    },
+    "ACTIVE": {
+      "physical_tracks": 2757,
+      "first": 87293,
+      "repeat_within_second": 3013,
+      "answers": 146857
+    }
+  },
+  "exposure_sha": "61bbca96a78ebecdbc45a20419dd6e8e7d2a1aa9b977960d3ca008a744c6ee9c"
+}
