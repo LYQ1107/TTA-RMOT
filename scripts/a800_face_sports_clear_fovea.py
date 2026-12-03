@@ -303,14 +303,19 @@ def worker(index):
     write(home/'receipt.json',dict(units=checks,weights=unchanged,GT_open_attempts=0))
 
 
-def launch(output=OUT,module='scripts.a800_face_sports_clear_fovea'):
+def launch(output=OUT,module='scripts.a800_face_sports_clear_fovea',admission_test=None):
     guard = gaze.generation_guard()
     master = output/'plan.json'
     plan = read(master)
     assert not plan['GT_open_attempts']
     admission = output/'admission.json'
     actual = snapshot()
-    devices = [g for g,s in actual.items() if not s['jobs'] and admitted(s)]
+    if admission_test is None:
+        devices = [g for g,s in actual.items() if not s['jobs'] and admitted(s)]
+    else:
+        devices = [g for g,s in sorted(actual.items(), key=lambda x: (
+            len(x[1]['jobs']), int(x[1]['utilization.gpu']), -int(x[1]['memory.free']), int(x[0]),
+        )) if admission_test(s)]
     if not admission.is_file():
         n = min(len(plan['units']),len(devices))
         assert n
