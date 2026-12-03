@@ -2,6 +2,7 @@
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 from statistics import mean
 from tempfile import TemporaryDirectory
@@ -282,7 +283,7 @@ def generate():
     print('SEALED',len(base),len(spatial),dict(totals),flush=True)
 
 
-def row_edits(u):
+def row_edits(u, methods=METHODS):
     from scripts.a800_face_proxy_risk import truth
 
     d,v=u['key'].split('/')
@@ -297,7 +298,7 @@ def row_edits(u):
     r={}
     for g in groups:
         old=lookup[u['tasks'][g]['folder']]
-        for a in METHODS:
+        for a in methods:
             name=a if g=='BASE' else g+'_'+a
             new=lookup[u['tasks'][name]['folder']]
             add,remove=new&~old,old&~new
@@ -305,11 +306,11 @@ def row_edits(u):
     return r
 
 
-def evaluate():
+def evaluate(out=OUT, methods=METHODS, expected_units=164):
     from flex_uda.a100.fast_evaluation_reuse import evaluate_many
     from scripts.a800_face_visual_credit_validation import cluster
     t0=perf_counter()
-    p=OUT/'before_GT.json'
+    p=out/'before_GT.json'
     master=read(p)
     assert not master['GT_open_attempts']
     assert all(sha(Path(f))==h for f,h in master['sources'].items())
@@ -320,7 +321,7 @@ def evaluate():
         z=read(path)
         assert not z['GT_open_attempts']
         raw[z.get('group','native'),z['key']]=z
-    assert len(raw)==164
+    assert len(raw)==expected_units
     with TemporaryDirectory(prefix='tta-causal-association-',dir='/dev/shm') as temp:
         tasks,pending,local={}, {}, {}
         for address,u in raw.items():
@@ -335,11 +336,11 @@ def evaluate():
                     tasks[folder]=entry
                     if stamp.name=='packed.json':
                         if context.balance.restore_official(task,entry):
-                            if folder.is_relative_to(OUT):
+                            if folder.is_relative_to(out):
                                 f=folder/'official_metrics.json'
                                 local[str(f)]=sha(f)
                         else:
-                            assert folder.is_relative_to(OUT)
+                            assert folder.is_relative_to(out)
                             pending[folder]=entry
         run=evaluate_many(list(pending.values()),max_workers=24,use_cache=False) if pending else {}
         for folder,task in pending.items():
@@ -374,17 +375,17 @@ def evaluate():
                     metrics[method]=score
                 sections[g][d]=metrics
                 if g=='native' and target!='KITTI-V2':
-                    pairs=[(a,'BASE') for a in METHODS]+[('RECURSIVE','STAY')]
+                    pairs=[(a,'BASE') for a in methods]+[('RECURSIVE',methods[0])]
                     intervals[d]=cluster(weights,metrics,pairs)
     with ProcessPoolExecutor(8) as pool:
-        rows={f'{g}/{key}':row for (g,key),row in zip(raw,pool.map(row_edits,raw.values()),strict=True)}
-    receipt=OUT/'official_receipts.json'
+        rows={f'{g}/{key}':row for (g,key),row in zip(raw,pool.map(partial(row_edits,methods=methods),raw.values()),strict=True)}
+    receipt=out/'official_receipts.json'
     write(receipt,dict(predictions=sha(p),files=local,exact_recompute_error=0.))
     r=dict(metrics=sections,intervals=intervals,official=run,source=sha(p),
            receipt=sha(receipt),generated_seconds=master['seconds'],eval_seconds=perf_counter()-t0,
            scope=master['totals'],GT_open_attempts=0,teacher_new_calls=0,fixed_match_edits=rows,
            audits={f'{g}/{key}':u['audit'] for (g,key),u in raw.items()})
-    report(r)
+    return r
 
 
 def report(r):
@@ -421,4 +422,8 @@ def report(r):
 if __name__=='__main__':
     cli=ArgumentParser(description=__doc__)
     cli.add_argument('phase',choices=('generate','evaluate','contract'))
-    globals()[cli.parse_args().phase]()
+    phase=cli.parse_args().phase
+    if phase=='evaluate':
+        report(evaluate())
+    else:
+        globals()[phase]()
