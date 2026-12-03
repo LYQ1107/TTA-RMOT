@@ -1,5 +1,6 @@
 """Separate candidate selection from query selection on the frozen observation clock."""
 
+from argparse import ArgumentParser
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -82,5 +83,53 @@ def prepare():
     print('CROSSED SELECTION PLANS SEALED',len(units),flush=True)
 
 
+def meter(item):
+    arm,pin=item
+    row=run.verified(pin)
+    d,v=row['key'].split('/')
+    expected=run.verified(row['random_pin'])['stats']
+    path=OUT/'meter_inputs'/arm/d/(v+'.json')
+    run.write(path,dict(key=row['key'],source=row['paired_unit'],slots=row['variants'][arm],stats=expected,
+                       GT_open_attempts=0))
+    run.cost_audit.OUT=OUT/'rendered'/arm
+    return arm,run.cost_audit.audit(run.pinned(path))
+
+
+def audit_visual():
+    guard=run.gaze.generation_guard()
+    source=OUT/'sealed.json'
+    original=run.read(source)
+    assert len(original['units'])==148 and not original['GT_open_attempts']
+    arms=('RANDOM_TRACK','RANDOM_QUERY')
+    by_unit=[(a,p) for p in original['units'].items() for a in arms]
+    with ProcessPoolExecutor(8) as pool:
+        records=list(pool.map(meter,by_unit))
+    assert len(records)==296 and not guard
+    totals=defaultdict(lambda:defaultdict(Counter))
+    for a,pin in records:
+        x=run.verified(pin)
+        assert not x['GT_open_attempts'] and x['stats']['exact_slots']==x['stats']['roots']
+        totals[x['key'].split('/')[0]][a].update(x['stats'])
+    for a in arms:
+        assert [sum(r[a][key] for r in totals.values()) for key in (
+            'roots','questions','random_visual','original_tree_text')]==[14038,146857,2422554,3115733]
+    receipt=dict(results=records,cost=totals,source=run.sha(source),GT_open_attempts=0,teacher_calls=0)
+    name=NAME+'_COST'
+    run.write(OUT/'rendered.json',receipt)
+    run.write(run.PUBLIC/(name+'.json'),dict(receipt,seal=run.sha(OUT/'rendered.json')))
+    rows=[[d,a,x['roots'],x['random_visual'],x['random_questions'],x['random_tree_text'],x['original_tree_text']]
+          for d,r in sorted(totals.items()) for a,x in sorted(r.items())]
+    doc=['# 交叉选址的真实渲染费用',
+         '同一冻结教师的原图渲染器与本地处理器逐槽复核两条混合臂。每臂 14,038 个视觉槽、'
+         '2,422,554 个视觉 token、146,857 个答复槽。两臂所有视觉槽均配平。',
+         table(['方向','置换变量','视觉槽','实际视觉 token','答复槽','语言树节点','原主动语言树节点'],rows),
+         '本次使用 CPU 计算真实预处理费用，无教师推理或 GT 打开。',
+         f'[封存地址]({NAME}.md) · [逐视频费用收据]({name}.json)']
+    (run.PUBLIC/(name+'.md')).write_text('\n\n'.join(doc)+'\n')
+    print('CROSSED RENDERER COST VERIFIED',len(records),flush=True)
+
+
 if __name__=='__main__':
-    prepare()
+    cli=ArgumentParser(description=__doc__)
+    cli.add_argument('--audit-visual',action='store_true')
+    audit_visual() if cli.parse_args().audit_visual else prepare()
