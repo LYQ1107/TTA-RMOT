@@ -60,6 +60,9 @@ def plan(full):
     diagnostics = read(PUBLIC/(wide.NAME+'_W64_REACH.json'))
     assert diagnostics['scope_seal']==sha(ref)
     units,totals = {},Counter()
+    reused = {}
+    pilot_dir = OUT.with_name(NAME)
+    pilot = read(pilot_dir/'evidence_seal.json') if full else None
     for f,h in source['units'].items():
         row = read(Path(f))
         d,v = row['key'].split('/')
@@ -76,9 +79,24 @@ def plan(full):
         write(path,dict(payload,prior=[str(previous),sha(previous)],scope=[f,h]))
         units[str(path)] = sha(path)
         totals.update({k:payload[k] for k in ('calls','tokens','queries')})
+        original = pilot_dir/'evidence'/d/v/'sealed.json'
+        if full and str(original) in pilot['units']:
+            assert sha(original)==pilot['units'][str(original)]
+            record = read(original)
+            assert not record['GT_open_attempts'] and record['plan']==units[str(path)]
+            assert record['scores']==sha(original.with_name('scores.json'))
+            link = OUT/'evidence'/d/v
+            link.parent.mkdir(parents=True,exist_ok=True)
+            if not link.exists():
+                link.symlink_to(original.parent,target_is_directory=True)
+            assert sha(link/'sealed.json')==sha(original)
+            reused[str(link/'sealed.json')] = sha(original)
     assert len(units)==(148 if full else 10) and not guard
-    write(OUT/'plan.json',dict(units=units,totals=totals,protocol=sha(PROTOCOL),source=sha(ref),GT_open_attempts=0))
-    print('ACTUAL W64 PLAN SEALED',len(units),dict(totals),flush=True)
+    if full:
+        assert pilot['passed'] and len(reused)==10
+    write(OUT/'plan.json',dict(units=units,totals=totals,protocol=sha(PROTOCOL),source=sha(ref),
+                              reused_pilot=reused,GT_open_attempts=0))
+    print('ACTUAL W64 PLAN SEALED',len(units),dict(totals),'reused',len(reused),flush=True)
 
 
 def acquire(file, proof, teacher, guard):
@@ -187,6 +205,9 @@ def evaluate(full):
                   prefix_inputs=[x['rendered_routes'] for x in observations],
                   timings=times,benchmark_wall=sealed['wall'],future_frames=0)
     suffix = NAME if full else NAME+'_PILOT'
+    if full:
+        result['earlier_pilot_seconds'] = read(OUT.with_name(NAME)/'evidence_seal.json')['wall']
+        result['reused_pilot_units'] = len(read(OUT/'plan.json')['reused_pilot'])
     write(PUBLIC/(suffix+'.json'),result)
     metrics = [[d,*[row[arm]['HOTA'] for arm in ('BASE',*clock.METHODS)],delta[d]['HOLD']]
                for d,row in vals.items()]
@@ -194,14 +215,16 @@ def evaluate(full):
              for d,x in sorted(sealed['cost'].items())]
     tp = [[d,role,n['n'],n['positive'],n['high'],n['high_true'],n['low'],n['low_correct']]
           for d,r in quality.items() for role,n in r.items()]
-    md = ['# 宽查询树的真实冻结答复与官方跟踪评测',
-          f'覆盖 {len(observations)} 个方向–视频。继续全量的 KITTI 门槛{"通过" if gate else "未通过"}。',
+    opening = (f'覆盖 {len(observations)} 个方向–视频，复用 {result["reused_pilot_units"]} 个已封存先导单元。'
+               if full else f'覆盖 {len(observations)} 个方向–视频。继续全量的 KITTI 门槛{"通过" if gate else "未通过"}。')
+    md = ['# 宽查询树的真实冻结答复与官方跟踪评测',opening,
           table(['方向','BASE',*clock.METHODS,'HOLD 减 BASE'],metrics),
           table(['方向','原视觉前向','视觉 token','额外答复','处理语言节点','准备秒','评分秒'],costs),
           table(['方向','提名','候选','GT 正','高置信肯定','真肯定','高置信否定','真否定'],tp),
           f'逐 64 个原付费槽取同卡对照。{len(times)} 个配对的组评分与单问时间分别为 '
           f'{sum(t["group"] for t in times):.3f} 与 {sum(t["single"] for t in times):.3f} 秒。'
-          f'整条调度到封存墙钟 {sealed["wall"]:.2f} 秒，额外单问审计计入调度时间。'
+          f'本阶段调度到封存墙钟 {sealed["wall"]:.2f} 秒，额外单问审计计入调度时间。'
+          +(f'先导的独立调度壁钟 {result["earlier_pilot_seconds"]:.2f} 秒。' if full else '')+
           '原预算每个位置一份视觉输入。实际文本答复计算、额外审计及完整端到端速度分别计算。',
           '生成 GT 打开 0 次，0 未来帧。官评之前先封存全部输出。原付费答复保持，'
           '额外答复只在前缀树独立祖先路径上推理。权重前后 SHA 一致。',
@@ -220,6 +243,7 @@ if __name__=='__main__':
     if full:
         os.environ['FACE_WIDE_FULL'] = '1'
         OUT = OUT.with_name(OUT.name+'_full')
+        PROTOCOL = PUBLIC/'face_wide_query_pair_20261204_FULL_PROTOCOL.md'
     expected = 148 if full else 10
     clock.NAME,clock.MODULE,clock.OUT,clock.PROTOCOL = NAME,MODULE,OUT,PROTOCOL
     clock.acquire = acquire
