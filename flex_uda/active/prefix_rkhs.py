@@ -83,6 +83,10 @@ class PrefixRanker:
             self.positions[t] = frame, boxes[i].copy()
         return appearance, motion
 
+    def available_questions(self):
+        available = max(1, round(.075 * self.nq * len(self.positions)))
+        return min(self.cap, available) if self.cap is not None else available
+
     def step(self, frame, tracks, boxes, features, valid, margin, ask):
         """Consume one frame, ask its questions and emit its final scores."""
         descriptors = self.descriptors_for_frame(frame, tracks, boxes, features, valid)
@@ -94,9 +98,7 @@ class PrefixRanker:
         prediction = np.einsum('s,sqt->qt', mix, probs)
         if hasattr(self, 'record_before_questions'):
             self.record_before_questions(frame, tracks, margin, prediction)
-        available = max(1, round(.075 * self.nq * len(self.positions)))
-        if self.cap is not None:
-            available = min(self.cap, available)
+        available = self.available_questions()
         batch = min(4, available-self.count, margin.size)
         if batch:
             q, k = self.choose(frame, tracks, margin, logits, probs, prediction, crosses, mix, batch, available, descriptors)
