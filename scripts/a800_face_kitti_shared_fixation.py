@@ -19,7 +19,6 @@ from scripts import a800_face_joint_answers as joint
 from scripts import a800_face_kitti_object_evidence as parent
 from scripts.a800_face_latest_count_identity import choose, visible_age
 from scripts.a800_face_measurement_tables import table
-from scripts.a800_face_signed_decision import lock_rows
 
 NAME = 'face_kitti_shared_fixation_20261204'
 MODULE = 'scripts.a800_face_kitti_shared_fixation'
@@ -274,7 +273,10 @@ def launch():
 
 
 def replay(obs, raw, base, paid, answers):
-    lock = lock_rows(obs,base.shape,paid)
+    columns = {tuple(row):i for i,row in enumerate(obs)}
+    lock = np.zeros_like(base)
+    for t,q,k,*_ in paid:
+        lock[q,columns[t,k]] = True
     events = defaultdict(list)
     for r in answers:
         t,q,k = (r[x] for x in ('t','q','track'))
@@ -334,6 +336,9 @@ def contract():
     np.testing.assert_array_equal(x['POINT'][1],[1,0,0,0,0])
     np.testing.assert_array_equal(x['CONFIRMED'],y)
     np.testing.assert_array_equal(x['HOLD_AT_BASE'],y)
+    prior = [(0,1,1,'CROP',.5)]
+    later = [dict(t=1,q=0,track=1,probabilities=[[0,'a',.5],[1,'b',.95]])]
+    np.testing.assert_array_equal(replay(obs,raw,y,prior,later)['HOLD'][1],[0,0,1,0,0])
     for k,val in replay(obs[:4],raw[:,:4],y[:,:4],paid,a).items():
         np.testing.assert_array_equal(val,x[k][:,:4])
     print('PASS paid locks, causal prefix, gap expiry, confirmation and matched counts',flush=True)
