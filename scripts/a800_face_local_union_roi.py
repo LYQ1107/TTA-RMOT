@@ -394,10 +394,12 @@ def report():
     seal = read(seal_path)
     assert not seal['GT_open_attempts'] and seal['plan'] == sha(OUT/'plan.json')
     assert seal['admission'] == sha(OUT/'admission.json')
+    replay_batches = 0
     for path, fingerprint in seal['workers'].items():
         receipt = read(Path(path))
         assert sha(Path(path)) == fingerprint and not receipt['GT_open_attempts']
         assert receipt['weights']['final_parameter_sha256'] == EXPECTED_WEIGHT_SHA
+        replay_batches += receipt['weights']['forward_batches']
     groups = defaultdict(list)
     for path, digest in seal['units'].items():
         for r in labeled(Path(path), digest):
@@ -423,7 +425,14 @@ def report():
                    x['images'], x['tokens'], f"{x['observe_seconds']:.3f}", f"{x['peak_GiB']:.3f}"]
                   for arm, x in stats[target].items()]
     gates_passed = all(all(r.values()) for r in gates.values())
+    assert replay_batches == len(ARMS)*192 + 24
+    total_judgments = len(ARMS)*sum(r['candidates'] for r in sizes.values())
+    total_vision = sum(x[a]['tokens'] for x in stats.values() for a in ARMS)
+    total_observer = sum(x[a]['observe_seconds'] for x in stats.values() for a in ARMS)
     final = dict(gates=gates, gates_passed=gates_passed, metrics=stats, sizes=sizes, intervals=intervals,
+                 physical_teacher_observations=total_judgments, extra_exact_reuse_batches=24,
+                 actual_language_forward_batches=replay_batches, actual_vision_tokens=total_vision,
+                 arm_observer_seconds_sum=total_observer,
                  seal={str(seal_path): sha(seal_path)}, observational_wall=seal['wall'],
                  devices=read(OUT/'admission.json')['devices'], GT_open_attempts=0, future_frames=0)
     write(PUBLIC/(NAME+'.json'), final)
@@ -447,6 +456,8 @@ def report():
               f"设备 {', '.join(final['devices'])} 的准入见收据。启动到封存实测墙钟 {seal['wall']:.2f} 秒。"
               f"{sum(x['native_reuse_checks'] for x in sizes.values())} 组原生视觉特征复放逐位一致。"
               'GT 打开尝试 0，未来帧 0，教师参数与 SHA 不变，所有 logits 封存之后独立载入官方匹配标签。',
+              f"三臂共 {total_judgments:,} 次候选判断、{total_vision:,} 个视觉塔 token。另做 24 批原样复放校验，"
+              '复放只经过语言读出。三臂表中时间逐组累加，BASE 先运行，两个替换臂交替顺序，计时属于热态组件测量。',
               '观察时间包含公共原图准备、原生语言提示预处理、实际视觉塔和同步语言读出。各节覆盖、'
               '原生语言位置、完整封存 SHA 与机器数据在同名 JSON。FALLBACK 为逐组按固定坐标规则对已实测臂记账。']
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join(blocks)+'\n')
