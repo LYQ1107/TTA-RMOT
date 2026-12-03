@@ -1,0 +1,266 @@
+"""Test earlier same-query visual references at the original paid addresses."""
+
+from argparse import ArgumentParser
+from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from itertools import groupby
+from pathlib import Path
+import os
+import subprocess
+import sys
+from time import perf_counter
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageOps
+from sklearn.metrics import average_precision_score
+
+from scripts import a800_face_kitti_paid_heading_rank as paid
+from scripts import a800_face_kitti_reference_line as probe
+from scripts.a800_face_measurement_tables import PUBLIC, table
+
+NAME = 'face_kitti_visual_references_20261204'
+MODULE = 'scripts.a800_face_kitti_visual_references'
+OUT = Path('/dev/shm') / NAME
+PROTOCOL = PUBLIC / (NAME + '_PROTOCOL.md')
+ARMS = ('ORIGINAL', 'REFERENCE', 'SHAM')
+DIRECTIONS = ('C2', 'C5')
+CAP = 128
+gaze, read, sha, write = probe.gaze, probe.read, probe.sha, probe.write
+
+
+def sample(book, limit=CAP):
+    history = defaultdict(list)
+    result = []
+    clock = lambda row: row['frame_id']
+    assert [clock(r) for r in book] == sorted(clock(r) for r in book)
+    for frame, rows in groupby(book, key=clock):
+        batch = sorted(rows, key=lambda x: probe.digest(x['query_id'], frame, x['track_id'], x['view']))
+        for row in batch:
+            q, track = row['query_id'], row['track_id']
+            hits = [r for r in reversed(history[q]) if frame - clock(r) <= 100 and r['track_id'] != track]
+            pos = next((a for a in hits if a['probability'] >= .85), None)
+            neg = next((a for a in hits if a['probability'] <= .15 and pos is not None
+                        and a['track_id'] != pos['track_id']), None)
+            if pos is not None and neg is not None:
+                result.append((row, pos, neg))
+                if len(result) == limit:
+                    return result
+        for row in batch:
+            history[row['query_id']].append(row)
+    return result
+
+
+def canvas(original, left, right):
+    width, height = original.size
+    split = round(.70 * height)
+    surface = Image.new('RGB', original.size, (20, 20, 20))
+    panels = ((original, 0, 0, width, split),
+              (left, 0, split + 1, width // 2, height - split - 1),
+              (right, width // 2, split + 1, width - width // 2, height - split - 1))
+    for image, x, y, w, h in panels:
+        resized = ImageOps.contain(image, (w - 4, h - 4), Image.Resampling.LANCZOS)
+        surface.paste(resized, (x + (w - resized.width) // 2, y + (h - resized.height) // 2))
+    marks = ImageDraw.Draw(surface)
+    marks.line((0, split, width - 1, split), fill=(215, 215, 215), width=1)
+    marks.line((width // 2, split, width // 2, height - 1), fill=(215, 215, 215), width=1)
+    return surface
+
+
+def render(arm, row, images, original, info, teacher):
+    if arm == 'ORIGINAL':
+        return images, original
+    now, track = row['frame'], info['track_id']
+    key = (probe.TARGET, info['video_id'])
+    support = row['support'][str(track)]['references']
+    assert all(a['frame_id'] < now and a['track_id'] != track for a in support)
+    crops = [teacher.views.patch(key, teacher.views.observations[key, ref['frame_id'], ref['track_id']])
+             for ref in support]
+    positive_left = int(probe.digest(key[1], now, track, info['query_id']), 16) % 2 == 0
+    pixels = canvas(images[0], *crops[::1 if positive_left else -1])
+    pos = 'left' if positive_left == (arm == 'REFERENCE') else 'right'
+    neg = 'right' if pos == 'left' else 'left'
+    prefix = ('The top area of Image 1 and any separate image show the current candidate. '
+              f'The bottom {pos} crop is an earlier example that matched the phrase. '
+              f'The bottom {neg} crop did not match. Use these earlier panels for appearance and object comparison only. '
+              'Judge position and motion from the current views only. ')
+    return [pixels, *images[1:]], prefix + original
+
+
+def contract():
+    def row(f, k, p, q='query'):
+        return dict(frame_id=f, track_id=k, query_id=q, view='CROP', probability=p)
+
+    book = [row(0, 1, .9), row(0, 2, .1), row(1, 1, .8), row(1, 3, .5),
+            row(1, 4, .95, 'other'), row(2, 3, .5), row(102, 3, .5)]
+    picked = sample(book)
+    assert [(x[0]['frame_id'], x[0]['track_id']) for x in picked] == [(1, 3), (2, 3)]
+    assert picked[0][1:] == (book[0], book[1])
+    assert picked[:1] == sample(book[:5]) == sample(book, limit=1)
+    panel = canvas(Image.new('RGB', (300, 104), 'white'), Image.new('RGB', (50, 50), 'red'),
+                   Image.new('RGB', (50, 50), 'blue'))
+    assert panel.size == (300, 104) and panel.getpixel((75, 88)) == (255, 0, 0)
+    print('PASS strictly earlier same-query retrieval, distinct IDs, expiration, prefix and exact canvas geometry', flush=True)
+
+
+def plan():
+    guard = gaze.generation_guard()
+    contract()
+    source, jobs = paid.jobs()
+    units = defaultdict(dict)
+    for job in jobs:
+        key = job['case']
+        d, v = key['pair'], key['evaluated_video']
+        path = Path(job['book'])
+        assert sha(path) == job['inputs'][str(path)]
+        book = read(path)
+        assert len(book) == job['calls'] and all(max(row['causal_frames']) <= row['frame_id'] for row in book)
+        chosen = sample(book)
+        mid = (book[0]['frame_id'] + book[-1]['frame_id']) // 2
+        assert [x for x in chosen if x[0]['frame_id'] <= mid] == sample([r for r in book if r['frame_id'] <= mid])
+        groups = {}
+        for row, pos, neg in chosen:
+            address = row['frame_id'], row['query_id'], row['view']
+            entry = groups.setdefault(address, dict(frame=row['frame_id'], side=0, tracks=[], support={},
+                                      query={field:row[field] for field in ('query_id', 'view', 'query_text')}))
+            k = row['track_id']
+            assert k not in entry['tracks']
+            entry['tracks'].append(k)
+            entry['support'][str(k)] = dict(key=row['key'], references=[pos, neg], book_probability=row['probability'])
+        units[d][v] = dict(lists=list(groups.values()), input=str(path), sha=sha(path), prefix=mid)
+    for d in DIRECTIONS:
+        write(OUT / d / 'plan.json', dict(cases=units[d], source=sha(source), prereg=sha(PROTOCOL), GT_open_attempts=0))
+    assert not guard
+    print('CALLS PER ARM', {d:{v:sum(len(x['tracks']) for x in z['lists']) for v,z in units[d].items()} for d in DIRECTIONS}, flush=True)
+
+
+def launch():
+    clock = perf_counter()
+    guard = gaze.generation_guard()
+    units = [(d,v) for d in DIRECTIONS for v in read(OUT / d / 'plan.json')['cases']]
+    assert len(units) == 8
+    snapshot = probe.full.run.cold.snapshot()
+    cards = [k for k,s in sorted(snapshot.items(), key=lambda x: len(x[1]['jobs']))
+             if probe.full.run.cold.admitted(s)]
+    assert cards
+    pending = [(d,v) for d,v in units if not (OUT / d / v / 'sealed.json').exists()]
+    assignments = dict(zip(cards, [[] for _ in cards], strict=True))
+    for i, task in enumerate(pending):
+        assignments[cards[i % len(cards)]].append(task)
+
+    def execute(item):
+        card, tasks = item
+        for d, v in tasks:
+            with (OUT / d / f'worker_{v}.log').open('a') as log:
+                subprocess.run([sys.executable, '-u', '-m', MODULE, 'worker', d, v], check=True,
+                               env=dict(os.environ, CUDA_VISIBLE_DEVICES=card), stdout=log, stderr=subprocess.STDOUT)
+
+    write(OUT / 'admission.json', dict(snapshot=snapshot, assigned=assignments))
+    with ThreadPoolExecutor(max_workers=len(cards)) as pool:
+        list(pool.map(execute, assignments.items()))
+    inputs = {str(OUT / d / 'plan.json'): sha(OUT / d / 'plan.json') for d in DIRECTIONS}
+    pins = {}
+    for d,v in units:
+        f = OUT / d / v / 'sealed.json'
+        s = read(f)
+        assert not s['GT_open_attempts'] and s['plan'] == inputs[str(OUT / d / 'plan.json')]
+        assert s['scores_sha'] == sha(f.with_name('scores.json'))
+        pins[str(f)] = sha(f)
+    assert not guard
+    write(OUT / 'before_GT.json', dict(inputs=inputs, pins=pins, GT_open_attempts=0, wall=perf_counter()-clock))
+    print('SEALED', len(pins), flush=True)
+
+
+def evaluate():
+    from scripts.a800_face_proxy_risk import truth
+
+    before = OUT / 'before_GT.json'
+    master = read(before)
+    assert not master['GT_open_attempts'] and len(master['pins']) == 8
+    assert all(sha(Path(f)) == h for f,h in master['inputs'].items())
+    all_rows, teacher = defaultdict(list), {}
+    diagnostics = {}
+    for f,h in master['pins'].items():
+        path = Path(f)
+        assert sha(path) == h
+        s = read(path)
+        d, v = path.parent.parent.name, path.parent.name
+        teacher[f'{d}/{v}'] = s
+        plan = read(OUT / d / 'plan.json')['cases'][v]
+        assert sha(Path(plan['input'])) == plan['sha']
+        scores = path.with_name('scores.json')
+        assert sha(scores) == s['scores_sha'] and not s['GT_open_attempts']
+        requests = {(row['frame'],row['query']['query_id'],int(k),row['query']['view']):sup
+                    for row in plan['lists'] for k,sup in row['support'].items()}
+        md = gaze.subset_metadata(probe.TARGET, v)
+        y = truth(md, probe.TARGET, v)
+        qi = {e['expression_id']:i for i,e in enumerate(md['episodes'])}
+        oi = {tuple(x):i for i,x in enumerate(md['videos'][v]['observations'])}
+        stats = Counter()
+        by_video = []
+        for row in read(scores):
+            t, q, k, view = (row[x] for x in ('frame_id','query_id','track_id','view'))
+            context = requests[t,q,k,view]
+            assert max(row['causal_frames']) <= t and row['key'] == context['key']
+            pos,neg = context['references']
+            assert max(pos['frame_id'],neg['frame_id']) < t
+            refs = [bool(y[qi[q],oi[a['frame_id'],a['track_id']]]) for a in (pos,neg)]
+            a,b = (row['arms'][x] for x in ('REFERENCE','SHAM'))
+            assert a['visual'] == b['visual'] and a['tokens'] == b['tokens']
+            p = [row['arms'][a]['prob'] for a in ARMS]
+            stats['supports_both_correct'] += refs == [True,False]
+            stats['positive_support_correct'] += refs[0]
+            stats['negative_support_correct'] += not refs[1]
+            stats['sources_reproduced_to_1e5'] += abs(p[0]-context['book_probability']) <= 1e-5
+            example = [bool(y[qi[q],oi[t,k]]), *p]
+            all_rows[d].append(example)
+            by_video.append(example)
+        assert len(by_video) == len(requests) == s['rows']
+        diagnostics[f'{d}/{v}'] = dict(n=len(by_video), **stats)
+    metrics, gates = {}, {}
+    matrix = []
+    for d,rows in all_rows.items():
+        data = np.asarray(rows)
+        y = data[:,0].astype(bool)
+        m = {}
+        original = data[:,1] >= .5
+        for arm, p in zip(ARMS,data[:,1:].T,strict=True):
+            predictions = p >= .5
+            fixed = int(((original != y) & (predictions == y)).sum())
+            broken = int(((original == y) & (predictions != y)).sum())
+            m[arm] = dict(n=len(p), brier=float(np.mean((p-y)**2)), ap=float(average_precision_score(y,p)),
+                          recall=float(predictions[y].mean()), fpr=float(predictions[~y].mean()),
+                          fixed=fixed, broken=broken)
+            matrix.append([d,arm,*m[arm].values()])
+        metrics[d] = m
+        r,o,s = (m[a] for a in ('REFERENCE','ORIGINAL','SHAM'))
+        gates[d] = [r['brier'] <= o['brier'] - .01, r['brier'] <= s['brier'] - .01,
+                    r['recall'] >= o['recall'] - .02]
+    promote = all(all(v) for v in gates.values())
+    baseline_calls = sum(s['rows'] for s in teacher.values())
+    write(PUBLIC / (NAME+'.json'), dict(metrics=metrics, gates=gates, promote=promote,
+              diagnostics=diagnostics, seconds=master['wall'], before_GT=sha(before),
+              runs=teacher, prediction_pins=master['pins'], inputs=master['inputs'], run_root=str(OUT),
+              teacher_calls=baseline_calls*len(ARMS), GT_open_attempts=0))
+    (PUBLIC / (NAME+'.md')).write_text('\n\n'.join([
+        '# KITTI 的因果正反视觉参照',
+        f'四视频两方向完成观察验证。原时钟每臂 {baseline_calls} 个地址，三臂 {baseline_calls*len(ARMS)} 次真实冻结前向。适配阶段准入结果为 {promote}。',
+        table(['方向','方法','观察数','Brier','AP','召回','误报率','纠正','破坏'],matrix),
+        table(['单元','地址数','两参照都对','正参照对','反参照对','原分数重放 1e-5 内'],[
+            [u,*z.values()] for u,z in diagnostics.items()]),
+        f"采集墙钟 {master['wall']:.3f} 秒，生成 GT 打开 0，未来帧 0，缓存命中 0。所有地址复验原请求键，三臂视觉 token 逐地址相同。"
+        '原参照是受噪声影响的已付费答复，正确率只用于事后解释。KITTI 只给点估计。',
+        f'[预登记]({PROTOCOL.name}) · [机器报告及封存清单]({NAME}.json)',
+    ])+'\n',encoding='utf-8')
+    print('RESULT',metrics,gates,flush=True)
+
+
+if __name__ == '__main__':
+    p = ArgumentParser()
+    p.add_argument('stage', choices=('contract','plan','launch','worker','evaluate'))
+    p.add_argument('direction', nargs='?')
+    p.add_argument('video', nargs='?')
+    args = p.parse_args()
+    if args.stage == 'worker':
+        probe.worker(args.video,output=OUT/args.direction,arms=ARMS,render=render,native_routes=True)
+    else:
+        globals()[args.stage]()
