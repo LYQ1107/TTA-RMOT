@@ -361,7 +361,7 @@ def assess(rows, arm):
                      corrected=before!=y and pred==y,broken=before==y and pred!=y,
                      drop_good=before and not pred and not y,drop_bad=before and not pred and y,
                      brier=(p-y)**2,net=int(pred==y)-int(before==y),unknown=r['readout'][arm]['abstain'])
-    return stats
+    return Counter({k:int(v) if k!='brier' else v for k,v in stats.items()})
 
 
 def read_result(args):
