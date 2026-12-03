@@ -147,6 +147,8 @@ def evaluate():
     comparisons=[(left,right) for arm in crossed.POLICIES for left,right in (
         (f'{arm}_HOLD','WIDE'),(f'{arm}_HOLD_AT_WIDE','WIDE'),(f'{arm}_HOLD',f'{arm}_WIDE_AT_HOLD'),
         (f'{arm}_HOLD',f'{arm}_ROOT'))]
+    comparisons.extend((f'{arm}_{name}',f'ACTIVE_{name}')
+                       for arm in crossed.POLICIES if arm!='ACTIVE' for name in ('HOLD','HOLD_AT_WIDE'))
     scores=run.official.evaluate(OUT,methods=methods,expected_units=148,comparisons=comparisons)
     metrics=scores['metrics']['native']
     earlier=read(run.PUBLIC/(crossed.PREVIOUS.name+'.json'))['scores']['metrics']['native']
