@@ -226,10 +226,12 @@ def report():
     p = OUT/'plan.json'
     assert seal['plan']==sha(p) and not seal['GT_open_attempts']
     cases, costs, active = [], [], 0
+    worker_seconds = 0.
     for path,h in seal['pins'].items():
         pin = Path(path)
         assert sha(pin)==h
         receipt = read(pin)
+        worker_seconds += receipt['wall_seconds']
         score = pin.with_name('scores.json')
         assert sha(score)==receipt['scores_sha']
         v = pin.parent.name
@@ -255,7 +257,7 @@ def report():
         assert not data
         for n,c in receipt['costs'].items():
             costs.append([v,pin.parent.parent.name,receipt['physical_gpu'],n,c['samples'],c['tokens'],
-                          c['forward'],c['wall'],receipt['wall_seconds']])
+                          c['forward'],c['wall'],receipt['teacher']['peak_allocated_bytes']/1024**3])
     groups = {'全部':cases}
     for tag in sorted({r['video'] for r in cases} | {f'{r["side"]}/{r["kind"]}' for r in cases}):
         groups[tag] = [r for r in cases if r['video']==tag or f'{r["side"]}/{r["kind"]}'==tag]
@@ -265,19 +267,43 @@ def report():
               and all(cover['matches'][d]>=max(sham['matches'][d],base['matches'][d]+1) for d in DIRECTIONS))
     rows = [[g,n,x['Brier'],x['macro_AUC'],x['TP'],x['FP'],x['FN'],*x['matches'].values()]
             for g,items in results.items() for n,x in items.items()]
-    total = sum(len(r['tracks']) for r in cases)
+    total = sum(len(r['track_ids']) for r in cases)
+    matched = sum(int(r['truth'].sum()) for r in cases)
+    ceiling = {d:sum(min(r['counts'][d],int(r['truth'].sum())) for r in cases) for d in DIRECTIONS}
+    diagnostic = {}
+    for d in DIRECTIONS:
+        fixed = [min(len(r['truth']),r['counts'][d]+1) for r in cases]
+        augmented = [dict(r,counts=dict(r['counts'],**{d:k})) for r,k in zip(cases,fixed,strict=True)]
+        m = prior.probe.metrics(augmented,ARMS)
+        diagnostic[d] = dict(
+            new_rows=sum(k-r['counts'][d] for r,k in zip(cases,fixed,strict=True)),
+            ceiling=sum(min(k,int(r['truth'].sum())) for r,k in zip(cases,fixed,strict=True)),
+            matches={n:m[n]['matches'][d] for n in ARMS},
+        )
     write(REPORT.with_suffix('.json'),dict(gate=passed,metrics=results,cost=costs,lists=len(cases),
-          candidates=total,active=active,before_GT=sha(src),GT_open_attempts=0,
-          teacher_calls=total*len(ARMS),seconds=seal['seconds']))
+          candidates=total,active=active,before_GT=sha(src),GT_open_attempts=0,matched=matched,
+          ceiling=ceiling,teacher_calls=total*len(ARMS),seconds=seal['seconds'],worker_seconds=worker_seconds,
+          post_hoc_one_additional_seat=diagnostic))
     text = [
         '# KITTI 周边抑制已覆盖身份',
         f'联合门槛通过情况为 {passed}。覆盖官方四段开发视频、{len(cases)} 个列表、{total} 个未覆盖候选。'
         f'{active} 个候选的已覆盖周边视野发生像素改变。两向固定人数均来自现有封存名单。',
         table(['范围','臂','Brier','列表 AUROC','TP','FP','FN','固定 C2 命中','固定 C5 命中'],rows),
-        table(['视频','分片','GPU','臂','调用','视觉位置','前向秒','臂墙钟秒','分片墙钟秒'],costs),
+        table(['视频','分片','GPU','臂','调用','视觉位置','前向秒','臂墙钟秒','峰值分配 GiB'],costs),
+        f'候选可匹配真值 {matched} 个，固定人数命中上界 C2 为 {ceiling["C2"]}，C5 为 {ceiling["C5"]}。'
+        f'COVERED 相对 BASE 的 Brier 变化为 {cover["Brier"]-base["Brier"]:+.5f}，'
+        '两向固定人数命中均未改变。原版已达此抽样名单的固定人数上界，'
+        '因此这个名单无法检验更好的排序能否在原配额下增加命中。',
+        '事后令每个名单的残余人数统一增加一个，仅用于检验有额外名额时的排序潜力。'
+        '该结果不参与原门槛。',
+        table(['方向','额外行数','BASE 命中','COVERED 命中','SHAM 命中','命中上界'],
+              [[d,r['new_rows'],*(r['matches'][n] for n in ARMS),r['ceiling']]
+               for d,r in diagnostic.items()]),
         f'真实调用 {total*len(ARMS)} 次，启动至封存墙钟 {seal["seconds"]:.2f} 秒。'
+        f'八个 GPU 分片合计占用 {worker_seconds:.2f} 秒，含模型加载。'
         '冻结教师、零缓存、逐地址等视觉位置、生成 GT 打开零次、无未来帧。'
         '所有 GT 匹配在封存后独立执行。该试验报告四视频点估计，全量 HOTA 未测试。',
+        'GPU 结果完整封存。首次报告因候选字段名称错误退出，修复后仅重新运行 CPU 评估。',
         f'[预登记]({NAME}_PROTOCOL.md)']
     REPORT.with_suffix('.md').write_text('\n\n'.join(text)+'\n',encoding='utf-8')
     print(passed,results['全部'],flush=True)
