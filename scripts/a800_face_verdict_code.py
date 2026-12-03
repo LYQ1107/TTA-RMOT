@@ -8,6 +8,7 @@ from time import perf_counter
 import os
 
 import numpy as np
+from PIL import Image
 from scipy.special import expit
 
 from flex_uda.teacher.decompose_inputs import images_sha
@@ -75,7 +76,7 @@ def prepare():
     print('SEALED',len(z['units']),'units, 685 exact image addresses',flush=True)
 
 
-def render_unit(name, rows, reference, teacher, compile_prompt):
+def render_unit(name, rows, reference, teacher, compile_prompt, *, crop_geometry=False):
     d,v = name.split('/')
     target = gaze.PAIRS[d][1]
     bank = gaze.subset_metadata(target,v)['videos'][v]
@@ -95,15 +96,27 @@ def render_unit(name, rows, reference, teacher, compile_prompt):
         teacher.set_videos([spec])
         k,images,p,info = teacher.prepare(dict(target=target,video_id=v,frame_id=t,track_id=r['track'],
                                                 view=r['view'],query_id=r['query_id'],query_text=r['text']))
-        previous_result = reference[parent.key(r)]
-        joint = previous_result['readout']['JOINT']
         frames = info['clip']['causal_frames']
-        assert max(frames)<=t and frames==previous_result['causal']
         visual = images_sha(images)
-        assert k==previous_result['new_key'] and visual==previous_result['view_sha']
-        assert sha256(p.encode()).hexdigest()==joint['prompt_sha']
-        record = dict(r,causal_frames=frames,source_key=k,visual_sha=visual,tokens=joint['visual_tokens'],
-                      route=info['clip']['route'],previous_logit=[joint['yes_logit'],joint['no_logit']])
+        assert max(frames)<=t
+        if r.get('cohort')=='F25_HIGH':
+            assert crop_geometry and k==r['original_key'] and frames==r['original_causal']
+            record = dict(r,causal_frames=frames,source_key=k,visual_sha=visual,route=info['clip']['route'])
+        else:
+            previous_result = reference[parent.key(r)]
+            joint = previous_result['readout']['JOINT']
+            assert frames==previous_result['causal'] and k==previous_result['new_key']
+            assert visual==previous_result['view_sha'] and sha256(p.encode()).hexdigest()==joint['prompt_sha']
+            record = dict(r,causal_frames=frames,source_key=k,visual_sha=visual,tokens=joint['visual_tokens'],
+                          route=info['clip']['route'],previous_logit=[joint['yes_logit'],joint['no_logit']])
+        if crop_geometry:
+            x1,y1,x2,y2 = info['input']['bbox']
+            whole = teacher.views.frame((target,v),t)[0]
+            box = (x1,y1,x2-x1,y2-y1)
+            bounds = teacher.backend.upstream['xywh_to_xyxy_with_margin'](box,whole.size,.20,None,8)
+            render_crop = whole.crop(bounds).resize(images[-1].size,Image.Resampling.BICUBIC)
+            assert images_sha([render_crop])==images_sha([images[-1]])
+            record['crop_geometry'] = [list(bounds),list(info['input']['bbox'])]
         render.append((record,images,compile_prompt(p,r['text'])))
     return render
 
