@@ -1,0 +1,155 @@
+{
+  "metrics": {
+    "C2": {
+      "BASE": {
+        "HOTA": 33.855663381924934,
+        "DetA": 21.5481046121734,
+        "AssA": 53.30896421069756,
+        "IDF1": 35.323042565346746,
+        "IDSW": 2010,
+        "DetRe": 38.56750178961038,
+        "rows": 586962,
+        "TP50": 205284,
+        "FP50": 381678,
+        "FN50": 286002
+      },
+      "DROP": {
+        "HOTA": 34.52307673862863,
+        "DetA": 22.348008144026057,
+        "AssA": 53.447968619105026,
+        "IDF1": 36.42381572630544,
+        "IDSW": 2010,
+        "DetRe": 38.5271672604895,
+        "rows": 554376,
+        "TP50": 205284,
+        "FP50": 349092,
+        "FN50": 286002
+      },
+      "FULL": {
+        "HOTA": 34.65919120996321,
+        "DetA": 22.43603654407094,
+        "AssA": 53.6598703313266,
+        "IDF1": 36.53680762335781,
+        "IDSW": 2014,
+        "DetRe": 38.680363479992465,
+        "rows": 555182,
+        "TP50": 206093,
+        "FP50": 349089,
+        "FN50": 285193
+      },
+      "FIXED_COUNT": {
+        "HOTA": 33.968154798507285,
+        "DetA": 21.62939737852329,
+        "AssA": 53.463080580298,
+        "IDF1": 35.430995466720084,
+        "IDSW": 2013,
+        "DetRe": 38.68674844130881,
+        "rows": 586962,
+        "TP50": 205913,
+        "FP50": 381049,
+        "FN50": 285373
+      }
+    },
+    "C5": {
+      "BASE": {
+        "HOTA": 34.141161473423765,
+        "DetA": 22.457894605730512,
+        "AssA": 52.05190189224565,
+        "IDF1": 36.40633850735847,
+        "IDSW": 2363,
+        "DetRe": 41.516657571310695,
+        "rows": 631502,
+        "TP50": 221404,
+        "FP50": 410098,
+        "FN50": 269882
+      },
+      "DROP": {
+        "HOTA": 34.726113162499935,
+        "DetA": 23.171691063880218,
+        "AssA": 52.19314556461553,
+        "IDF1": 37.369098998867315,
+        "IDSW": 2363,
+        "DetRe": 41.48120818037815,
+        "rows": 602575,
+        "TP50": 221405,
+        "FP50": 381170,
+        "FN50": 269881
+      },
+      "FULL": {
+        "HOTA": 35.01756463663101,
+        "DetA": 23.35997598782873,
+        "AssA": 52.64358559796341,
+        "IDF1": 37.60992812006031,
+        "IDSW": 2368,
+        "DetRe": 41.82242865502076,
+        "rows": 604430,
+        "TP50": 223260,
+        "FP50": 381170,
+        "FN50": 268026
+      },
+      "FIXED_COUNT": {
+        "HOTA": 34.37304451329533,
+        "DetA": 22.625109308658494,
+        "AssA": 52.37013308302051,
+        "IDF1": 36.629354784696666,
+        "IDSW": 2368,
+        "DetRe": 41.76669951279317,
+        "rows": 631502,
+        "TP50": 222767,
+        "FP50": 408735,
+        "FN50": 268519
+      }
+    }
+  },
+  "coverage": {
+    "C2": {
+      "errors_visible": 32586,
+      "misses_available": 806,
+      "fixed_add": 627,
+      "scope_rows": [
+        167914,
+        47491
+      ]
+    },
+    "C5": {
+      "errors_visible": 28927,
+      "misses_available": 1855,
+      "fixed_add": 1363,
+      "scope_rows": [
+        170437,
+        49021
+      ]
+    }
+  },
+  "oracle": true,
+  "teacher_calls": 0,
+  "scope": "0961ebb8dd50661fdd503efd8ded7ddb6ca9b6b819c88e36c5da7e355d92371d",
+  "predictions": "98f9faefa441655e5baa709a3c5f7674994bc27e92026c88181b2bd1d713e03b",
+  "receipts": {
+    "/dev/shm/face_kitti_colour_crossfit_20261204/reach/C2/0005/DROP/official_completion.json": "b7555be1f4c50cea8925790300d3f314ec28f23f41211e294b9839c5db620f9a",
+    "/dev/shm/face_kitti_colour_crossfit_20261204/reach/C2/0005/FULL/official_completion.json": "20e00bbb807cf4f736a6a7e8be1f3b3079cb09fd5823957a0dd7c93189d1662f",
+    "/dev/shm/face_kitti_colour_crossfit_20261204/reach/C2/0005/FIXED_COUNT/official_completion.json": "3ef9ac757006c7d4b5f7f9aff139895f16b6531b8469d94fd9a0b9a9e94224a0",
+    "/dev/shm/face_kitti_colour_crossfit_20261204/reach/C2/0011/DROP/official_completion.json": "6739b9545ee6925cb44db3ca6c2b5c7ca4ea011d2a91361ef78bd73a6eeef571",
+    "/dev/shm/face_kitti_colour_crossfit_20261204/reach/C2/0011/FULL/official_completion.json": "28326666695796b9b37babc53b06ea3b4308d3d17ef5b7ac4d9249881add3211",
+    "/dev/shm/face_kitti_colour_crossfit_20261204/reach/C2/0011/FIXED_COUNT/official_completion.json": "3112c52807268ce59fd3ead71048dba074390aaa451f55f94038ff053579cc61",
+    "/dev/shm/face_kitti_colour_crossfit_20261204/reach/C2/0013/DROP/official_completion.json": "051addbc9159e21f3bb52cd96ecc10252b68b8afb919f1630e96210dc104c973",
+    "/dev/shm/face_kitti_colour_crossfit_20261204/reach/C2/0013/FULL/official_completion.json": "9cfffaa7cbb39aa489fb37114dece8ce521a47b2858c0620a7c82a1fde46ad4e",
+    "/dev/shm/face_kitti_colour_crossfit_20261204/reach/C2/0013/FIXED_COUNT/official_completion.json": "d177ee7fc461afcb8b854ac24939fb79dc3bf54f102b093ca6fbc5490951d386",
+    "/dev/shm/face_kitti_colour_crossfit_20261204/reach/C2/0019/DROP/official_completion.json": "8c4f9ab141d12984cb55bc5ad43f6f05d9ae811660ab46f59c321d6d2d671467",
+    "/dev/shm/face_kitti_colour_crossfit_20261204/reach/C2/0019/FULL/official_completion.json": "f967ebe3e41a45092ed004196893b957a0601752ab61567276adcb4b9309a8e5",
+    "/dev/shm/face_kitti_colour_crossfit_20261204/reach/C2/0019/FIXED_COUNT/official_completion.json": "417da92631d240a540334c44e6b5c27edf7179670c08cf7eb46508d18c5c6b29",
+    "/dev/shm/face_kitti_colour_crossfit_20261204/reach/C5/0005/DROP/official_completion.json": "0a9c54e9bde07e733075ede4c7f617a2b5bad04fdc6f23a8f738be4c0849ab6c",
+    "/dev/shm/face_kitti_colour_crossfit_20261204/reach/C5/0005/FULL/official_completion.json": "dcbc26008f8527744c58b16526bf215c06b49a78b91e185b00b8de395f0ce903",
+    "/dev/shm/face_kitti_colour_crossfit_20261204/reach/C5/0005/FIXED_COUNT/official_completion.json": "872e4c8f48c8b7aeb49c5a3575494e5d56fe1b56c0e5dae17a0f1844b44305e2",
+    "/dev/shm/face_kitti_colour_crossfit_20261204/reach/C5/0011/DROP/official_completion.json": "21e21d7b3653e9a658650d84fe229fc256e99d9847db88cd9fdaac16aae93bb6",
+    "/dev/shm/face_kitti_colour_crossfit_20261204/reach/C5/0011/FULL/official_completion.json": "dbff1b25906feeac29a2fb9becfde12fb2dd4fcbfd5e044d5b095a1cb2cf2f10",
+    "/dev/shm/face_kitti_colour_crossfit_20261204/reach/C5/0011/FIXED_COUNT/official_completion.json": "ef358d822c9f84389f80e7f0e35e79c758fd03b2cd4dc9daaafcd6b52cf1e33e",
+    "/dev/shm/face_kitti_colour_crossfit_20261204/reach/C5/0013/DROP/official_completion.json": "9155240d544498250079e6e71db73fad9780b14762257d3d3a3aa7a740c0160a",
+    "/dev/shm/face_kitti_colour_crossfit_20261204/reach/C5/0013/FULL/official_completion.json": "eaf17daebbd39afe8ea0fe6f68af1d888050b896da5a0aa769fd6b6b308da65f",
+    "/dev/shm/face_kitti_colour_crossfit_20261204/reach/C5/0013/FIXED_COUNT/official_completion.json": "f14704f8bb2d76dea709b8b63290ebff6301f7390f7efead82fea4669719c038",
+    "/dev/shm/face_kitti_colour_crossfit_20261204/reach/C5/0019/DROP/official_completion.json": "b9cc5f55010e7c4e4bfc60f8b2673af598274b275c4e7742610968378cb54905",
+    "/dev/shm/face_kitti_colour_crossfit_20261204/reach/C5/0019/FULL/official_completion.json": "bf766d6caf6f4d903d3eae428e2a087753d38a9a840a5da0e4eac12981142ded",
+    "/dev/shm/face_kitti_colour_crossfit_20261204/reach/C5/0019/FIXED_COUNT/official_completion.json": "c726702ce8c6281febdba3b5719e02e40d37129136214ea298827f820690c68b"
+  },
+  "exact_recompute_error": 0.0
+}
