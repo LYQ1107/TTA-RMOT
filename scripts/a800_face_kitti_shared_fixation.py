@@ -292,7 +292,7 @@ def replay(obs, raw, base, paid, answers, *, ttl=TTL):
     for t,ix in gaze.by_frame(obs).items():
         ix = ix[np.argsort(obs[ix,1])]
         pos = {int(obs[j,1]):i for i,j in enumerate(ix)}
-        state = {key:value for key,value in state.items() if t==previous+1 and key[1] in pos and t<value[0]+TTL} if state else {}
+        state = {key:value for key,value in state.items() if t==previous+1 and key[1] in pos and t<value[0]+ttl} if state else {}
         for q,k in paid_frame[t]:
             state.pop((q,k),None)
         for q,k,p in events[t]:
@@ -334,6 +334,7 @@ def contract():
     x = replay(obs,raw,y,paid,a)
     np.testing.assert_array_equal(x['HOLD'][1],[1,0,1,0,0])
     np.testing.assert_array_equal(x['POINT'][1],[1,0,0,0,0])
+    np.testing.assert_array_equal(replay(obs,raw,y,paid,a,ttl=1)['HOLD'][1],x['POINT'][1])
     np.testing.assert_array_equal(x['CONFIRMED'],y)
     np.testing.assert_array_equal(x['HOLD_AT_BASE'],y)
     prior = [(0,1,1,'CROP',.5)]

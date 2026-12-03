@@ -3,6 +3,7 @@
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
 from statistics import mean
 from time import perf_counter
@@ -260,7 +261,7 @@ def worker(gpu):
     write(root/f'{gpu}.json',dict(units=outputs,teacher=frozen,wall_seconds=perf_counter()-start,GT_open_attempts=0))
 
 
-def launch():
+def launch(*, expected_units=148, exact_budget=True):
     guard=gaze.generation_guard()
     plan=OUT/'plan.json'
     p=read(plan)
@@ -304,14 +305,16 @@ def launch():
     all_errors=[e for src in rows.values() for e in src]
     parity={d:dict(n=len(a),mean=mean(a),p99=float(np.quantile(a,.99)),max=max(a)) for d,a in dict(rows,ALL=all_errors).items()}
     passed=all(x['mean']<=.015 and x['p99']<=.075 for x in parity.values())
-    assert not guard and len(units)==148
-    assert sum(x['tokens'] for x in costs.values())==p['totals']['tokens']
+    assert not guard and len(units)==expected_units
+    visual = sum(x['tokens'] for x in costs.values())
+    assert visual <= p['totals']['tokens']
+    assert not exact_budget or visual == p['totals']['tokens']
     write(OUT/'evidence_seal.json',dict(plan=sha(plan),units=units,cost=costs,parity=parity,passed=passed,
                    wall=perf_counter()-start,GT_open_attempts=0))
     print('FULL CLOCK OBSERVED',parity,'passed',passed,flush=True)
 
 
-def predict_one(item):
+def predict_one(item, *, use_video_ttl=False):
     guard=gaze.generation_guard()
     f,h = item
     marker=Path(f)
@@ -329,7 +332,7 @@ def predict_one(item):
     assert sha(evidence)==seal['scores']
     answers=read(evidence)
     paid=z['paid']
-    ttl=archive.FPS[target]
+    ttl=archive.FPS[target] if use_video_ttl else shared.TTL
     masks=shared.replay(obs,raw,base,paid,answers,ttl=ttl)
     keep=obs[:,0]<=p['mid']
     prefix=shared.replay(obs[keep],raw[:,keep],base[:,keep],[x for x in paid if x[0]<=p['mid']],
@@ -347,15 +350,15 @@ def predict_one(item):
                       queries=p['queries'],audit=seal['cost']))
 
 
-def predict():
+def predict(*, expected_units=148, use_video_ttl=False):
     guard=gaze.generation_guard()
     start=perf_counter()
     p=OUT/'evidence_seal.json'
     z=read(p)
-    assert not z['GT_open_attempts'] and len(z['units'])==148 and z['passed']
+    assert not z['GT_open_attempts'] and len(z['units'])==expected_units and z['passed']
     with ProcessPoolExecutor(12) as pool:
-        units=dict(pool.map(predict_one,z['units'].items()))
-    assert len(units)==148 and not guard
+        units=dict(pool.map(partial(predict_one,use_video_ttl=use_video_ttl),z['units'].items()))
+    assert len(units)==expected_units and not guard
     totals=read(OUT/'plan.json')['totals']
     write(OUT/'before_GT.json',dict(units=units,sources={str(p):sha(p),str(PROTOCOL):sha(PROTOCOL)},
                   totals=totals,seconds=perf_counter()-start,GT_open_attempts=0))

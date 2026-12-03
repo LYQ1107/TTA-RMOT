@@ -150,7 +150,7 @@ def build(task,pin,cases,guard):
     revised=replay_with_clock(case,recorded,addresses,path) if rows else expected
     prefix=replay_with_clock(case,recorded,addresses,path,half=cut)
     np.testing.assert_array_equal(revised[:,keep],prefix)
-    ttl=archive.FPS[target]
+    ttl=shared.TTL
     inferred=shared.replay(obs,raw,revised,paid,upcoming,ttl=ttl)['HOLD']
     prefix_pair=shared.replay(obs[keep],raw[:,keep],prefix,[a for a in paid if a[0]<=cut],
                         [a for a in upcoming if a['t']<=cut],ttl=ttl)['HOLD']
