@@ -192,7 +192,8 @@ def worker(item):
             probes = dict(reverse=np.abs(np.array(baseline)-permuted[::-1]).tolist(),
                           appended=np.abs(np.array(baseline)-unrelated[:-1]).tolist(),
                           exact_model=np.abs(np.array(baseline)-[a['yes_probability'] for a in independent]).tolist())
-            assert max(probes['reverse']+probes['appended'])<=.025
+            probes['passes_025'] = max(probes['reverse']+probes['appended'])<=.025
+            print('FIRST_GROUP_CHECKS',probes,flush=True)
             # Finish setup for each timed arm before taking the first recorded sample.
             for arm in MODES:
                 score(backend,arm,images,prompts)
@@ -286,16 +287,22 @@ def report():
                           stream_seconds=mean(y['stream_seconds'] for y in r),with_prepare=mean(wall)+prep)
     ratio = summary['BATCH']['with_prepare']/summary['PACK']['with_prepare']
     single = summary['PACK']['with_prepare']/summary['SINGLE']['with_prepare']
-    pack_valid = check['mean']<=.015 and check['p99']<=.075
+    isolation = [dict(reverse=max(x['reverse']),appended=max(x['appended']),
+                      passes=max(x['reverse']+x['appended'])<=.025)
+                 for row in rows if (x := row['causal_probes'])]
+    assert len(isolation)==8
+    isolation_passes = sum(r['passes'] for r in isolation)
+    pack_valid = check['mean']<=.015 and check['p99']<=.075 and isolation_passes==8
     status = dict(parity=pack_valid,speedup=ratio,ratio_single=single,admit=pack_valid and ratio>=1.2,near_single=single<=1.15)
     result = dict(seal=sha(s),gpu_units=units,answers=len(p),groups=len(rows),timing=summary,
-                  probability_diff=check,status=status,wall=master['wall_seconds'],GT_open_attempts=0,
+                  probability_diff=check,isolation=isolation,status=status,wall=master['wall_seconds'],GT_open_attempts=0,
                   future_frames=0,max_peak_bytes=max(u['peak_bytes'] for u in units.values()))
     write(PUBLIC/(NAME+'.json'),result)
     text = [
         '# 同视觉注视的独立后缀打包',
         f'八个 KITTI 方向–视频单元，共 {len(rows)} 个原注视点和 {len(p)} 个独立答复。'
         f'普通独立批处理与打包的概率绝对差均值 {check["mean"]:.5f}，p99 {check["p99"]:.5f}。'
+        f'问题倒序和增加干扰问题的逐单元复核通过 {isolation_passes}/8。'
         f'计入共用画面准备后，普通批处理相对打包的耗时比为 **{ratio:.3f}×**，打包耗时为单个问题的 **{single:.3f}×**。',
         table(['方案','平均视觉 token','平均评分秒','评分中位秒','GPU 流时间秒','含共用画面准备秒'],
               [[a,*m.values()] for a,m in summary.items()]),
