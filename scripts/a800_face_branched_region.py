@@ -8,6 +8,7 @@ from hashlib import sha256
 from pathlib import Path
 from statistics import mean
 from time import perf_counter
+from unittest.mock import patch
 import os
 import subprocess
 import sys
@@ -181,11 +182,18 @@ def split(ids, config):
     return ids[:images[1]],ids[images[1]:images[2]],ids[images[2]:stop+1],ids[stop+1:]
 
 
+def encode_panel(backend, images, prompts):
+    proc=backend.processor.image_processor
+    # Keep the preset panel dimensions. The stock single-crop path is untouched.
+    with patch.object(proc,'size',dict(proc.size,shortest_edge=32**2)):
+        return packed.regular.joint.encode_views(backend,images,prompts)
+
+
 @torch.inference_mode()
 def candidate_scores(backend, images, prompts, arm, audit=False):
     """The shared scene and each crop keep their independent conversation positions."""
     model=backend.model
-    visual,ids,bind=packed.regular.joint.encode_views(backend,images,prompts)
+    visual,ids,bind=encode_panel(backend,images,prompts)
     head,left,right,first=split(ids[0],model.config)
     same=split(ids[1],model.config)
     assert (head,left,right)==same[:3]
@@ -217,7 +225,7 @@ def candidate_scores(backend, images, prompts, arm, audit=False):
         return p,visual
     r=[]
     for i,crop in enumerate((left,right)):
-        vir,check,attach=packed.regular.joint.encode_views(backend,[images[0],images[i+1]],[prompts[i]])
+        vir,check,attach=encode_panel(backend,[images[0],images[i+1]],[prompts[i]])
         assert check[0]==head+crop+tails[i],(len(check[0]),h+len(crop)+len(tails[i]))
         normal=attach(check[0])
         h0=model.model(**normal,use_cache=False).last_hidden_state[:,-1]
