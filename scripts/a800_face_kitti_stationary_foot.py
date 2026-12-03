@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 from pathlib import Path
+from shutil import copyfile
 
 import cv2
 import numpy as np
@@ -19,9 +20,14 @@ from scripts.a800_face_measurement_tables import PUBLIC, table
 NAME = 'face_kitti_stationary_foot_20261203'
 MODULE = 'scripts.a800_face_kitti_stationary_foot'
 OUT = probe.OUT.with_name(NAME)
+BASE_OUT = OUT
+ADDITIVE = False
 TARGET = 'KITTI-V2'
 ARMS = ('ORIGINAL', 'RAW', 'ROAD', 'SHAM')
 DIRECTIONS = ('C2', 'C5')
+MARK_PROMPT = ('Yellow shows the current ground contact point. Cyan shows where that point would be now '
+               'if the target had stayed in the same place on the road. Consider the separation and the '
+               'visual context when judging motion. ')
 gaze, read, write, sha = probe.gaze, probe.read, probe.write, probe.sha
 
 
@@ -189,24 +195,35 @@ def render(arm, row, images, prompt, info, teacher):
     assert max(row['geometry_frames']) <= row['frame']
     if arm == 'ORIGINAL':
         return images, prompt
-    key = (info['target'], info['video_id'])
-    frame = teacher.views.frame(key, info['frame_id'])[0]
-    obs = teacher.views.observations[key, info['frame_id'], info['track_id']]
-    scene, _ = _draw_peripheral_frame(frame, obs, max_side=teacher.views.periph_max_side)
-    assert scene.size == images[0].size
+    scene = images[0]
+    if not ADDITIVE:
+        key = (info['target'], info['video_id'])
+        frame = teacher.views.frame(key, info['frame_id'])[0]
+        obs = teacher.views.observations[key, info['frame_id'], info['track_id']]
+        scene, _ = _draw_peripheral_frame(frame, obs, max_side=teacher.views.periph_max_side)
+        assert scene.size == images[0].size
     marks = row['marks'][str(info['track_id'])]
     shown = paint(scene, marks[0], marks[ARMS.index(arm)])
     message = ('Image 1 shows the full scene with the target in the red box. Image 2 is a close-up. '
-               'Yellow shows the current ground contact point. Cyan shows where that point would be now '
-               'if the target had stayed in the same place on the road. Consider the separation and the '
-               'visual context when judging motion. Does the target match the description: '
-               f'"{info["query_text"]}"? Answer Yes or No.')
+               + MARK_PROMPT + f'Does the target match the description: "{info["query_text"]}"? Answer Yes or No.')
+    if ADDITIVE:
+        question = 'Does this target match the description:'
+        assert prompt.count(question)==1
+        message = prompt.replace(question, MARK_PROMPT + question)
     return [shown, images[1]], message
 
 
 def launch():
     guard = gaze.generation_guard()
     master = OUT / 'plan.json'
+    if ADDITIVE:
+        source = BASE_OUT / 'plan.json'
+        before = read(BASE_OUT / 'before_GT.json')
+        assert not before['GT_open_attempts'] and before['plan']==sha(source)
+        if not master.exists():
+            master.parent.mkdir(parents=True,exist_ok=True)
+            copyfile(source, master)
+        assert sha(source)==sha(master)
     cases = read(master)['cases']
     assert any(c['lists'] for c in cases.values())
     for video, case in cases.items():
@@ -216,12 +233,12 @@ def launch():
         pin = scores.with_name('sealed.json')
         if not pin.exists():
             write(scores, [])
-            empty = {a: dict(samples=0, tokens=0, forward=0., wall=0.) for a in ARMS}
+            empty = {a: dict(samples=0, tokens=0, forward=0., wall=0.) for a in (ARMS[1:] if ADDITIVE else ARMS)}
             write(pin, dict(plan=sha(master), scores_sha=sha(scores), rows=0, status='NO_SUPPORTED_LISTS',
                             wall_seconds=0., costs=empty, teacher=None, physical_gpu=None,
                             GT_open_attempts=0))
     assert not guard
-    probe.launch(output=OUT, module=MODULE)
+    probe.launch(output=OUT, module=MODULE, worker_flags=('--additive',) if ADDITIVE else ())
 
 
 def evaluate():
@@ -235,6 +252,8 @@ def evaluate():
     assert sha(Path(plan_data['source']))==plan_data['source_sha']
     panels = defaultdict(list)
     costs = {}
+    old = read(BASE_OUT/'before_GT.json') if ADDITIVE else pins
+    assert old['plan']==pins['plan'] and not old['GT_open_attempts']
     for v,pin in pins['pins'].items():
         child = OUT/v/'sealed.json'
         scores = child.with_name('scores.json')
@@ -259,6 +278,15 @@ def evaluate():
         grouped = defaultdict(dict)
         for row in read(scores):
             grouped[row['frame_id'],row['query_id']][row['track_id']]=row
+        if ADDITIVE:
+            original_pin = BASE_OUT/v/'sealed.json'
+            original = original_pin.with_name('scores.json')
+            assert old['pins'][v]==sha(original_pin) and read(original_pin)['scores_sha']==sha(original)
+            for row in read(original):
+                current = grouped[row['frame_id'],row['query_id']][row['track_id']]
+                baseline = row['arms']['ORIGINAL']
+                assert all(a['tokens']==baseline['tokens'] for a in current['arms'].values())
+                current['arms']['ORIGINAL'] = baseline
         for row in data['lists']:
             frame,q = row['frame'],row['query']['query_id']
             tracks = row['tracks']
@@ -308,7 +336,8 @@ def evaluate():
             f'[规程]({NAME}_PROTOCOL.md) · [封存和精确值]({NAME}.json)']
     before_sha=sha(before)
     write(PUBLIC / (NAME+'.json'),dict(official_probe=True,results=results,gates=effects,pass_gate=gate,
-                                  costs=costs,coverage=coverage,source=before_sha,GT_open_attempts=0))
+                                  costs=costs,coverage=coverage,source=before_sha,GT_open_attempts=0,
+                                  reused_original=sha(BASE_OUT/'before_GT.json') if ADDITIVE else None))
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join(text)+'\n')
     print('RESULT',gate,overall, effects, flush=True)
 
@@ -317,8 +346,13 @@ if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('phase', choices=('contract','plan','launch','worker','evaluate'))
     parser.add_argument('video', nargs='?')
+    parser.add_argument('--additive', action='store_true')
     args = parser.parse_args()
+    ADDITIVE = args.additive
+    if ADDITIVE:
+        NAME = NAME.replace('_2026','_additive_2026')
+        OUT = OUT.with_name(NAME)
     if args.phase=='worker':
-        probe.worker(args.video,output=OUT,arms=ARMS,render=render)
+        probe.worker(args.video,output=OUT,arms=ARMS[1:] if ADDITIVE else ARMS,render=render)
     else:
         globals()[args.phase]()

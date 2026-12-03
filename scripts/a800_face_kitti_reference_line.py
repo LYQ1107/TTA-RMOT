@@ -189,7 +189,7 @@ def worker(video, *, output=OUT, arms=ARMS, variant=reference_input, render=None
     print(video,total,[round(cost[a]['forward'],2) for a in arms],flush=True)
 
 
-def launch(*, output=OUT, module=MODULE, expected=4):
+def launch(*, output=OUT, module=MODULE, expected=4, worker_flags=()):
     guard = gaze.generation_guard()
     p = output/'plan.json'
     cases = read(p)['cases']
@@ -205,7 +205,7 @@ def launch(*, output=OUT, module=MODULE, expected=4):
         def execute(item):
             v,gpu = item
             with (output/f'worker_{v}.log').open('a') as log:
-                subprocess.run([sys.executable,'-u','-m',module,'worker',v],check=True,
+                subprocess.run([sys.executable,'-u','-m',module,'worker',v,*worker_flags],check=True,
                                env=dict(os.environ,CUDA_VISIBLE_DEVICES=gpu),stdout=log,stderr=subprocess.STDOUT)
 
         with ThreadPoolExecutor(len(pending)) as pool:
