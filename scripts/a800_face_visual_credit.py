@@ -286,6 +286,7 @@ class LiveTeacher:
 
 
 def walk(card,root,arm,context,*,journal=None,teacher=None,cutoff=None,record_order=False):
+    root.mkdir(parents=True,exist_ok=True)
     c=card['unit']['case']
     d,v,target = (c[k] for k in ('pair','evaluated_video','target'))
     baseline,original,meta,obs,args = context
