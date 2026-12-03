@@ -19,6 +19,7 @@ NAME = 'face_kitti_colour_crossfit_20261204'
 OUT = Path('/dev/shm') / NAME
 PUBLIC = parent.PUBLIC
 PROTOCOL = PUBLIC / (NAME + '_PROTOCOL.md')
+REACH_PROTOCOL = PUBLIC / (NAME + '_REACH_PROTOCOL.md')
 official, archive, gaze = parent.official, parent.archive, parent.gaze
 read, sha, write = parent.read, parent.sha, parent.write
 METHODS = ('PIXEL','RIDGE','RECURSIVE','SHAM','RIDGE_DROP_ONLY','RIDGE_AT_BASE','BASE_AT_RIDGE')
@@ -115,7 +116,7 @@ def place(obs, pred, donor, native, lock):
     return out
 
 
-def replay(obs,kind,side,base,raw,pixel,book,descriptions):
+def replay(obs,kind,side,base,raw,pixel,book,descriptions,permissions=None):
     colours,training = descriptions
     body = pixel[:2,:,2]
     valid = np.isfinite(body).all(axis=(0,2)) & (kind==1)
@@ -149,6 +150,9 @@ def replay(obs,kind,side,base,raw,pixel,book,descriptions):
                 mutate = ~locks[q,current]
                 if s:
                     mutate &= side[current]==s
+                if permissions is not None:
+                    permissions[0,q,current] = mutate
+                    permissions[1,q,current] = mutate&simple
                 for name,p in zip(MODES,(p0,p1,p2,bogus),strict=True):
                     low = (p[live]<=.15)&mutate
                     high = (p[live]>=.85)&mutate&simple
@@ -209,7 +213,7 @@ def contract():
     print('PASS exact ridge leave-track-out, non-duplication, support, and strict colour scope',flush=True)
 
 
-def unit(item):
+def unit(item, *, scope_only=False):
     work = perf_counter()
     guard = gaze.generation_guard()
     source,pin = item
@@ -235,15 +239,39 @@ def unit(item):
     assert [(x['frame_id'],ids[x['query_id']],x['track_id'],x['view'],x['probability']) for x in paid]==[tuple(t) for t in z['paid']]
     _,_,side,_ = parent.project_slots(meta,obs,raw,paid,{},v)
     details = scope([r['query_text'] for r in meta['episodes']])
-    outputs,audit,trace = replay(obs,kinds,side,base,raw,observed,z['paid'],details)
+    permission = np.zeros((2,*base.shape),bool) if scope_only else None
+    outputs,audit,trace = replay(obs,kinds,side,base,raw,observed,z['paid'],details,permission)
     early = obs[:,0]<=cut
+    prefix = np.zeros((2,base.shape[0],int(early.sum())),bool) if scope_only else None
     rest,_,trace_prefix = replay(obs[early],kinds[early],side[early],base[:,early],raw[:,early],observed[:,early],
-                                  [a for a in z['paid'] if a[0]<=cut],details)
+                                  [a for a in z['paid'] if a[0]<=cut],details,prefix)
     assert [a for a in trace if a[0]<=cut]==trace_prefix
     assert all(np.array_equal(y[:,early],rest[k]) for k,y in outputs.items())
     target_task = z['unit']['task']
     card = dict(unit=dict(case=dict(pair=d,evaluated_video=v)),baseline_sha=z['unit']['seal_sha256'])
     path = OUT/'native'/d/v
+    if scope_only:
+        original = path/'sealed.json'
+        proof = read(OUT/'before_GT.json')
+        sealed = read(original)
+        assert not proof['GT_open_attempts'] and proof['units'][str(original)]==sha(original)
+        assert not sealed['GT_open_attempts'] and sealed['sources'][source]==pin
+        for arm,mask in outputs.items():
+            prior = official.fair.source_mask(sealed['tasks'][arm],sealed['pins'][arm],meta)
+            np.testing.assert_array_equal(mask,prior)
+        np.testing.assert_array_equal(permission[:,:,early],prefix)
+        assert permission[0].sum()==sum(t.get('active',0) for t in audit.values())
+        dest = OUT/'reach'/d/v
+        dest.mkdir(parents=True,exist_ok=True)
+        shape = np.asarray(base.shape)
+        data = dest/'scope.npz'
+        np.savez_compressed(data,shape=shape,permission=np.packbits(permission.reshape(2,-1),axis=1))
+        assert not guard
+        receipt = dest/'scope.json'
+        write(receipt,dict(unit=(d,v),source=(source,pin),data=sha(data),reference=sha(original),
+                           rows=permission.sum(axis=(1,2)).tolist(),GT_open_attempts=0))
+        return str(receipt),sha(receipt)
+
     path.mkdir(parents=True,exist_ok=True)
     tasks = {'BASE':target_task}
     for label,value in outputs.items():
@@ -334,7 +362,131 @@ def evaluate():
     print('HOTA',{d:{a:round(m['HOTA'],6) for a,m in x.items()} for d,x in metrics.items()},checks,flush=True)
 
 
+def resize_reach():
+    from functools import partial
+
+    guard = gaze.generation_guard()
+    path = archive.OUT/'before_GT.json'
+    old = read(path)
+    assert not old['GT_open_attempts'] and all(sha(Path(f))==h for f,h in old['margin_hashes'].items())
+    chosen = [(f,h) for f,h in old['plans'].items() if Path(f).parent.name in parent.DIRECTIONS]
+    assert len(chosen)==8
+    with ProcessPoolExecutor(8) as pool:
+        inputs = dict(pool.map(partial(unit,scope_only=True),chosen))
+    assert len(inputs)==8 and not guard
+    write(OUT/'before_oracle.json',dict(units=inputs,source=sha(path),protocol=sha(REACH_PROTOCOL),GT_open_attempts=0))
+    print('SEALED editable rows',8,flush=True)
+
+
+def oracle_one(item):
+    from scripts.a800_face_proxy_risk import truth
+
+    source,pin = item
+    f = Path(source)
+    a = read(f)
+    assert sha(f)==pin and not a['GT_open_attempts']
+    r,h = a['source']
+    original = read(Path(r))
+    assert sha(Path(r))==h and not original['GT_open_attempts']
+    d,v,model,target,meta,obs,base,raw = archive.bank(original['unit'])
+    p = f.with_name('scope.npz')
+    assert sha(p)==a['data']
+    with np.load(p) as matrix:
+        assert tuple(matrix['shape'])==base.shape
+        drop,add = np.unpackbits(matrix['permission'],axis=1,count=base.size).reshape(2,*base.shape).astype(bool)
+    label = truth(meta,target,v)
+    deletions = base & drop & ~label
+    additions = ~base & add & label
+    fixed = base.copy()
+    for ix in gaze.by_frame(obs).values():
+        for q in np.flatnonzero(deletions[:,ix].any(1)&additions[:,ix].any(1)):
+            take = ix[additions[q,ix]]
+            give = ix[deletions[q,ix]]
+            take = take[np.lexsort((obs[take,1],-raw[q,take]))]
+            give = give[np.lexsort((obs[give,1],raw[q,give]))]
+            count = min(len(take),len(give))
+            fixed[q,take[:count]] = True
+            fixed[q,give[:count]] = False
+        np.testing.assert_array_equal(fixed[:,ix].sum(1),base[:,ix].sum(1))
+    outputs = dict(DROP=base&~deletions,FULL=(base&~deletions)|additions,FIXED_COUNT=fixed)
+    root = OUT/'reach'/d/v
+    tasks = {'BASE':original['unit']['task']}
+    pins = {'BASE':original['unit']['seal_sha256']}
+    for label,mask in outputs.items():
+        task = 'ORACLE_'+label
+        where = root/label
+        gaze.seal_mask(where,meta,mask.ravel(),target=target,model=model,method=task,
+                       GT_open_attempts=len(meta['episodes']),status='SEALED_ORACLE_AFTER_GT',
+                       extra=dict(offline_oracle_uses_GT=True,input_plan_sha256=pin,source_GT_open_attempts=0))
+        tasks[label] = dict(pair=d,video=v,method=task,folder=str(where))
+        pins[label] = sha(where/'predictions_seal.json')
+    receipt = root/'oracle.json'
+    write(receipt,dict(unit=(d,v),tasks=tasks,pins=pins,scope=pin,oracle=True,opportunity=dict(
+        errors_visible=int(deletions.sum()),misses_available=int(additions.sum()),
+        fixed_add=int((fixed&~base).sum()),scope_rows=a['rows'])))
+    return str(receipt),sha(receipt)
+
+
+def capacity():
+    f = OUT/'before_oracle.json'
+    sealed = read(f)
+    assert sealed['protocol']==sha(REACH_PROTOCOL) and not sealed['GT_open_attempts']
+    with ProcessPoolExecutor(8) as pool:
+        units = dict(pool.map(oracle_one,sealed['units'].items()))
+    write(OUT/'after_oracle.json',dict(source=sha(f),units=units,oracle=True))
+    print('SEALED oracle predictions',len(units)*3,flush=True)
+
+
+def capacity_evaluate():
+    from scripts.a800_face_deferred_gaze import result
+    from scripts.a800_face_delayed_oracle import oracle_evaluate
+
+    f = OUT/'after_oracle.json'
+    a = read(f)
+    assert a['source']==sha(OUT/'before_oracle.json') and a['oracle']
+    rows = defaultdict(list)
+    work = []
+    for name,digest in a['units'].items():
+        p = Path(name)
+        r = read(p)
+        assert sha(p)==digest and r['oracle']
+        for label,t in r['tasks'].items():
+            assert sha(Path(t['folder'])/'predictions_seal.json')==r['pins'][label]
+            if label!='BASE':
+                work.append(t)
+        rows[r['unit'][0]].append(r)
+    assert len(work)==24
+    with ProcessPoolExecutor(8) as pool:
+        finished = list(pool.map(oracle_evaluate,work))
+    metrics = {}
+    counts = {}
+    original = read(PUBLIC/(NAME+'.json'))['metrics']['native']
+    for d,ds in rows.items():
+        metrics[d] = {}
+        for arm in ds[0]['tasks']:
+            m,_,err = result([u['tasks'][arm] for u in ds])
+            assert err==0.
+            metrics[d][arm] = m
+        assert metrics[d]['BASE']['HOTA']==original[d]['BASE']['HOTA']
+        counts[d] = {k:np.sum([u['opportunity'][k] for u in ds],axis=0).tolist() for k in ds[0]['opportunity']}
+    official_receipts = {str(Path(p)/'official_completion.json'):sha(Path(p)/'official_completion.json') for p in finished}
+    stem = NAME+'_REACH'
+    write(PUBLIC/(stem+'.json'),dict(metrics=metrics,coverage=counts,oracle=True,teacher_calls=0,
+          scope=sha(OUT/'before_oracle.json'),predictions=sha(f),receipts=official_receipts,exact_recompute_error=0.))
+    (PUBLIC/(stem+'.md')).write_text('\n\n'.join([
+        '# KITTI 车身颜色可修改范围的容量',
+        '【ORACLE，仅诊断】四视频两向分别封存作用域和理想预测。每种干预的正式 TrackEval 都复算到 0.0 误差。所有已付整句地址保持，允许操作的候选范围与原颜色回放一致。',
+        table(['方向','干预','HOTA','减正式','DetA','DetRe','AssA','行数'],[
+            [d,arm,m['HOTA'],m['HOTA']-z['BASE']['HOTA'],m['DetA'],m['DetRe'],m['AssA'],m['rows']]
+            for d,z in metrics.items() for arm,m in z.items()]),
+        table(['方向','范围内误选','可新增真匹配','固定人数增加真匹配','可删除和可新增的候选量'],[
+            [d,*z.values()] for d,z in counts.items()]),
+        f'[诊断登记]({REACH_PROTOCOL.name}) · [已部署读出的开发实测]({NAME}.md) · [机器报告]({stem}.json)',
+    ])+'\n',encoding='utf-8')
+    print('REACH',{d:{m:round(v['HOTA'],6) for m,v in z.items()} for d,z in metrics.items()},counts,flush=True)
+
+
 if __name__=='__main__':
     parser = ArgumentParser()
-    parser.add_argument('stage',choices=('contract','generate','evaluate'))
+    parser.add_argument('stage',choices=('contract','generate','evaluate','resize_reach','capacity','capacity_evaluate'))
     globals()[parser.parse_args().stage]()
