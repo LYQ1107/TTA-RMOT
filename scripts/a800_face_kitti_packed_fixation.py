@@ -24,6 +24,7 @@ gaze, read, write, sha = regular.gaze, regular.read, regular.write, regular.sha
 BASE_OUT = OUT
 FP32_HEAD = False
 PADDED = False
+CANONICAL = False
 RESERVE = 64
 MODES = ('SINGLE','BATCH','CACHE','PACK')
 
@@ -46,7 +47,14 @@ def brick_positions(head, lengths):
     return torch.cat((head,*tails),dim=-1)
 
 
+def canonical_order(ids, original):
+    return sorted(range(original),key=ids.__getitem__)+list(range(original,len(ids)))
+
+
 def contract():
+    prompts = [[1,3,6],[1,2,4],[1,2,4],[1,0,8]]
+    assert canonical_order(prompts,3)==[1,2,0,3]
+    assert canonical_order(prompts,4)==[3,1,2,0]
     layout = attention_layout(2,[2,1,3])
     for i,cols in enumerate([[0],[0,1],[0,1,2],[0,1,2,3],[0,1,4],[0,1,5],[0,1,5,6],[0,1,5,6,7]]):
         assert layout[i].nonzero().flatten().tolist()==cols
@@ -131,8 +139,11 @@ def score(backend, arm, images, prompts, reference_count=None):
             assert ids[0][:split].count(model.config.image_token_id)==visual
             answer = regular.expit(regular.joint.ref.binary(backend,bind(ids[0][:split]),[a[split:] for a in ids])).tolist()
         else:
-            batch, indices = packed_inputs(model,ids,bind,backend.processor.tokenizer.pad_token_id,reference_count)
-            hidden = model.model(**batch,use_cache=False).last_hidden_state[0,indices]
+            order = canonical_order(ids,reference_count or len(ids)) if CANONICAL else list(range(len(ids)))
+            batch, indices = packed_inputs(model,[ids[i] for i in order],bind,
+                                          backend.processor.tokenizer.pad_token_id,reference_count)
+            inverse = indices.new_tensor(np.argsort(order))
+            hidden = model.model(**batch,use_cache=False).last_hidden_state[0,indices[inverse]]
             answer = score_tokens(backend,hidden).cpu().tolist()
     return answer,visual
 
@@ -221,7 +232,11 @@ def worker(item):
             probes = dict(reverse=np.abs(np.array(baseline)-permuted[::-1]).tolist(),
                           appended=np.abs(np.array(baseline)-unrelated[:-1]).tolist(),
                           exact_model=np.abs(np.array(baseline)-[a['yes_probability'] for a in independent]).tolist())
-            probes['passes_025'] = max(probes['reverse']+probes['appended'])<=.025
+            if CANONICAL:
+                foil,_ = score(backend,'PACK',images,[*prompts,'Is the highlighted object a bus? Answer Yes or No.'],
+                               reference_count=len(prompts))
+                probes['reserved_text_swap'] = np.abs(np.array(foil[:-1])-unrelated[:-1]).tolist()
+            probes['passes_025'] = max(probes['reverse']+probes['appended']+probes.get('reserved_text_swap',[]))<=.025
             print('FIRST_GROUP_CHECKS',probes,flush=True)
             # Finish setup for each timed arm before taking the first recorded sample.
             for arm in MODES:
@@ -274,7 +289,7 @@ def launch():
             d,v = file.parent.parent.name,file.parent.name
             assert int(regular.parent.probe.full.run.cold.snapshot()[gpu]['memory.free'])>=30*1024
             with (log_root/f'{d}_{v}.log').open('a') as log:
-                extra = ['--padded'] if PADDED else ['--fp32'] if FP32_HEAD else []
+                extra = ['--canonical'] if CANONICAL else ['--padded'] if PADDED else ['--fp32'] if FP32_HEAD else []
                 subprocess.run([sys.executable,'-u','-m',MODULE,'worker',str(file),*extra],check=True,
                                env=dict(os.environ,CUDA_VISIBLE_DEVICES=gpu),stdout=log,stderr=subprocess.STDOUT)
     start = perf_counter()
@@ -326,7 +341,8 @@ def report():
     ratio = summary['BATCH']['with_prepare']/summary['PACK']['with_prepare']
     single = summary['PACK']['with_prepare']/summary['SINGLE']['with_prepare']
     isolation = [dict(reverse=max(x['reverse']),appended=max(x['appended']),
-                      passes=max(x['reverse']+x['appended'])<=.025)
+                      reserved_text_swap=max(x.get('reserved_text_swap',[0.])),passes=x['passes_025']
+                            if 'passes_025' in x else max(x['reverse']+x['appended'])<=.025)
                  for row in rows if (x := row['causal_probes'])]
     assert len(isolation)==8
     isolation_passes = sum(r['passes'] for r in isolation)
@@ -351,7 +367,7 @@ def report():
         f'等预算开销准入 {status["admit"]}，接近单槽成本 {status["near_single"]}。'
         f'峰值显存 {result["max_peak_bytes"]/2**30:.3f} GiB。每组每臂两次独立计时，加载和 warm-up 单独记录。'
         '冻结权重哈希一致，目标 GT 打开为 0，未使用未来帧。官方 HOTA 维持此前结果。',
-        '[预登记](face_kitti_packed_fixation_20261204_PROTOCOL.md) · [结果与封存散列](face_kitti_packed_fixation_20261204.json)',
+        f'[预登记]({NAME}_PROTOCOL.md) · [结果与封存散列]({NAME}.json)',
     ]
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join(text)+'\n')
     print(status,check,flush=True)
@@ -363,11 +379,14 @@ if __name__=='__main__':
     cli.add_argument('case',type=Path,nargs='?')
     cli.add_argument('--fp32',action='store_true')
     cli.add_argument('--padded',action='store_true')
+    cli.add_argument('--canonical',action='store_true')
     args = cli.parse_args()
-    if args.fp32 or args.padded:
+    if args.fp32 or args.padded or args.canonical:
         FP32_HEAD=True
-        PADDED=args.padded
-        NAME = 'face_kitti_packed_fixation_padded_20261204' if PADDED else 'face_kitti_packed_fixation_fp32_20261204'
+        CANONICAL=args.canonical
+        PADDED=args.padded or CANONICAL
+        variant = 'canonical' if CANONICAL else 'padded' if PADDED else 'fp32'
+        NAME = f'face_kitti_packed_fixation_{variant}_20261204'
         OUT = Path('/dev/shm')/NAME
         PROTOCOL = PUBLIC/(NAME+'_PROTOCOL.md')
     if args.stage=='worker':

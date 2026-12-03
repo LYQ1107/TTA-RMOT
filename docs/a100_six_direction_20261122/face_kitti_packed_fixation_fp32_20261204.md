@@ -11,6 +11,6 @@
 
 等预算开销准入 False，接近单槽成本 True。峰值显存 4.428 GiB。每组每臂两次独立计时，加载和 warm-up 单独记录。冻结权重哈希一致，目标 GT 打开为 0，未使用未来帧。官方 HOTA 维持此前结果。
 
-[预登记](face_kitti_packed_fixation_20261204_PROTOCOL.md) · [结果与封存散列](face_kitti_packed_fixation_20261204.json)
+[预登记](face_kitti_packed_fixation_fp32_20261204_PROTOCOL.md) · [结果与封存散列](face_kitti_packed_fixation_fp32_20261204.json)
 
 FP32 投影使批处理概率差均值由 .00964 降至 .00714，倒序检查全部通过。C2/0005 和 C5/0005 在附加问题后仍分别偏移 .03044 和 .02725，超过 .025。两个阈值 .1 与 .5 各有两次改变，.9 无改变。进一步把加入分支导致的张量尺寸变化和注意力隔离拆开核查。
