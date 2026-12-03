@@ -307,7 +307,7 @@ def row_edits(u, methods=METHODS):
 
 
 def evaluate(out=OUT, methods=METHODS, expected_units=164, slice_report=context.slices, comparisons=None,
-             diagnostic=None):
+             diagnostic=None, *, aggregate_existing=False, unit_order=None):
     from flex_uda.a100.fast_evaluation_reuse import evaluate_many
     from scripts.a800_face_visual_credit_validation import cluster
     t0=perf_counter()
@@ -315,6 +315,10 @@ def evaluate(out=OUT, methods=METHODS, expected_units=164, slice_report=context.
     master=read(p)
     assert not master['GT_open_attempts']
     assert all(sha(Path(f))==h for f,h in master['sources'].items())
+    receipt=out/'official_receipts.json'
+    if aggregate_existing:
+        previous_metrics=read(receipt)
+        assert previous_metrics['predictions']==sha(p) and previous_metrics['exact_recompute_error']==0.
     raw={}
     for f,h in master['units'].items():
         path=Path(f)
@@ -323,6 +327,10 @@ def evaluate(out=OUT, methods=METHODS, expected_units=164, slice_report=context.
         assert not z['GT_open_attempts']
         raw[z.get('group','native'),z['key']]=z
     assert len(raw)==expected_units
+    if unit_order is not None:
+        assert set(unit_order)=={key for _,key in raw}
+        positions={key:i for i,key in enumerate(unit_order)}
+        raw=dict(sorted(raw.items(),key=lambda entry:positions[entry[0][1]]))
     with TemporaryDirectory(prefix='tta-causal-association-',dir='/dev/shm') as temp:
         tasks,pending,local={}, {}, {}
         for address,u in raw.items():
@@ -333,7 +341,14 @@ def evaluate(out=OUT, methods=METHODS, expected_units=164, slice_report=context.
                 if folder not in tasks:
                     # Methods from distinct sealed runs can share the same name.
                     scratch=Path(temp)/address[0]/sha(stamp)[:16]
-                    entry=compact.rehydrate(task,scratch)
+                    if aggregate_existing and stamp.name=='packed.json':
+                        packed=compact.check_mask(folder)
+                        scratch.mkdir(parents=True,exist_ok=True)
+                        write(scratch/'predictions_seal.json',dict(prediction_rows=sum(e['rows'] for e in packed['episodes']),
+                                                                   packed_seal_sha256=sha(stamp)))
+                        entry=dict(task,folder=str(scratch))
+                    else:
+                        entry=compact.rehydrate(task,scratch)
                     tasks[folder]=entry
                     if stamp.name=='packed.json':
                         if context.balance.restore_official(task,entry):
@@ -341,7 +356,7 @@ def evaluate(out=OUT, methods=METHODS, expected_units=164, slice_report=context.
                                 f=folder/'official_metrics.json'
                                 local[str(f)]=sha(f)
                         else:
-                            assert folder.is_relative_to(out)
+                            assert folder.is_relative_to(out) and not aggregate_existing
                             pending[folder]=entry
         run=evaluate_many(list(pending.values()),max_workers=24,use_cache=False) if pending else {}
         for folder,task in pending.items():
@@ -383,8 +398,11 @@ def evaluate(out=OUT, methods=METHODS, expected_units=164, slice_report=context.
                     intervals[d]=cluster(weights,metrics,pairs)
     with ProcessPoolExecutor(8) as pool:
         rows={f'{g}/{key}':row for (g,key),row in zip(raw,pool.map(partial(row_edits,methods=methods),raw.values()),strict=True)}
-    receipt=out/'official_receipts.json'
-    write(receipt,dict(predictions=sha(p),files=local,exact_recompute_error=0.))
+    if aggregate_existing:
+        assert local==previous_metrics['files']
+        run=dict(reused_completed_metrics=True,new_evaluations=0,verified_local_tasks=len(local))
+    else:
+        write(receipt,dict(predictions=sha(p),files=local,exact_recompute_error=0.))
     r=dict(metrics=sections,intervals=intervals,official=run,source=sha(p),
            receipt=sha(receipt),generated_seconds=master['seconds'],eval_seconds=perf_counter()-t0,
            scope=master['totals'],GT_open_attempts=0,teacher_new_calls=0,fixed_match_edits=rows,

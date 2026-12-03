@@ -424,7 +424,13 @@ def evaluate():
     comparisons=[(f'{a}_HOLD','WIDE') for a in POLICIES]
     comparisons.extend((left,right) for a in OTHERS for left,right in (
         (f'{a}_HOLD','ACTIVE_HOLD'),(f'{a}_AT_ACTIVE','ACTIVE_HOLD'),(f'{a}_HOLD',f'ACTIVE_AT_{a}')))
-    score=run.official.evaluate(OUT,methods=METHODS,expected_units=148,comparisons=comparisons)
+    prior = read(previous.OUT/'before_GT.json')
+    order = [verified(p)['key'] for p in prior['units'].items()]
+    official_path=OUT/'official_receipts.json'
+    resume=official_path.exists()
+    official_seconds=(official_path.stat().st_mtime-(OUT/'before_GT.json').stat().st_mtime) if resume else None
+    score=run.official.evaluate(OUT,methods=METHODS,expected_units=148,comparisons=comparisons,
+                                aggregate_existing=resume,unit_order=order)
     metrics=score['metrics']['native']
     old=read(run.PUBLIC/(previous.NAME+'.json'))['scores']['metrics']['native']
     assert all(metrics[d][a]['HOTA']==old[d][a]['HOTA'] for d in metrics for a in ('BASE','WIDE'))
@@ -439,7 +445,9 @@ def evaluate():
     for arm in OTHERS:
         positives[arm]=sum(min(v[arm])>0 for v in gains.values())
     gates={a:positives[a]==6 and macro[f'{a}_HOLD']>macro['WIDE'] for a in OTHERS}
-    r=dict(scores=score,macro=macro,effects=native_effect,gains=gains,positive_directions=positives,promoted=gates)
+    official_seconds=official_seconds if resume else score['eval_seconds']
+    r=dict(scores=score,macro=macro,effects=native_effect,gains=gains,positive_directions=positives,promoted=gates,
+           official_wall_seconds=official_seconds)
     path=run.PUBLIC/(NAME+'.json')
     write(path,r)
     ordered=('BASE','WIDE',*[f'{a}_{m}' for a in POLICIES for m in ('ROOT','HOLD')])
@@ -454,7 +462,7 @@ def evaluate():
           table(['方向','相对联合主动的替换','原生差','固定联合主动人数差','固定替换臂人数差'],matched),
           table(['方向','主动选轨','主动选句','交互','联合主动减联合随机'],
                 [[d,*[x[k] for k in ('track','query','interaction','active_minus_random')]] for d,x in native_effect.items()]),
-          f'生成与封存墙钟 {score["generated_seconds"]:.2f} 秒，独立官评 {score["eval_seconds"]:.2f} 秒。'
+          f'生成与封存墙钟 {score["generated_seconds"]:.2f} 秒，独立官评收据用时 {official_seconds:.2f} 秒。'
           f'{prefix_checks} 次中点前缀一致。正式 BASE、WIDE 复用并保持旧 HOTA。'
           '预测与上轮逐行一致时引用既有预测及官评。'
           '本轮推理复用已付答复，生成 GT 打开为 0，新增 GPU 调用为 0，官评复算误差为 0.0。',
