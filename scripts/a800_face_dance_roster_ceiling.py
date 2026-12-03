@@ -62,7 +62,7 @@ def contract():
     print('PASS 24 exhaustive three-alpha roster ceilings',flush=True)
 
 
-def matrices(task,pin):
+def matrices(task,pin,expected_sequences=17):
     root = Path(task['folder'])
     stamp = official.stamp_for(task)
     assert sha(stamp)==pin
@@ -89,7 +89,7 @@ def matrices(task,pin):
             assoc,tp,fp,fn = np.array([[float(row[f'{key}___{j}']) for j in range(5,100,5)]
                                       for key in ('AssA','HOTA_TP','HOTA_FP','HOTA_FN')])
             out[row['seq']] = np.stack((tp*assoc,tp+fp+fn))
-    assert len(out)==17 and abs(hota(sum(out.values()))-record['HOTA_unrounded'])<1e-7
+    assert len(out)==expected_sequences and abs(hota(sum(out.values()))-record['HOTA_unrounded'])<1e-7
     return out,(str(completion),sha(completion))
 
 
