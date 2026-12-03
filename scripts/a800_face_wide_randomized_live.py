@@ -480,19 +480,23 @@ def train_ready():
 
 def train_remaining(scope):
     guard = gaze.generation_guard()
-    evidence = read(OUT/'evidence_all.json')
-    assert len(evidence['units'])==148 and evidence['passed'] and not evidence['GT_open_attempts']
     ongoing = read(OUT/f'evidence_{scope}.json')
     registry = OUT/'registration.json'
-    assert ongoing['registration']==evidence['registration']==sha(registry)
+    assert ongoing['registration']==sha(registry)
     assert ongoing['passed'] and not ongoing['GT_open_attempts']
-    assert all(evidence['units'][path]==pin for path,pin in ongoing['units'].items())
-    reserved = {read(Path(p))['key'] for p in ongoing['units']}
+    reserved = {verified(pin)['key'] for pin in ongoing['units'].items()}
     units = read(registry)['units']
-    keys = [k for k in units if k not in reserved and not (OUT/'training'/k/'sealed.json').exists()]
+    keys = [k for k in units if k not in reserved and observation_paths(k)[0].exists()
+            and not (OUT/'training'/k/'sealed.json').exists()]
     assert not guard
     if keys:
-        admit(keys,'paired_fit_remaining','train_worker','all')
+        seal = summarize_observations(keys)
+        name = f'remaining_{len(keys)}_{os.getpid()}'
+        write(OUT/f'evidence_{name}.json',dict(seal,registration=sha(registry)))
+        if seal['passed']:
+            admit(keys,name,'train_worker',name)
+        else:
+            print('Waiting for the complete reply audit before training',name,flush=True)
 
 
 def train():
@@ -538,7 +542,7 @@ def quality(item):
     key,unit = item
     _,v = key.split('/')
     _,source,slots = addresses(unit)
-    _,_,_,target,metadata,obs,base,_ = archive.bank(source['unit'])
+    _,_,_,target,metadata,obs,base,raw = archive.bank(source['unit'])
     labels = truth(metadata,target,v)
     index = {tuple(o):i for i,o in enumerate(obs.tolist())}
     report = {}
@@ -556,7 +560,41 @@ def quality(item):
                                missed_covered=int((correct&~base[q,col]).sum()),
                                missed_high=int((high&correct&~base[q,col]).sum()),
                                all_missed=int((labels&~base).sum()))
-    return key.split('/')[0],report
+        paired = same_query_pairs(slots,captured,index,labels,raw)
+    return key.split('/')[0],report,paired
+
+
+def same_query_pairs(slots,captured,index,labels,raw):
+    totals = Counter()
+    offsets = dict.fromkeys(SIDES,0)
+    full = {arm:captured[arm] for arm in SIDES}
+    for left,right in zip(*slots.values(),strict=True):
+        t,q1,k1,view,extra1 = left
+        t2,q2,k2,view2,extra2 = right
+        assert t==t2 and view==view2
+        qa,qb = (q1,*extra1),(q2,*extra2)
+        a,b = offsets['ACTIVE'],offsets['RANDOM']
+        offsets['ACTIVE'] += len(qa)
+        offsets['RANDOM'] += len(qb)
+        if k1==k2:
+            continue
+        col_a,col_b = index[t,k1],index[t,k2]
+        pa = dict(zip(qa,full['ACTIVE'][a:offsets['ACTIVE']],strict=True))
+        pb = dict(zip(qb,full['RANDOM'][b:offsets['RANDOM']],strict=True))
+        for q in pa.keys() & pb.keys():
+            y,z = labels[q,col_a],labels[q,col_b]
+            totals.update(pairs=1,both_true=int(y and z),both_false=int(not y and not z))
+            if y==z:
+                continue
+            sign=1 if y else -1
+            margin=sign*float(pa[q]-pb[q])
+            reference=sign*float(raw[q,col_a]-raw[q,col_b])
+            totals.update(opposite=1,teacher_right=float(margin>0)+.5*int(margin==0),
+                          frozen_right=float(reference>0)+.5*int(reference==0),
+                          teacher_right_frozen_wrong=int(margin>0 and reference<0),
+                          frozen_right_teacher_wrong=int(reference>0 and margin<0))
+    assert all(offsets[a]==len(full[a]) for a in SIDES)
+    return totals
 
 
 def evaluate():
@@ -573,9 +611,11 @@ def evaluate():
     with ProcessPoolExecutor(8) as pool:
         q = list(pool.map(quality,registry['units'].items()))
     gt = defaultdict(lambda:defaultdict(Counter))
-    for d,row in q:
+    fixed_query = defaultdict(Counter)
+    for d,row,paired in q:
         for arm,s in row.items():
             gt[d][arm].update(s)
+        fixed_query[d].update(paired)
     metrics = scores['metrics']['native']
     effects = {m:{d:factorial(np.asarray([r[key]['HOTA'] for key in (
         f'RANDOM_{m}',f'ACTIVE_{m}_AT_OTHER',f'RANDOM_{m}_AT_OTHER',f'ACTIVE_{m}')]))
@@ -601,6 +641,13 @@ def evaluate():
              table(['方向','选址','答复','正例','Brier','高置信肯定','真肯定','观察到原漏选','正确肯定原漏选','原漏选'],
                    [[d,a,x['n'],x['positive'],x['brier']/x['n'],x['high'],x['high_true'],x['missed_covered'],
                      x['missed_high'],x['all_missed']] for d,r in sorted(gt.items()) for a,x in r.items()]),
+             '每个配对槽同帧同视路。只比较两臂都问到的同一句、不同候选，两者恰一个匹配 GT 时'
+             '计算教师和源 margin 的排序正确率，平分同分。',
+             table(['方向','同句异轨配对','恰一真匹配','两轨皆真','教师排序正确率','源排序正确率','教师纠正源数','源纠正教师数'],
+                   [[d,x['pairs'],x['opposite'],x['both_true'],
+                     x['teacher_right']/x['opposite'] if x['opposite'] else None,
+                     x['frozen_right']/x['opposite'] if x['opposite'] else None,
+                     x['teacher_right_frozen_wrong'],x['frozen_right_teacher_wrong']] for d,x in sorted(fixed_query.items())]),
              table(['方向','选址','语言节点','准备秒','评分秒','额外审计前向','额外审计秒','终点 KL 中位'],
                    [[d,a,x['language'],x['prepare_seconds'],x['score_seconds'],x['audit_calls'],x['audit_seconds'],
                      float(np.median([r['fits'][a]['fit']['excess_kl'] for r in fit if r['key'].startswith(d+'/')]))]
@@ -611,13 +658,14 @@ def evaluate():
              table(['方向','重算原主动组答复','绝对差均值','绝对差 p99','最大绝对差'],
                    [[d,*[x[k] for k in ('n','mean','p99','max')]] for d,x in sorted(ablation_repeat.items())]),
              '随机化以原时间表为条件。对每个实际有配额的帧、检测类别与查询组，单个候选–表达对的'
-             '纳入概率为该组配额除以组大小。下表描述随机对照可以触及的组合范围。',
+             '纳入概率为该组配额除以组大小。下表描述随机对照可以触及的组合范围。'
+             '加权有效答复数只反映权重差异，区间仍按视频聚类。',
              table(['方向','所有候选–表达','原时钟帧候选–表达','纳入概率非零','真实答复','加权有效答复数'],
                    [[d,*[x[k] for k in ('population','clock_population','support','observed','effective_samples')]]
                     for d,x in sorted(support['groups'].items())]),
              'WIDE 是已封存主方法的方向参照。当前固定人数的主动与随机之差仅解释两种相同学生读出。',
              f'[登记]({PROTOCOL.name}) · [完整收据、置信区间和结果]({NAME}.json)']
-    write(PUBLIC/(NAME+'.json'),dict(scores=scores,macro=macro,effects=effects,quality=gt,
+    write(PUBLIC/(NAME+'.json'),dict(scores=scores,macro=macro,effects=effects,quality=gt,fixed_query=fixed_query,
                                     observation=observation,active_probability_repeat=ablation_repeat,design=support,
                                     training=fit,before_GT=sha(OUT/'before_GT.json')))
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join(lines)+'\n')
