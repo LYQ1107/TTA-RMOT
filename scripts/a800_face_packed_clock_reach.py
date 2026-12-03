@@ -90,7 +90,7 @@ def plan_unit(item):
     return str(out),sha(out)
 
 
-def prepare():
+def prepare(*, expected_units=148):
     guard=gaze.generation_guard()
     contract()
     start=perf_counter()
@@ -99,10 +99,10 @@ def prepare():
     evidence=full.OUT/'evidence_seal.json'
     seal=read(evidence)
     assert gen['sources'][str(evidence)]==sha(evidence) and not gen['GT_open_attempts']
-    assert len(seal['units'])==148 and not seal['GT_open_attempts']
+    assert len(seal['units'])==expected_units and not seal['GT_open_attempts']
     with ProcessPoolExecutor(12) as pool:
         units=dict(pool.map(plan_unit,seal['units'].items()))
-    assert len(units)==148 and not guard
+    assert len(units)==expected_units and not guard
     write(ROOT/'scope.json',dict(units=units,protocol=sha(PROTOCOL),generation=sha(p),seconds=perf_counter()-start,GT_open_attempts=0))
     print('ACTUAL SUPPORT SEALED',len(units),flush=True)
 
@@ -148,7 +148,8 @@ def oracle():
     print('ORACLE MASKS SEALED',len(units),flush=True)
 
 
-def evaluate(*, title='打包实际选题的一秒范围容量', observation='实际新增问题', section=None):
+def evaluate(*, title='打包实际选题的一秒范围容量', observation='实际新增问题', section=None,
+             expected_units=148):
     from scripts.a800_face_deferred_gaze import result
     from scripts.a800_face_delayed_oracle import oracle_evaluate
 
@@ -166,7 +167,7 @@ def evaluate(*, title='打包实际选题的一秒范围容量', observation='�
             assert sha(Path(row[key]['folder'])/'predictions_seal.json')==row['hashes'][a]
         groups[row['direction']].append(row)
         tasks.append(row['task'])
-    assert len(tasks)==148
+    assert len(tasks)==expected_units
     with ProcessPoolExecutor(16) as pool:
         evaluated=list(pool.map(oracle_evaluate,tasks))
     completions={}
@@ -193,14 +194,15 @@ def evaluate(*, title='打包实际选题的一秒范围容量', observation='�
                      c['missed_available'],100*c['missed_available']/max(c['missed'],1),
                      c['false_available'],100*c['false_available']/max(c['false'],1)])
     reference=read(full.PUBLIC/'face_latest_count_identity_20261203.json')['metrics']
-    assert all(scores[d]['base']['HOTA']==x['BASE']['HOTA'] for d,x in reference.items())
+    if expected_units==148:
+        assert all(scores[d]['base']['HOTA']==x['BASE']['HOTA'] for d,x in reference.items())
     summary={a:mean(x[a]['HOTA'] for x in scores.values()) for a in ('base','task')}
     delta=summary['task']-summary['base']
     write(full.PUBLIC/(NAME+'.json'),dict(metrics=scores,scope_counts=counts,summary=summary,predictions=sha(p),
                      scope_seal=receipt['scope'],completions=completions,elapsed_seconds=perf_counter()-start,
                      exact_recompute_error=0.,GT_open_attempts_scope=0,offline_oracle_uses_GT=True))
     text=[f'# {title}',
-          f'【ORACLE，仅诊断】固定 148 个方向–视频上的{observation}、可见段和原地址。理想范围内纠正后，'
+          f'【ORACLE，仅诊断】固定 {expected_units} 个方向–视频上的{observation}、可见段和原地址。理想范围内纠正后，'
           f'宏 HOTA 从 {summary["base"]:.6f} 到 {summary["task"]:.6f}，差 {delta:+.6f}。',
           *([f'## {section}'] if section else []),
           table(['方向','正式 BASE','ORACLE_FILL','增益','可达漏选','可达漏选 %','可达误选','可达误选 %'],rows),

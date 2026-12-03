@@ -14,6 +14,7 @@ from scipy.stats import rankdata
 import torch
 
 from scripts import a800_face_packed_clock_full as clock
+from scripts import a800_face_packed_clock_reach as reach
 from scripts.a800_face_measurement_tables import table
 
 NAME = 'face_foveation_reallocation_20261204'
@@ -261,9 +262,24 @@ def evaluate(pilot):
     print('PHYSICAL REALLOCATION',delta,'passed',passed,flush=True)
 
 
+def diagnose(stage, pilot):
+    """Post-hoc capacity of the already acquired, causally available observations."""
+    reach.NAME = NAME+('_PILOT' if pilot else '')+'_REACH'
+    reach.ROOT, reach.PROTOCOL = OUT/'reach', PROTOCOL
+    expected = N_PILOT if pilot else 148
+    if stage=='prepare_scope':
+        reach.prepare(expected_units=expected)
+    elif stage=='oracle_scope':
+        reach.oracle()
+    else:
+        reach.evaluate(title='实际新增中央凹观察的事后容量',
+                       observation='实际新增物理观察', expected_units=expected)
+
+
 if __name__ == '__main__':
     cli = ArgumentParser()
-    cli.add_argument('stage',choices=('contract','plan','launch','worker','predict','evaluate'))
+    cli.add_argument('stage',choices=('contract','plan','launch','worker','predict','evaluate',
+                                     'prepare_scope','oracle_scope','evaluate_scope'))
     cli.add_argument('gpu',nargs='?')
     cli.add_argument('--pilot',action='store_true')
     args = cli.parse_args()
@@ -286,5 +302,7 @@ if __name__ == '__main__':
         plan(args.pilot)
     elif args.stage=='evaluate':
         evaluate(args.pilot)
+    elif args.stage.endswith('_scope'):
+        diagnose(args.stage,args.pilot)
     else:
         contract()
