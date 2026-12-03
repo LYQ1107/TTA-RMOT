@@ -109,7 +109,7 @@ def contract():
     print('PASS causal sustained evidence, exact counts and protected candidates',flush=True)
 
 
-def unit(item):
+def unit(item, *, output=OUT, decoder=decode):
     path,h,pins = item
     p = Path(path)
     begin = perf_counter()
@@ -132,13 +132,13 @@ def unit(item):
     queries = read(q)['queries']
     assert [q['query_id'] for q in queries]==[e['expression_id'] for e in md['episodes']]
     labels = query_rows(queries)
-    preds,stats = decode(obs,base,source,protected,side,values,labels)
+    preds,stats = decoder(obs,base,source,protected,side,values,labels)
     k = obs[:,0]<=(obs[0,0]+obs[-1,0])//2
-    head,_ = decode(obs[k],base[:,k],source[:,k],protected[:,k],side[k],values[k],labels)
+    head,_ = decoder(obs[k],base[:,k],source[:,k],protected[:,k],side[k],values[k],labels)
     for a,x in preds.items():
         np.testing.assert_array_equal(x[:,k],head[a])
         np.testing.assert_array_equal(x[protected],base[protected])
-    root = OUT/'units'/d/v
+    root = output/'units'/d/v
     ref = old['unit']['task']
     names = {'BASE':ref}
     stored = {sha256(np.packbits(base)).digest():ref}
@@ -155,8 +155,8 @@ def unit(item):
                     seconds=perf_counter()-begin)))
 
 
-def generate():
-    contract()
+def generate(*, out=OUT, produce=unit, validate=contract, protocol=REPORT.with_name(NAME+'_PROTOCOL.md')):
+    validate()
     guard = gaze.generation_guard()
     clock = perf_counter()
     p = common.oracle_archive.OUT/'before_GT.json'
@@ -170,10 +170,9 @@ def generate():
             if Path(path).parent.name in ('C2','C5')]
     assert len(jobs)==8
     with ProcessPoolExecutor(8) as pool:
-        pins = dict(pool.map(unit,jobs))
+        pins = dict(pool.map(produce,jobs))
     assert not guard
-    protocol = REPORT.with_name(NAME+'_PROTOCOL.md')
-    write(OUT/'before_GT.json',dict(units=pins,sources={str(a):sha(a) for a in (p,f,p2,protocol)},
+    write(out/'before_GT.json',dict(units=pins,sources={str(a):sha(a) for a in (p,f,p2,protocol)},
          totals=dict(calls=10456,tokens=1927866,queries=1724),
          GT_open_attempts=0,seconds=perf_counter()-clock))
     print('SEALED 8 full KITTI predictions',flush=True)
@@ -252,7 +251,63 @@ def evaluate():
     print(gate,rows,data,flush=True)
 
 
+def support():
+    """Attribute the opportunities for a moving-person addition, offline only."""
+    from scripts.a800_face_proxy_risk import truth
+
+    gate = OUT/'official_receipts.json'
+    before = OUT/'before_GT.json'
+    assert read(gate)['predictions']==sha(before) and read(gate)['exact_recompute_error']==0
+    p = common.oracle_archive.OUT/'before_GT.json'
+    registered = {(Path(f).parent.name,Path(f).stem):(f,h) for f,h in read(p)['plans'].items()}
+    sums = defaultdict(lambda:np.zeros((4,2),int))
+    for f,h in read(before)['units'].items():
+        assert sha(Path(f))==h
+        seal = read(Path(f))
+        d,v = seal['key'].split('/')
+        a,b = registered[d,v]
+        assert sha(Path(a))==b and seal['source'][a]==b
+        u = read(Path(a))
+        _,_,_,target,md,obs,base,raw = frame.archive.bank(u['unit'])
+        y = truth(md,target,v)
+        f = seal['audit']['source_flow']
+        assert sha(Path(f))==seal['source'][f]
+        values = np.full(len(obs),np.nan)
+        for j,x in read(Path(f))['rows'].items():
+            values[int(j)] = x
+        protected = lock_rows(obs,base.shape,u['paid'])
+        known = np.isfinite(values)
+        strong = sustained(obs,values)
+        _,sides = frame.geometry(target,md['videos'][v],obs)
+        for q,(sign,side) in seal['audit']['query_rows'].items():
+            if sign!=1:
+                continue
+            q = int(q)
+            proposed = strong&~base[q]&((side==0)|(sides==side))
+            possible = known&~protected[q]&((side==0)|(sides==side))
+            offered = np.zeros(len(obs),bool)
+            for cols in gaze.by_frame(obs).values():
+                if int(possible[cols].sum())>=2:
+                    offered[cols] = possible[cols]
+            masks = (proposed,proposed&~protected[q],proposed&offered,proposed&offered&(raw[q]>0))
+            sums[d] += np.asarray([[int(mask.sum()),int((mask&y[q]).sum())] for mask in masks])
+    summary = {d:r.tolist() for d,r in sums.items()}
+    p = REPORT.with_suffix('.json')
+    result = read(p)
+    result['posthoc_moving_support'] = summary
+    write(p,result)
+    table_rows = [[d,name,*r] for d,rows in summary.items() for name,r in zip(
+        ('强动作且未入选','去除付费保护','同帧至少两个合格候选','再加源 margin 正值保护'),rows,strict=True)]
+    extra = ('\n\n## 补入范围的事后诊断\n\n'
+             '只对 moving 行人的正式漏选候选计算。以下分层在封存和官评完成后额外统计，'
+             '不改预测和晋级门槛。\n\n'
+             +table(['方向','约束累加','候选行','其中匹配真行'],table_rows))
+    m = REPORT.with_suffix('.md')
+    m.write_text(m.read_text().split('\n\n## 补入范围的事后诊断')[0]+extra+'\n',encoding='utf-8')
+    print(summary,flush=True)
+
+
 if __name__=='__main__':
     parser = ArgumentParser()
-    parser.add_argument('phase',choices=('generate','evaluate'))
+    parser.add_argument('phase',choices=('generate','evaluate','support'))
     globals()[parser.parse_args().phase]()
