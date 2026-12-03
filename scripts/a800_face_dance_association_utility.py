@@ -31,13 +31,16 @@ def increment(a,g,d,p):
     return p*(2*a+1)/(u+1) - (1-p)*a*a/(u*(u+1))
 
 
-def ratio_ranks(a, g, d, p, gain, k, prior_order):
+def ratio_ranks(a, g, d, p, gain, k, prior_order, priority=None):
     u = g+d-a
     numerator = (a*a*((1-p)/u+p/(u+1))).sum(axis=1,keepdims=True)
     denominator = (u+p).sum(axis=1,keepdims=True)+k
     value = np.zeros_like(numerator)
     for _ in range(20):
-        ranked = np.argsort(np.lexsort((-prior_order,-p,-(gain+value*p)),axis=1),axis=1)
+        keys = (-prior_order,-p,-(gain+value*p))
+        if priority is not None:
+            keys += (-priority.astype(np.int8),)
+        ranked = np.argsort(np.lexsort(keys,axis=1),axis=1)
         chosen = ranked<k
         current = (numerator+(chosen*gain).sum(axis=1,keepdims=True))/(denominator-(chosen*p).sum(axis=1,keepdims=True))
         if np.max(np.abs(current-value))<=1e-12:
@@ -46,8 +49,9 @@ def ratio_ranks(a, g, d, p, gain, k, prior_order):
     raise RuntimeError('fractional roster ranking did not converge in 20 iterations')
 
 
-def causal_ranks(obs, soft, prior_order, own, *, arms=ARMS):
+def causal_ranks(obs, soft, prior_order, own, *, arms=ARMS, reservations=None):
     """Keep per-query sufficient statistics on the model's own decisions."""
+    reservations = {} if reservations is None else reservations
     order = {arm: np.empty_like(prior_order) for arm in arms}
     states = {arm: None for arm in arms}
     previous, last = {}, None
@@ -69,8 +73,9 @@ def causal_ranks(obs, soft, prior_order, own, *, arms=ARMS):
             a,g,d = ranked
             a,g,d = a+1,g+2,d+2
             gain = increment(a,g,d,p)
-            if arm=='RATIO':
-                rank = ratio_ranks(a,g,d,p,gain,k,prior_order[:,ix])
+            if arm=='RATIO' or arm in reservations:
+                priority = reservations[arm][:,ix] if arm in reservations else None
+                rank = ratio_ranks(a,g,d,p,gain,k,prior_order[:,ix],priority=priority)
             else:
                 rank = np.argsort(np.lexsort((-prior_order[:,ix],-p,-gain),axis=1),axis=1)
             order[arm][:,ix] = -rank
@@ -105,7 +110,7 @@ def contract():
     print('PASS association increment, past-state contrast and causal expiry',flush=True)
 
 
-def probabilities(old,md,obs,cut,rosters,*,arms=ARMS):
+def read_event_sources(old,md):
     control,primary = (Path(p) for p in old['source'])
     assert sha(control)==old['control'] and sha(primary)==old['primary']
     records = [read(p) for p in (control,primary)]
@@ -118,8 +123,13 @@ def probabilities(old,md,obs,cut,rosters,*,arms=ARMS):
     uniform = [dict(a['request'],probability=a['answer']['yes_probability'],key=a['answer']['request_id'],
                     causal_frames=a['causal_frames'],cache_hit=False) for a in act]
     control_events = order.dual.evidence(uniform,read(control.parent/'batches.json'),qids)
+    return control.parent/'sorting.npz', primary_events, control_events
+
+
+def probabilities(old,md,obs,cut,rosters,*,arms=ARMS):
+    source_file, primary_events, control_events = read_event_sources(old,md)
     all_ranks = {arm:{} for arm in ('OPEN',*arms)}
-    with np.load(control.parent/'sorting.npz') as raw:
+    with np.load(source_file) as raw:
         for source in order.SOURCES:
             native = rosters[source]
             events = primary_events if source=='P' else control_events
