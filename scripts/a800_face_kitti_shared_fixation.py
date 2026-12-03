@@ -120,6 +120,7 @@ def plan():
     print('PLAN SEALED',sorted(sizes.items()),flush=True)
 
 
+@torch.inference_mode()
 def shared(backend, images, prompts):
     visual, ids, bind = joint.encode_views(backend,images,prompts)
     prefix = joint.ref.common(ids)
@@ -130,7 +131,6 @@ def shared(backend, images, prompts):
     return expit(logits).tolist(),visual,prefix-visual,sum(len(a)-prefix for a in ids),perf_counter()-start
 
 
-@torch.inference_mode()
 def acquire(proof):
     from scripts.a800_face_causal_pareto_kd import configure
 
