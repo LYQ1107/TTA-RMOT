@@ -4,7 +4,6 @@ from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 import gzip
 from hashlib import sha256
-import io
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
@@ -482,9 +481,83 @@ def evaluate():
     print('official',gate,result['passed'],flush=True)
 
 
+def summarize_full_sports():
+    from scripts.a800_face_latest_count_identity import archive
+    public=face.PUBLIC/NAME
+    record=read(public.with_suffix('.json'))
+    current=archive.OUT/'before_GT.json'
+    all_formal={}
+    for file,fingerprint in read(current)['plans'].items():
+        path=Path(file)
+        if path.parent.name not in ('C3','C4'):
+            continue
+        assert sha(path)==fingerprint
+        p=read(path)
+        task=p['unit']['task']
+        assert not p['GT_open_attempts'] and sha(Path(task['folder'])/'predictions_seal.json')==p['unit']['seal_sha256']
+        all_formal[task['pair'],task['video']]=task
+    assert len(all_formal)==90
+    prior=read(PRIOR/'before_GT.json')
+    assert not prior['GT_open_attempts']
+    art=record['official_artifacts']
+    held=sports_tasks()
+    with TemporaryDirectory(prefix='tta-face-credit-csv-',dir='/dev/shm') as tmp:
+        shadow=Path(tmp)
+        cohorts={}
+        for direction in ('C3','C4'):
+            groups=defaultdict(list)
+            for name,z in held.items():
+                if name.split('/')[0]!=direction:
+                    continue
+                for a in ('BASE',*credit.MODES):
+                    t=z['tasks'][a]
+                    root=Path(t['folder'])
+                    if (root/'packed.json').exists():
+                        receipt=root/'official_metrics.json'
+                        assert sha(receipt)==art[str(receipt)]
+                        meta=read(receipt)
+                        assert sha(root/'packed.json')==meta['packed_sha']
+                        path=root/'official_detailed.csv.gz'
+                        assert sha(path)==meta['compressed_sha']
+                        data=gzip.decompress(path.read_bytes())
+                        assert sha256(data).hexdigest()==meta['detailed_sha']
+                        dest=shadow/direction/t['video']/a
+                        (dest/'results').mkdir(parents=True)
+                        (dest/'results'/'pedestrian_detailed.csv').write_bytes(data)
+                        write(dest/'official_completion.json',dict(detailed_sha256=meta['detailed_sha']))
+                        pred=read(root/'packed.json')
+                        write(dest/'predictions_seal.json',dict(prediction_rows=sum(e['rows'] for e in pred['episodes'])))
+                        t=dict(t,folder=str(dest))
+                    groups[a].append(t)
+            base=read(credit.exchange.INDEPENDENT/'units'/direction/PILOT/'sealed.json')['task']
+            groups['BASE'].append(base)
+            for mode in credit.MODES:
+                path=PRIOR/'units'/mode/direction/PILOT/'sealed.json'
+                assert sha(path)==prior['units'][str(path)]
+                row=read(path)
+                groups[mode].append(next(t for t in row['tasks'] if t['method']==mode))
+            groups['CURRENT_FORMAL']=[t for (d,_),t in all_formal.items() if d==direction]
+            cohorts[direction]={}
+            for arm, tasks in groups.items():
+                assert len(tasks)==45
+                cohorts[direction][arm],_,error=face.result(tasks)
+                assert error==0.
+    record['full45_context']=dict(videos=45,pilot_included=True,metrics=cohorts,formal_seal={str(current):sha(current)})
+    write(public.with_suffix('.json'),record)
+    prefix='## 全 45 录像的同范围参照'
+    body=public.with_suffix('.md').read_text().split(prefix,1)[0].rstrip()
+    statement=[prefix,
+               '将先导录像并回，只用于同范围比较。跨录像验收继续使用前述 44 录像。前期其他方法曾在这批官方 DEV 录像上开发。',
+               table(['方向','独立 F25','RESCALE','REDIRECT','当前正式版','REDIRECT−当前正式版'],[
+                   [d,*(z[a]['HOTA'] for a in ('BASE','RESCALE','REDIRECT','CURRENT_FORMAL')),
+                    z['REDIRECT']['HOTA']-z['CURRENT_FORMAL']['HOTA']] for d,z in cohorts.items()])]
+    public.with_suffix('.md').write_text(body+'\n\n'+'\n\n'.join(statement)+'\n')
+    print({k:{a:b['HOTA'] for a,b in v.items()} for k,v in cohorts.items()},flush=True)
+
+
 if __name__ == '__main__':
     p=ArgumentParser()
-    p.add_argument('action',choices=('contract','prepare','launch','worker','kit','evaluate'))
+    p.add_argument('action',choices=('contract','prepare','launch','worker','kit','evaluate','summarize_full_sports'))
     p.add_argument('--index',type=int)
     args=p.parse_args()
     if args.action=='worker':
