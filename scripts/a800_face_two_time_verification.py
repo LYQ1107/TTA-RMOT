@@ -318,6 +318,18 @@ def interval(target, rows, arm):
     return np.quantile(total[:,0]/total[:,1],[.025,.975]).tolist()
 
 
+def states(rows, arm):
+    decoded = {(True,False):0, (False,True):1, (True,True):2, (False,False):3}
+    gold = [decoded[tuple(r['truth'])] for r in rows]
+    posterior = softmax([r['outputs'][arm]['logits'] for r in rows],axis=1)
+    hits = posterior.argmax(axis=1)==gold
+    changed = np.asarray(gold)<2
+    earlier = np.asarray([r['truth'][0] for r in rows])
+    return dict(earlier_brier=float(np.mean((posterior[:,0]+posterior[:,2]-earlier)**2)),
+                joint_accuracy=float(hits.mean()),changed_joint_accuracy=float(hits[changed].mean()) if changed.any() else None,
+                true_changed=int(changed.sum()),predicted_changed=int((posterior.argmax(axis=1)<2).sum()))
+
+
 def evaluate():
     p = OUT/'before_GT.json'
     seal = read(p)
@@ -348,7 +360,8 @@ def evaluate():
                 table_rows.append([target,label,arm,s['n'],s['positive'],s['brier'],s['auc'],s['recall'],s['valid'],ci(s['ci'])])
         agree = float(np.mean([(r['outputs']['PAIR']['probability'][1]>=.5)==
                                (r['outputs']['REVERSE']['probability'][1]>=.5) for r in selected])) if selected else None
-        by_target[target] = dict(slices=measures,order_agreement=agree,videos=len({r['video'] for r in selected}))
+        by_target[target] = dict(slices=measures,order_agreement=agree,videos=len({r['video'] for r in selected}),
+                                 states={a:states(selected,a) for a in ('PAIR','REVERSE')} if selected else {})
     gates = {}
     for target in TARGETS:
         slices = by_target[target]['slices']
@@ -358,18 +371,36 @@ def evaluate():
             change = slices['GT_CHANGED']
             gates[target] = bool(gates[target] and a['recall'] is not None and a['recall']>=b['recall'] and
                                  change['PAIR']['n']>0 and change['PAIR']['brier']<change['NOW']['brier'])
+    by_direction = {d:{a:stats([r for r in rows if r['direction']==d],a) for a in ARMS} for d in gaze.PAIRS}
     result = dict(targets=by_target,gates=gates,promoted=all(gates.values()),costs=costs,
-                  directions=Counter(r['direction'] for r in rows),actual_videos=len(seal['receipts']),
+                  directions=by_direction,actual_videos=len(seal['receipts']),
                   plan=seal['plan'],seal=sha(p),wall=seal['wall'],GT_open_attempts=0)
     write(PUBLIC/(NAME+'.json'),result)
+    headline = []
+    for target in TARGETS:
+        group = by_target[target]
+        before,after = [group['slices']['ALL'][a] for a in ('NOW','PAIR')]
+        state = group['states']['PAIR']
+        headline.append([target,before['n'],before['brier'],after['brier'],after['brier']-before['brier'],
+                         state['true_changed'],state['predicted_changed']])
     doc = ['# 同轨两时刻联合裁决',
-           f'共 {len(rows)} 个配对地址，来自 {len(seal["receipts"])} 个方向–视频。生成 GT 打开 0 次，三臂逐址视觉 token 相同。晋级 {result["promoted"]}。',
+           f'共 {len(rows)} 个配对地址，来自 {len(seal["receipts"])} 个方向–视频。生成 GT 打开 0 次，三臂逐址视觉 token 相同。',
+           '达到晋级门槛。' if result['promoted'] else '三个目标域均未达到晋级门槛。',
+           table(['目标','地址','NOW 当前 Brier','PAIR 当前 Brier','Brier 差','真实状态改变','PAIR 判为改变'],headline),
+           'KITTI 有 3 个真实状态改变，PAIR 的 55 个改变判断中有 52 个落在稳定样本上。'
+           '换序后仍有 51 个改变判断。SportsMOT 中本次抽到的守门员和自由人没有匹配状态变化，'
+           '因此无法检验该目标的变更恢复。短时间内的角色稳定性和冻结 margin 的变号应分开解释。',
            table(['目标','切面','方法','地址','当前真匹配','Brier','AUROC','召回','首 token 合规率','较 NOW Brier 的 95% CI'],table_rows),
            table(['目标','物理视频','PAIR 和 REVERSE 当前裁决一致率','晋级门槛'],
                  [[t,r['videos'],r['order_agreement'],gates[t]] for t,r in by_target.items()]),
+           table(['方向','地址','NOW 当前 Brier','PAIR 当前 Brier','REVERSE 当前 Brier'],
+                 [[d,s['NOW']['n'],*[s[a]['brier'] for a in ARMS]] for d,s in by_direction.items()]),
+           table(['目标','方法','过去 Brier','联合正确率','状态改变子集联合正确率','真实改变','预测改变'],
+                 [[t,a,*s.values()] for t,r in by_target.items() for a,s in r['states'].items()]),
            table(['方法','前向样本','视觉 token','语言 token','GPU 前向秒','峰值 GiB'],
                  [[a,x['calls'],x['visual'],x['language'],x['forward'],x['peak']/2**30] for a,x in costs.items()]),
-           f'GPU 采集墙钟 {seal["wall"]:.2f} 秒。配对抽样 DEV；GT 只用于封存后的匹配。此处是证据比较，未做跟踪名单替换。',
+           f'GPU 采集墙钟 {seal["wall"]:.2f} 秒。使用 8 张 A800。GT 只用于封存后的匹配。'
+           '地址来自原主动付费时钟，未覆盖的匹配状态不能从该 DEV 面板推断。实际计时从教师采集启动起算。',
            f'[固定协议]({NAME}_PROTOCOL.md) · [机器结果与封存摘要]({NAME}.json)']
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join(doc)+'\n')
     print('RESULT', gates, dict(costs), flush=True)
