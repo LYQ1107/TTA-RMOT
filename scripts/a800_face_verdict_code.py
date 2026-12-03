@@ -189,6 +189,7 @@ def evaluate_item(item):
         current = r['readout']['JOINT']
         result.append(dict(target=target,recording=pilot.recording(video) if target=='SportsMOT' else video,
                            state=bool(r['state']),truth=y1,p=p,route=r['route'],
+                           top_code={a:bool(r['readout'][a]['top1_is_yes_no']) for a in ARMS},
                            replay_logit_delta=max(abs(x-z) for x,z in
                                                   zip((current['yes_logit'],current['no_logit']),r['previous_logit'])),
                            code_bias=.5*sum(r['readout'][arm]['yes_logit']-r['readout'][arm]['no_logit']
@@ -279,7 +280,8 @@ def report():
                                         response_bias=float(np.mean([r['code_bias'] for r in cohort])) if cohort else None)
             s = specific[str(label)]
             sensitivity.append([target,label,s['n'],s['agree'],s['response_bias']])
-        details[target] = dict(arms=arm_stats,budget=budget,gate=gate,sensitivity=specific)
+        vocabulary = {arm:int(sum(r['top_code'][arm] for r in rows)) for arm in ARMS}
+        details[target] = dict(arms=arm_stats,budget=budget,gate=gate,sensitivity=specific,top1_code=vocabulary)
     baseline_delta = float(max(r['replay_logit_delta'] for r in data))
     eligible = all(all(details[t]['gate'].values()) for t in ('KITTI-V2','SportsMOT'))
     dest = pilot.PUBLIC/NAME
@@ -295,7 +297,10 @@ def report():
         pilot.table(['目标','读出','地址','GT真','TP','FP','正确删','错误删','正召回','Brier','准确率减原问法','95%区间'],table),
         pilot.table(['目标','GT真','地址','正反编码判断一致','平均回答词偏差（logit）'],sensitivity),
         pilot.table(['目标','问法','实际调用','视觉token','语言token','批数','前向秒','墙钟秒','峰值GiB'],execution),
-        '两种编码表示同一判断，选项语义顺序固定。方向及原入选状态切面见机器表。'
+        pilot.table(['目标','地址','原问法直接输出代码','正向编码直接输出代码','反向编码直接输出代码'],
+                    [[target,stats['arms']['JOINT']['n'],*[stats['top1_code'][a] for a in ARMS]]
+                     for target,stats in details.items()]),
+        '两种编码表示同一判断，选项语义顺序固定。机器表的状态切面对应提名时的历史一致状态。'
         'ADDRESS_CODE 每址按 SHA 固定使用一个答案编码；TWO_FORWARD_DIAG 取两问的有符号 logit 均值，'
         '成本包含两次前向。以上为持续候选地址的配对效果，整集 HOTA 沿用正式官评。',
         f'原生产图像、提示、前缀与视觉 token 逐址复现；原问法与既往留档最大的原始 logit 差为 {baseline_delta:.6f}。',
