@@ -343,25 +343,51 @@ def launch():
 
 
 def evaluate():
-    proof = read(OUT/'workers.json')
-    assert len(proof['units'])==148 and not proof['GT_open_attempts']
-    assert all(sha(Path(p))==h for p,h in proof['units'].items())
+    proof = sealed_workers()
     comparisons = [(x,y) for kind in ('KD','POOLED') for x,y in (
         ('WIDE',kind),('WIDE_AT_'+kind,kind),('WIDE',kind+'_AT_WIDE'))]
     scores = {scope:official.evaluate(OUT/scope,methods=ARMS,expected_units=n,comparisons=comparisons)
               for scope,n in (('native',148),('geometry',8))}
+    report(scores,proof)
+
+
+def sealed_workers():
+    proof = read(OUT/'workers.json')
+    assert len(proof['units'])==148 and not proof['GT_open_attempts']
+    assert all(sha(Path(p))==h for p,h in proof['units'].items())
+    return proof
+
+
+def report(scores,proof):
+    for scope,score in scores.items():
+        path = OUT/scope/'official_receipts.json'
+        receipt = read(path)
+        assert sha(path)==score['receipt'] and not receipt['exact_recompute_error']
+        assert sha(OUT/scope/'before_GT.json')==receipt['predictions']
+        assert all(sha(Path(p))==h for p,h in receipt['files'].items())
+    baseline = read(PUBLIC/'face_wide_query_live_20261204.json')['metrics']['native']
+    main = scores['native']['metrics']['native']
+    assert all(row['WIDE']['HOTA']==baseline[d]['HOLD']['HOTA'] for d,row in main.items())
+    headings = ('HOTA','DetA','AssA','IDF1')
+    macro = {a:{k:float(np.mean([row[a][k] for row in main.values()])) for k in headings}
+             for a in ('WIDE','KD','POOLED')}
     summaries = {}
-    lines = ['# 宽查询的完整同账本软蒸馏与池化']
+    lines = ['# 宽查询的完整同账本软蒸馏与池化',
+             table(['六方向等权','HOTA','DetA','AssA','IDF1'],[[a,*x.values()] for a,x in macro.items()]),
+             '宽查询原生在六个方向均领先。固定对照人数后，宽查询对软蒸馏只在 3/6 方向为正，'
+             '对池化只在 1/6 方向为正。使用宽查询人数时两个对照均在 6/6 方向落后。'
+             '这表明人数供方影响结论。KITTI 对称几何读出中 C5 的池化原生 HOTA 更高。'
+             '双向排序验收未通过，正式版本保留。']
     for scope,z in scores.items():
         metrics = z['metrics']['native']
         rows = []
         contrasts = defaultdict(list)
         for d,x in metrics.items():
             for kind in ('KD','POOLED'):
-                native,other,main = (x[a]['HOTA']-x[b]['HOTA'] for a,b in (
+                native,other,wide_count = (x[a]['HOTA']-x[b]['HOTA'] for a,b in (
                     ('WIDE',kind),('WIDE_AT_'+kind,kind),('WIDE',kind+'_AT_WIDE')))
-                rows.append([d,kind,x['WIDE']['HOTA'],x[kind]['HOTA'],native,other,main])
-                contrasts[kind].append((native,other,main))
+                rows.append([d,kind,x['WIDE']['HOTA'],x[kind]['HOTA'],native,other,wide_count])
+                contrasts[kind].append((native,other,wide_count))
         summaries[scope] = {k:np.asarray(v).mean(axis=0).tolist() for k,v in contrasts.items()}
         lines += ['## 原生读出' if scope=='native' else '## KITTI 对称几何读出',
                   table(['方向','对照','宽查询','对照 HOTA','原生差','对照人数排序差','宽查询人数排序差'],rows),
@@ -370,16 +396,47 @@ def evaluate():
     fitted = [read(Path(f)) for f in proof['units']]
     residency = max(f['peak_bytes'] for f in fitted)
     kl = [r['fit']['excess_kl'] for r in fitted]
+    convergence = []
+    for d in main:
+        rows = [r for r in fitted if r['key'].startswith(d+'/')]
+        values = [r['fit']['excess_kl'] for r in rows]
+        convergence.append([d,len(rows),sum(r['answers'] for r in rows),float(np.median(values)),
+                            sum(x<.005 for x in values),sum(r['audit_prefix'] for r in rows)])
+    from scripts import a800_face_visual_budget_dominance as prior
+
+    baseline_file = prior.OUT/'before_score.json'
+    baseline = read(baseline_file)
+    assert baseline['opponents']==sha(kd.OUT/'before_GT.json') and not baseline['GT_open_attempts']
+    current_units = read(OUT/'registration.json')['units']
+    comparison = defaultdict(Counter)
+    for old in baseline['units']:
+        d,v = old['direction'],old['video']
+        current = current_units[f'{d}/{v}']
+        face = old['views']['FACE']
+        calls,tokens = face['options'][face['tag']]
+        exactly = (calls,tokens)==(current['calls'],current['tokens'])
+        comparison[d].update(videos=1,visual_calls=calls,tokens=tokens,exact_visual=int(exactly),
+                             wide_answers=current['calls']+current['additional'],
+                             exact_both=int(exactly and calls==current['calls']+current['additional']))
     lines += [f'148 个方向–视频、3,506 条表达。逐视频两对照共享同一因果训练与全量 9,352 维特征，'
               f'均执行 4,800 步且没有新教师答复。教师账本共 146,857 条实际答复，'
               f'目标 GT 打开 0 次。训练步终点 excess KL 中位 {float(np.median(kl)):.6f}，'
               f'低于历史 .005 值的单元数 {sum(x<.005 for x in kl)}。峰值 {residency/2**30:.3f} GiB。',
+              table(['方向','单元数','答复数','终点 KL 中位','KL 低于 .005','逐位前缀复验'],convergence),
+              '两个 KITTI 方向的 8 个单元均未达到历史 KL 水平。应将本表理解为固定 4,800 步的对照。',
               f'全部 GPU 调度到封存的墙钟 {proof["seconds"]:.2f} 秒。并发的各 worker 累计时间'
               '单独记录。全部预测先封存再官评，精确复算误差 0.0。相同账本的比较隔离读出差异，'
               '独立均匀选址及原图端到端费用按其自身实验验收。',
+              '## 已有独立均匀档的费用覆盖',
+              '旧均匀双视野档每次视觉前向对应一条答复。以下按已封存的最接近视觉费用档汇总，'
+              '逐视频同时精确配平主视觉调用、视觉 token 与文字答复的单元数为 0。',
+              table(['方向','旧均匀视觉前向','旧均匀视觉 token','宽查询文字答复','视觉费用恰等单元','总单元'],
+                    [[d,r['visual_calls'],r['tokens'],r['wide_answers'],r['exact_visual'],r['videos']]
+                     for d,r in comparison.items()]),
               f'[预登记]({PROTOCOL.name}) · [完整指标与收据]({NAME}.json)']
-    write(PUBLIC/(NAME+'.json'),dict(results=scores,contrasts=summaries,records=fitted,
+    write(PUBLIC/(NAME+'.json'),dict(results=scores,contrasts=summaries,macro=macro,records=fitted,
                                     run_sha=sha(OUT/'workers.json'),result_exact_recompute_error=0.,
+                                    prior_uniform_budget=comparison,prior_uniform_budget_sha=sha(baseline_file),
                                     new_teacher_calls=0,GT_open_attempts=0))
     (PUBLIC/(NAME+'.md')).write_text('\n\n'.join(lines)+'\n')
     print('SHARED TAPE OFFICIAL',summaries,flush=True)
@@ -387,10 +444,12 @@ def evaluate():
 
 if __name__=='__main__':
     cli = ArgumentParser()
-    cli.add_argument('stage',choices=('contract','prepare','launch','worker','evaluate'))
+    cli.add_argument('stage',choices=('contract','prepare','launch','worker','evaluate','report'))
     cli.add_argument('key',nargs='?')
     args = cli.parse_args()
     if args.stage=='worker':
         worker(args.key)
+    elif args.stage=='report':
+        report(read(PUBLIC/(NAME+'.json'))['results'],sealed_workers())
     else:
         globals()[args.stage]()
