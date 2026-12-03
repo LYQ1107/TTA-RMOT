@@ -23,14 +23,21 @@ PROTOCOL = PUBLIC/(NAME+'_PROTOCOL.md')
 gaze, read, write, sha = regular.gaze, regular.read, regular.write, regular.sha
 BASE_OUT = OUT
 FP32_HEAD = False
+PADDED = False
+RESERVE = 64
 MODES = ('SINGLE','BATCH','CACHE','PACK')
 
 
-def attention_layout(prefix, suffix_lengths, device='cpu'):
+def attention_layout(prefix, suffix_lengths, device='cpu', padding=0):
     owners = torch.repeat_interleave(torch.arange(len(suffix_lengths)+1,device=device),
                                      torch.tensor([prefix,*suffix_lengths],device=device))
     causal = torch.ones((len(owners),len(owners)),device=device,dtype=torch.bool).tril()
-    return causal & ((owners[None,:]==0)|(owners[:,None]==owners[None,:]))
+    live = causal & ((owners[None,:]==0)|(owners[:,None]==owners[None,:]))
+    if not padding:
+        return live
+    mask = torch.eye(len(owners)+padding,device=device,dtype=torch.bool)
+    mask[:len(owners),:len(owners)] = live
+    return mask
 
 
 def brick_positions(head, lengths):
@@ -46,6 +53,10 @@ def contract():
     x = torch.tensor([[[0,1]],[[0,2]],[[0,3]]])
     p = brick_positions(x,[2,1,3])
     torch.testing.assert_close(p[:,0,2:],torch.tensor([[4,5,4,4,5,6]]).expand(3,-1))
+    reserved = attention_layout(2,[2,1,3],padding=5)
+    with_intruder = attention_layout(2,[2,1,3,4],padding=1)
+    assert reserved.shape==with_intruder.shape==(13,13)
+    torch.testing.assert_close(reserved[:8],with_intruder[:8])
     # Dense masked attention exactly equals a standalone forward for each branch.
     z = torch.randn(8,8,generator=torch.Generator().manual_seed(0),dtype=torch.float64)
     values = torch.randn(8,3,generator=torch.Generator().manual_seed(1),dtype=torch.float64)
@@ -58,18 +69,29 @@ def contract():
     print('PASS independent masked attention, causal isolation and reset multimodal position indices',flush=True)
 
 
-def packed_inputs(model, ids, bind):
-    split = regular.joint.ref.common(ids)
+def packed_inputs(model, ids, bind, pad_id, reference_count=None):
+    if PADDED:
+        image = model.config.image_token_id
+        split = max(i for i,value in enumerate(ids[0]) if value==image)+1
+        assert all(row[:split]==ids[0][:split] for row in ids)
+    else:
+        split = regular.joint.ref.common(ids)
     head = ids[0][:split]
     suffixes = [row[split:] for row in ids]
     sizes = [len(x) for x in suffixes]
-    batch = bind(head+[a for suffix in suffixes for a in suffix])
-    assert batch['input_ids'].shape[-1]==split+sum(sizes)
+    hidden_reserve = 0
+    if PADDED:
+        hidden_reserve = RESERVE - sum(sizes[(reference_count or len(sizes)):])
+        assert hidden_reserve>=0
+    batch = bind(head+[a for suffix in suffixes for a in suffix]+[pad_id]*hidden_reserve)
+    assert batch['input_ids'].shape[-1]==split+sum(sizes)+hidden_reserve
     core = model.model
     head_ids = batch['input_ids'][:,:split]
     pos, _ = core.get_rope_index(input_ids=head_ids,image_grid_thw=batch['image_grid_thw'])
     positions = brick_positions(pos,sizes)
-    mask = attention_layout(split,sizes,head_ids.device)
+    if hidden_reserve:
+        positions = torch.nn.functional.pad(positions,(0,hidden_reserve),value=0)
+    mask = attention_layout(split,sizes,head_ids.device,padding=hidden_reserve)
     batch['attention_mask'] = torch.zeros_like(mask,dtype=model.dtype).masked_fill(~mask,torch.finfo(model.dtype).min)[None,None]
     batch['position_ids'] = positions
     output_indices = head_ids.new_tensor(np.cumsum(sizes)+split-1)
@@ -89,7 +111,7 @@ def score_tokens(backend, hidden):
 
 
 @torch.inference_mode()
-def score(backend, arm, images, prompts):
+def score(backend, arm, images, prompts, reference_count=None):
     model = backend.model
     if arm in ('BATCH','SINGLE'):
         used = prompts[:1] if arm=='SINGLE' else prompts
@@ -109,7 +131,7 @@ def score(backend, arm, images, prompts):
             assert ids[0][:split].count(model.config.image_token_id)==visual
             answer = regular.expit(regular.joint.ref.binary(backend,bind(ids[0][:split]),[a[split:] for a in ids])).tolist()
         else:
-            batch, indices = packed_inputs(model,ids,bind)
+            batch, indices = packed_inputs(model,ids,bind,backend.processor.tokenizer.pad_token_id,reference_count)
             hidden = model.model(**batch,use_cache=False).last_hidden_state[0,indices]
             answer = score_tokens(backend,hidden).cpu().tolist()
     return answer,visual
@@ -193,7 +215,8 @@ def worker(item):
         if not rows:
             baseline,_ = score(backend,'PACK',images,prompts)
             permuted,_ = score(backend,'PACK',images,prompts[::-1])
-            unrelated,_ = score(backend,'PACK',images,[*prompts,'Is the highlighted object a giraffe? Answer Yes or No.'])
+            unrelated,_ = score(backend,'PACK',images,[*prompts,'Is the highlighted object a giraffe? Answer Yes or No.'],
+                                 reference_count=len(prompts))
             independent = backend.forward([images]*len(prompts),prompts)
             probes = dict(reverse=np.abs(np.array(baseline)-permuted[::-1]).tolist(),
                           appended=np.abs(np.array(baseline)-unrelated[:-1]).tolist(),
@@ -251,7 +274,7 @@ def launch():
             d,v = file.parent.parent.name,file.parent.name
             assert int(regular.parent.probe.full.run.cold.snapshot()[gpu]['memory.free'])>=30*1024
             with (log_root/f'{d}_{v}.log').open('a') as log:
-                extra = ['--fp32'] if FP32_HEAD else []
+                extra = ['--padded'] if PADDED else ['--fp32'] if FP32_HEAD else []
                 subprocess.run([sys.executable,'-u','-m',MODULE,'worker',str(file),*extra],check=True,
                                env=dict(os.environ,CUDA_VISIBLE_DEVICES=gpu),stdout=log,stderr=subprocess.STDOUT)
     start = perf_counter()
@@ -339,10 +362,12 @@ if __name__=='__main__':
     cli.add_argument('stage',choices=('contract','worker','launch','report'))
     cli.add_argument('case',type=Path,nargs='?')
     cli.add_argument('--fp32',action='store_true')
+    cli.add_argument('--padded',action='store_true')
     args = cli.parse_args()
-    if args.fp32:
+    if args.fp32 or args.padded:
         FP32_HEAD=True
-        NAME = 'face_kitti_packed_fixation_fp32_20261204'
+        PADDED=args.padded
+        NAME = 'face_kitti_packed_fixation_padded_20261204' if PADDED else 'face_kitti_packed_fixation_fp32_20261204'
         OUT = Path('/dev/shm')/NAME
         PROTOCOL = PUBLIC/(NAME+'_PROTOCOL.md')
     if args.stage=='worker':
