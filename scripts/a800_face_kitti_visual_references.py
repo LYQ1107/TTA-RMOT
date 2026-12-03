@@ -50,7 +50,7 @@ def sample(book, limit=CAP):
     return result
 
 
-def canvas(original, left, right):
+def canvas(original, left=None, right=None):
     width, height = original.size
     split = round(.70 * height)
     surface = Image.new('RGB', original.size, (20, 20, 20))
@@ -58,6 +58,8 @@ def canvas(original, left, right):
               (left, 0, split + 1, width // 2, height - split - 1),
               (right, width // 2, split + 1, width - width // 2, height - split - 1))
     for image, x, y, w, h in panels:
+        if image is None:
+            continue
         resized = ImageOps.contain(image, (w - 4, h - 4), Image.Resampling.LANCZOS)
         surface.paste(resized, (x + (w - resized.width) // 2, y + (h - resized.height) // 2))
     marks = ImageDraw.Draw(surface)
@@ -69,6 +71,9 @@ def canvas(original, left, right):
 def render(arm, row, images, original, info, teacher):
     if arm == 'ORIGINAL':
         return images, original
+    if arm == 'LAYOUT_ONLY':
+        return [canvas(images[0]), *images[1:]], ('The current view is the top area of Image 1 and any separate image. '
+                                                'The boxes at the bottom are empty. ' + original)
     now, track = row['frame'], info['track_id']
     key = (probe.TARGET, info['video_id'])
     support = row['support'][str(track)]['references']
@@ -99,6 +104,8 @@ def contract():
     panel = canvas(Image.new('RGB', (300, 104), 'white'), Image.new('RGB', (50, 50), 'red'),
                    Image.new('RGB', (50, 50), 'blue'))
     assert panel.size == (300, 104) and panel.getpixel((75, 88)) == (255, 0, 0)
+    empty = canvas(Image.new('RGB', (300, 104), 'white'))
+    np.testing.assert_array_equal(np.asarray(panel)[:73], np.asarray(empty)[:73])
     print('PASS strictly earlier same-query retrieval, distinct IDs, expiration, prefix and exact canvas geometry', flush=True)
 
 
@@ -133,16 +140,24 @@ def plan():
     print('CALLS PER ARM', {d:{v:sum(len(x['tracks']) for x in z['lists']) for v,z in units[d].items()} for d in DIRECTIONS}, flush=True)
 
 
-def launch():
+def launch(layout=False):
     clock = perf_counter()
     guard = gaze.generation_guard()
-    units = [(d,v) for d in DIRECTIONS for v in read(OUT / d / 'plan.json')['cases']]
+    run = OUT / 'layout' if layout else OUT
+    if layout:
+        primary = read(OUT / 'before_GT.json')
+        assert not primary['GT_open_attempts']
+        for d in DIRECTIONS:
+            path = OUT / d / 'plan.json'
+            assert primary['inputs'][str(path)] == sha(path)
+            write(run / d / 'plan.json', dict(read(path), diagnostic_prereg=sha(PROTOCOL)))
+    units = [(d,v) for d in DIRECTIONS for v in read(run / d / 'plan.json')['cases']]
     assert len(units) == 8
     snapshot = probe.full.run.cold.snapshot()
     cards = [k for k,s in sorted(snapshot.items(), key=lambda x: len(x[1]['jobs']))
              if 'A800' in s['name'] and int(s['memory.free']) >= 30 * 1024]
     assert cards
-    pending = [(d,v) for d,v in units if not (OUT / d / v / 'sealed.json').exists()]
+    pending = [(d,v) for d,v in units if not (run / d / v / 'sealed.json').exists()]
     assignments = dict(zip(cards, [[] for _ in cards], strict=True))
     for i, task in enumerate(pending):
         assignments[cards[i % len(cards)]].append(task)
@@ -151,23 +166,24 @@ def launch():
         card, tasks = item
         for d, v in tasks:
             assert int(probe.full.run.cold.snapshot()[card]['memory.free']) >= 30 * 1024
-            with (OUT / d / f'worker_{v}.log').open('a') as log:
-                subprocess.run([sys.executable, '-u', '-m', MODULE, 'worker', d, v], check=True,
+            with (run / d / f'worker_{v}.log').open('a') as log:
+                mode = 'layout_worker' if layout else 'worker'
+                subprocess.run([sys.executable, '-u', '-m', MODULE, mode, d, v], check=True,
                                env=dict(os.environ, CUDA_VISIBLE_DEVICES=card), stdout=log, stderr=subprocess.STDOUT)
 
-    write(OUT / 'admission.json', dict(snapshot=snapshot, assigned=assignments))
+    write(run / 'admission.json', dict(snapshot=snapshot, assigned=assignments))
     with ThreadPoolExecutor(max_workers=len(cards)) as pool:
         list(pool.map(execute, assignments.items()))
-    inputs = {str(OUT / d / 'plan.json'): sha(OUT / d / 'plan.json') for d in DIRECTIONS}
+    inputs = {str(run / d / 'plan.json'): sha(run / d / 'plan.json') for d in DIRECTIONS}
     pins = {}
     for d,v in units:
-        f = OUT / d / v / 'sealed.json'
+        f = run / d / v / 'sealed.json'
         s = read(f)
-        assert not s['GT_open_attempts'] and s['plan'] == inputs[str(OUT / d / 'plan.json')]
+        assert not s['GT_open_attempts'] and s['plan'] == inputs[str(run / d / 'plan.json')]
         assert s['scores_sha'] == sha(f.with_name('scores.json'))
         pins[str(f)] = sha(f)
     assert not guard
-    write(OUT / 'before_GT.json', dict(inputs=inputs, pins=pins, GT_open_attempts=0, wall=perf_counter()-clock))
+    write(run / 'before_GT.json', dict(inputs=inputs, pins=pins, GT_open_attempts=0, wall=perf_counter()-clock))
     print('SEALED', len(pins), flush=True)
 
 
@@ -278,13 +294,66 @@ def evaluate():
     print('RESULT',metrics,gates,flush=True)
 
 
+def evaluate_layout():
+    from scripts.a800_face_proxy_risk import truth
+
+    files = OUT / 'before_GT.json', OUT / 'layout' / 'before_GT.json'
+    original,layout = (read(f) for f in files)
+    for part in (original,layout):
+        assert not part['GT_open_attempts'] and len(part['pins']) == 8
+        assert all(sha(Path(f)) == h for f,h in part['inputs'].items())
+    groups = defaultdict(list)
+    for name,pin in layout['pins'].items():
+        new = Path(name)
+        old = OUT / new.relative_to(OUT / 'layout')
+        assert sha(new) == pin and sha(old) == original['pins'][str(old)]
+        for f in (new,old):
+            assert read(f)['scores_sha'] == sha(f.with_name('scores.json'))
+        extra,earlier = (read(f.with_name('scores.json')) for f in (new,old))
+        d,v = new.parent.parent.name,new.parent.name
+        md = gaze.subset_metadata(probe.TARGET,v)
+        y = truth(md,probe.TARGET,v)
+        qi = {e['expression_id']:i for i,e in enumerate(md['episodes'])}
+        oi = {tuple(x):i for i,x in enumerate(md['videos'][v]['observations'])}
+        for a,b in zip(extra,earlier,strict=True):
+            assert a['key'] == b['key'] and a['causal_frames'] == b['causal_frames']
+            assert a['arms']['LAYOUT_ONLY']['tokens'] == b['arms']['REFERENCE']['tokens']
+            is_true = bool(y[qi[a['query_id']],oi[a['frame_id'],a['track_id']]])
+            groups[d].append([is_true, b['arms']['ORIGINAL']['prob'], a['arms']['LAYOUT_ONLY']['prob'],
+                              b['arms']['REFERENCE']['prob'], b['arms']['SHAM']['prob']])
+    summary = {}
+    for d,examples in groups.items():
+        data = np.asarray(examples)
+        y = data[:,0].astype(bool)
+        summary[d] = {}
+        for arm,p in zip(('ORIGINAL','LAYOUT_ONLY','REFERENCE','SHAM'),data[:,1:].T,strict=True):
+            summary[d][arm] = dict(n=len(p), brier=float(np.mean((p-y)**2)), ap=average_precision(p,y),
+                                   recall=float((p[y]>=.5).mean()), fpr=float((p[~y]>=.5).mean()))
+    calls = sum(map(len,groups.values()))
+    stem = NAME + '_LAYOUT'
+    write(PUBLIC / (stem+'.json'),dict(metrics=summary, receipts={str(f):sha(f) for f in files},
+           pins=layout['pins'], seconds=layout['wall'], teacher_calls=calls, GT_open_attempts=0))
+    (PUBLIC / (stem+'.md')).write_text('\n\n'.join([
+        '# KITTI 参照实验的画布对照',
+        f"事后独立增加一个布局臂。原三臂成绩与准入规则沿用。共新增 {calls} 次冻结教师问答，墙钟 {layout['wall']:.3f} 秒，生成 GT 打开 0。每个地址复验原请求键、因果帧和实际视觉 token。",
+        table(['方向','方法','地址','Brier','AP','召回','误报率'],[
+            [d,a,*m.values()] for d,z in summary.items() for a,m in z.items()]),
+        f'[主报告]({NAME}.md) · [布局对照机器结果]({stem}.json)',
+    ])+'\n',encoding='utf-8')
+    print('LAYOUT RESULT',summary,flush=True)
+
+
 if __name__ == '__main__':
     p = ArgumentParser()
-    p.add_argument('stage', choices=('contract','plan','launch','worker','evaluate'))
+    p.add_argument('stage', choices=('contract','plan','launch','worker','evaluate','launch_layout','layout_worker','evaluate_layout'))
     p.add_argument('direction', nargs='?')
     p.add_argument('video', nargs='?')
     args = p.parse_args()
     if args.stage == 'worker':
         probe.worker(args.video,output=OUT/args.direction,arms=ARMS,render=render,native_routes=True)
+    elif args.stage == 'layout_worker':
+        probe.worker(args.video,output=OUT/'layout'/args.direction,arms=('LAYOUT_ONLY',),render=render,native_routes=True)
+    elif args.stage == 'launch_layout':
+        launch(layout=True)
     else:
         globals()[args.stage]()
