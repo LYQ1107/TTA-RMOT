@@ -16,7 +16,7 @@ def remaining(rows, base, now, paid, address, fps):
     _,start,q,tr,_,state,*_ = address
     count = 0
     p = rows.get((start,tr))
-    active = p is not None and now[q,p]==state
+    active = p is not None and bool(now[q,p]==state)
     for t in range(start,start+2*fps):
         j = rows.get((t,tr))
         if j is None or (t>start and (t,q,tr) in paid) or base[q,j]!=state:
@@ -53,7 +53,7 @@ def evaluate(item):
                 measures.update(duration=1,expected=expected,real=observed,abs_error=abs(expected-observed))
                 if new[2:4]!=old[2:4]:
                     measures.update(swapped=1,swapped_expected=expected,swapped_real=observed,
-                                    swapped_predictor_agrees=aligned)
+                                    swapped_predictor_agrees=int(aligned))
         changed = trial.spread(obs,base,origin['paid'],accepted,video)
         # Accepted events reverse only a previously chosen reference state.
         right = (changed&(labels!=base)).sum()
