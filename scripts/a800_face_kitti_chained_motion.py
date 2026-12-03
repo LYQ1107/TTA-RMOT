@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 from pathlib import Path
+from statistics import mean
 from time import perf_counter
 
 import cv2
@@ -421,6 +422,21 @@ def report():
                  x['fit']['fits'],x['seconds']] for v,x in sensors.items()]
     verified = sum(r['horizon_counts'][s] for r in sensors.values() for s in ('6','9','12'))
     volume = sum(r['obs'] for r in sensors.values())
+    guide = read(PUBLIC/'face_latest_count_identity_20261203.json')
+    references = guide['single_box_reference']
+    six = []
+    for d,reference in references.items():
+        baseline = guide['metrics'][d]['BASE']['HOTA']
+        replay = directions[d]['STATE']['HOTA'] if d in directions else baseline
+        single = reference['single']
+        six.append([d,single,baseline,baseline-single,replay,replay-single,reference['calls'],reference['tokens']])
+    six.append(['六向等权',*[mean(col) for col in zip(*(r[1:6] for r in six),strict=True)],
+                sum(r[-2] for r in six),sum(r[-1] for r in six)])
+    feedback = defaultdict(Counter)
+    for key,x in result['audits'].items():
+        d = key.split('/')[1]
+        feedback[d].update(x['stats'])
+        feedback[d]['witnesses'] += len(x['trace'])
     edits = defaultdict(lambda:defaultdict(lambda:np.zeros(4,dtype=int)))
     for f,data in result['fixed_match_edits'].items():
         d = f.split('/')[1]
@@ -434,13 +450,21 @@ def report():
               '达到晋级门槛。' if result['promoted'] else '本轮未达到晋级门槛。',
               '四个 KITTI 录像，两个源域方向，1,724 条表达。原预算共 10,456 次冻结教师调用和 1,927,866 视觉 token，新增 VLM 和 GPU 调用均为 0。',
               table(['方向','原 HOTA','ONLINE','ONLINE 差值','STATE','STATE_AT_BASE','BASE_AT_STATE'],headline),
+              'STATE 在两个方向的原生读出均增加 HOTA。将其人数交给原排序后，大部分增益仍在。'
+              '保留原人数时，两个方向的 STATE 排序都下降。新证据的可测贡献集中在允许改人数的动静表达。',
               f'共同传感器覆盖 {verified:,}/{volume:,} 个候选观测（{verified/volume:.1%}）。表中各列的时距表示每个观测最终可用的最远历史。',
               table(['视频','候选观测','6 帧','9 帧','12 帧','有效配准','尝试配准','原图测量秒'],physical),
               table(['动静切面','含真匹配及负候选的列表','RAW AUROC','SHORT AUROC','CHAIN AUROC'],motion),
+              table(['方向','可重排列表','STATE 可操作观测','STATE 新增','STATE 删除','合格付费身份'],
+                    [[d,*[f[k] for k in ('fixed_lists','state_comparables','state_adds','state_drops','witnesses')]]
+                     for d,f in feedback.items()]),
               table(['方向','读出',*headers],ranks),
               table(['方向','读出','moving HOTA','still HOTA','车辆 HOTA','行人 HOTA'],slices),
               table(['方向','读出','新增匹配','删除匹配','新增未匹配','删除未匹配'],
                     [[d,a,*v.tolist()] for d,x in edits.items() for a,v in x.items()]),
+              '## 与满预算单框参照的差值',
+              '条件组合仅将 C2/C5 换为本轮 STATE 输出，其它四方向采用正式 F25 成绩。',
+              table(['方向','满预算单框','正式','正式增益','条件组合','条件增益','原视觉调用','原视觉 token'],six),
               f'生成和半视频前缀复核用时 {generated:.2f} 秒，独立官方评测与统计用时 {evaluated:.2f} 秒。'
               '固定候选、原付费地址和已有模型均有封存校验。生成 GT 打开 0，官方精确复算误差 0.0。'
               'DEV 因果回放的用时与正式冷启动条件分别核算。两方向汇总均为点估计。',
