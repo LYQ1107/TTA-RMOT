@@ -9,3 +9,7 @@
 封存后比较 Brier、AP、.5 阈值召回、误报、纠正／破坏次数。两方向分别比较 REFERENCE − ORIGINAL 及 REFERENCE − SHAM。只有两方向各自相对 ORIGINAL 的 Brier 至少低 .01、相对 SHAM 至少低 .01，且对 ORIGINAL 真例召回不下降超过 .02，才进入原预算下的适应和跟踪复验。KITTI 四视频仅点估计。只诊断物体参照的观察贡献，单地址正确率不能代替完整 HOTA。
 
 三模块分别使用周边画布的显性对照、同句同轨因果检索和过去可复核的软答复。先检查原候选键和半段因果前缀，生成期 GT 打开为零。设计参考 GLUS 的困难误检参考和 InCPL 的冻结模型上下文适应，两者与本实验训练设置不同。[GLUS](https://openaccess.thecvf.com/content/CVPR2025/papers/Lin_GLUS_Global-Local_Reasoning_Unified_into_A_Single_Large_Language_Model_for_Video_Segmentation_CVPR_2025_paper.pdf) · [InCPL](https://arxiv.org/abs/2403.06126)
+
+## 事后诊断补充
+
+三臂结果封存后登记第四臂 LAYOUT_ONLY。三个原臂与准入判定保持原样。第四臂逐地址重放同一名单，使用参照条件相同的第一画布、同尺寸的当前图、相同分隔线和同样的第二图。两个底部参照区域置空，沿用原问题，只增加一句说明当前视野位置。它用来区分压缩当前视觉与加入参照两种变化对 Brier、AP、召回及误报的影响。新增调用独立计费，四个结果都完整报告，不用补充臂选择主方案。

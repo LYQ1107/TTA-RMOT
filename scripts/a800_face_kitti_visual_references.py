@@ -179,6 +179,8 @@ def evaluate():
     assert not master['GT_open_attempts'] and len(master['pins']) == 8
     assert all(sha(Path(f)) == h for f,h in master['inputs'].items())
     all_rows, teacher = defaultdict(list), {}
+    support_audit = defaultdict(lambda: defaultdict(list))
+    replay_diffs = defaultdict(list)
     diagnostics = {}
     for f,h in master['pins'].items():
         path = Path(f)
@@ -211,9 +213,13 @@ def evaluate():
             stats['supports_both_correct'] += refs == [True,False]
             stats['positive_support_correct'] += refs[0]
             stats['negative_support_correct'] += not refs[1]
-            stats['sources_reproduced_to_1e5'] += abs(p[0]-context['book_probability']) <= 1e-5
+            difference = abs(p[0]-context['book_probability'])
+            stats['sources_reproduced_to_1e5'] += difference <= 1e-5
+            stats['source_classification_changed'] += (p[0] >= .5) != (context['book_probability'] >= .5)
             example = [bool(y[qi[q],oi[t,k]]), *p]
             all_rows[d].append(example)
+            support_audit[d]['both_correct' if refs == [True,False] else 'one_or_more_wrong'].append(example)
+            replay_diffs[d].append(difference)
             by_video.append(example)
         assert len(by_video) == len(requests) == s['rows']
         diagnostics[f'{d}/{v}'] = dict(n=len(by_video), **stats)
@@ -238,18 +244,35 @@ def evaluate():
                     r['recall'] >= o['recall'] - .02]
     promote = all(all(v) for v in gates.values())
     baseline_calls = sum(s['rows'] for s in teacher.values())
+    posthoc = {}
+    for d,groups in support_audit.items():
+        posthoc[d] = {}
+        for name, rows in groups.items():
+            data = np.asarray(rows)
+            brier = np.mean(np.square(data[:,1:]-data[:,[0]]),axis=0)
+            posthoc[d][name] = dict(n=len(rows), **dict(zip(ARMS,brier.tolist(),strict=True)))
+    source_replay = {d:dict(mean_abs=float(np.mean(values)), max_abs=max(values),
+                            classification_changes=sum(z['source_classification_changed'] for k,z in diagnostics.items()
+                                                       if k.startswith(d+'/')))
+                     for d,values in replay_diffs.items()}
     write(PUBLIC / (NAME+'.json'), dict(metrics=metrics, gates=gates, promote=promote,
               diagnostics=diagnostics, seconds=master['wall'], before_GT=sha(before),
               runs=teacher, prediction_pins=master['pins'], inputs=master['inputs'], run_root=str(OUT),
-              teacher_calls=baseline_calls*len(ARMS), GT_open_attempts=0))
+              teacher_calls=baseline_calls*len(ARMS), GT_open_attempts=0,
+              posthoc_reference_quality=posthoc, source_replay=source_replay))
     (PUBLIC / (NAME+'.md')).write_text('\n\n'.join([
         '# KITTI 的因果正反视觉参照',
         f'四视频两方向完成观察验证。原时钟每臂 {baseline_calls} 个地址，三臂 {baseline_calls*len(ARMS)} 次真实冻结前向。适配阶段准入结果为 {promote}。',
         table(['方向','方法','观察数','Brier','AP','召回','误报率','纠正','破坏'],matrix),
-        table(['单元','地址数','两参照都对','正参照对','反参照对','原分数重放 1e-5 内'],[
+        table(['单元','地址数','两参照都对','正参照对','反参照对','原分数重放 1e-5 内','重放二值变化'],[
             [u,*z.values()] for u,z in diagnostics.items()]),
+        '## 独立归因',
+        table(['方向','参照事后质量','地址数','原问题 Brier','原参照 Brier','换标签 Brier'],[
+            [d,g,*z.values()] for d,groups in posthoc.items() for g,z in groups.items()]),
+        table(['方向','原问题重跑对旧分数的绝对误差均值','最大值','二值变化数'],[
+            [d,*z.values()] for d,z in source_replay.items()]),
         f"采集墙钟 {master['wall']:.3f} 秒，生成 GT 打开 0，未来帧 0，缓存命中 0。所有地址复验原请求键，三臂视觉 token 逐地址相同。"
-        '原参照是受噪声影响的已付费答复，正确率只用于事后解释。KITTI 只给点估计。',
+        '原问题按本轮匹配的批次重跑，三臂均以此重跑为比较基础。参照正确率只用于事后解释。KITTI 只给点估计。',
         f'[预登记]({PROTOCOL.name}) · [机器报告及封存清单]({NAME}.json)',
     ])+'\n',encoding='utf-8')
     print('RESULT',metrics,gates,flush=True)
