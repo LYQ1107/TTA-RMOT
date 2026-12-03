@@ -160,7 +160,7 @@ def plan_one(item):
         assert not z['GT_open_attempts']
         books.append(z['paid'])
     rows, stats = select(md['videos'][v], queries, books, v)
-    assert rows and not guard
+    assert not guard
     return v, dict(lists=rows, stats=stats, reference=paths, query_sha=sha(query_path), GT_open_attempts=0)
 
 
@@ -204,6 +204,26 @@ def render(arm, row, images, prompt, info, teacher):
     return [shown, images[1]], message
 
 
+def launch():
+    guard = gaze.generation_guard()
+    master = OUT / 'plan.json'
+    cases = read(master)['cases']
+    assert any(c['lists'] for c in cases.values())
+    for video, case in cases.items():
+        if case['lists']:
+            continue
+        scores = OUT / video / 'scores.json'
+        pin = scores.with_name('sealed.json')
+        if not pin.exists():
+            write(scores, [])
+            empty = {a: dict(samples=0, tokens=0, forward=0., wall=0.) for a in ARMS}
+            write(pin, dict(plan=sha(master), scores_sha=sha(scores), rows=0, status='NO_SUPPORTED_LISTS',
+                            wall_seconds=0., costs=empty, teacher=None, physical_gpu=None,
+                            GT_open_attempts=0))
+    assert not guard
+    probe.launch(output=OUT, module=MODULE)
+
+
 def evaluate():
     from scripts.a800_face_proxy_risk import truth
 
@@ -220,9 +240,12 @@ def evaluate():
         scores = child.with_name('scores.json')
         receipt = read(child)
         assert sha(child)==pin and sha(scores)==receipt['scores_sha'] and not receipt['GT_open_attempts']
-        assert receipt['teacher']['backend_unmodified'] and not receipt['teacher']['cache_hits']
         costs[v] = dict(costs=receipt['costs'], gpu=receipt['physical_gpu'], wall=receipt['wall_seconds'])
         data = plan_data['cases'][v]
+        if not data['lists']:
+            assert not receipt['rows'] and not read(scores)
+            continue
+        assert receipt['teacher']['backend_unmodified'] and not receipt['teacher']['cache_hits']
         banks = {}
         labels = None
         for d,(path, digest) in zip(DIRECTIONS,data['reference'],strict=True):
@@ -281,7 +304,7 @@ def evaluate():
             table(['视频','名单','父时钟帧','有共同过去观测','3/7 帧道路拟合均通过'],coverage),
             table(['范围','读出','名单','可区分名单','Brier','AUROC','TP','FP','固定 C2 命中','固定 C5 命中'],row_labels),
             table(['录像','物理 GPU','臂','调用','视觉 token','批前向秒','录像合计墙钟'],price),
-            '三种标记臂共用提示和像素大小，同对照逐候选视觉 token 一致。所有 AL 结果限于当前计划的候选子集。固定人数使用封存正式名单在该子集上的人数，其它候选保留。',
+            '三种标记臂共用提示和像素大小，同对照逐候选视觉 token 一致。结果限于当前计划的候选子集。固定人数使用封存正式名单在该子集上的人数，其它候选保留。',
             f'[规程]({NAME}_PROTOCOL.md) · [封存和精确值]({NAME}.json)']
     before_sha=sha(before)
     write(PUBLIC / (NAME+'.json'),dict(official_probe=True,results=results,gates=effects,pass_gate=gate,
@@ -297,7 +320,5 @@ if __name__ == '__main__':
     args = parser.parse_args()
     if args.phase=='worker':
         probe.worker(args.video,output=OUT,arms=ARMS,render=render)
-    elif args.phase=='launch':
-        probe.launch(output=OUT,module=MODULE)
     else:
         globals()[args.phase]()

@@ -6,4 +6,6 @@
 
 覆盖四段 KITTI DEV。每个视频先枚举原 C2 已付费时刻。在每种可用动静表达类别中，从有至少两条同类可观察轨迹的时刻按等距取最多八个。表达用固定哈希选择。排除两向在当前及此前已问的表达–轨迹对。真实前向之前封存计划，所有结果先封存，独立进程才以官方过滤后的 IoU 0.5 匹配计算 Brier、同帧 AUROC、TP/FP 及固定当前 C2/C5 名额下的真匹配数。每个臂的视觉 token 数逐候选核对，模型 SHA 与原冻结教师一致。
 
-ROAD 若比 ORIGINAL、RAW、SHAM 都降低 Brier，且两向固定名额的真匹配数都提高，才推进全视频等费回放。报告含所有失败项。该试验只用四段 DEV，未替换正式六向。单目滚动估计的动静可辨识性受到估计背景和摄像机运动影响。 [单目场景流的相机与场景运动分离限制](https://openaccess.thecvf.com/content/CVPR2025/html/Liang_Zero-Shot_Monocular_Scene_Flow_Estimation_in_the_Wild_CVPR_2025_paper.html)
+ROAD 若比 ORIGINAL、RAW、SHAM 都降低 Brier，且两向固定名额的真匹配数都提高，才推进全视频等费回放。报告含所有失败项。该试验只用四段 DEV，未替换正式六向。单目滚动估计的动静可辨识性受到估计背景和摄像机运动影响。 [单目场景流的相机与场景运动分离限制](https://openaccess.thecvf.com/content/CVPR2025/papers/Liang_Zero-Shot_Monocular_Scene_Flow_Estimation_in_the_Wild_CVPR_2025_paper.pdf#page=8)
+
+若某录像在已登记视野和时钟上无可用名单，保留该录像与真实零覆盖记录，不发起空教师任务。
