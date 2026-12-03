@@ -286,7 +286,90 @@ def summarize(metrics,intervals,audit,reg,seal,receipt,units,seconds):
     print('MACRO',macro, flush=True)
 
 
+def families():
+    from scripts.a800_face_kitti_entailment_scope import predicate
+    from scripts.a800_face_kitti_latest_predicate_capacity import families as broad_scope
+    from scripts.a800_face_predicate_ceiling import hota, matrices
+
+    scopes = ('STRICT','VISUAL_PREDICATES','ALL')
+    arms = ('BASE','OBJECT_QUERIES_HOLD','OBJECT_QUERIES_FRESH')
+    hold,fresh = arms[1:]
+    definition = parent.PUBLIC/(NAME+'_FAMILIES_PROTOCOL.md')
+    official = OUT/'official.json'
+    evidence = read(official)
+    seal = OUT/'before_eval.json'
+    signed = read(seal)
+    assert evidence['source']==sha(seal) and signed['oracle']
+    paths = {}
+    count = defaultdict(lambda:np.zeros(len(scopes),int))
+    total = defaultdict(lambda:np.zeros((len(scopes),len(arms),2,19)))
+    colors = ('body:','worn:','all:','shirt:','tshirt:','coat:','jacket:','shorts:','pants:','jeans:','skirt:')
+    atoms = {'car','vehicle','person','stationary','moving','position:left','position:right',
+             'tshirt','shirt','coat','jacket','shorts','pants','jeans','skirt'}
+
+    for ref,pin in signed['units'].items():
+        r = read(Path(ref))
+        d,v = r['direction'],r['video']
+        if d not in ('C2','C5'):
+            continue
+        assert sha(Path(ref))==pin
+        paths[f'{d}/{v}'] = {}
+        series = []
+        for arm in arms:
+            folder = Path(r['tasks'][arm]['folder'])
+            receipt = folder/'official_completion.json'
+            assert sha(folder/'predictions_seal.json')==r['pins'][arm]
+            signature = sha(receipt)
+            if arm!=arms[0]:
+                assert evidence['files'][str(receipt)]==signature
+            paths[f'{d}/{v}'][arm] = signature
+            series.append(matrices(folder))
+        base = series[0]
+        queries = gaze.subset_metadata('KITTI-V2',v)['episodes']
+        assert all(set(x)=={v+'+'+q['expression_id'] for q in queries} for x in series)
+        for ep in queries:
+            text = ep['query_text']
+            tag = predicate(text)
+            strict = bool(tag and all(x in atoms or x.startswith(colors) for x in tag))
+            allowed = np.asarray([strict,broad_scope(text)[3],True],bool)
+            key = v+'+'+ep['expression_id']
+            count[d] += allowed
+            for i,current in enumerate(series):
+                total[d][:,i] += np.where(allowed[:,None,None],current[key],base[key])
+    assert len(paths)==8
+    completed = read(parent.PUBLIC/(NAME+'.json'))
+    scores = {d:{s:dict(zip(arms,map(hota,values),strict=True)) for s,values in zip(scopes,data,strict=True)}
+              for d,data in total.items()}
+    current = {d:values['BASE']['HOTA'] for d,values in completed['metrics'].items()}
+    for d,group in scores.items():
+        assert abs(group['ALL'][fresh]-completed['metrics'][d][fresh]['HOTA'])<1e-9
+        assert abs(group['ALL'][hold]-completed['metrics'][d][hold]['HOTA'])<1e-9
+        assert abs(group['ALL']['BASE']-current[d])<1e-9
+    dance = read(parent.PUBLIC/'face_dance_dual_readout_20261203.json')
+    conditioned = dict(current,**{d:dance['scores'][d]['RSI_ANY']['HOTA'] for d in ('C1','C6')})
+    gate = completed['goal_first_tier']
+    macro = {s:{name:dict(formal=mean(dict(current,**{d:v[s][name] for d,v in scores.items()}).values()),
+                          conditional=mean(dict(conditioned,**{d:v[s][name] for d,v in scores.items()}).values()))
+                for name in (hold,fresh)} for s in scopes}
+    rows = [[s,*[count[d][i] for d in ('C2','C5')],*[scores[d][s][name] for d in ('C2','C5') for name in (hold,fresh)],
+             *[macro[s][name][label] for label in ('formal','conditional') for name in (hold,fresh)],
+             gate-macro[s][fresh]['formal']] for i,s in enumerate(scopes)]
+    stem = NAME+'_FAMILIES'
+    write(parent.PUBLIC/(stem+'.json'),dict(scores=scores,counts={d:x.tolist() for d,x in count.items()},
+          scopes=scopes,macro=macro,gate=gate,official=sha(official),predictions=sha(seal),inputs=paths,
+          protocol=sha(definition),offline_oracle_uses_GT=True,new_predictions=0,teacher_calls=0))
+    (parent.PUBLIC/(stem+'.md')).write_text('\n\n'.join([
+        '# KITTI 跨句物体观察的可解析表达范围',
+        '【ORACLE，仅诊断】逐表达 TP 加权复算。只替换 C2/C5 名单的相应表达。在条件组合中另外换入已封存 Dance 双读出。FRESH 逐帧使用范围内的当前真值。HOLD 用最近锚点真值。',
+        table(['范围','C2 表达','C5 表达','C2 HOLD','C2 FRESH','C5 HOLD','C5 FRESH',
+               '正式起点六向 HOLD','正式起点六向 FRESH','条件六向 HOLD','条件六向 FRESH','正式 FRESH 距 +15'],rows),
+        'STRICT 的词表只指出哪些语句可按已有语法拆分。通过语法检查仍需要冻结模型或原图几何给出可靠属性。ALL 允许一次观察回答针对该对象的任意表达，信息许可比真实教师更宽。未新建任何名单或调用。',
+        f'[范围登记]({definition.name}) · [完整六方向官评]({NAME}.md) · [机器结果]({stem}.json)',
+    ])+'\n',encoding='utf-8')
+    print('FAMILY MACRO',macro,flush=True)
+
+
 if __name__=='__main__':
     p = ArgumentParser()
-    p.add_argument('stage',choices=('contract','register','oracle','evaluate'))
+    p.add_argument('stage',choices=('contract','register','oracle','evaluate','families'))
     globals()[p.parse_args().stage]()
