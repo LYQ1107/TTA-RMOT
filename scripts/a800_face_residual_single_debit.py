@@ -86,7 +86,12 @@ def contract():
     assert choose(split,book,[mixed],1)[0]==mixed
     unsupported=dict(book[0],probability=0.)
     assert choose(obs,[unsupported,*book[1:]],[event],1)[0] is None
-    print('PASS same-frame exclusion, causal visible donor anchor, and first-slotted replacement',flush=True)
+    numer=np.array([[[1,6],[3,2]],[[2,5],[4,1]]],dtype=float)
+    denom=np.array([[[3,6],[4,3]],[[5,5],[6,3]]],dtype=float)
+    brute=np.max([(numer[a,0]+numer[b,1])/(denom[a,0]+denom[b,1])
+                  for a in range(2) for b in range(2)],axis=0)
+    np.testing.assert_allclose(maximize_pooled_ratio(numer,denom),brute,rtol=0,atol=4e-15)
+    print('PASS same-frame exclusion, causal visible donor anchor, first-slotted replacement, and oracle bound',flush=True)
 
 
 def register_one(args):
@@ -345,7 +350,7 @@ def launch():
         work=[]
         for f,h in read(PLAN)['units'].items():
             assert sha(Path(f))==h
-            z=read(f)
+            z=read(Path(f))
             work.append((z['calls'] if z['selected'] else 0,f,h))
         for n,f,h in sorted(work,reverse=True):
             lane=min(gpus,key=lambda x:weight[x])
@@ -368,7 +373,7 @@ def launch():
     sources={str(PLAN):sha(PLAN)}
     for gpu in conf['lanes']:
         f=OUT/f'lane_{gpu}.json'
-        z=read(f)
+        z=read(Path(f))
         assert z['plan']==sha(PLAN) and not z['GT_open_attempts']
         totals.update(z['units'])
         sources[str(f)]=sha(f)
@@ -378,10 +383,91 @@ def launch():
     print('SEALED',len(totals),flush=True)
 
 
+def paid_address_edit(unit):
+    from scripts.a800_face_proxy_risk import truth
+
+    path,digest=unit
+    assert sha(Path(path))==digest
+    data=read(Path(path))
+    replacement=data['selected']
+    if replacement is None:
+        return None
+    case=data['case']
+    target,video=case['target'],case['evaluated_video']
+    assert not data['GT_open_attempts'] and sha(Path(data['book']))==data['inputs'][data['book']]
+    donor=read(Path(data['book']))[replacement['cost_donor']]
+    metadata=gaze.subset_metadata(target,video)
+    matches=truth(metadata,target,video)
+    queries={row['expression_id']:i for i,row in enumerate(metadata['episodes'])}
+    addresses={tuple(row):i for i,row in enumerate(metadata['videos'][video]['observations'])}
+
+    def classify(query,track,probability):
+        positive=bool(matches[queries[query],addresses[replacement['frame'],track]])
+        yes=probability>=.8
+        return dict(matched=positive,confirmed_target=positive and yes,confirmed_nonmatch=not positive and yes,
+                    probability=probability)
+
+    result={'BASE':classify(donor['query_id'],donor['track_id'],donor['probability'])}
+    for arm,track,p in zip(('SOURCE','RESIDUAL'),replacement['candidate_ids'],replacement['probability'],strict=True):
+        result[arm]=classify(replacement['query']['query_id'],track,p)
+    return f"{case['pair']}/{video}",dict(answers=result,frame=replacement['frame'],
+                                         same_query=donor['query_id']==replacement['query']['query_id'],
+                                         vision_tokens=replacement['vision_tokens'],
+                                         language_tokens=replacement['language_tokens'])
+
+
+def paid_address_audit():
+    before=OUT/'before_GT.json'
+    master=read(before)
+    plan=read(PLAN)
+    assert len(master['units'])==len(plan['units'])==148 and not master['GT_open_attempts']
+    assert master['sources'][str(PLAN)]==sha(PLAN)
+    assert all(sha(Path(path))==digest for path,digest in master['units'].items())
+    with ProcessPoolExecutor(8) as pool:
+        changed=dict(row for row in pool.map(paid_address_edit,plan['units'].items()) if row is not None)
+    rows={}
+    for direction in gaze.PAIRS:
+        subset=[edit for key,edit in changed.items() if key.startswith(direction+'/')]
+        assert len(subset)==plan['scope'][direction]['selected']
+        rows[direction]={arm:{metric:sum(row['answers'][arm][metric] for row in subset)
+                              for metric in ('matched','confirmed_target','confirmed_nonmatch')}
+                         for arm in ('BASE','SOURCE','RESIDUAL')}
+    assert all(x['vision_tokens'][0]==x['vision_tokens'][1] for x in changed.values())
+    language=[x['language_tokens'][1]-x['language_tokens'][0] for x in changed.values()]
+    return dict(seal=sha(before),edits=changed,by_direction=rows,
+                residual_minus_source_language_tokens=dict(sum=sum(language),min=min(language),max=max(language)))
+
+
+def maximize_pooled_ratio(numerator,denominator):
+    """Upper bracket on the best pooled ratio, independently at each IoU threshold."""
+    low=np.zeros(numerator.shape[-1])
+    high=np.ones_like(low)
+    assert np.all(numerator>=0) and np.all(numerator<=denominator+1e-10)
+    assert np.all(denominator.min(axis=0).sum(axis=0)>=1)
+    for _ in range(48):
+        ratio=(low+high)/2
+        attainable=np.max(numerator-ratio*denominator,axis=0).sum(axis=0)>=0
+        low=np.where(attainable,ratio,low)
+        high=np.where(attainable,high,ratio)
+    return high
+
+
+def oracle_capacity(weights,metrics):
+    arms=('BASE','SOURCE','RESIDUAL')
+    videos=sorted(weights['BASE'])
+    all_stats=np.array([[weights[arm][video] for video in videos] for arm in arms])
+    for name,values in zip(arms,all_stats,strict=True):
+        n,d=values.sum(axis=0)
+        np.testing.assert_allclose(100*np.sqrt(n/np.maximum(d,1)).mean(),metrics[name]['HOTA'],atol=1e-9,rtol=0)
+    bound=100*np.sqrt(maximize_pooled_ratio(all_stats[:,:,0],all_stats[:,:,1])).mean()
+    return dict(scope='ORACLE_GT_DIAGNOSTIC',arms=list(arms),videos=len(videos),
+                HOTA_upper_bound=bound,upper_bound_gain=bound-metrics['BASE']['HOTA'])
+
+
 def evaluate():
     contrast=[(a,'BASE') for a in ARMS]+[('RESIDUAL','DEBIT'),('SOURCE','DEBIT'),('RESIDUAL','SOURCE'),
                                        ('RESIDUAL','DONOR_AT_RESIDUAL')]
-    r=common.evaluate(out=OUT,methods=ARMS,expected_units=148,comparisons=contrast)
+    r=common.evaluate(out=OUT,methods=ARMS,expected_units=148,comparisons=contrast,diagnostic=oracle_capacity)
     detail=r['metrics']['native']
     avg={a:mean(z[a]['HOTA'] for z in detail.values()) for a in ('BASE',*ARMS)}
     formal=read(common.PUBLIC/'face_latest_count_identity_20261203.json')['macro']['HOTA']
@@ -393,7 +479,8 @@ def evaluate():
     eq=Counter()
     for a in r['audits'].values():
         eq.update(tested=bool(a['selected']),differences=a['changes'],mismatch=not a['reproduced'])
-    r.update(macro=avg,formal=formal,gates=gate,pass_gate=passed,donor_equality=dict(eq))
+    audit=paid_address_audit()
+    r.update(macro=avg,formal=formal,gates=gate,pass_gate=passed,donor_equality=dict(eq),paid_address_audit=audit)
     write(common.PUBLIC/(NAME+'.json'),r)
     rows=[[d,a,*[m[x] for x in ('HOTA','DetA','AssA','IDF1','rows','TP50','FP50')]] for d,z in detail.items() for a,m in z.items()]
     gaps=[[d,round(z['DEBIT']['HOTA']-z['BASE']['HOTA'],6),
@@ -403,16 +490,33 @@ def evaluate():
            round(z['RESIDUAL']['HOTA']-z['DONOR_AT_RESIDUAL']['HOTA'],6)]
           for d,z in detail.items()]
     scopes=read(PLAN)['scope']
+    address_rows=[[d,a,*x.values()] for d,z in audit['by_direction'].items() for a,x in z.items()]
+    changed_rows=np.sum([x['RESIDUAL'] for x in r['fixed_match_edits'].values()],axis=0)
+    interval_rows=[[d,z['clusters'],*(
+        '['+', '.join(f'{v:+.6f}' for v in z['intervals'][name])+']'
+        for name in ('RESIDUAL-BASE','RESIDUAL-DEBIT','RESIDUAL-SOURCE'))]
+        for d,z in r['intervals'].items()]
+    capacity=r['posthoc_diagnostic']
     report=['# 同费首次榜外换址和撤槽的全量官评',
             f'准入 {passed}。全部 148 个方向–视频和 3,506 查询，原已付费 14,038 个槽，新增教师 0。',
             'BASE 为 DONOR。源和残差提名两臂改问同一个槽。DEBIT 保留槽的消费并禁止该答复写入。',
+            '每个视频只改首次通过保护的一槽，后续地址保持原时钟，各臂按实际收到的证据重算。这是单槽反事实回放。',
             table(['方向','方案','HOTA','DetA','AssA','IDF1','行数','TP50','FP50'],rows),
             table(['方案','六向宏 HOTA'],list(avg.items())),
             table(['方向','撤槽效应','源答复相对撤槽','残差答复相对撤槽','固定原人数的排序差','固定新人数的排序差'],gaps),
             table(['方向','原付费槽','改问视频','同原句','已有肯定保护'],
                   [[d,z['calls'],z['selected'],z.get('same_query',0),z.get('retained_query_anchor',0)] for d,z in scopes.items()]),
+            '下表只统计改问位置。用封存的 IoU 一对一匹配标注，教师答复以 p≥.8 计为确认。',
+            table(['方向','答复','匹配候选','正确确认','错误确认'],address_rows),
+            '两种新问的视觉 token 逐对相等。坐标和文本序列产生的语言 token 差异单独记录在机器文件。',
+            f'复用固定匹配表时，RESIDUAL 新增／移除匹配行 {changed_rows[0]}／{changed_rows[1]}，新增／移除非匹配行 {changed_rows[2]}／{changed_rows[3]}。',
+            table(['方向','聚类数','残差−原答 95% CI','残差−撤槽 95% CI','残差−源 95% CI'],interval_rows),
+            'SportsMOT 按原物理录像聚类，Dance 按视频聚类。KITTI-V2 各四段，只报点值。',
+            '【ORACLE，仅诊断】封存后用官方逐视频统计计算上界。在每个 IoU 阈值独立选择各视频的原问、源提名或残差提名。不同阈值可以选不同臂，所得分数是对这批已测首槽的放宽上界。',
+            table(['方向','HOTA 上界','相对原问上界差'],[[d,x['HOTA_upper_bound'],x['upper_bound_gain']] for d,x in capacity.items()]),
             f"改址录像上的独立 F25 复现校对共 {eq['tested']} 段，逐行差异 {eq['differences']}，差异录像 {eq['mismatch']}。",
             f"全名单先封存再官评，生成 GT 打开为 0，独立复算误差为 0.0，原正式参照 {formal:.6f}。",
+            f"分片回放墙钟 {r['generated_seconds']:.1f} 秒，独立官评 {r['eval_seconds']:.1f} 秒。回放从封存的特征和答复起算。",
             f'[原登记]({NAME}_PROTOCOL.md) · [逐录像、区间和封存]({NAME}.json)']
     (common.PUBLIC/(NAME+'.md')).write_text('\n\n'.join(report)+'\n')
     print('RESULT',avg,gate,gaps,eq,flush=True)

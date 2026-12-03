@@ -306,7 +306,8 @@ def row_edits(u, methods=METHODS):
     return r
 
 
-def evaluate(out=OUT, methods=METHODS, expected_units=164, slice_report=context.slices, comparisons=None):
+def evaluate(out=OUT, methods=METHODS, expected_units=164, slice_report=context.slices, comparisons=None,
+             diagnostic=None):
     from flex_uda.a100.fast_evaluation_reuse import evaluate_many
     from scripts.a800_face_visual_credit_validation import cluster
     t0=perf_counter()
@@ -349,6 +350,7 @@ def evaluate(out=OUT, methods=METHODS, expected_units=164, slice_report=context.
             local[str(f)]=sha(f)
         sections={}
         intervals={}
+        diagnostics={}
         category=read(fair.CATEGORY)['mapping']
         for g in ('native','TAPE','UNIFORM'):
             sections[g]={}
@@ -374,6 +376,8 @@ def evaluate(out=OUT, methods=METHODS, expected_units=164, slice_report=context.
                         score['slices']=slice_report(t,queries)
                     metrics[method]=score
                 sections[g][d]=metrics
+                if g=='native' and diagnostic is not None:
+                    diagnostics[d]=diagnostic(weights,metrics)
                 if g=='native' and target!='KITTI-V2':
                     pairs=comparisons or [(a,'BASE') for a in methods]+[('RECURSIVE',methods[0])]
                     intervals[d]=cluster(weights,metrics,pairs)
@@ -385,6 +389,8 @@ def evaluate(out=OUT, methods=METHODS, expected_units=164, slice_report=context.
            receipt=sha(receipt),generated_seconds=master['seconds'],eval_seconds=perf_counter()-t0,
            scope=master['totals'],GT_open_attempts=0,teacher_new_calls=0,fixed_match_edits=rows,
            audits={f'{g}/{key}':u['audit'] for (g,key),u in raw.items()})
+    if diagnostic is not None:
+        r['posthoc_diagnostic']=diagnostics
     return r
 
 
