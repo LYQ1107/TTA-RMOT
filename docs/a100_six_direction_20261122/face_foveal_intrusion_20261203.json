@@ -1,0 +1,5264 @@
+{
+  "groups": {
+    "Dance": {
+      "delta": 0.0625,
+      "interval": {
+        "estimated_delta": 0.0625,
+        "bounds": [
+          0.0,
+          0.21428571428571427
+        ],
+        "videos": 6
+      },
+      "passed": false,
+      "metrics": {
+        "FULL": {
+          "mixed": 8,
+          "hits": 5.0,
+          "fixed": 27,
+          "tp": 45,
+          "fp": 40,
+          "recall": 0.9,
+          "brier": 0.33877348111972033
+        },
+        "CLEAN": {
+          "mixed": 8,
+          "hits": 5.5,
+          "fixed": 28,
+          "tp": 48,
+          "fp": 39,
+          "recall": 0.96,
+          "brier": 0.32929062054621944
+        },
+        "PLACEBO": {
+          "mixed": 8,
+          "hits": 5.0,
+          "fixed": 27,
+          "tp": 47,
+          "fp": 40,
+          "recall": 0.94,
+          "brier": 0.33385364997398675
+        }
+      }
+    },
+    "SportsMOT": {
+      "delta": 0.025,
+      "interval": {
+        "estimated_delta": 0.025,
+        "bounds": [
+          0.0,
+          0.08333333333333333
+        ],
+        "videos": 11
+      },
+      "passed": false,
+      "metrics": {
+        "FULL": {
+          "mixed": 20,
+          "hits": 17.5,
+          "fixed": 35,
+          "tp": 56,
+          "fp": 21,
+          "recall": 1.0,
+          "brier": 0.20929533282164917
+        },
+        "CLEAN": {
+          "mixed": 20,
+          "hits": 18.0,
+          "fixed": 35,
+          "tp": 56,
+          "fp": 20,
+          "recall": 1.0,
+          "brier": 0.19908179940525875
+        },
+        "PLACEBO": {
+          "mixed": 20,
+          "hits": 18.0,
+          "fixed": 36,
+          "tp": 56,
+          "fp": 21,
+          "recall": 1.0,
+          "brier": 0.20884033036959726
+        }
+      }
+    },
+    "KITTI-V2": {
+      "delta": 0.0,
+      "interval": {
+        "bounds": null
+      },
+      "passed": false,
+      "metrics": {
+        "FULL": {
+          "mixed": 12,
+          "hits": 12.0,
+          "fixed": 12,
+          "tp": 11,
+          "fp": 15,
+          "recall": 0.9166666666666666,
+          "brier": 0.23511477946661985
+        },
+        "CLEAN": {
+          "mixed": 12,
+          "hits": 12.0,
+          "fixed": 12,
+          "tp": 11,
+          "fp": 15,
+          "recall": 0.9166666666666666,
+          "brier": 0.22731633212130803
+        },
+        "PLACEBO": {
+          "mixed": 12,
+          "hits": 12.0,
+          "fixed": 12,
+          "tp": 11,
+          "fp": 15,
+          "recall": 0.9166666666666666,
+          "brier": 0.24569951909450957
+        }
+      }
+    }
+  },
+  "directions": {
+    "C5": [
+      {
+        "video": "0005",
+        "frame": 66,
+        "tracks": [
+          17,
+          10
+        ],
+        "query": "light-colored-cars",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            0.92578125,
+            0.6796875
+          ],
+          "CLEAN": [
+            0.95703125,
+            0.6796875
+          ],
+          "PLACEBO": [
+            0.87890625,
+            0.6796875
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          215,
+          0
+        ]
+      },
+      {
+        "video": "0005",
+        "frame": 68,
+        "tracks": [
+          17,
+          3
+        ],
+        "query": "cars-of-the-color-black-can-be-seen-on-the-left-side",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.22265625,
+            0.0203857421875
+          ],
+          "CLEAN": [
+            0.2021484375,
+            0.0203857421875
+          ],
+          "PLACEBO": [
+            0.2451171875,
+            0.0203857421875
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          209,
+          0
+        ]
+      },
+      {
+        "video": "0005",
+        "frame": 76,
+        "tracks": [
+          17,
+          15
+        ],
+        "query": "cars-positioned-to-the-left-are-silver",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            0.953125,
+            0.09521484375
+          ],
+          "CLEAN": [
+            0.8671875,
+            0.04736328125
+          ],
+          "PLACEBO": [
+            0.90625,
+            0.07568359375
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          344,
+          246
+        ]
+      },
+      {
+        "video": "0005",
+        "frame": 77,
+        "tracks": [
+          17,
+          15
+        ],
+        "query": "automobiles-in-light-hues-can-be-found-on-the-left",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            0.81640625,
+            0.037353515625
+          ],
+          "CLEAN": [
+            0.81640625,
+            0.037353515625
+          ],
+          "PLACEBO": [
+            0.81640625,
+            0.04736328125
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          392,
+          239
+        ]
+      },
+      {
+        "video": "0005",
+        "frame": 78,
+        "tracks": [
+          18,
+          17
+        ],
+        "query": "cars-moving-in-the-same-direction-are-black",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            0.9765625,
+            0.70703125
+          ],
+          "CLEAN": [
+            0.97265625,
+            0.73046875
+          ],
+          "PLACEBO": [
+            0.97265625,
+            0.8359375
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          177,
+          427
+        ]
+      },
+      {
+        "video": "0005",
+        "frame": 172,
+        "tracks": [
+          3,
+          21
+        ],
+        "query": "black-cars-heading-in-the-same-direction",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            0.9453125,
+            0.87890625
+          ],
+          "CLEAN": [
+            0.9453125,
+            0.89453125
+          ],
+          "PLACEBO": [
+            0.9453125,
+            0.93359375
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          0,
+          226
+        ]
+      },
+      {
+        "video": "0011",
+        "frame": 24,
+        "tracks": [
+          8,
+          91
+        ],
+        "query": "cars-on-the-right",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            0.9453125,
+            0.8359375
+          ],
+          "CLEAN": [
+            0.953125,
+            0.8359375
+          ],
+          "PLACEBO": [
+            0.95703125,
+            0.8359375
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          13008,
+          0
+        ]
+      },
+      {
+        "video": "0011",
+        "frame": 25,
+        "tracks": [
+          4,
+          6
+        ],
+        "query": "light-hued-cars-that-are-currently-moving",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.07568359375,
+            0.3203125
+          ],
+          "CLEAN": [
+            0.07568359375,
+            0.6796875
+          ],
+          "PLACEBO": [
+            0.07568359375,
+            0.4375
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          0,
+          2528
+        ]
+      },
+      {
+        "video": "0013",
+        "frame": 76,
+        "tracks": [
+          44,
+          36
+        ],
+        "query": "the-pedestrians-are-wearing-a-white-t-shirt",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.408203125,
+            0.0140380859375
+          ],
+          "CLEAN": [
+            0.349609375,
+            0.0140380859375
+          ],
+          "PLACEBO": [
+            0.408203125,
+            0.0140380859375
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          672,
+          0
+        ]
+      },
+      {
+        "video": "0013",
+        "frame": 89,
+        "tracks": [
+          58,
+          44
+        ],
+        "query": "the-pedestrians-are-wearing-a-white-t-shirt-and-are-accompanied-by-a-bicycle",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.1826171875,
+            0.00860595703125
+          ],
+          "CLEAN": [
+            0.1826171875,
+            0.00970458984375
+          ],
+          "PLACEBO": [
+            0.1826171875,
+            0.006683349609375
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          0,
+          2299
+        ]
+      },
+      {
+        "video": "0013",
+        "frame": 258,
+        "tracks": [
+          102,
+          104
+        ],
+        "query": "people-wearing-white-t-shirt",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            0.99609375,
+            0.26953125
+          ],
+          "CLEAN": [
+            0.99609375,
+            0.04736328125
+          ],
+          "PLACEBO": [
+            0.99609375,
+            0.376953125
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          352,
+          696
+        ]
+      },
+      {
+        "video": "0013",
+        "frame": 331,
+        "tracks": [
+          140,
+          132
+        ],
+        "query": "men-wearing-white-t-shirt",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.98828125,
+            0.8515625
+          ],
+          "CLEAN": [
+            0.98828125,
+            0.81640625
+          ],
+          "PLACEBO": [
+            0.98828125,
+            0.89453125
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          0,
+          2176
+        ]
+      },
+      {
+        "video": "0013",
+        "frame": 332,
+        "tracks": [
+          140,
+          126
+        ],
+        "query": "the-individuals-with-the-bike-are-wearing-a-white-t-shirt",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.8671875,
+            0.0179443359375
+          ],
+          "CLEAN": [
+            0.8671875,
+            0.0203857421875
+          ],
+          "PLACEBO": [
+            0.8671875,
+            0.015869140625
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          0,
+          1428
+        ]
+      },
+      {
+        "video": "0019",
+        "frame": 634,
+        "tracks": [
+          75,
+          374
+        ],
+        "query": "parked-autos",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            0.9921875,
+            0.015869140625
+          ],
+          "CLEAN": [
+            0.99609375,
+            0.015869140625
+          ],
+          "PLACEBO": [
+            0.99609375,
+            0.015869140625
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          1330,
+          0
+        ]
+      }
+    ],
+    "C1": [
+      {
+        "video": "dancetrack0025",
+        "frame": 98,
+        "tracks": [
+          167,
+          184
+        ],
+        "query": "dancing-person-dressed-all-in-brown",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.99609375,
+            0.99609375
+          ],
+          "CLEAN": [
+            0.99609375,
+            0.9921875
+          ],
+          "PLACEBO": [
+            0.99609375,
+            0.99609375
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          0,
+          3128
+        ]
+      },
+      {
+        "video": "dancetrack0025",
+        "frame": 175,
+        "tracks": [
+          168,
+          171
+        ],
+        "query": "dancing-person-with-black-shirt-and-brown-pants",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.033203125,
+            0.408203125
+          ],
+          "CLEAN": [
+            0.22265625,
+            0.408203125
+          ],
+          "PLACEBO": [
+            0.033203125,
+            0.408203125
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          3649,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0010",
+        "frame": 520,
+        "tracks": [
+          56,
+          55
+        ],
+        "query": "dancing-person-dressed-all-in-black",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.408203125,
+            0.033203125
+          ],
+          "CLEAN": [
+            0.09521484375,
+            0.04736328125
+          ],
+          "PLACEBO": [
+            0.5,
+            0.033203125
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          27547,
+          19152
+        ]
+      },
+      {
+        "video": "dancetrack0058",
+        "frame": 911,
+        "tracks": [
+          505,
+          517
+        ],
+        "query": "dancing-person-with-gray-shirt-and-black-pants",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.9609375,
+            0.5625
+          ],
+          "CLEAN": [
+            0.9453125,
+            0.75390625
+          ],
+          "PLACEBO": [
+            0.9609375,
+            0.59375
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          10293,
+          17225
+        ]
+      },
+      {
+        "video": "dancetrack0005",
+        "frame": 778,
+        "tracks": [
+          19,
+          29
+        ],
+        "query": "dancing-person-dressed-all-in-black",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.9765625,
+            0.98046875
+          ],
+          "CLEAN": [
+            0.98046875,
+            0.98046875
+          ],
+          "PLACEBO": [
+            0.98046875,
+            0.98046875
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          50034,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0005",
+        "frame": 868,
+        "tracks": [
+          26,
+          30
+        ],
+        "query": "dancing-person-dressed-all-in-black",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            0.053466796875,
+            0.984375
+          ],
+          "CLEAN": [
+            0.029296875,
+            0.984375
+          ],
+          "PLACEBO": [
+            0.033203125,
+            0.984375
+          ]
+        },
+        "truth": [
+          false,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          81023,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0077",
+        "frame": 441,
+        "tracks": [
+          861,
+          876
+        ],
+        "query": "dancing-person-dressed-all-in-black",
+        "mixed": true,
+        "rank": {
+          "FULL": 0.5,
+          "CLEAN": 0.5,
+          "PLACEBO": 0.5,
+          "CURRENT": 0.5
+        },
+        "prob": {
+          "FULL": [
+            0.99609375,
+            0.99609375
+          ],
+          "CLEAN": [
+            0.99609375,
+            0.99609375
+          ],
+          "PLACEBO": [
+            0.99609375,
+            0.99609375
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          31724,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0077",
+        "frame": 494,
+        "tracks": [
+          858,
+          877
+        ],
+        "query": "dancing-person-dressed-all-in-black",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            1.0,
+            0.9921875
+          ],
+          "CLEAN": [
+            0.99609375,
+            0.9921875
+          ],
+          "PLACEBO": [
+            0.99609375,
+            0.9921875
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          30093,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0073",
+        "frame": 168,
+        "tracks": [
+          806,
+          820
+        ],
+        "query": "dancing-person-dressed-all-in-black",
+        "mixed": true,
+        "rank": {
+          "FULL": 0.0,
+          "CLEAN": 0.5,
+          "PLACEBO": 0.0,
+          "CURRENT": 0.0
+        },
+        "prob": {
+          "FULL": [
+            0.9921875,
+            0.99609375
+          ],
+          "CLEAN": [
+            0.99609375,
+            0.99609375
+          ],
+          "PLACEBO": [
+            0.9921875,
+            0.99609375
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": true,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          29051,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0014",
+        "frame": 85,
+        "tracks": [
+          69,
+          72
+        ],
+        "query": "dancing-person-dressed-all-in-purple",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.119140625,
+            0.0260009765625
+          ],
+          "CLEAN": [
+            0.0849609375,
+            0.029296875
+          ],
+          "PLACEBO": [
+            0.1640625,
+            0.0179443359375
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          9846,
+          9648
+        ]
+      },
+      {
+        "video": "dancetrack0014",
+        "frame": 89,
+        "tracks": [
+          69,
+          73
+        ],
+        "query": "dancing-person-dressed-all-in-purple",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.06005859375,
+            0.81640625
+          ],
+          "CLEAN": [
+            0.06005859375,
+            0.81640625
+          ],
+          "PLACEBO": [
+            0.07568359375,
+            0.81640625
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          8537,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0079",
+        "frame": 387,
+        "tracks": [
+          881,
+          882
+        ],
+        "query": "dancing-person-with-yellow-Tshirt-and-black-pants",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            1.0,
+            0.8671875
+          ],
+          "CLEAN": [
+            1.0,
+            0.81640625
+          ],
+          "PLACEBO": [
+            1.0,
+            0.87890625
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          11158,
+          8300
+        ]
+      },
+      {
+        "video": "dancetrack0079",
+        "frame": 388,
+        "tracks": [
+          894,
+          888
+        ],
+        "query": "dancing-person-with-white-Tshirt-and-black-pants",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            1.0,
+            0.0179443359375
+          ],
+          "CLEAN": [
+            1.0,
+            0.0179443359375
+          ],
+          "PLACEBO": [
+            1.0,
+            0.0179443359375
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          9504,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0081",
+        "frame": 3,
+        "tracks": [
+          920,
+          919
+        ],
+        "query": "dacning-person-with-white-Tshirt-and-purple-pants",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.9140625,
+            0.81640625
+          ],
+          "CLEAN": [
+            0.9140625,
+            0.9140625
+          ],
+          "PLACEBO": [
+            0.9140625,
+            0.81640625
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          0,
+          4349
+        ]
+      },
+      {
+        "video": "dancetrack0019",
+        "frame": 400,
+        "tracks": [
+          122,
+          132
+        ],
+        "query": "dancing-person-dressed-all-in-white",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.8671875,
+            0.984375
+          ],
+          "CLEAN": [
+            0.8515625,
+            0.9921875
+          ],
+          "PLACEBO": [
+            0.8515625,
+            0.9921875
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          6972,
+          8479
+        ]
+      },
+      {
+        "video": "dancetrack0019",
+        "frame": 435,
+        "tracks": [
+          122,
+          134
+        ],
+        "query": "dancing-person-dressed-all-in-white",
+        "mixed": true,
+        "rank": {
+          "FULL": 0.0,
+          "CLEAN": 0.0,
+          "PLACEBO": 0.0,
+          "CURRENT": 0.0
+        },
+        "prob": {
+          "FULL": [
+            0.1328125,
+            0.953125
+          ],
+          "CLEAN": [
+            0.0849609375,
+            0.953125
+          ],
+          "PLACEBO": [
+            0.1484375,
+            0.953125
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          7118,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0090",
+        "frame": 170,
+        "tracks": [
+          985,
+          999
+        ],
+        "query": "dancing-person-with-black-shirt-and-blue-pants",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.9140625,
+            0.90625
+          ],
+          "CLEAN": [
+            0.9140625,
+            0.90625
+          ],
+          "PLACEBO": [
+            0.8671875,
+            0.90625
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          9288,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0090",
+        "frame": 265,
+        "tracks": [
+          986,
+          1003
+        ],
+        "query": "dancing-person-dressed-all-in-black",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.984375,
+            0.99609375
+          ],
+          "CLEAN": [
+            0.9609375,
+            0.99609375
+          ],
+          "PLACEBO": [
+            0.984375,
+            0.99609375
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          17900,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0097",
+        "frame": 1087,
+        "tracks": [
+          1125,
+          1129
+        ],
+        "query": "dancing-person-with-gray-shirt-and-black-pants",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.119140625,
+            0.0179443359375
+          ],
+          "CLEAN": [
+            0.408203125,
+            0.0179443359375
+          ],
+          "PLACEBO": [
+            0.2451171875,
+            0.0179443359375
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          60455,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0094",
+        "frame": 3,
+        "tracks": [
+          1039,
+          1041
+        ],
+        "query": "dancing-person-dressed-all-in-brown",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.99609375,
+            1.0
+          ],
+          "CLEAN": [
+            0.9921875,
+            1.0
+          ],
+          "PLACEBO": [
+            0.99609375,
+            1.0
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          10243,
+          21272
+        ]
+      },
+      {
+        "video": "dancetrack0094",
+        "frame": 4,
+        "tracks": [
+          1039,
+          1041
+        ],
+        "query": "dancing-person-dressed-all-in-brown",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.9921875,
+            1.0
+          ],
+          "CLEAN": [
+            0.98828125,
+            1.0
+          ],
+          "PLACEBO": [
+            0.9921875,
+            1.0
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          10321,
+          22240
+        ]
+      },
+      {
+        "video": "dancetrack0007",
+        "frame": 13,
+        "tracks": [
+          38,
+          39
+        ],
+        "query": "dancing-person-dressed-all-in-white",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.99609375,
+            1.0
+          ],
+          "CLEAN": [
+            1.0,
+            1.0
+          ],
+          "PLACEBO": [
+            0.99609375,
+            1.0
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          11172,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0007",
+        "frame": 731,
+        "tracks": [
+          38,
+          41
+        ],
+        "query": "dancing-person-dressed-all-in-white",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            1.0,
+            1.0
+          ],
+          "CLEAN": [
+            1.0,
+            1.0
+          ],
+          "PLACEBO": [
+            1.0,
+            1.0
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          8556,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0007",
+        "frame": 1008,
+        "tracks": [
+          32,
+          46
+        ],
+        "query": "dancing-person-dressed-all-in-white",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            1.0,
+            1.0
+          ],
+          "CLEAN": [
+            1.0,
+            1.0
+          ],
+          "PLACEBO": [
+            1.0,
+            1.0
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          15164,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0034",
+        "frame": 287,
+        "tracks": [
+          268,
+          266
+        ],
+        "query": "dancing-person-dressed-all-in-green",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.0028076171875,
+            0.000911712646484375
+          ],
+          "CLEAN": [
+            0.00360107421875,
+            0.000431060791015625
+          ],
+          "PLACEBO": [
+            0.00193023681640625,
+            0.000431060791015625
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          7650,
+          29040
+        ]
+      },
+      {
+        "video": "dancetrack0034",
+        "frame": 302,
+        "tracks": [
+          276,
+          289
+        ],
+        "query": "dancing-person-with-gray-shirt-and-black-pants",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.8359375,
+            0.97265625
+          ],
+          "CLEAN": [
+            0.796875,
+            0.93359375
+          ],
+          "PLACEBO": [
+            0.796875,
+            0.9765625
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          6264,
+          10459
+        ]
+      },
+      {
+        "video": "dancetrack0026",
+        "frame": 5,
+        "tracks": [
+          217,
+          224
+        ],
+        "query": "dancing-person-dressed-all-in-white",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.99609375,
+            0.99609375
+          ],
+          "CLEAN": [
+            0.99609375,
+            0.99609375
+          ],
+          "PLACEBO": [
+            0.99609375,
+            0.99609375
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          8123,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0035",
+        "frame": 481,
+        "tracks": [
+          330,
+          338
+        ],
+        "query": "dancing-person-with-gray-shirt-and-black-pants",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.053466796875,
+            0.0260009765625
+          ],
+          "CLEAN": [
+            0.119140625,
+            0.0673828125
+          ],
+          "PLACEBO": [
+            0.0673828125,
+            0.0419921875
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          9884,
+          13916
+        ]
+      },
+      {
+        "video": "dancetrack0035",
+        "frame": 560,
+        "tracks": [
+          330,
+          325
+        ],
+        "query": "dancing-person-with-gray-shirt-and-black-pants",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.09521484375,
+            0.22265625
+          ],
+          "CLEAN": [
+            0.1640625,
+            0.1328125
+          ],
+          "PLACEBO": [
+            0.0673828125,
+            0.2451171875
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          29569,
+          22385
+        ]
+      },
+      {
+        "video": "dancetrack0043",
+        "frame": 7,
+        "tracks": [
+          439,
+          444
+        ],
+        "query": "dancing-person-dressed-all-in-white",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            1.0,
+            1.0
+          ],
+          "CLEAN": [
+            1.0,
+            1.0
+          ],
+          "PLACEBO": [
+            1.0,
+            1.0
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          35030,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0041",
+        "frame": 5,
+        "tracks": [
+          349,
+          350
+        ],
+        "query": "dancing-person-dressed-all-in-black",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.9609375,
+            0.349609375
+          ],
+          "CLEAN": [
+            0.9609375,
+            0.9609375
+          ],
+          "PLACEBO": [
+            0.9453125,
+            0.53125
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          4775,
+          13449
+        ]
+      },
+      {
+        "video": "dancetrack0041",
+        "frame": 9,
+        "tracks": [
+          347,
+          351
+        ],
+        "query": "dancing-person-dressed-all-in-black",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.98046875,
+            0.9765625
+          ],
+          "CLEAN": [
+            0.9609375,
+            0.9765625
+          ],
+          "PLACEBO": [
+            0.953125,
+            0.9765625
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          7779,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0047",
+        "frame": 1114,
+        "tracks": [
+          472,
+          498
+        ],
+        "query": "dancing-person-dressed-all-in-black",
+        "mixed": true,
+        "rank": {
+          "FULL": 0.5,
+          "CLEAN": 0.5,
+          "PLACEBO": 0.5,
+          "CURRENT": 0.5
+        },
+        "prob": {
+          "FULL": [
+            0.99609375,
+            0.99609375
+          ],
+          "CLEAN": [
+            0.99609375,
+            0.99609375
+          ],
+          "PLACEBO": [
+            0.99609375,
+            0.99609375
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          0,
+          7927
+        ]
+      }
+    ],
+    "C3": [
+      {
+        "video": "v_0kUtTtmLaJA_c006",
+        "frame": 47,
+        "tracks": [
+          4,
+          3
+        ],
+        "query": "The-libero-of-the-left-side-team.",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            0.92578125,
+            0.87890625
+          ],
+          "CLEAN": [
+            0.92578125,
+            0.8515625
+          ],
+          "PLACEBO": [
+            0.92578125,
+            0.87890625
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          0,
+          1121
+        ]
+      },
+      {
+        "video": "v_0kUtTtmLaJA_c006",
+        "frame": 218,
+        "tracks": [
+          3,
+          15
+        ],
+        "query": "left-side-team-player",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            0.9765625,
+            0.90625
+          ],
+          "CLEAN": [
+            0.9765625,
+            0.93359375
+          ],
+          "PLACEBO": [
+            0.9765625,
+            0.92578125
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          0,
+          748
+        ]
+      },
+      {
+        "video": "v_00HRwkvvjtQ_c003",
+        "frame": 2,
+        "tracks": [
+          7,
+          4
+        ],
+        "query": "dark-side-team-player",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 0.5,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            0.9921875,
+            0.98828125
+          ],
+          "CLEAN": [
+            0.9921875,
+            0.9921875
+          ],
+          "PLACEBO": [
+            0.9921875,
+            0.98828125
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": false,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          0,
+          4591
+        ]
+      },
+      {
+        "video": "v_00HRwkvvjtQ_c003",
+        "frame": 714,
+        "tracks": [
+          1,
+          2
+        ],
+        "query": "dark-side-team-player",
+        "mixed": true,
+        "rank": {
+          "FULL": 0.5,
+          "CLEAN": 1.0,
+          "PLACEBO": 0.5,
+          "CURRENT": 0.5
+        },
+        "prob": {
+          "FULL": [
+            0.984375,
+            0.984375
+          ],
+          "CLEAN": [
+            0.984375,
+            0.97265625
+          ],
+          "PLACEBO": [
+            0.984375,
+            0.984375
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          0,
+          3541
+        ]
+      },
+      {
+        "video": "v_00HRwkvvjtQ_c003",
+        "frame": 926,
+        "tracks": [
+          6,
+          23
+        ],
+        "query": "light-side-team-player",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.984375,
+            0.98828125
+          ],
+          "CLEAN": [
+            0.984375,
+            0.98828125
+          ],
+          "PLACEBO": [
+            0.984375,
+            0.984375
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          0,
+          2690
+        ]
+      },
+      {
+        "video": "v_00HRwkvvjtQ_c003",
+        "frame": 972,
+        "tracks": [
+          14,
+          3
+        ],
+        "query": "player-in-blue-clothes",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            1.0,
+            0.77734375
+          ],
+          "CLEAN": [
+            0.99609375,
+            0.77734375
+          ],
+          "PLACEBO": [
+            1.0,
+            0.77734375
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          4180,
+          0
+        ]
+      },
+      {
+        "video": "v_9MHDmAMxO5I_c006",
+        "frame": 39,
+        "tracks": [
+          5,
+          3
+        ],
+        "query": "The-libero-of-the-left-side-team.",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.9140625,
+            0.65234375
+          ],
+          "CLEAN": [
+            0.9140625,
+            0.65234375
+          ],
+          "PLACEBO": [
+            0.90625,
+            0.65234375
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          1683,
+          0
+        ]
+      },
+      {
+        "video": "v_9MHDmAMxO5I_c006",
+        "frame": 47,
+        "tracks": [
+          5,
+          10
+        ],
+        "query": "left-side-team-player",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            0.90625,
+            0.98828125
+          ],
+          "CLEAN": [
+            0.9140625,
+            0.98828125
+          ],
+          "PLACEBO": [
+            0.89453125,
+            0.98828125
+          ]
+        },
+        "truth": [
+          false,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          1726,
+          0
+        ]
+      },
+      {
+        "video": "v_9MHDmAMxO5I_c006",
+        "frame": 96,
+        "tracks": [
+          13,
+          9
+        ],
+        "query": "left-side-team-player",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.9765625,
+            0.81640625
+          ],
+          "CLEAN": [
+            0.984375,
+            0.81640625
+          ],
+          "PLACEBO": [
+            0.97265625,
+            0.77734375
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          2638,
+          1617
+        ]
+      },
+      {
+        "video": "v_4r8QL_wglzQ_c001",
+        "frame": 567,
+        "tracks": [
+          2,
+          20
+        ],
+        "query": "basketball-player-in-red-clothes",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.99609375,
+            0.99609375
+          ],
+          "CLEAN": [
+            0.99609375,
+            0.99609375
+          ],
+          "PLACEBO": [
+            0.99609375,
+            0.99609375
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          0,
+          1904
+        ]
+      },
+      {
+        "video": "v_4r8QL_wglzQ_c001",
+        "frame": 784,
+        "tracks": [
+          6,
+          18
+        ],
+        "query": "dark-side-team-player",
+        "mixed": true,
+        "rank": {
+          "FULL": 0.5,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 0.5
+        },
+        "prob": {
+          "FULL": [
+            0.98046875,
+            0.98046875
+          ],
+          "CLEAN": [
+            0.97265625,
+            0.984375
+          ],
+          "PLACEBO": [
+            0.98046875,
+            0.984375
+          ]
+        },
+        "truth": [
+          false,
+          true
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          1889,
+          5086
+        ]
+      },
+      {
+        "video": "v_2QhNRucNC7E_c017",
+        "frame": 313,
+        "tracks": [
+          6,
+          23
+        ],
+        "query": "football-player-in-blue-clothes-and-white-shorts",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.00970458984375,
+            0.2021484375
+          ],
+          "CLEAN": [
+            0.00970458984375,
+            0.0203857421875
+          ],
+          "PLACEBO": [
+            0.00970458984375,
+            0.1484375
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          0,
+          854
+        ]
+      },
+      {
+        "video": "v_2QhNRucNC7E_c017",
+        "frame": 329,
+        "tracks": [
+          12,
+          17
+        ],
+        "query": "football-player-in-blue-clothes-and-white-shorts",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            0.9921875,
+            0.0260009765625
+          ],
+          "CLEAN": [
+            0.9921875,
+            0.00360107421875
+          ],
+          "PLACEBO": [
+            0.9921875,
+            0.0179443359375
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          0,
+          596
+        ]
+      },
+      {
+        "video": "v_2QhNRucNC7E_c017",
+        "frame": 398,
+        "tracks": [
+          29,
+          37
+        ],
+        "query": "football-player-in-yellow-clothes-and-black-shorts",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            1.0,
+            0.99609375
+          ],
+          "CLEAN": [
+            1.0,
+            0.99609375
+          ],
+          "PLACEBO": [
+            1.0,
+            0.99609375
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          0,
+          612
+        ]
+      },
+      {
+        "video": "v_cC2mHWqMcjk_c007",
+        "frame": 245,
+        "tracks": [
+          11,
+          7
+        ],
+        "query": "right-side-team-player",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.9921875,
+            0.96875
+          ],
+          "CLEAN": [
+            0.9921875,
+            0.96875
+          ],
+          "PLACEBO": [
+            0.9921875,
+            0.9609375
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          0,
+          1842
+        ]
+      },
+      {
+        "video": "v_cC2mHWqMcjk_c007",
+        "frame": 570,
+        "tracks": [
+          3,
+          6
+        ],
+        "query": "left-side-team-player",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.96875,
+            0.953125
+          ],
+          "CLEAN": [
+            0.96875,
+            0.94140625
+          ],
+          "PLACEBO": [
+            0.96875,
+            0.9453125
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          0,
+          950
+        ]
+      },
+      {
+        "video": "v_cC2mHWqMcjk_c007",
+        "frame": 594,
+        "tracks": [
+          8,
+          5
+        ],
+        "query": "right-side-team-player",
+        "mixed": true,
+        "rank": {
+          "FULL": 0.0,
+          "CLEAN": 0.0,
+          "PLACEBO": 0.0,
+          "CURRENT": 0.0
+        },
+        "prob": {
+          "FULL": [
+            0.98046875,
+            0.9921875
+          ],
+          "CLEAN": [
+            0.98046875,
+            0.9921875
+          ],
+          "PLACEBO": [
+            0.98046875,
+            0.9921875
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          0,
+          2295
+        ]
+      },
+      {
+        "video": "v_BgwzTUxJaeU_c014",
+        "frame": 445,
+        "tracks": [
+          7,
+          5
+        ],
+        "query": "basketball-player-in-white-clothes",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            0.99609375,
+            0.0203857421875
+          ],
+          "CLEAN": [
+            0.99609375,
+            0.0203857421875
+          ],
+          "PLACEBO": [
+            0.99609375,
+            0.0203857421875
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          5486,
+          0
+        ]
+      },
+      {
+        "video": "v_BgwzTUxJaeU_c014",
+        "frame": 646,
+        "tracks": [
+          8,
+          3
+        ],
+        "query": "light-side-team-player",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.98046875,
+            0.97265625
+          ],
+          "CLEAN": [
+            0.98046875,
+            0.96875
+          ],
+          "PLACEBO": [
+            0.98046875,
+            0.97265625
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          936,
+          792
+        ]
+      },
+      {
+        "video": "v_G-vNjfx1GGc_c601",
+        "frame": 253,
+        "tracks": [
+          3,
+          10
+        ],
+        "query": "player-in-yellow-clothes-and-green-shorts",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            1.0,
+            0.90625
+          ],
+          "CLEAN": [
+            1.0,
+            0.1484375
+          ],
+          "PLACEBO": [
+            1.0,
+            0.93359375
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          536,
+          1761
+        ]
+      },
+      {
+        "video": "v_5ekaksddqrc_c005",
+        "frame": 260,
+        "tracks": [
+          2,
+          12
+        ],
+        "query": "player-in-red",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.22265625,
+            1.0
+          ],
+          "CLEAN": [
+            0.22265625,
+            1.0
+          ],
+          "PLACEBO": [
+            0.22265625,
+            1.0
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          0,
+          5173
+        ]
+      },
+      {
+        "video": "v_5ekaksddqrc_c005",
+        "frame": 351,
+        "tracks": [
+          5,
+          1
+        ],
+        "query": "basketball-player-in-red-clothes",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.99609375,
+            0.99609375
+          ],
+          "CLEAN": [
+            0.99609375,
+            0.99609375
+          ],
+          "PLACEBO": [
+            0.99609375,
+            0.99609375
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          2460,
+          0
+        ]
+      },
+      {
+        "video": "v_5ekaksddqrc_c005",
+        "frame": 390,
+        "tracks": [
+          7,
+          17
+        ],
+        "query": "player-in-red",
+        "mixed": true,
+        "rank": {
+          "FULL": 0.5,
+          "CLEAN": 0.5,
+          "PLACEBO": 0.5,
+          "CURRENT": 0.5
+        },
+        "prob": {
+          "FULL": [
+            0.99609375,
+            0.99609375
+          ],
+          "CLEAN": [
+            0.99609375,
+            0.99609375
+          ],
+          "PLACEBO": [
+            0.99609375,
+            0.99609375
+          ]
+        },
+        "truth": [
+          false,
+          true
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          3848,
+          0
+        ]
+      },
+      {
+        "video": "v_ITo3sCnpw_k_c012",
+        "frame": 57,
+        "tracks": [
+          1,
+          5
+        ],
+        "query": "player-in-white-and-black-shorts",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.99609375,
+            0.99609375
+          ],
+          "CLEAN": [
+            0.99609375,
+            0.99609375
+          ],
+          "PLACEBO": [
+            0.99609375,
+            0.99609375
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          0,
+          1334
+        ]
+      },
+      {
+        "video": "v_ITo3sCnpw_k_c012",
+        "frame": 80,
+        "tracks": [
+          15,
+          5
+        ],
+        "query": "player-in-white-and-black-shorts",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            0.62109375,
+            0.99609375
+          ],
+          "CLEAN": [
+            0.62109375,
+            0.99609375
+          ],
+          "PLACEBO": [
+            0.62109375,
+            0.99609375
+          ]
+        },
+        "truth": [
+          false,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          0,
+          764
+        ]
+      },
+      {
+        "video": "v_dw7LOz17Omg_c053",
+        "frame": 170,
+        "tracks": [
+          14,
+          1
+        ],
+        "query": "football-player-in-yellow-and-black",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.99609375,
+            0.99609375
+          ],
+          "CLEAN": [
+            0.99609375,
+            0.99609375
+          ],
+          "PLACEBO": [
+            0.99609375,
+            0.99609375
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          720,
+          0
+        ]
+      }
+    ],
+    "C4": [
+      {
+        "video": "v_00HRwkvvjtQ_c003",
+        "frame": 972,
+        "tracks": [
+          14,
+          3
+        ],
+        "query": "dark-side-team-player",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            0.97265625,
+            0.96875
+          ],
+          "CLEAN": [
+            0.984375,
+            0.96875
+          ],
+          "PLACEBO": [
+            0.9765625,
+            0.96875
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          4180,
+          0
+        ]
+      },
+      {
+        "video": "v_2QhNRucNC7E_c017",
+        "frame": 313,
+        "tracks": [
+          2,
+          26
+        ],
+        "query": "football-player-in-blue-and-white",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.99609375,
+            0.984375
+          ],
+          "CLEAN": [
+            0.99609375,
+            0.984375
+          ],
+          "PLACEBO": [
+            0.99609375,
+            0.984375
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          1680,
+          0
+        ]
+      },
+      {
+        "video": "v_2QhNRucNC7E_c017",
+        "frame": 377,
+        "tracks": [
+          18,
+          22
+        ],
+        "query": "football-player-in-blue-clothes-and-white-shorts",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.98046875,
+            0.98046875
+          ],
+          "CLEAN": [
+            0.96875,
+            0.97265625
+          ],
+          "PLACEBO": [
+            0.95703125,
+            0.98046875
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          498,
+          770
+        ]
+      },
+      {
+        "video": "v_0kUtTtmLaJA_c005",
+        "frame": 48,
+        "tracks": [
+          10,
+          14
+        ],
+        "query": "right-side-team-player",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.98046875,
+            0.9765625
+          ],
+          "CLEAN": [
+            0.98046875,
+            0.9765625
+          ],
+          "PLACEBO": [
+            0.98046875,
+            0.98046875
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          0,
+          1917
+        ]
+      },
+      {
+        "video": "v_9MHDmAMxO5I_c006",
+        "frame": 51,
+        "tracks": [
+          9,
+          7
+        ],
+        "query": "left-side-team-player",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            0.95703125,
+            0.8671875
+          ],
+          "CLEAN": [
+            0.95703125,
+            0.8515625
+          ],
+          "PLACEBO": [
+            0.95703125,
+            0.8359375
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          0,
+          2540
+        ]
+      },
+      {
+        "video": "v_9MHDmAMxO5I_c006",
+        "frame": 96,
+        "tracks": [
+          11,
+          9
+        ],
+        "query": "left-side-team-player",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.94140625,
+            0.81640625
+          ],
+          "CLEAN": [
+            0.94140625,
+            0.81640625
+          ],
+          "PLACEBO": [
+            0.94140625,
+            0.77734375
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          0,
+          1617
+        ]
+      },
+      {
+        "video": "v_4r8QL_wglzQ_c001",
+        "frame": 567,
+        "tracks": [
+          1,
+          10
+        ],
+        "query": "player-in-red",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            1.0,
+            0.8515625
+          ],
+          "CLEAN": [
+            1.0,
+            0.8515625
+          ],
+          "PLACEBO": [
+            1.0,
+            0.8515625
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          2627,
+          0
+        ]
+      },
+      {
+        "video": "v_BgwzTUxJaeU_c012",
+        "frame": 2,
+        "tracks": [
+          7,
+          5
+        ],
+        "query": "dark-side-team-player",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.98828125,
+            0.98828125
+          ],
+          "CLEAN": [
+            0.98828125,
+            0.98828125
+          ],
+          "PLACEBO": [
+            0.98828125,
+            0.98828125
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          0,
+          1386
+        ]
+      },
+      {
+        "video": "v_BgwzTUxJaeU_c012",
+        "frame": 91,
+        "tracks": [
+          5,
+          3
+        ],
+        "query": "player-in-red",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            0.99609375,
+            0.95703125
+          ],
+          "CLEAN": [
+            0.99609375,
+            0.95703125
+          ],
+          "PLACEBO": [
+            0.99609375,
+            0.95703125
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          10805,
+          0
+        ]
+      },
+      {
+        "video": "v_5ekaksddqrc_c005",
+        "frame": 260,
+        "tracks": [
+          9,
+          4
+        ],
+        "query": "basketball-player-in-red-clothes",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            0.95703125,
+            0.99609375
+          ],
+          "CLEAN": [
+            0.9453125,
+            0.99609375
+          ],
+          "PLACEBO": [
+            0.87890625,
+            0.99609375
+          ]
+        },
+        "truth": [
+          false,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          4266,
+          0
+        ]
+      },
+      {
+        "video": "v_cC2mHWqMcjk_c007",
+        "frame": 20,
+        "tracks": [
+          10,
+          2
+        ],
+        "query": "player-in-green",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.26953125,
+            0.1484375
+          ],
+          "CLEAN": [
+            0.294921875,
+            0.1328125
+          ],
+          "PLACEBO": [
+            0.3203125,
+            0.10693359375
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          1422,
+          2975
+        ]
+      },
+      {
+        "video": "v_cC2mHWqMcjk_c007",
+        "frame": 22,
+        "tracks": [
+          7,
+          9
+        ],
+        "query": "player-in-green",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            0.97265625,
+            0.408203125
+          ],
+          "CLEAN": [
+            0.97265625,
+            0.4375
+          ],
+          "PLACEBO": [
+            0.97265625,
+            0.46875
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          0,
+          1688
+        ]
+      },
+      {
+        "video": "v_ITo3sCnpw_k_c012",
+        "frame": 72,
+        "tracks": [
+          10,
+          6
+        ],
+        "query": "player-in-red-clothes-and-white-shorts",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.99609375,
+            1.0
+          ],
+          "CLEAN": [
+            0.99609375,
+            1.0
+          ],
+          "PLACEBO": [
+            0.99609375,
+            1.0
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          350,
+          0
+        ]
+      },
+      {
+        "video": "v_i2_L4qquVg0_c010",
+        "frame": 89,
+        "tracks": [
+          2,
+          14
+        ],
+        "query": "player-in-white-clothes-and-black-shorts",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.9921875,
+            0.89453125
+          ],
+          "CLEAN": [
+            0.9921875,
+            0.984375
+          ],
+          "PLACEBO": [
+            0.9921875,
+            0.77734375
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          0,
+          190
+        ]
+      },
+      {
+        "video": "v_dw7LOz17Omg_c053",
+        "frame": 162,
+        "tracks": [
+          15,
+          10
+        ],
+        "query": "football-player-in-yellow-clothes-and-black-shorts",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.99609375,
+            0.99609375
+          ],
+          "CLEAN": [
+            0.99609375,
+            0.99609375
+          ],
+          "PLACEBO": [
+            0.99609375,
+            0.99609375
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          995,
+          0
+        ]
+      },
+      {
+        "video": "v_dw7LOz17Omg_c053",
+        "frame": 163,
+        "tracks": [
+          5,
+          22
+        ],
+        "query": "football-player-in-red-clothes-and-white-shorts",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.99609375,
+            0.99609375
+          ],
+          "CLEAN": [
+            0.99609375,
+            0.99609375
+          ],
+          "PLACEBO": [
+            0.99609375,
+            0.99609375
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          0,
+          670
+        ]
+      },
+      {
+        "video": "v_dw7LOz17Omg_c053",
+        "frame": 320,
+        "tracks": [
+          15,
+          22
+        ],
+        "query": "football-player-in-yellow-clothes-and-black-shorts",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            0.99609375,
+            0.0673828125
+          ],
+          "CLEAN": [
+            0.99609375,
+            0.06005859375
+          ],
+          "PLACEBO": [
+            0.99609375,
+            0.029296875
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          0,
+          207
+        ]
+      }
+    ],
+    "C6": [
+      {
+        "video": "dancetrack0019",
+        "frame": 2018,
+        "tracks": [
+          119,
+          163
+        ],
+        "query": "dancing-person-dressed-all-in-white",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.9921875,
+            0.98046875
+          ],
+          "CLEAN": [
+            0.9921875,
+            0.98046875
+          ],
+          "PLACEBO": [
+            0.9921875,
+            0.984375
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          5922,
+          7903
+        ]
+      },
+      {
+        "video": "dancetrack0041",
+        "frame": 5,
+        "tracks": [
+          344,
+          350
+        ],
+        "query": "dancing-person-dressed-all-in-black",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.9765625,
+            0.349609375
+          ],
+          "CLEAN": [
+            0.9765625,
+            0.9609375
+          ],
+          "PLACEBO": [
+            0.9765625,
+            0.53125
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          0,
+          13449
+        ]
+      },
+      {
+        "video": "dancetrack0041",
+        "frame": 34,
+        "tracks": [
+          348,
+          353
+        ],
+        "query": "dancing-person-dressed-all-in-black",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.5,
+            0.9921875
+          ],
+          "CLEAN": [
+            0.8359375,
+            0.9921875
+          ],
+          "PLACEBO": [
+            0.46875,
+            0.9921875
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          9264,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0025",
+        "frame": 406,
+        "tracks": [
+          167,
+          199
+        ],
+        "query": "dancing-person-with-black-shirt-and-brown-pants",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.953125,
+            0.3203125
+          ],
+          "CLEAN": [
+            0.95703125,
+            0.4375
+          ],
+          "PLACEBO": [
+            0.95703125,
+            0.46875
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          3384,
+          5060
+        ]
+      },
+      {
+        "video": "dancetrack0063",
+        "frame": 186,
+        "tracks": [
+          524,
+          526
+        ],
+        "query": "dancing-person-dressed-all-in-black",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.99609375,
+            0.99609375
+          ],
+          "CLEAN": [
+            0.9921875,
+            0.99609375
+          ],
+          "PLACEBO": [
+            0.9921875,
+            0.99609375
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          13588,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0063",
+        "frame": 187,
+        "tracks": [
+          522,
+          526
+        ],
+        "query": "dancing-person-dressed-all-in-black",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.9921875,
+            0.9921875
+          ],
+          "CLEAN": [
+            0.9921875,
+            0.9921875
+          ],
+          "PLACEBO": [
+            0.9921875,
+            0.9921875
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          10260,
+          8789
+        ]
+      },
+      {
+        "video": "dancetrack0026",
+        "frame": 10,
+        "tracks": [
+          218,
+          220
+        ],
+        "query": "dancing-person-dressed-all-in-white",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            1.0,
+            1.0
+          ],
+          "CLEAN": [
+            1.0,
+            1.0
+          ],
+          "PLACEBO": [
+            1.0,
+            1.0
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          23574,
+          21679
+        ]
+      },
+      {
+        "video": "dancetrack0073",
+        "frame": 144,
+        "tracks": [
+          806,
+          805
+        ],
+        "query": "dancing-person-with-gray-shirt-and-black-pants",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.4375,
+            0.0673828125
+          ],
+          "CLEAN": [
+            0.46875,
+            0.0673828125
+          ],
+          "PLACEBO": [
+            0.26953125,
+            0.0673828125
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          56002,
+          75498
+        ]
+      },
+      {
+        "video": "dancetrack0073",
+        "frame": 230,
+        "tracks": [
+          808,
+          807
+        ],
+        "query": "dancing-person-with-white-Tshirt-and-black-pants",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.96875,
+            0.8671875
+          ],
+          "CLEAN": [
+            0.984375,
+            0.90625
+          ],
+          "PLACEBO": [
+            0.953125,
+            0.95703125
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          43830,
+          49957
+        ]
+      },
+      {
+        "video": "dancetrack0047",
+        "frame": 1030,
+        "tracks": [
+          456,
+          493
+        ],
+        "query": "dancing-person-dressed-all-in-black",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.9921875,
+            0.9921875
+          ],
+          "CLEAN": [
+            0.9921875,
+            0.9921875
+          ],
+          "PLACEBO": [
+            0.9921875,
+            0.9921875
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          16659,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0014",
+        "frame": 91,
+        "tracks": [
+          73,
+          72
+        ],
+        "query": "dancing-person-dressed-all-in-purple",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.62109375,
+            0.2021484375
+          ],
+          "CLEAN": [
+            0.62109375,
+            0.26953125
+          ],
+          "PLACEBO": [
+            0.62109375,
+            0.1826171875
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          0,
+          3627
+        ]
+      },
+      {
+        "video": "dancetrack0014",
+        "frame": 594,
+        "tracks": [
+          73,
+          65
+        ],
+        "query": "dancing-person-with-white-Tshirt-and-purple-skirt",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.62109375,
+            0.984375
+          ],
+          "CLEAN": [
+            0.6796875,
+            0.99609375
+          ],
+          "PLACEBO": [
+            0.73046875,
+            0.9921875
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          9545,
+          6042
+        ]
+      },
+      {
+        "video": "dancetrack0014",
+        "frame": 863,
+        "tracks": [
+          80,
+          91
+        ],
+        "query": "dancing-person-dressed-all-in-purple",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.953125,
+            0.90625
+          ],
+          "CLEAN": [
+            0.4375,
+            0.87890625
+          ],
+          "PLACEBO": [
+            0.9453125,
+            0.8671875
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          24758,
+          10747
+        ]
+      },
+      {
+        "video": "dancetrack0090",
+        "frame": 170,
+        "tracks": [
+          979,
+          980
+        ],
+        "query": "dancing-person-with-black-shirt-and-blue-pants",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.99609375,
+            0.89453125
+          ],
+          "CLEAN": [
+            0.99609375,
+            0.9765625
+          ],
+          "PLACEBO": [
+            0.99609375,
+            0.8359375
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          0,
+          42449
+        ]
+      },
+      {
+        "video": "dancetrack0090",
+        "frame": 216,
+        "tracks": [
+          979,
+          984
+        ],
+        "query": "dancing-person-with-black-shirt-and-blue-pants",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.97265625,
+            0.97265625
+          ],
+          "CLEAN": [
+            0.97265625,
+            0.98046875
+          ],
+          "PLACEBO": [
+            0.97265625,
+            0.9609375
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          0,
+          7710
+        ]
+      },
+      {
+        "video": "dancetrack0094",
+        "frame": 26,
+        "tracks": [
+          1038,
+          1054
+        ],
+        "query": "dancing-person-dressed-all-in-brown",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            1.0,
+            0.99609375
+          ],
+          "CLEAN": [
+            1.0,
+            0.99609375
+          ],
+          "PLACEBO": [
+            0.99609375,
+            0.99609375
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          28585,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0005",
+        "frame": 778,
+        "tracks": [
+          26,
+          29
+        ],
+        "query": "dancing-person-dressed-all-in-black",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            0.06005859375,
+            0.98046875
+          ],
+          "CLEAN": [
+            0.0419921875,
+            0.98046875
+          ],
+          "PLACEBO": [
+            0.09521484375,
+            0.98046875
+          ]
+        },
+        "truth": [
+          false,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          41676,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0005",
+        "frame": 868,
+        "tracks": [
+          24,
+          30
+        ],
+        "query": "dancing-person-with-gray-shirt-and-black-pants",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.98046875,
+            0.87890625
+          ],
+          "CLEAN": [
+            0.98046875,
+            0.87890625
+          ],
+          "PLACEBO": [
+            0.98046875,
+            0.87890625
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          41640,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0007",
+        "frame": 731,
+        "tracks": [
+          32,
+          41
+        ],
+        "query": "dancing-person-dressed-all-in-white",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            1.0,
+            1.0
+          ],
+          "CLEAN": [
+            1.0,
+            1.0
+          ],
+          "PLACEBO": [
+            1.0,
+            1.0
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          7416,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0007",
+        "frame": 921,
+        "tracks": [
+          39,
+          45
+        ],
+        "query": "dancing-person-dressed-all-in-white",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.99609375,
+            1.0
+          ],
+          "CLEAN": [
+            0.99609375,
+            1.0
+          ],
+          "PLACEBO": [
+            0.99609375,
+            1.0
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          8421,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0034",
+        "frame": 16,
+        "tracks": [
+          270,
+          277
+        ],
+        "query": "dancing-person-with-black-shirt-and-brown-pants",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.99609375,
+            0.984375
+          ],
+          "CLEAN": [
+            1.0,
+            0.984375
+          ],
+          "PLACEBO": [
+            0.99609375,
+            0.984375
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          88269,
+          0
+        ]
+      },
+      {
+        "video": "dancetrack0034",
+        "frame": 17,
+        "tracks": [
+          270,
+          268
+        ],
+        "query": "dancing-person-with-black-shirt-and-brown-pants",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.99609375,
+            0.796875
+          ],
+          "CLEAN": [
+            0.99609375,
+            0.77734375
+          ],
+          "PLACEBO": [
+            0.99609375,
+            0.5625
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          55775,
+          5206
+        ]
+      },
+      {
+        "video": "dancetrack0010",
+        "frame": 520,
+        "tracks": [
+          53,
+          57
+        ],
+        "query": "dancing-person-dressed-all-in-black",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.9921875,
+            0.0419921875
+          ],
+          "CLEAN": [
+            0.9921875,
+            0.04736328125
+          ],
+          "PLACEBO": [
+            0.9921875,
+            0.037353515625
+          ]
+        },
+        "truth": [
+          true,
+          true
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          25775,
+          23637
+        ]
+      }
+    ],
+    "C2": [
+      {
+        "video": "0005",
+        "frame": 67,
+        "tracks": [
+          17,
+          3
+        ],
+        "query": "red-autos-that-are-parked",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.70703125,
+            0.00860595703125
+          ],
+          "CLEAN": [
+            0.5,
+            0.00860595703125
+          ],
+          "PLACEBO": [
+            0.70703125,
+            0.00860595703125
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          166,
+          0
+        ]
+      },
+      {
+        "video": "0005",
+        "frame": 68,
+        "tracks": [
+          3,
+          15
+        ],
+        "query": "black-cars-can-be-seen-on-the-left",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.5,
+            0.8515625
+          ],
+          "CLEAN": [
+            0.5,
+            0.796875
+          ],
+          "PLACEBO": [
+            0.5,
+            0.8515625
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          0,
+          162
+        ]
+      },
+      {
+        "video": "0005",
+        "frame": 76,
+        "tracks": [
+          15,
+          3
+        ],
+        "query": "red-autos-on-the-left",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.8671875,
+            0.012451171875
+          ],
+          "CLEAN": [
+            0.8671875,
+            0.012451171875
+          ],
+          "PLACEBO": [
+            0.8515625,
+            0.012451171875
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          246,
+          0
+        ]
+      },
+      {
+        "video": "0005",
+        "frame": 77,
+        "tracks": [
+          3,
+          17
+        ],
+        "query": "cars-in-black",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            1.0,
+            0.1328125
+          ],
+          "CLEAN": [
+            1.0,
+            0.0849609375
+          ],
+          "PLACEBO": [
+            1.0,
+            0.2021484375
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          0,
+          392
+        ]
+      },
+      {
+        "video": "0005",
+        "frame": 79,
+        "tracks": [
+          15,
+          3
+        ],
+        "query": "automobiles-are-located-to-the-left",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            0.9609375,
+            0.796875
+          ],
+          "CLEAN": [
+            0.96875,
+            0.796875
+          ],
+          "PLACEBO": [
+            0.96875,
+            0.796875
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          255,
+          0
+        ]
+      },
+      {
+        "video": "0013",
+        "frame": 74,
+        "tracks": [
+          39,
+          35
+        ],
+        "query": "the-individuals-are-wearing-a-white-shirt",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.06005859375,
+            0.04736328125
+          ],
+          "CLEAN": [
+            0.06005859375,
+            0.0203857421875
+          ],
+          "PLACEBO": [
+            0.06005859375,
+            0.0260009765625
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          0,
+          480
+        ]
+      },
+      {
+        "video": "0013",
+        "frame": 75,
+        "tracks": [
+          39,
+          46
+        ],
+        "query": "people-with-a-white-t-shirt",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.75390625,
+            0.98828125
+          ],
+          "CLEAN": [
+            0.75390625,
+            0.98828125
+          ],
+          "PLACEBO": [
+            0.75390625,
+            0.98828125
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          0,
+          244
+        ]
+      },
+      {
+        "video": "0013",
+        "frame": 79,
+        "tracks": [
+          45,
+          35
+        ],
+        "query": "males-with-a-green-top",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.349609375,
+            0.037353515625
+          ],
+          "CLEAN": [
+            0.349609375,
+            0.06005859375
+          ],
+          "PLACEBO": [
+            0.349609375,
+            0.0673828125
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          0,
+          808
+        ]
+      },
+      {
+        "video": "0013",
+        "frame": 270,
+        "tracks": [
+          114,
+          96
+        ],
+        "query": "the-individuals-are-wearing-a-white-shirt",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.953125,
+            0.75390625
+          ],
+          "CLEAN": [
+            0.953125,
+            0.59375
+          ],
+          "PLACEBO": [
+            0.953125,
+            0.75390625
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          0,
+          4914
+        ]
+      },
+      {
+        "video": "0013",
+        "frame": 331,
+        "tracks": [
+          138,
+          126
+        ],
+        "query": "those-who-are-females-in-white-t-shirt",
+        "mixed": false,
+        "rank": {},
+        "prob": {
+          "FULL": [
+            0.003173828125,
+            0.119140625
+          ],
+          "CLEAN": [
+            0.003173828125,
+            0.07568359375
+          ],
+          "PLACEBO": [
+            0.003173828125,
+            0.119140625
+          ]
+        },
+        "truth": [
+          false,
+          false
+        ],
+        "one": {
+          "FULL": false,
+          "CLEAN": false,
+          "PLACEBO": false
+        },
+        "masked_pixels": [
+          0,
+          1595
+        ]
+      },
+      {
+        "video": "0011",
+        "frame": 25,
+        "tracks": [
+          6,
+          8
+        ],
+        "query": "cars-in-white",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            0.96875,
+            0.029296875
+          ],
+          "CLEAN": [
+            0.9765625,
+            0.007568359375
+          ],
+          "PLACEBO": [
+            0.9765625,
+            0.0179443359375
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          2528,
+          8400
+        ]
+      },
+      {
+        "video": "0019",
+        "frame": 80,
+        "tracks": [
+          155,
+          10
+        ],
+        "query": "humans-on-the-left-hand-side",
+        "mixed": true,
+        "rank": {
+          "FULL": 1.0,
+          "CLEAN": 1.0,
+          "PLACEBO": 1.0,
+          "CURRENT": 1.0
+        },
+        "prob": {
+          "FULL": [
+            0.10693359375,
+            0.04736328125
+          ],
+          "CLEAN": [
+            0.1484375,
+            0.04736328125
+          ],
+          "PLACEBO": [
+            0.10693359375,
+            0.04736328125
+          ]
+        },
+        "truth": [
+          true,
+          false
+        ],
+        "one": {
+          "FULL": true,
+          "CLEAN": true,
+          "PLACEBO": true
+        },
+        "masked_pixels": [
+          422,
+          0
+        ]
+      }
+    ]
+  },
+  "promoted": false,
+  "costs": [
+    [
+      "C1",
+      "FULL",
+      66,
+      14104,
+      3.7925750989234075,
+      3.888078405871056,
+      4.18297004699707
+    ],
+    [
+      "C1",
+      "CLEAN",
+      66,
+      14104,
+      3.141807348933071,
+      3.2360732099041343,
+      4.18297004699707
+    ],
+    [
+      "C1",
+      "PLACEBO",
+      66,
+      14104,
+      3.094782068626955,
+      3.188698995974846,
+      4.18297004699707
+    ],
+    [
+      "C2",
+      "FULL",
+      24,
+      4200,
+      2.392980528064072,
+      2.4261499820277095,
+      4.1661057472229
+    ],
+    [
+      "C2",
+      "CLEAN",
+      24,
+      4200,
+      1.1660067638149485,
+      1.1986546259140596,
+      4.1661057472229
+    ],
+    [
+      "C2",
+      "PLACEBO",
+      24,
+      4200,
+      1.157758079119958,
+      1.1918874448165298,
+      4.1661057472229
+    ],
+    [
+      "C3",
+      "FULL",
+      52,
+      11024,
+      4.450325515004806,
+      4.5241907383315265,
+      4.18223762512207
+    ],
+    [
+      "C3",
+      "CLEAN",
+      52,
+      11024,
+      2.4882520308019593,
+      2.5603816990042105,
+      4.18223762512207
+    ],
+    [
+      "C3",
+      "PLACEBO",
+      52,
+      11024,
+      2.425227479892783,
+      2.497029233374633,
+      4.18223762512207
+    ],
+    [
+      "C4",
+      "FULL",
+      34,
+      7208,
+      1.5675793349510059,
+      1.6187581372214481,
+      4.18297004699707
+    ],
+    [
+      "C4",
+      "CLEAN",
+      34,
+      7208,
+      1.5654422050574794,
+      1.6163319911574945,
+      4.18297004699707
+    ],
+    [
+      "C4",
+      "PLACEBO",
+      34,
+      7208,
+      1.5686035294784233,
+      1.6193940686061978,
+      4.18297004699707
+    ],
+    [
+      "C5",
+      "FULL",
+      28,
+      4900,
+      2.49147311411798,
+      2.5307388780638576,
+      4.165532112121582
+    ],
+    [
+      "C5",
+      "CLEAN",
+      28,
+      4900,
+      1.3104868639493361,
+      1.3478582840180025,
+      4.165532112121582
+    ],
+    [
+      "C5",
+      "PLACEBO",
+      28,
+      4900,
+      1.2930236556567252,
+      1.3304661539150402,
+      4.165532112121582
+    ],
+    [
+      "C6",
+      "FULL",
+      46,
+      9864,
+      2.213816610048525,
+      2.285596219357103,
+      4.18297004699707
+    ],
+    [
+      "C6",
+      "CLEAN",
+      46,
+      9864,
+      2.208090327680111,
+      2.2788138758623973,
+      4.18297004699707
+    ],
+    [
+      "C6",
+      "PLACEBO",
+      46,
+      9864,
+      2.205482896999456,
+      2.275944695225917,
+      4.18297004699707
+    ]
+  ],
+  "source": "307912428cb959b2145b7742344891a78cbcb6edaddf3b8f0ed23bd449395094",
+  "seal": "4e5711657064c7741539f54399a0f06de9a31cd57a63c4eea5d5301c77974185",
+  "GPUs": [
+    "0",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "1"
+  ],
+  "wall": 42.74792322900612
+}
