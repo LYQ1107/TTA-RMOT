@@ -54,7 +54,7 @@ def replay(order, tape, budget):
     return dict(vision=spent,calls=len(asked),coverage=coverage,presence=(1-no).tolist(),tape=asked,cap=budget)
 
 
-def seal():
+def seal(protocol=None):
     guard = bank.generation_guard()
     original = paired.OUT/'before_GT.json'
     src = read(original)
@@ -86,7 +86,8 @@ def seal():
         predictions[v]=task
     assert len(predictions)==25 and not guard
     write(OUT/'before_GT.json',dict(units=predictions,origin=sha(original),plan=sha(plan),
-          prereg=sha(PUBLIC/(NAME+'_PROTOCOL.md')),GT_open_attempts=0,score_sha={d:scores[d]['sha'] for d in needed}))
+          prereg=sha(protocol or PUBLIC/(NAME+'_PROTOCOL.md')),GT_open_attempts=0,
+          score_sha={d:scores[d]['sha'] for d in needed}))
 
 
 def evaluate():

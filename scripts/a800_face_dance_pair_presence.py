@@ -31,11 +31,11 @@ PROMPT = ('The left and right portrait panels each center a different tracked pe
           'A: left only. B: right only. C: both. D: neither. Answer with exactly one letter.')
 
 
-def choose(observations, end=None):
+def choose(observations, end=None, *, after=10):
     frames = np.asarray(observations)[:, 0]
     start = int(frames[0])
     for t in np.unique(frames):
-        if t >= start + 10 and (end is None or t <= end):
+        if t >= start + after and (end is None or t <= end):
             columns = np.flatnonzero(frames == t)
             if len(columns) >= 2:
                 return int(t), columns
@@ -72,7 +72,7 @@ def contract():
     print('PASS equal-image packing, marginalization and anchor prefix', flush=True)
 
 
-def plan():
+def plan(after=10, protocol=None):
     guard = bank.generation_guard()
     contract()
     src = isolate.archive.reference.heading.parent.source.official_parent.OUT/'comparison_plan.json'
@@ -92,8 +92,8 @@ def plan():
         assert [x['query_id'] for x in q] == [x['expression_id'] for x in md['episodes']]
         assert len(q) == 17
         obs = np.asarray(video['observations'])
-        t, ids = choose(obs)
-        assert np.array_equal(choose(obs[obs[:,0] <= t])[1], ids)
+        t, ids = choose(obs, after=after)
+        assert np.array_equal(choose(obs[obs[:,0] <= t], after=after)[1], ids)
         centers = {}
         for i in ids:
             x, y, w, h = map(float, video['lines'][i].split(',')[2:6])
@@ -110,7 +110,8 @@ def plan():
                                        prediction_sha=row['formal_sha'])
         job['counts'][d] = counts
     assert len(cases) == 25 and all(set(u['counts']) == set(DIRECTIONS) for u in cases.values()) and not guard
-    write(OUT/'plan.json', dict(cases=cases, manifest=sha(PROTOCOL), source_sha=sha(src), GT_open_attempts=0))
+    write(OUT/'plan.json', dict(cases=cases, manifest=sha(protocol or PROTOCOL), anchor_after=after,
+                              source_sha=sha(src), GT_open_attempts=0))
     print('REGISTERED', len(cases), sum(len(u['tracks'])*17 for u in cases.values()), flush=True)
 
 
@@ -240,7 +241,7 @@ def launch():
     def invoke(slot_gpu):
         slot,gpu = slot_gpu
         with (OUT/f'worker_{slot}.log').open('a') as stream:
-            subprocess.run([sys.executable,'-u','-m',MODULE,'worker',str(slot),gpu],
+            subprocess.run([sys.executable,'-u','-m',MODULE,'worker',str(slot),gpu,'--output',str(OUT)],
                            env=dict(os.environ,CUDA_VISIBLE_DEVICES=gpu),stdout=stream,
                            stderr=subprocess.STDOUT,check=True)
 
@@ -420,7 +421,10 @@ if __name__=='__main__':
     parser.add_argument('phase',choices=('contract','plan','worker','launch','evaluate'))
     parser.add_argument('slot',nargs='?',type=int)
     parser.add_argument('gpu',nargs='?')
+    parser.add_argument('--output',type=Path)
     args = parser.parse_args()
+    if args.output is not None:
+        OUT=args.output
     if args.phase=='worker':
         worker(args.slot,args.gpu)
     else:

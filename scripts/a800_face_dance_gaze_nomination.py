@@ -37,17 +37,20 @@ def replay(nomination, tracks, queries, tape, order, limit, cap):
     return state.output(cap,True),start['coverage']
 
 
-def generate():
+def generate(*, replay_source=True):
     np.testing.assert_allclose(visible(np.asarray([[0,0,2,3],[1,1,2,2],[8,8,2,6]],float)),[4,2,12])
     guard = paired.bank.generation_guard()
     prior = gaze.OUT/'before_GT.json'
     source = budget.OUT/'before_GT.json'
     pin = paired.OUT/'before_GT.json'
     manifest = paired.OUT/'plan.json'
-    old, first, packets = read(prior), read(source), read(pin)
-    assert sha(source)==old['base'] and sha(pin)==old['tape']==first['origin']
-    assert sha(manifest)==old['plan']==first['plan']==packets['plan']
-    assert not old['GT_open_attempts'] and not first['GT_open_attempts'] and not packets['GT_open_attempts']
+    first, packets = read(source), read(pin)
+    if replay_source:
+        old = read(prior)
+        assert sha(source)==old['base'] and sha(pin)==old['tape'] and sha(manifest)==old['plan']
+        assert not old['GT_open_attempts']
+    assert sha(pin)==first['origin'] and sha(manifest)==first['plan']==packets['plan']
+    assert not first['GT_open_attempts'] and not packets['GT_open_attempts']
     sources = read(paired.isolate.foil.depth.ROSTER/'sealed.json')['sources']
     assert all(first['score_sha'][k]==sha(Path(sources[k]['path'])) for k in paired.DIRECTIONS)
     units={}
@@ -72,14 +75,15 @@ def generate():
                 low = bounds[f'{d}/15/PAIR_224']['cap']
                 cap = bounds[f'{d}/25/PAIR_224']['cap']
                 result, start = replay(nomination[m],u['tracks'],queries,tape,order,low,cap)
-                if m=='SOURCE':
+                if m=='SOURCE' and replay_source:
                     assert result==old['units'][v][f'{d}/INTERLEAVE_RECURSIVE']
                 units[v][f'{d}/{m}']=dict(result,initial=start)
         assert units[v]['C1/VISIBLE']==units[v]['C6/VISIBLE']
     assert len(units)==25 and not guard
-    write(OUT/'before_GT.json',dict(units=units,original=sha(prior),direct=sha(source),plan=sha(manifest),
+    write(OUT/'before_GT.json',dict(units=units,original=sha(prior) if replay_source else None,
+                                  direct=sha(source),plan=sha(manifest),
                                   prereg=sha(PUBLIC/(NAME+'_PROTOCOL.md')),GT_open_attempts=0))
-    print('PASS visibility control and exact source replay in 50 direction-videos',flush=True)
+    print('PASS visibility control in 50 direction-videos, archived source replay',replay_source,flush=True)
 
 
 def evaluate():
@@ -135,7 +139,8 @@ def evaluate():
           teacher_calls=0,GT_open_attempts=0))
     body = [
         '# 固定复核与反馈的首轮选址去偏',
-        f'晋级 **{gate}**。C1/C6 各 25 视频、425 表达。SOURCE 在 50 个方向–视频上逐动作复现。'
+        f'晋级 **{gate}**。C1/C6 各 25 视频、425 表达。' +
+        ('SOURCE 在 50 个方向–视频上逐动作复现。' if s['original'] else '') +
         '框与同帧的归一化 margin 不使用未来帧。固定匹配只在概率封存后读取。',
         table(['方向','提名','AP','AUROC','Brier','TP','FP','FN','首轮触及真查询','最终触及真查询',
                '首轮候选','最终粗看候选','复核','视觉 token'],
