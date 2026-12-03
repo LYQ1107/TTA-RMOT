@@ -21,6 +21,8 @@ OUT = Path('/dev/shm') / NAME
 PUBLIC = regular.PUBLIC
 PROTOCOL = PUBLIC/(NAME+'_PROTOCOL.md')
 gaze, read, write, sha = regular.gaze, regular.read, regular.write, regular.sha
+BASE_OUT = OUT
+FP32_HEAD = False
 MODES = ('SINGLE','BATCH','CACHE','PACK')
 
 
@@ -78,7 +80,11 @@ def score_tokens(backend, hidden):
     ids = (backend.yes_id,backend.no_id)
     head = backend.model.get_output_embeddings()
     bias = None if head.bias is None else head.bias[list(ids)]
-    logits = torch.nn.functional.linear(hidden,head.weight[list(ids)],bias)
+    weight = head.weight[list(ids)]
+    if FP32_HEAD:
+        hidden,weight = hidden.float(),weight.float()
+        bias = None if bias is None else bias.float()
+    logits = torch.nn.functional.linear(hidden,weight,bias)
     return torch.softmax(logits,dim=-1)[:,0].float()
 
 
@@ -245,7 +251,8 @@ def launch():
             d,v = file.parent.parent.name,file.parent.name
             assert int(regular.parent.probe.full.run.cold.snapshot()[gpu]['memory.free'])>=30*1024
             with (log_root/f'{d}_{v}.log').open('a') as log:
-                subprocess.run([sys.executable,'-u','-m',MODULE,'worker',str(file)],check=True,
+                extra = ['--fp32'] if FP32_HEAD else []
+                subprocess.run([sys.executable,'-u','-m',MODULE,'worker',str(file),*extra],check=True,
                                env=dict(os.environ,CUDA_VISIBLE_DEVICES=gpu),stdout=log,stderr=subprocess.STDOUT)
     start = perf_counter()
     with ThreadPoolExecutor(len(available)) as pool:
@@ -266,14 +273,22 @@ def report():
     s = OUT/'before_GT.json'
     master = read(s)
     assert not master['GT_open_attempts']
-    rows, units = [], {}
+    rows, units, repairs = [], {}, []
     for f,h in master['units'].items():
         p = Path(f)
         assert sha(p)==h
         z = read(p)
         file = p.with_name('timing.json')
         assert not z['GT_open_attempts'] and z['timing_sha']==sha(file)
-        rows.extend(read(file))
+        records = read(file)
+        rows.extend(records)
+        if FP32_HEAD:
+            old = BASE_OUT/p.parent.parent.name/p.parent.name/'timing.json'
+            old_receipt = read(old.with_name('sealed.json'))
+            assert old_receipt['timing_sha']==sha(old)
+            for before,after in zip(read(old),records,strict=True):
+                assert before['slot']==after['slot']
+                repairs.extend(zip(before['timings']['PACK'][0]['p'],after['timings']['PACK'][0]['p'],strict=True))
         units[z['device']] = z
     assert len(rows)==59 and not guard
     p = np.array([v for r in rows for v in np.abs(np.asarray(r['timings']['PACK'][0]['p'])-r['timings']['BATCH'][0]['p'])])
@@ -297,6 +312,10 @@ def report():
     result = dict(seal=sha(s),gpu_units=units,answers=len(p),groups=len(rows),timing=summary,
                   probability_diff=check,isolation=isolation,status=status,wall=master['wall_seconds'],GT_open_attempts=0,
                   future_frames=0,max_peak_bytes=max(u['peak_bytes'] for u in units.values()))
+    if repairs:
+        a,b = np.asarray(repairs).T
+        result['readout_repair'] = dict(mean_diff=float(np.abs(a-b).mean()),max_diff=float(np.abs(a-b).max()),
+                    decision_changes={str(k):int(((a>=k)!=(b>=k)).sum()) for k in (.1,.5,.9)})
     write(PUBLIC/(NAME+'.json'),result)
     text = [
         '# 同视觉注视的独立后缀打包',
@@ -319,7 +338,13 @@ if __name__=='__main__':
     cli = ArgumentParser()
     cli.add_argument('stage',choices=('contract','worker','launch','report'))
     cli.add_argument('case',type=Path,nargs='?')
+    cli.add_argument('--fp32',action='store_true')
     args = cli.parse_args()
+    if args.fp32:
+        FP32_HEAD=True
+        NAME = 'face_kitti_packed_fixation_fp32_20261204'
+        OUT = Path('/dev/shm')/NAME
+        PROTOCOL = PUBLIC/(NAME+'_PROTOCOL.md')
     if args.stage=='worker':
         worker(args.case)
     else:
