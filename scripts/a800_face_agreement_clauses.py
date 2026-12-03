@@ -21,6 +21,7 @@ from scripts import a800_face_sports_clear_fovea as pilot
 NAME = 'face_agreement_clauses_20261203'
 OUT = clock.OUT.with_name(NAME)
 gaze, read, sha, write = clock.gaze, clock.read, clock.sha, clock.write
+table = pilot.table
 ARMS = ('JOINT', 'CLAUSE')
 LETTERS = 'ABCDE'
 STATES = ('Both condition 1 and condition 2 are met.',
@@ -128,10 +129,18 @@ def permutation(row):
     return np.random.RandomState(seed).permutation(5)
 
 
-def prompt(row):
+def prompt(row, original=None):
     states = ' '.join(f'{k}. {STATES[i]}' for k,i in zip(LETTERS,permutation(row),strict=True))
-    return ('Use the two views and any visible trail of the same marked target. '
-            f'Condition 1: {row["conditions"][1]} Condition 2: {row["conditions"][2]} '
+    if original is None:
+        context = 'Use the two views and any visible trail of the same marked target. '
+    else:
+        endings = ('Does this target match the description:',
+                   'Does this player match the description:',
+                   'Determine whether this description matches this image:')
+        found = [m for m in endings if m in original]
+        assert len(found)==1
+        context = original.split(found[0],1)[0].rstrip()+' '
+    return (context+f'Condition 1: {row["conditions"][1]} Condition 2: {row["conditions"][2]} '
             f'{states} Answer with one letter only.')
 
 
@@ -217,10 +226,10 @@ def prepare():
     print('SEALED PLAN',len(units),sum(map(len,units.values())),flush=True)
 
 
-def score_unit(key, rows, plan_pin, teacher, token_ids):
+def score_unit(key, rows, plan_pin, teacher, token_ids, *, output=OUT, reference=None):
     guard = gaze.generation_guard()
     d,v = key.split('/')
-    root = OUT/'answers'/d/v
+    root = output/'answers'/d/v
     seal = root/'sealed.json'
     scores = root/'scores.json'
     if seal.is_file():
@@ -236,6 +245,7 @@ def score_unit(key, rows, plan_pin, teacher, token_ids):
                 image_offset=0,extension='.jpg' if target=='SportsMOT' else '.png',delta=1)
     old = 0
     render = []
+    arms = ('CONTEXT',) if reference is not None else ARMS
     flags = Counter()
 
     def request(row,track):
@@ -258,33 +268,44 @@ def score_unit(key, rows, plan_pin, teacher, token_ids):
         elif [x.size for x in og]!=[x.size for x in imgs]:
             flags['different_visual_grid']+=1
         else:
-            render.append((dict(row,new_key=new,causal=cf,view_sha=images_sha(imgs)),imgs,p))
+            shown = dict(row,new_key=new,causal=cf,view_sha=images_sha(imgs))
+            if reference is not None:
+                anchor = (row['frame'],row['query_id'],row['track'])
+                expect = reference[anchor]
+                for k in ('new_key','causal','view_sha'):
+                    assert expect[k]==shown[k]
+                shown['reference_tokens'] = expect['readout']['JOINT']['visual_tokens']
+                assert expect['readout']['JOINT']['prompt_sha']==sha256(p.encode()).hexdigest()
+            render.append((shown,imgs,p))
     flags['accepted'] = len(render)
     outputs = []
-    cost = {a:Counter() for a in ARMS}
+    cost = {a:Counter() for a in arms}
     model = teacher.backend
     for begin in range(0,len(render),4):
         chunk = render[begin:begin+4]
         data = [dict(r,readout={}) for r,_,_ in chunk]
         images = [i for _,i,_ in chunk]
-        reference = None
-        for a in (ARMS if (begin//4)%2==0 else ARMS[::-1]):
+        observed_tokens = None
+        for a in (arms if (begin//4)%2==0 else arms[::-1]):
             stamp = perf_counter()
             captured = []
-            options = [p for r,i,p in chunk] if a=='JOINT' else [prompt(r) for r,i,p in chunk]
+            options = ([p for r,i,p in chunk] if a=='JOINT' else
+                       [prompt(r,p if a=='CONTEXT' else None) for r,i,p in chunk])
 
             def hook(_,args,kwargs,result):
                 captured.extend(result.logits[:,-1,token_ids].detach().float().cpu().tolist())
 
-            handle = model.model.register_forward_hook(hook,with_kwargs=True) if a=='CLAUSE' else None
+            handle = model.model.register_forward_hook(hook,with_kwargs=True) if a!='JOINT' else None
             try:
                 answer = model.forward(images,options)
             finally:
                 if handle is not None:
                     handle.remove()
             tokens=[x['visual_tokens'] for x in answer]
-            assert len(answer)==len(chunk) and (reference is None or tokens==reference)
-            reference=tokens
+            assert len(answer)==len(chunk) and (observed_tokens is None or tokens==observed_tokens)
+            if a=='CONTEXT':
+                assert tokens==[r['reference_tokens'] for r,_,_ in chunk]
+            observed_tokens=tokens
             assert all(x['frozen_weight_sha256']==EXPECTED_WEIGHT_SHA for x in answer)
             c=cost[a]
             c.update(calls=len(answer),visual=sum(tokens),language=sum(r['language_tokens'] for r in answer),
@@ -292,7 +313,7 @@ def score_unit(key, rows, plan_pin, teacher, token_ids):
             c['peak']=max(c['peak'],answer[0]['allocated_peak_bytes'])
             for i,(r,x,p) in enumerate(zip(data,answer,options,strict=True)):
                 value = dict(x,prompt_sha=sha256(p.encode()).hexdigest())
-                if a=='CLAUSE':
+                if a!='JOINT':
                     probs=decode(captured[i],r)
                     value.update(states=probs.tolist(),logits=captured[i],answer_order=permutation(r).tolist(),
                                  match=float(probs[0]+.5*probs[-1]),abstain=bool(np.argmax(probs)==4))
