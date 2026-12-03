@@ -494,6 +494,7 @@ def replay_worker(d,v):
 
 def evaluate():
     from scripts.a800_face_proxy_risk import truth
+    from scripts.a800_face_kitti_paraphrase_pool import equivalent_groups
 
     result = official.evaluate(OUT,methods=METHODS,expected_units=8)
     metrics = result['metrics']['native']
@@ -510,6 +511,7 @@ def evaluate():
     status = any(all(row.values()) for row in gates.values())
     teacher = read(OUT/'observations.json')
     pairing = defaultdict(Counter)
+    previous_direct = defaultdict(Counter)
     for ref,digest in read(OUT/'before_GT.json')['units'].items():
         path = Path(ref)
         u = read(path)
@@ -519,12 +521,29 @@ def evaluate():
         source,digest = plan['statement']
         assert sha(Path(source))==digest
         _,_,_,_,meta,observations,_,raw = archive.bank(read(Path(source))['unit'])
+        masks = {a:official.fair.source_mask(u['tasks'][a],u['pins'][a],meta)
+                 for a in ('LOCAL','FIXED','FIXED_AT_LOCAL','LOCAL_AT_FIXED')}
+        for rows in gaze.by_frame(observations).values():
+            for a,b in (('FIXED_AT_LOCAL','LOCAL'),('LOCAL_AT_FIXED','FIXED')):
+                np.testing.assert_array_equal(masks[a][:,rows].sum(1),masks[b][:,rows].sum(1))
         y = truth(meta,TARGET,v)
         q = {a['expression_id']:i for i,a in enumerate(meta['episodes'])}
         obs = {tuple(x):i for i,x in enumerate(meta['videos'][v]['observations'])}
         projections,_,_,_ = project_slots(meta,observations,raw,book,attributes,v)
         measured = {(r['frame_id'],r['query_id'],r['track_id']):r['arms']['ORIGINAL']['prob']
                     for r in read(OUT/d/v/'scores.json')}
+        families = {meta['episodes'][i]['expression_id']:int(group[0])
+                    for group,_ in equivalent_groups([e['query_text'] for e in meta['episodes']]) for i in group}
+        asked,group_asked = {},{}
+        for j,r in enumerate(book):
+            f,k,query = r['frame_id'],r['track_id'],r['query_id']
+            group = families.get(query,query)
+            if j in attributes:
+                previous_direct[d].update(addresses=1,exact=int(f-asked.get((query,k),-100)<=10),
+                                          paraphrase=int(f-group_asked.get((group,k),-100)<=10))
+            else:
+                asked[query,k] = f
+                group_asked[group,k] = f
         for j,prob in projections.items():
             r = book[j]
             f,k,query = r['frame_id'],r['track_id'],r['query_id']
@@ -535,7 +554,8 @@ def evaluate():
                      correct_direct=int((controls>.5)==target),correct_projected=int((prob>.5)==target))
     assert sum(x['n'] for x in pairing.values())*2==n
     result.update(teacher_new_calls=n,eligible=status,checks=gates,summary=summary,teacher=teacher,root=str(OUT),
-                  matched_slot_diagnostic={f'{d}/{a}':dict(row) for (d,a),row in pairing.items()})
+                  matched_slot_diagnostic={f'{d}/{a}':dict(row) for (d,a),row in pairing.items()},
+                  max_redundant_direct_slots=previous_direct,matched_count_verified=8)
     write(PUBLIC/(NAME+'.json'),result)
     rows = [[d,m,x['HOTA'],x['HOTA']-g['BASE']['HOTA'],x['HOTA']-g['FORMAL']['HOTA'],x['DetA'],x['AssA'],x['IDF1'],x['rows']]
             for d,g in metrics.items() for m,x in g.items()]
@@ -550,6 +570,9 @@ def evaluate():
         table(['方向／属性','配对地址','真候选','原问 Brier','属性投影 Brier','原问答对','投影答对'],[
             [f'{d}/{a}',r['n'],r['positive'],r['direct_sq']/r['n'],r['projected_sq']/r['n'],
              r['correct_direct'],r['correct_projected']] for (d,a),r in sorted(pairing.items())]),
+        table(['方向','替换位','前十帧同轨同句已直接问','前十帧同轨严格同义句已直接问'],[
+            [d,z['addresses'],z['exact'],z['paraphrase']] for d,z in sorted(previous_direct.items())]),
+        '以上历史冗余只按地址和严格同义判断，尚未限制轨迹连续性，是本次候选槽可复用的乐观计数。',
         f'生成 GT 打开 0，严格因果前缀逐行一致，官方复算误差 0.0。真实问答采集墙钟 {teacher["seconds"]:.3f} 秒，回放墙钟 {result["generated_seconds"]:.3f} 秒。四个 KITTI DEV 视频只报点估计。',
         f'[预登记]({PROTOCOL.name}) · [逐属性、全量指标及封存]({NAME}.json)',
     ])+'\n',encoding='utf-8')
