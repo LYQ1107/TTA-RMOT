@@ -2,7 +2,7 @@
 
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 from time import perf_counter
 import os
@@ -15,6 +15,8 @@ from scripts import a800_face_wide_matched_uniform_plan as random_plan
 from scripts import a800_face_wide_matched_uniform_cost as cost_audit
 from scripts import a800_face_wide_query_live as live
 from scripts import a800_face_wide_shared_tape_controls as controls
+from scripts.a800_face_causal_pareto_counts import factorial, operational_order
+from scripts.a800_face_measurement_tables import table
 
 NAME = 'face_wide_randomized_live_20261204'
 OUT = Path('/dev/shm')/NAME
@@ -23,7 +25,10 @@ PROTOCOL = PUBLIC/(NAME+'_PROTOCOL.md')
 MODULE = 'scripts.a800_face_wide_randomized_live'
 PILOT = ('C1/dancetrack0004','C2/0005','C3/v_00HRwkvvjtQ_c001')
 SIDES = ('ACTIVE','RANDOM')
+DECODERS = ('KD','POOLED')
+ARMS = tuple(f'{a}_{k}{suffix}' for k in DECODERS for a in SIDES for suffix in ('','_AT_OTHER'))
 clock, gaze, archive = live.clock, live.gaze, live.archive
+official = clock.official
 read, write, sha = live.read, live.write, live.sha
 
 
@@ -276,9 +281,216 @@ def observe():
         assert measured['passed'], measured['parity']
 
 
+def replies(slots,prob,frontier,episodes,v,target):
+    rows = []
+    assert len(slots)==len(frontier)
+    cursor = 0
+    for (t,q,k,view,extra),last in zip(slots,frontier,strict=True):
+        assert int(last)<=t
+        for index in (q,*extra):
+            episode = episodes[index]
+            rows.append(dict(frame_id=t,track_id=k,query_id=episode['expression_id'],
+                             query_text=episode['query_text'],view=view,video_id=v,target=target,
+                             probability=float(prob[cursor]),causal_frames=[int(last)]))
+            cursor += 1
+    assert cursor==len(prob)==len({(r['frame_id'],r['track_id'],r['query_id']) for r in rows})
+    return rows
+
+
+def matched_pair(active,random,obs):
+    native = [r>0 for r in (active,random)]
+    unbound = np.zeros_like(native[0])
+    rank = [operational_order(x,b,obs) for x,b in zip((active,random),native,strict=True)]
+    for score,donor in zip(rank,native,strict=True):
+        np.testing.assert_array_equal(controls.project(score,donor,unbound,obs),donor)
+    yield native[0]
+    yield controls.project(rank[0],native[1],unbound,obs)
+    yield native[1]
+    yield controls.project(rank[1],native[0],unbound,obs)
+
+
+def train_unit(key,unit,evidence,guard):
+    import torch
+
+    notes = OUT/'training'/key/'sealed.json'
+    obs_pin = pinned(observation_paths(key)[0])
+    assert evidence['units'][obs_pin[0]]==obs_pin[1]
+    if notes.exists():
+        prior = read(notes)
+        assert prior['input']==list(obs_pin) and verified(prior['output'])['key']==key
+        assert not prior['GT_open_attempts']
+        return
+    start = perf_counter()
+    torch.cuda.reset_peak_memory_stats()
+    d,v = key.split('/')
+    case = unit['pin']['case']
+    plan,source,slots = addresses(unit)
+    reference = verified(unit['pin']['predictions'])
+    _,_,_,target,metadata,obs,_,_ = archive.bank(source['unit'])
+    queries = verified((case['temporal_queries'],case['temporal_queries_sha256']))['queries']
+    assert [q['query_id'] for q in queries]==[q['expression_id'] for q in metadata['episodes']]
+    obs_receipt = verified(obs_pin)
+    path = observation_paths(key)[1]
+    assert sha(path)==obs_receipt['scores']
+    by_arm = {}
+    fits = {}
+    with np.load(path,allow_pickle=False) as captured:
+        for arm in SIDES:
+            t0=perf_counter()
+            labels = replies(slots[arm],captured[arm],captured[arm+'_frontier'],metadata['episodes'],v,target)
+            assert len(labels)==obs_receipt['budget'][arm]['answers']
+            score,state,diag = controls.fit(case,obs,queries,labels)
+            prefix_audit = unit['pin']['audit']
+            if prefix_audit:
+                mid = plan['mid']
+                prefix,repeat,_ = controls.fit(case,obs,queries,labels,cutoff=mid)
+                assert state['appearance_sha']==repeat['appearance_sha']
+                for full,part in zip(score,prefix,strict=True):
+                    np.testing.assert_array_equal(full[:,obs[:,0]<=mid],part[:,obs[:,0]<=mid])
+            fits[arm] = dict(steps=state['steps'],features=9352,fit=diag,prefix=prefix_audit,
+                             optimizer_seconds=state['cost']['fit_seconds'],wall=perf_counter()-t0)
+            by_arm[arm] = score
+    folder = OUT/'predictions'/key
+    tasks = dict(BASE=reference['tasks']['BASE'],WIDE=reference['tasks']['HOLD'])
+    card = dict(unit=dict(case=dict(pair=d,evaluated_video=v)),baseline_sha=reference['pins']['BASE'])
+    for name,active,random in zip(DECODERS,by_arm['ACTIVE'],by_arm['RANDOM'],strict=True):
+        prefix = [f'{a}_{name}{suffix}' for a in SIDES for suffix in ('','_AT_OTHER')]
+        for arm,mask in zip(prefix,matched_pair(active,random,obs),strict=True):
+            tasks[arm] = official.compact.save_mask(folder/arm,metadata,mask.ravel(),card,arm,tasks['BASE'])
+    assert not guard
+    result = official.seal(folder,dict(key=key,tasks=tasks,audit=dict(input=obs_pin)))
+    write(notes,dict(key=key,input=obs_pin,output=result,fits=fits,device=os.environ['CUDA_VISIBLE_DEVICES'],
+                     seconds=perf_counter()-start,peak_bytes=torch.cuda.max_memory_allocated(),GT_open_attempts=0))
+    print('PAIRED KD PREDS SEALED',key,flush=True)
+
+
+def train_worker(*keys):
+    guard = gaze.generation_guard()
+    controls.kd.configure()
+    units = read(OUT/'registration.json')['units']
+    evidence = read(OUT/'evidence_all.json')
+    assert evidence['passed'] and not evidence['GT_open_attempts'] and len(evidence['units'])==148
+    for key in keys:
+        train_unit(key,units[key],evidence,guard)
+
+
+def train():
+    guard = gaze.generation_guard()
+    start = perf_counter()
+    registry = OUT/'registration.json'
+    evidence_file = OUT/'evidence_all.json'
+    seal = read(evidence_file)
+    assert seal['passed'] and seal['registration']==sha(registry) and not seal['GT_open_attempts']
+    units = read(registry)['units']
+    sealed = OUT/'before_GT.json'
+    if sealed.exists():
+        existing = read(sealed)
+        assert len(existing['units'])==148 and existing['sources'][str(evidence_file)]==sha(evidence_file)
+        return
+    keys = [k for k in units if not (OUT/'training'/k/'sealed.json').exists()]
+    if keys:
+        admit(keys,'paired_fit','train_worker')
+    predictions, workers = {},{}
+    for key in units:
+        r = OUT/'training'/key/'sealed.json'
+        run = read(r)
+        f,h = run['output']
+        assert verified(run['output'])['key']==key and not run['GT_open_attempts']
+        assert seal['units'][run['input'][0]]==run['input'][1]
+        assert all(x['steps']==4800 and x['features']==9352 and x['prefix']==units[key]['pin']['audit']
+                   for x in run['fits'].values())
+        predictions[f] = h
+        workers[str(r)]=sha(r)
+    assert len(predictions)==148 and not guard
+    write(sealed,dict(units=predictions,sources=dict([pinned(evidence_file),pinned(registry)]),
+                      totals=dict(queries=3506,visual_calls_per_arm=14038,answers_per_arm=146857),
+                      training=workers,seconds=perf_counter()-start,GT_open_attempts=0))
+    print('PAIRED TRAINING SEALED',len(predictions),flush=True)
+
+
+def quality(item):
+    from scripts.a800_face_proxy_risk import truth
+
+    key,unit = item
+    _,v = key.split('/')
+    _,source,slots = addresses(unit)
+    _,_,_,target,metadata,obs,base,_ = archive.bank(source['unit'])
+    labels = truth(metadata,target,v)
+    index = {tuple(o):i for i,o in enumerate(obs.tolist())}
+    report = {}
+    marker,output = observation_paths(key)
+    assert read(marker)['scores']==sha(output)
+    with np.load(output,allow_pickle=False) as captured:
+        for arm in SIDES:
+            probs = captured[arm].astype(float)
+            candidates = [(query,index[t,k]) for t,root,k,_,other in slots[arm] for query in (root,*other)]
+            q,col = np.asarray(candidates).T
+            correct = labels[q,col]
+            high = probs>=.9
+            report[arm] = dict(n=len(probs),positive=int(correct.sum()),brier=float(np.square(probs-correct).sum()),
+                               high=int(high.sum()),high_true=int((high&correct).sum()),
+                               missed_covered=int((correct&~base[q,col]).sum()),
+                               missed_high=int((high&correct&~base[q,col]).sum()),
+                               all_missed=int((labels&~base).sum()))
+    return key.split('/')[0],report
+
+
+def evaluate():
+    seal = read(OUT/'before_GT.json')
+    assert len(seal['units'])==148 and not seal['GT_open_attempts']
+    for path,pin in seal['training'].items():
+        verified((path,pin))
+    comparisons = [(x,y) for method in DECODERS for x,y in [
+        (f'ACTIVE_{method}',f'RANDOM_{method}'),
+        (f'ACTIVE_{method}_AT_OTHER',f'RANDOM_{method}'),
+        (f'ACTIVE_{method}',f'RANDOM_{method}_AT_OTHER')]]
+    scores = official.evaluate(OUT,methods=ARMS,expected_units=148,comparisons=comparisons)
+    registry = read(OUT/'registration.json')
+    with ProcessPoolExecutor(8) as pool:
+        q = list(pool.map(quality,registry['units'].items()))
+    gt = defaultdict(lambda:defaultdict(Counter))
+    for d,row in q:
+        for arm,s in row.items():
+            gt[d][arm].update(s)
+    metrics = scores['metrics']['native']
+    effects = {m:{d:factorial(np.asarray([r[key]['HOTA'] for key in (
+        f'RANDOM_{m}',f'ACTIVE_{m}_AT_OTHER',f'RANDOM_{m}_AT_OTHER',f'ACTIVE_{m}')]))
+        for d,r in metrics.items()} for m in DECODERS}
+    macro = {m:{k:float(np.mean([v[k] for v in rows.values()])) for k in next(iter(rows.values()))} for m,rows in effects.items()}
+    observation = read(OUT/'evidence_all.json')
+    absolute = [[d,a,r[a]['HOTA'],r[a]['DetA'],r[a]['AssA'],r[a]['IDF1']] for d,r in metrics.items()
+                for a in ('WIDE',*ARMS)]
+    fit = [read(Path(f)) for f in seal['training']]
+    lines = ['# 冻结教师的主动选址与分层随机选址',
+             '全量 148 个方向–视频和 3,506 条表达。同画面时刻内配对两种选址，使用同一前缀树'
+             '和相同闭合的候选库。每臂 14,038 次主前向，146,857 条真实整句答复，2,422,554 视觉 token。'
+             '生成 GT 打开 0 次，全部独立封存并官评，TrackEval 聚合复算误差 0.0。',
+             table(['读出','原生主动减随机','随机人数下排序差','主动人数下排序差','人数平均效应'],
+                   [[m,*[x[k] for k in ('total','rank_at_other','rank_at_primary','count')]] for m,x in macro.items()]),
+             table(['方向','读出','原生主动减随机','随机人数下排序差','主动人数下排序差','人数平均效应'],
+                   [[d,m,*[x[k] for k in ('total','rank_at_other','rank_at_primary','count')]]
+                    for m,r in effects.items() for d,x in r.items()]),
+             table(['方向','方法','HOTA','DetA','AssA','IDF1'],absolute),
+             table(['方向','选址','答复','正例','Brier','高置信肯定','真肯定','观察到原漏选','正确肯定原漏选','原漏选'],
+                   [[d,a,x['n'],x['positive'],x['brier']/x['n'],x['high'],x['high_true'],x['missed_covered'],
+                     x['missed_high'],x['all_missed']] for d,r in sorted(gt.items()) for a,x in r.items()]),
+             table(['方向','选址','语言节点','准备秒','评分秒','额外审计前向','额外审计秒','终点 KL 中位'],
+                   [[d,a,x['language'],x['prepare_seconds'],x['score_seconds'],x['audit_calls'],x['audit_seconds'],
+                     float(np.median([r['fits'][a]['fit']['excess_kl'] for r in fit if r['key'].startswith(d+'/')]))]
+                    for d,r in sorted(observation['cost'].items()) for a,x in r.items()]),
+             f'冻结答复调度到全量封存 {observation["wall"]:.2f} 秒，'
+             f'两轨学生调度到封存 {seal["seconds"]:.2f} 秒。该实验共享原始图像输入，属于 DEV 对照。',
+             'WIDE 是已封存主方法的方向参照。当前固定人数的主动与随机之差仅解释两种相同学生读出。',
+             f'[登记]({PROTOCOL.name}) · [完整收据、置信区间和结果]({NAME}.json)']
+    write(PUBLIC/(NAME+'.json'),dict(scores=scores,macro=macro,effects=effects,quality=gt,
+                                    observation=observation,training=fit,before_GT=sha(OUT/'before_GT.json')))
+    (PUBLIC/(NAME+'.md')).write_text('\n\n'.join(lines)+'\n')
+    print('PAIRED ACQUISITION OFFICIAL',macro,flush=True)
+
+
 if __name__=='__main__':
     cli=ArgumentParser(description=__doc__)
-    cli.add_argument('phase',choices=('registration','observe','scout'))
+    cli.add_argument('phase',choices=('registration','observe','scout','train','train_worker','evaluate'))
     cli.add_argument('extra',nargs='*')
     args=cli.parse_args()
     globals()[args.phase](*args.extra)
