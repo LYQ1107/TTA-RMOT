@@ -14,6 +14,7 @@ import subprocess
 import sys
 
 import numpy as np
+from PIL import Image
 from scipy.special import expit
 
 from scripts import a800_face_causal_cold as cold
@@ -145,7 +146,8 @@ def setup_sides(job, md, obs, setup):
     qside = np.array([(-1 if p[0]=='left' else 1) if p and p[1]=='location' else 0 for p in parsed])
     m = md['videos'][v]
     bbox = np.array([row.split(',')[2:6] for row in m['lines']],dtype=float)
-    mid = m['width']/2
+    with Image.open(Path(m['image_root'])/f'{obs[0,0]:06d}.png') as image:
+        mid = image.width/2
     at = np.where(bbox[:,0]+bbox[:,2]<=mid,-1,np.where(bbox[:,0]>=mid,1,0))
     return dict(setup, query_sides=qside, sides={f:at[ix] for f,ix in gaze.by_frame(obs).items()})
 
@@ -164,6 +166,10 @@ def plan():
         prior = joint.OUT/'prior'/d/v
         assert read(retained)['units'][str(dst)]==sha(dst/'sealed.json')
         assert read(older)['units'][str(prior)]==sha(prior/'sealed.json')
+        _,_,_,meta,obs,setup=joint.input_for(row)
+        scoped=setup_sides(row,meta,obs,setup)
+        assert set(scoped['sides'])==set(setup['types'])
+        assert all(scoped['sides'][t].shape==setup['types'][t].shape for t in setup['types'])
         out[f'{d}/{v}']=dict(input=row,prior=str(prior),prior_sha=sha(prior/'sealed.json'),retained=str(dst),
                              retained_sha=sha(dst/'sealed.json'),formal=list(parent[d,v]))
     assert len(out)==8 and not guard
@@ -217,51 +223,64 @@ def worker(key):
     assert sha(book)==job['book_sha'] and not old['GT_open_attempts']
     setup=setup_sides(job,meta,obs,setup)
     d,v=key.split('/')
+    folder=OUT/d/v
+    folder.mkdir(parents=True,exist_ok=True)
+    completion=folder/'paid_seal.json'
     start=perf_counter()
     with TemporaryDirectory(prefix=f'face-cover-{d}-{v}-',dir='/dev/shm') as transient:
         tmp=Path(transient)
-        teacher=gaze.MeteredTeacher(tmp/'teacher.sqlite')
-        teacher.start()
-        final,raw,paid,stats,check=joint.replay(job,tmp,setup,teacher=teacher,arm='BALANCED',ranker=Balanced)
-        gpu_wall=perf_counter()-start
-        proof=teacher.client.backend.seal_frozen()
-        model=teacher.client.close()
-        proof.update(model)
-        assert len(paid)==teacher.usage['calls']==job['calls']==stats['actual_calls']
-        assert not model['cache_hits'] and all(not x['cache_hit'] and max(x['causal_frames'])<=x['frame_id'] for x in paid)
-        assert model['teacher_weight_sha256']==joint.EXPECTED_WEIGHT_SHA
-        assert [x['frame_id'] for x in paid]==[x['frame_id'] for x in original]
-        exact = lambda rows: Counter((int(a['frame_id']),a['view'],
-            classify_semantic_cortical_route(a['query_text'],a['view'])[0]) for a in rows)
-        assert exact(paid)==exact(original)
         expected=joint.independent_cost(old,book)
-        assert teacher.usage['tokens']==expected['tokens']
+        if completion.exists():
+            record=read(completion)
+            assert record['plan']==sha(path) and not record['GT_open_attempts']
+            assert all(sha(folder/k)==h for k,h in record['raw'].items())
+            paid=packed_read(folder/'answers.json.gz')
+            final,raw,used,stats,check=joint.replay(job,tmp,setup,journal=paid,arm='BALANCED',ranker=Balanced)
+            assert not used and check['address_trace']==packed_read(folder/'trace.json.gz')
+        else:
+            teacher=gaze.MeteredTeacher(tmp/'teacher.sqlite')
+            teacher.start()
+            final,raw,paid,stats,check=joint.replay(job,tmp,setup,teacher=teacher,arm='BALANCED',ranker=Balanced)
+            gpu_wall=perf_counter()-start
+            proof=teacher.client.backend.seal_frozen()
+            model=teacher.client.close()
+            proof.update(model)
+            assert len(paid)==teacher.usage['calls']==job['calls']==stats['actual_calls']
+            assert not model['cache_hits'] and all(not x['cache_hit'] and max(x['causal_frames'])<=x['frame_id'] for x in paid)
+            assert model['teacher_weight_sha256']==joint.EXPECTED_WEIGHT_SHA
+            assert [x['frame_id'] for x in paid]==[x['frame_id'] for x in original]
+            exact = lambda rows: Counter((int(a['frame_id']),a['view'],
+                classify_semantic_cortical_route(a['query_text'],a['view'])[0]) for a in rows)
+            assert exact(paid)==exact(original)
+            assert teacher.usage['tokens']==expected['tokens'] and not guard
+            receipts={
+                'answers.json.gz':packed_write(folder/'answers.json.gz',paid),
+                'batches.json.gz':packed_write(folder/'batches.json.gz',teacher.batches),
+                'trace.json.gz':packed_write(folder/'trace.json.gz',check['address_trace'])
+            }
+            record=dict(plan=sha(path),raw=receipts,cost=teacher.usage,streaming=gpu_wall,
+                        card=os.environ['CUDA_VISIBLE_DEVICES'],teacher=proof,GT_open_attempts=0)
+            write(completion,record)
         cut=int((int(obs[-1,0])+int(obs[0,0]))//2)
         p,_,used,_,prefix=joint.replay(job,tmp,setup,journal=paid,cutoff=cut,arm='BALANCED',ranker=Balanced)
         assert not used and prefix['address_trace']==[a for a in check['address_trace'] if a['frame']<=cut]
         np.testing.assert_array_equal(final[:,obs[:,0]<=cut],p)
         refs,answers=pair_scores(claim,meta,obs,final,raw)
-    folder=OUT/d/v
-    folder.mkdir(parents=True,exist_ok=True)
     card={'unit':{'case':{'pair':d,'evaluated_video':v}},'baseline_sha':claim['formal'][1]}
     tasks={k:compact.save_mask(folder/k,meta,mask.ravel(),card,k,refs['P']) for k,mask in answers.items()}
     kept=Path(claim['retained'])/'sealed.json'
     assert sha(kept)==claim['retained_sha']
     ret=read(kept)
-    assert ret['cost']['calls']==teacher.usage['calls'] and ret['cost']['tokens']==teacher.usage['tokens']
+    assert ret['cost']['calls']==record['cost']['calls'] and ret['cost']['tokens']==record['cost']['tokens']
     tasks.update(refs,RETAIN=ret['tasks'][0])
-    orders={
-        'answers.json.gz':packed_write(folder/'answers.json.gz',paid),
-        'batches.json.gz':packed_write(folder/'batches.json.gz',teacher.batches),
-        'trace.json.gz':packed_write(folder/'trace.json.gz',check.pop('address_trace'))
-    }
+    check.pop('address_trace')
     seals={k:sha(Path(t['folder'])/('packed.json' if k in ARMS else 'predictions_seal.json')) for k,t in tasks.items()}
     assert not guard
-    write(folder/'sealed.json',dict(tasks=tasks,prediction_seals=seals,plan=sha(path),inputs=orders,
-                                   audit=check,stats=stats,teacher=proof,cost=teacher.usage,original_cost=expected,
-                                   card=os.environ['CUDA_VISIBLE_DEVICES'],seconds=perf_counter()-start,
-                                   streaming=gpu_wall,GT_open_attempts=0))
-    print('SEALED',key,len(paid),teacher.usage['tokens'],round(gpu_wall,2),flush=True)
+    write(folder/'sealed.json',dict(tasks=tasks,prediction_seals=seals,plan=sha(path),inputs=record['raw'],
+                                   audit=check,stats=stats,teacher=record['teacher'],cost=record['cost'],
+                                   original_cost=expected,card=record['card'],seconds=perf_counter()-start,
+                                   streaming=record['streaming'],GT_open_attempts=0))
+    print('SEALED',key,len(paid),record['cost']['tokens'],round(record['streaming'],2),flush=True)
 
 
 def launch():
