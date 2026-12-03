@@ -1,8 +1,9 @@
 """Test held-out teacher ranking forecasts from causal earlier comparisons."""
 
+from argparse import ArgumentParser
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
-from itertools import groupby
+from itertools import combinations, groupby
 from pathlib import Path
 
 import numpy as np
@@ -124,5 +125,65 @@ def study():
     print('CAUSAL PAIR FORECAST',rows,flush=True)
 
 
+def within_arm(slots,probs):
+    offset=0
+    for t,slots_at_frame in groupby(slots,key=lambda row:row[0]):
+        candidates=defaultdict(dict)
+        for _,q,k,view,extra in slots_at_frame:
+            for e in (q,*extra):
+                group=candidates[e,view]
+                assert k not in group
+                group[k]=float(probs[offset])
+                offset+=1
+        for (q,view),group in candidates.items():
+            for (k1,p1),(k2,p2) in combinations(sorted(group.items()),2):
+                yield t,q,k1,k2,view,p1-p2
+    assert offset==len(probs)
+
+
+def within_unit(item):
+    guard=run.gaze.generation_guard()
+    key,pattern=item
+    _,source,slots=run.addresses(pattern)
+    _,_,_,target,_,obs,_,raw=run.archive.bank(source['unit'])
+    marker,scores=run.observation_paths(key)
+    assert run.sha(scores)==run.read(marker)['scores']
+    with np.load(scores,allow_pickle=False) as captured:
+        result={arm:measurements(within_arm(slots[arm],captured[arm]),obs,raw,run.archive.FPS[target])
+                for arm in run.SIDES}
+    assert not guard
+    return key,result
+
+
+def within_study():
+    guard=run.gaze.generation_guard()
+    evidence=run.OUT/'evidence_all.json'
+    p=run.read(evidence)
+    registry=run.OUT/'registration.json'
+    assert len(p['units'])==148 and p['passed'] and p['registration']==run.sha(registry)
+    assert not p['GT_open_attempts'] and all(run.sha(Path(f))==h for f,h in p['units'].items())
+    with ProcessPoolExecutor(8) as pool:
+        stats=dict(pool.map(within_unit,run.read(registry)['units'].items()))
+    assert not guard and len(stats)==148
+    directions=defaultdict(lambda:defaultdict(Counter))
+    for key,arms in stats.items():
+        for arm,values in arms.items():
+            directions[key.split('/')[0]][arm].update(values)
+    name=NAME+'_WITHIN'
+    run.write(run.PUBLIC/(name+'.json'),dict(source=run.sha(evidence),units=stats,totals=directions,GT_open_attempts=0))
+    rows=[[d,a,x['comparisons'],x['repeat'],x['defined'],
+           *[x[k]/x['defined'] if x['defined'] else None for k in POLICIES]]
+          for d,arms in sorted(directions.items()) for a,x in arms.items()]
+    doc=['# 单臂付费答复能支持多少同句相对回馈',
+         '每臂使用自己已付费的同帧同句异轨答复。先预报下一次同轨对比较，再消费新答复。'
+         '全部 148 单元，0 新教师、0 GT。',
+         table(['方向','实际费用臂','同帧异轨比较','可重复预报','方向已定','前次教师','冻结源','历史均值'],rows),
+         f'[补充登记]({NAME}_PROTOCOL.md) · [完整统计]({name}.json)']
+    (run.PUBLIC/(name+'.md')).write_text('\n\n'.join(doc)+'\n')
+    print('SINGLE ARM PAIR FORECAST',rows,flush=True)
+
+
 if __name__=='__main__':
-    study()
+    cli=ArgumentParser(description=__doc__)
+    cli.add_argument('--within',action='store_true')
+    within_study() if cli.parse_args().within else study()
