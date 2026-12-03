@@ -470,7 +470,8 @@ def evaluate():
     r=common.evaluate(out=OUT,methods=ARMS,expected_units=148,comparisons=contrast,diagnostic=oracle_capacity)
     detail=r['metrics']['native']
     avg={a:mean(z[a]['HOTA'] for z in detail.values()) for a in ('BASE',*ARMS)}
-    formal=read(common.PUBLIC/'face_latest_count_identity_20261203.json')['macro']['HOTA']
+    formal_file=common.PUBLIC/'face_latest_count_identity_20261203.json'
+    formal=read(formal_file)['macro']['BASE']
     gate=dict(macro=avg['RESIDUAL']-avg['BASE']>=.2,each=all(z['RESIDUAL']['HOTA']>=z['BASE']['HOTA'] for z in detail.values()),
               reciprocal=all(detail[d]['RESIDUAL_AT_DONOR']['HOTA']>detail[d]['BASE']['HOTA']
                              and detail[d]['RESIDUAL']['HOTA']>detail[d]['DONOR_AT_RESIDUAL']['HOTA']
@@ -480,7 +481,8 @@ def evaluate():
     for a in r['audits'].values():
         eq.update(tested=bool(a['selected']),differences=a['changes'],mismatch=not a['reproduced'])
     audit=paid_address_audit()
-    r.update(macro=avg,formal=formal,gates=gate,pass_gate=passed,donor_equality=dict(eq),paid_address_audit=audit)
+    r.update(macro=avg,formal=formal,formal_sha256=sha(formal_file),gates=gate,pass_gate=passed,
+             donor_equality=dict(eq),paid_address_audit=audit)
     write(common.PUBLIC/(NAME+'.json'),r)
     rows=[[d,a,*[m[x] for x in ('HOTA','DetA','AssA','IDF1','rows','TP50','FP50')]] for d,z in detail.items() for a,m in z.items()]
     gaps=[[d,round(z['DEBIT']['HOTA']-z['BASE']['HOTA'],6),
