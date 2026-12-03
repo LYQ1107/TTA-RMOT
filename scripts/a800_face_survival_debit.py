@@ -131,12 +131,12 @@ def route_choices(obs, margin, base, tape, routes, valid, fps):
                         **cohort_state)
 
 
-def spread(obs, base, paid, addresses, fps):
+def spread(obs, base, paid, addresses, fps, *, hold_frames=None):
     cols={tuple(z):i for i,z in enumerate(obs)}
     served={(f,q,tr) for f,q,tr,*_ in paid}
     support=np.zeros_like(base)
     for _,t,q,k,_,state,*_ in addresses:
-        for f in range(t,t+2*fps):
+        for f in range(t,t+(2*fps if hold_frames is None else hold_frames)):
             j=cols.get((f,k))
             if j is None or (f>t and (f,q,k) in served) or base[q,j]!=state:
                 break
@@ -226,7 +226,7 @@ def generate():
     print('SEALED 148 same-slot coverage masks',flush=True)
 
 
-def audit(item):
+def audit(item, footprint=None):
     from scripts.a800_face_proxy_risk import truth
 
     p,h=item
@@ -237,8 +237,8 @@ def audit(item):
     assert sha(parent)==x['source_sha'] and not x['GT_open_attempts']
     origin=read(parent)
     d,v,_,target,md,obs,base,_=clock.bank(origin['unit'])
-    support_file=f.with_name('scope.npz')
-    assert sha(support_file)==x['scope']
+    support_file,support_pin=(f.with_name('scope.npz'),x['scope']) if footprint is None else footprint
+    assert sha(support_file)==support_pin
     with np.load(support_file) as support:
         masks={a:np.unpackbits(support[a],axis=1,count=base.shape[1]).astype(bool) for a in ARMS}
     y=truth(md,target,v)
