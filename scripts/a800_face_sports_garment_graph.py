@@ -83,7 +83,7 @@ def decode(obs, base, margin, fixed, history, index, times, routed, paid):
     parent = operational_order(margin, base, obs)
     adjusted = continuous.copy()
     mix = affinity.Mixing()
-    valid_parts, part_ok = color_parts(history)
+    observed_parts = {}
     last = None
     state = {}
     first = set()
@@ -101,8 +101,13 @@ def decode(obs, base, margin, fixed, history, index, times, routed, paid):
             stamp = int(times[column])
             assert stamp <= frame
             measurement = index[column]
-            if stamp >= birth and part_ok[measurement] and (not recent or recent[-1][0] != stamp):
-                recent.append((stamp, valid_parts[measurement]))
+            if stamp >= birth and (not recent or recent[-1][0] != stamp):
+                if measurement not in observed_parts:
+                    values, valid = color_parts(history[measurement:measurement + 1])
+                    observed_parts[measurement] = values[0] if valid[0] else None
+                appearance = observed_parts[measurement]
+                if appearance is not None:
+                    recent.append((stamp, appearance))
             eligible = [x for f, x in recent if frame - f <= 25]
             if eligible:
                 candidates.append(i)
@@ -387,7 +392,43 @@ def evaluate():
     print({d: {a: s['HOTA'] for a, s in row['scores'].items()} for d, row in records.items()}, flush=True)
 
 
+def verify_unit(job):
+    guard = gaze.generation_guard()
+    d, v = (job['case'][k] for k in ('pair', 'evaluated_video'))
+    marker = OUT/d/v/'sealed.json'
+    pin = read(marker)
+    assert not pin['GT_open_attempts']
+    md, reader, obs, margin, base, fixed, paid = read_inputs(job)
+    route = rules([e['query_text'] for e in md['episodes']])
+    times = reader.times[reader.index]
+    outputs, _ = decode(obs, base, margin, fixed, reader.hist, reader.index, times, route, paid)
+    for arm, result in outputs.items():
+        folder = Path(pin['tasks'][arm]['folder'])
+        assert sha(folder/'predictions_seal.json') == pin['files'][arm]
+        np.testing.assert_array_equal(result, gaze.mask_from_seal(folder, md))
+    assert not guard
+    return str(marker), sha(marker)
+
+
+def verify_streaming():
+    guard = gaze.generation_guard()
+    contract()
+    source_file, jobs = source()
+    sealed_file = OUT/'before_GT.json'
+    sealed = read(sealed_file)
+    assert sealed['source'] == sha(source_file)
+    begin = perf_counter()
+    with ProcessPoolExecutor(8) as pool:
+        tested = dict(pool.map(verify_unit, jobs))
+    assert not guard and tested == sealed['units']
+    receipt = dict(source=sha(sealed_file), verified_units=len(tested), verified_methods=len(ARMS),
+                   all_masks_identical=True, GT_open_attempts=0, wall=perf_counter()-begin)
+    write(OUT/'demand_only_parity.json', receipt)
+    write(PUBLIC/f'{NAME}_PARITY.json', receipt)
+    print(receipt, flush=True)
+
+
 if __name__ == '__main__':
     ap = ArgumentParser(description=__doc__)
-    ap.add_argument('phase', choices=('contract', 'generate', 'evaluate'))
+    ap.add_argument('phase', choices=('contract', 'generate', 'evaluate', 'verify_streaming'))
     globals()[ap.parse_args().phase]()
