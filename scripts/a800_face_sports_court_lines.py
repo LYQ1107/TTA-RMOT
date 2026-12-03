@@ -174,7 +174,7 @@ def observe(video,bank,obs,box,cutoff):
     return values,dict(stats)
 
 
-def generate_sensor(v):
+def generate_sensor(v, *, out=OUT, measure=observe):
     guard = gaze.generation_guard()
     clock = perf_counter()
     cv2.setNumThreads(1)
@@ -188,13 +188,13 @@ def generate_sensor(v):
     obs = np.asarray(bk['observations'])
     box = np.asarray([r.split(',')[2:6] for r in bk['lines']],float)
     limit = int(obs[-1,0])
-    out,stats = observe(v,bk,obs,box,limit)
-    prefix,_ = observe(v,bk,obs,box,limit//2)
+    coords,stats = measure(v,bk,obs,box,limit)
+    prefix,_ = measure(v,bk,obs,box,limit//2)
     earlier = obs[:,0]<=limit//2
-    np.testing.assert_equal(out[:,earlier],prefix[:,earlier])
-    r = OUT/'coordinates'/f'{v}.npz'
+    np.testing.assert_equal(coords[:,earlier],prefix[:,earlier])
+    r = out/'coordinates'/f'{v}.npz'
     r.parent.mkdir(parents=True,exist_ok=True)
-    np.savez_compressed(r,values=out)
+    np.savez_compressed(r,values=coords)
     assert not guard
     return v,dict(sensor=str(r),sha=sha(r),stats=stats,seconds=perf_counter()-clock)
 
@@ -237,7 +237,7 @@ def decode(obs,x,base,locks,values,roles,generic):
     return changes,dict(info)
 
 
-def unit(item):
+def unit(item, *, out=OUT):
     file,pin,all_sensors = item
     guard = gaze.generation_guard()
     clock = perf_counter()
@@ -278,16 +278,17 @@ def unit(item):
             np.testing.assert_array_equal(m[lock],base[lock])
             marker = sha256(np.packbits(m)).digest()
             if marker not in seen:
-                seen[marker] = compact.save_mask(OUT/'units'/d/v/a,md,m.ravel(),card,a,ref)
+                seen[marker] = compact.save_mask(out/'units'/d/v/a,md,m.ravel(),card,a,ref)
             tasks[a] = seen[marker]
     assert not guard
-    return common.seal(OUT/'units'/d/v,dict(key=f'{d}/{v}',tasks=tasks,source={file:pin},scopes=dict(scopes),
+    return common.seal(out/'units'/d/v,dict(key=f'{d}/{v}',tasks=tasks,source={file:pin},scopes=dict(scopes),
               audit=dict(info,sensor=sensor,seconds=perf_counter()-clock,queries=len(base),
                          calls=orig['unit']['calls'],tokens=orig['unit']['tokens'])))
 
 
-def generate():
-    contract()
+def generate(*, out=OUT, check=contract, measure=generate_sensor, produce=unit,
+             protocol=REPORT.with_name(NAME+'_PROTOCOL.md')):
+    check()
     guard = gaze.generation_guard()
     clock = perf_counter()
     src = common.oracle_archive.OUT/'before_GT.json'
@@ -297,26 +298,25 @@ def generate():
     videos = sorted({Path(f).stem for f,_ in subset})
     assert len(subset)==90 and len(videos)==45
     with ProcessPoolExecutor(12) as pool:
-        pins = dict(pool.map(generate_sensor,videos))
-    sensor = OUT/'sensor_seal.json'
+        pins = dict(pool.map(measure,videos))
+    sensor = out/'sensor_seal.json'
     write(sensor,dict(videos=pins,GT_open_attempts=0,seconds=perf_counter()-clock))
     print('SEALED SENSORS', {v:r['stats'] for v,r in pins.items() if r['sensor']},flush=True)
     with ProcessPoolExecutor(12) as pool:
-        units = dict(pool.map(unit,[(f,h,pins) for f,h in subset]))
+        units = dict(pool.map(produce,[(f,h,pins) for f,h in subset]))
     sums = Counter()
     for f in units:
         a = read(Path(f))['audit']
         sums.update({k:a[k] for k in ('queries','calls','tokens')})
     assert not guard and sums['queries']==932 and sums['calls']==1816
-    protocol = REPORT.with_name(NAME+'_PROTOCOL.md')
-    write(OUT/'before_GT.json',dict(units=units,sources={str(f):sha(f) for f in (src,sensor,protocol)},
+    write(out/'before_GT.json',dict(units=units,sources={str(f):sha(f) for f in (src,sensor,protocol)},
           GT_open_attempts=0,totals=dict(sums),seconds=perf_counter()-clock))
     print('SEALED 90 SportsMOT predictions',flush=True)
 
 
-def scope_summary():
+def scope_summary(out=OUT):
     grouped = defaultdict(lambda:np.zeros((4,19)))
-    master = read(OUT/'before_GT.json')
+    master = read(out/'before_GT.json')
     for x,h in master['units'].items():
         p = Path(x)
         assert sha(p)==h
@@ -361,11 +361,11 @@ def scope_summary():
     return values
 
 
-def evaluate():
+def evaluate(*, out=OUT, report=REPORT, name=NAME):
     comparisons = [(a,'BASE') for a in ARMS]+[('COURT',a) for a in ('IMAGE_AT_COURT','TRACK_AT_COURT','COLOR')]
-    r = common.evaluate(OUT,methods=ARMS,expected_units=90,comparisons=comparisons)
+    r = common.evaluate(out,methods=ARMS,expected_units=90,comparisons=comparisons)
     m = r['metrics']['native']
-    part = scope_summary()
+    part = scope_summary(out)
     gate = all(s['COURT']['HOTA']>=s['BASE']['HOTA']+.25
                and s['COURT_AT_BASE']['HOTA']>s['BASE']['HOTA']
                and s['COURT']['HOTA']>max(s[a]['HOTA'] for a in ('IMAGE_AT_COURT','TRACK_AT_COURT'))
@@ -378,10 +378,10 @@ def evaluate():
             rows.append([d,name,x['HOTA'],x['HOTA']-s['BASE']['HOTA'],x['DetA'],x['AssA'],x['rows'],*y])
             for k,v in part[d][name].items():
                 details.append([d,name,k,v['HOTA'],v['HOTA']-part[d]['BASE'][k]['HOTA'],v['TP50'],v['FP50']])
-    sensors = read(OUT/'sensor_seal.json')
-    coverage = [[v,r['stats']['frames_read'],r['stats']['shape_frames'],r['stats']['line_frames'],r['seconds']]
+    sensors = read(out/'sensor_seal.json')
+    coverage = [[v,r['stats']['frames_read'],r['stats']['shape_frames'],r['stats'].get('line_frames',0),r['seconds']]
                 for v,r in sensors['videos'].items() if r['sensor']]
-    write(REPORT.with_suffix('.json'),dict(r,gate=gate,slices=part,court_sensor=coverage))
+    write(report.with_suffix('.json'),dict(r,gate=gate,slices=part,court_sensor=coverage))
     text = [
         '# SportsMOT 队伍侧别的场线参照',
         f'覆盖 C3/C4 全 90 个方向–视频、932 条方向–表达。门槛 {gate}。'
@@ -392,8 +392,8 @@ def evaluate():
         f'感知封存累计墙钟 {sensors["seconds"]:.2f} 秒。'
         '新增训练、教师、GPU、生成 GT 打开均为 0。其余视频和角色保留原名单。'
         '机器文件含原录像聚类成对区间。同费池化的双向名单验证和完整冷启动仍独立验收。均为 DEV 数据。',
-        f'[预登记]({NAME}_PROTOCOL.md)']
-    REPORT.with_suffix('.md').write_text('\n\n'.join(text)+'\n',encoding='utf-8')
+           f'[预登记]({name}_PROTOCOL.md)']
+    report.with_suffix('.md').write_text('\n\n'.join(text)+'\n',encoding='utf-8')
     print(gate,rows,flush=True)
 
 
