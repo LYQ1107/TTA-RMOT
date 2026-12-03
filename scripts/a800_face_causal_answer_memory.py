@@ -105,7 +105,7 @@ def generate_one(item):
     guard = gaze.generation_guard()
     file, pin = item
     assert sha(Path(file)) == pin
-    plan = read(file)
+    plan = read(Path(file))
     assert not plan['GT_open_attempts']
     unit = plan['unit']
     d, v, _, target, metadata, obs, base, margin = archive.bank(unit)
@@ -139,7 +139,7 @@ def generate():
         units = dict(pool.map(generate_one, before['plans'].items()))
     totals = Counter()
     for path in units:
-        row = read(path)
+        row = read(Path(path))
         totals.update({k: row[k] for k in ('queries', 'calls', 'tokens')})
     assert len(units) == 148 and dict(totals) == dict(queries=3506, calls=14038, tokens=2422554) and not guard
     write(OUT / 'before_GT.json', dict(units=units, sources={str(source): sha(source)},
