@@ -5,6 +5,7 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 from hashlib import sha256
 from io import BytesIO
+from multiprocessing import get_context
 from pathlib import Path
 from time import perf_counter
 
@@ -175,6 +176,7 @@ def measure(obs, full_boxes, image_root, cutoff):
 
 
 def contract():
+    cv2.setNumThreads(1)
     box = np.array([[0.,0,10,10],[6.,0,16,10]])
     assert assign(box,box)[0]==-1 and assign(box[::-1],box)[0]==1
     assert assign([box[0],box[0]],box)==(0,0.)
@@ -327,7 +329,7 @@ def generate():
         units[name,digest] = x['old']['P']['video']
     assert len(units)==50 and len(set(units.values()))==25
     start = perf_counter()
-    with ProcessPoolExecutor(12) as pool:
+    with ProcessPoolExecutor(12,mp_context=get_context('spawn')) as pool:
         sources={v:(p,h) for v,p,h in pool.map(sensor_unit,sorted(set(units.values())))}
         built=dict(pool.map(apply_one,[(*key,*sources[v]) for key,v in sorted(units.items())]))
     master=dict(sources={str(source):sha(source),**dict(sources.values())},
@@ -390,15 +392,17 @@ def physical_results(item):
         if not outcome:
             continue
         values={arm:pair[0] for arm,pair in z['assignments'].items()}
-        rows.append(dict(frame=z['time'],anchor=z['anchor'],current=z['current'],strict=n==2,
+        rows.append(dict(frame=z['time'],anchor=z['anchor'],current=z['current'],strict=n==2,overlap=z['overlap'],
                          actual=outcome,proposals=values))
     fields=('total','correct','swap','repair','false_swap','abstain')
-    for tag in ('ALL','STRICT','COMMON'):
+    for tag in ('ALL','STRICT','COMMON','HEAVY_OVERLAP'):
         group=rows
         if tag=='STRICT':
             group=[z for z in rows if z['strict']]
         elif tag=='COMMON':
             group=[z for z in rows if all(a is not None for a in z['proposals'].values())]
+        elif tag=='HEAVY_OVERLAP':
+            group=[z for z in rows if z['overlap']>=.5]
         counts = {}
         for arm in ('RETAIN',*ARMS):
             actions = [-1 if arm=='RETAIN' else z['proposals'][arm] for z in group]
@@ -419,7 +423,7 @@ def summarize_physical(master):
     raw = list(clips.values())
     draw = np.random.RandomState(0).randint(len(raw),size=(2000,len(raw)))
     groups={}
-    for tag in ('ALL','STRICT','COMMON'):
+    for tag in ('ALL','STRICT','COMMON','HEAVY_OVERLAP'):
         data=np.array([[z['comparisons'][tag][a] for a in ('RETAIN',*ARMS)] for z in raw])
         stat=data.sum(0)
         values=data[draw].sum(1)
@@ -470,6 +474,7 @@ def evaluate():
              for tag,group in physical.items() for a,x in group.items()]
     report=['# 遮挡前前景的因果身份归属',f'身份传感门槛 {physical_pass}，跟踪门槛 {tracking_gate}。25 个物理视频的前景证据、50 个方向–视频、850 查询先封存后评测。生成 GT 打开次数 0。',
             table(['范围','分支','事件数','归属准确率','提出交换','修复','误修','弃权','对原 ID 的 95% 区间'],custody),
+            'HEAVY_OVERLAP 单列当前两候选框 IoU≥.5 的事后切面，不参与晋级。',
             table(['方向','读出与人数','HOTA','AssA','DetA','IDF1','预测行'],rows),
             f'独立官评复算差 0.0。回放墙钟 {result["generated_seconds"]:.2f} 秒，官评 {result["eval_seconds"]:.2f} 秒。教师和 GPU 新增 0。',
             f'[预注册]({NAME}_PROTOCOL.md) · [官方统计]({NAME}.json) · [封存后的身份明细]({NAME}_PHYSICAL.json)']
