@@ -66,8 +66,10 @@ class KITTIReader:
         c = self.case
         learners = []
         def factory(*args):
-            a = fold.joint.primary.BudgetGaze(*args,reader=run.gaze.Reader(c),dest=dest,tag='F25',mode='KEEP',
-                                               video=c['evaluated_video'],record_order=True)
+            a = pilot.existing.SlotRanker(*args,case=c,original=journal,times=(),ids=list(self.views),
+                                          views=list(self.views.values()),kinds=np.zeros(len(self.views),int),
+                                          classes={},arm='DONOR',root=dest)
+            a.record_order = True
             learners.append(a)
             return a
         states = {}
@@ -88,7 +90,7 @@ class KITTIReader:
         known = fold.direct_cells(obs,len(self.ids),paid)
         hold = compound.fair.paid_mask(journal,obs,self.ids)
         assert root.shape == margin.shape
-        direct = fold.joint.primary.masks(self.case,self.md,journal,{'LEARNED':margin},
+        direct = fold.joint.primary.masks(self.case,self.md,journal,{'LEARNED':self.margin},
                                            SimpleNamespace(calls=paid),cutoff=cutoff)
         # The physical view and old scores stay in the receipts. The replay API uses
         # the expression's nominal prompt view solely to index the paid answer.
@@ -253,16 +255,92 @@ def held(obs, margin, root, paid, peers, target):
     return mask,probability
 
 
-def generate_one(job):
+def replay_inputs(job):
+    item,evidence,old_roots,reproduction = job
+    key,unit,clock,source,slots,target,md,obs,base,margin,case = inputs(item)
+    z=verified(reproduction)
+    assert z['key']==key and not z['formal_flips'] and not any(z['stages'].values())
+    old,_,_=previous.old_reference(unit,source,md,obs,base,margin,target)
+    old_path=previous.OUT/'predictions'/key/'sealed.json'
+    replay=verified((str(old_path),old_roots[str(old_path)]))
+    slots.update(run.addresses(unit)[2])
+    return key,unit,clock,slots,target,md,obs,base,margin,case,old,replay,evidence
+
+
+def predict_policy(context, reader, arm):
+    phase=perf_counter()
+    key,unit,clock,slots,target,md,obs,_,margin,case,old,replay,evidence=context
+    folder=OUT/'predictions'/key
+    cut=clock['mid']
+    keep=obs[:,0]<=cut
+    prefix=unit['pin']['audit'] or target=='KITTI-V2'
+    book,paid,peers=previous.measured(key,arm,slots[arm],case,md,evidence)
+    label=f'{arm}_ROOT'
+    root=run.official.fair.source_mask(replay['tasks'][label],replay['pins'][label],md)
+    actual,_=decode(reader,root,book,folder/arm)
+    mask,prob=held(obs,margin,actual,paid,peers,target)
+    if prefix:
+        initial=root[:,keep]
+        if target!='KITTI-V2':
+            computed,_=pilot.coupled(case,book,md,folder/arm/'prefix_root',cutoff=cut)
+            np.testing.assert_array_equal(initial,computed)
+        # On KITTI the prefix decoder independently replays the root to get its order.
+        short,_=decode(reader,initial,book,folder/arm/'prefix_formal',cutoff=cut)
+        np.testing.assert_array_equal(short,actual[:,keep])
+        crop,_=held(obs[keep],margin[:,keep],short,[a for a in paid if a[0]<=cut],
+                    [a for a in peers if a['t']<=cut],target)
+        np.testing.assert_array_equal(crop,mask[:,keep])
+    rank=run.controls.wide_order(mask,margin,prob,obs)
+    tasks={}
+    card=dict(unit=dict(case=case),baseline_sha=old['pins']['BASE'])
+    for name,prediction in ((label,actual),(f'{arm}_HOLD',mask)):
+        prior_task=replay['tasks'][name]
+        prior_mask=run.official.fair.source_mask(prior_task,replay['pins'][name],md)
+        if np.array_equal(prior_mask,prediction):
+            tasks[name]=prior_task
+        else:
+            tasks[name]=run.official.compact.save_mask(folder/name,md,prediction.ravel(),card,name,old['tasks']['BASE'])
+    audit=dict(root=len(book),extras=sum(len(r['probabilities']) for r in peers),
+               readout_edits=int((actual!=root).sum()),prefix=prefix,seconds=perf_counter()-phase)
+    return mask,rank,tasks,audit
+
+
+def seal_kit_policy(job,arm):
+    import torch
+    torch.set_num_threads(1)
+    guard=run.gaze.generation_guard()
+    context=replay_inputs(job)
+    key,_,_,_,target,md,obs,_,margin,case,_,_,_=context
+    assert target=='KITTI-V2'
+    folder=OUT/'predictions'/key/arm
+    receipt=folder/'policy.json'
+    if receipt.exists():
+        old=read(receipt)
+        assert old['key']==key and old['arm']==arm and old['reproduction']==job[3][1] and not old['GT_open_attempts']
+        assert not guard
+        return pinned(receipt)
+    _,rank,tasks,audit=predict_policy(context,domain_reader(case,md,obs,margin),arm)
+    rank_path=folder/'rank.npy'
+    compact=rank.astype(np.int16)
+    np.testing.assert_array_equal(compact,rank)
+    np.save(rank_path,compact)
+    pins={name:sha(run.official.stamp_for(task)) for name,task in tasks.items()}
+    assert not guard
+    write(receipt,dict(key=key,arm=arm,rank=pinned(rank_path),tasks=tasks,pins=pins,audit=audit,
+                       reproduction=job[3][1],GT_open_attempts=0))
+    print(key,arm,'individual KITTI policy sealed',flush=True)
+    return pinned(receipt)
+
+
+def generate_one(job, policy_receipts=None):
     import torch
     torch.set_num_threads(1)
     guard = run.gaze.generation_guard()
     start = perf_counter()
-    item,evidence,old_roots,reproduction = job
-    key,unit,clock,source,slots,target,md,obs,base,margin,case = inputs(item)
+    context=replay_inputs(job)
+    key,_,_,_,_,md,obs,base,margin,case,old,_,_=context
+    reproduction=job[3]
     folder=OUT/'predictions'/key
-    z=verified(reproduction)
-    assert z['key']==key and not z['formal_flips'] and not any(z['stages'].values())
     receipt=folder/'complete.json'
     if receipt.exists():
         done=read(receipt)
@@ -272,42 +350,25 @@ def generate_one(job):
             stamp=run.official.stamp_for(task)
             assert sha(stamp)==sealed['pins'][name]
         return tuple(done['predictions'])
-    old,_,_=previous.old_reference(unit,source,md,obs,base,margin,target)
-    old_path=previous.OUT/'predictions'/key/'sealed.json'
-    replay=verified((str(old_path),old_roots[str(old_path)]))
-    reader=domain_reader(case,md,obs,margin)
-    slots.update(run.addresses(unit)[2])
-    cut=clock['mid']
-    keep=obs[:,0]<=cut
-    prefix=unit['pin']['audit'] or target=='KITTI-V2'
     tasks={name:old['tasks'][name] for name in ('BASE','WIDE')}
     card=dict(unit=dict(case=case),baseline_sha=old['pins']['BASE'])
-    results,ranks,audit={},{},{}
-    for arm in POLICIES:
-        phase=perf_counter()
-        book,paid,peers=previous.measured(key,arm,slots[arm],case,md,evidence)
-        label=f'{arm}_ROOT'
-        root=run.official.fair.source_mask(replay['tasks'][label],replay['pins'][label],md)
-        actual,_=decode(reader,root,book,folder/arm)
-        mask,prob=held(obs,margin,actual,paid,peers,target)
-        if prefix:
-            initial=root[:,keep]
-            if target!='KITTI-V2':
-                computed,_=pilot.coupled(case,book,md,folder/arm/'prefix_root',cutoff=cut)
-                np.testing.assert_array_equal(initial,computed)
-            # On KITTI the prefix decoder itself independently replays the root
-            # before reconstructing the order required by the identity exchange.
-            short,_=decode(reader,initial,book,folder/arm/'prefix_formal',cutoff=cut)
-            np.testing.assert_array_equal(short,actual[:,keep])
-            crop,_=held(obs[keep],margin[:,keep],short,[a for a in paid if a[0]<=cut],
-                        [a for a in peers if a['t']<=cut],target)
-            np.testing.assert_array_equal(crop,mask[:,keep])
-        ranks[arm]=run.controls.wide_order(mask,margin,prob,obs)
-        results[arm]=mask
-        for name,prediction in ((label,actual),(f'{arm}_HOLD',mask)):
-            tasks[name]=run.official.compact.save_mask(folder/name,md,prediction.ravel(),card,name,tasks['BASE'])
-        audit[arm]=dict(root=len(book),extras=sum(len(r['probabilities']) for r in peers),
-                        readout_edits=int((actual!=root).sum()),prefix=prefix,seconds=perf_counter()-phase)
+    results,ranks,audit = {},{},{}
+    if policy_receipts is None:
+        reader=domain_reader(case,md,obs,margin)
+        for arm in POLICIES:
+            results[arm],ranks[arm],predictions,audit[arm]=predict_policy(context,reader,arm)
+            tasks.update(predictions)
+    else:
+        for arm,pin in policy_receipts.items():
+            x=verified(pin)
+            assert (x['key'],x['arm'],x['reproduction'])==(key,arm,reproduction[1]) and not x['GT_open_attempts']
+            p,h=x['rank']
+            assert sha(Path(p))==h
+            ranks[arm]=np.load(p,mmap_mode='r').astype(np.float32)
+            tag=f'{arm}_HOLD'
+            results[arm]=run.official.fair.source_mask(x['tasks'][tag],x['pins'][tag],md)
+            tasks.update(x['tasks'])
+            audit[arm]=x['audit']
     lock=np.zeros_like(base)
     for arm in POLICIES:
         check=run.controls.project(ranks[arm],results[arm],lock,obs)
@@ -316,7 +377,10 @@ def generate_one(job):
         for order,donor in ((arm,'ACTIVE'),('ACTIVE',arm)):
             name=f'{order}_AT_{donor}'
             choice=run.controls.project(ranks[order],results[donor],lock,obs)
-            tasks[name]=run.official.compact.save_mask(folder/name,md,choice.ravel(),card,name,tasks['BASE'])
+            if np.array_equal(choice,results[donor]):
+                tasks[name]=tasks[f'{donor}_HOLD']
+            else:
+                tasks[name]=run.official.compact.save_mask(folder/name,md,choice.ravel(),card,name,tasks['BASE'])
     assert not guard
     print(key,'sealed through formal reader',round(perf_counter()-start,2),flush=True)
     prediction=run.official.seal(folder,dict(key=key,tasks=tasks,audit=audit))
@@ -341,8 +405,15 @@ def generate():
     for item in sorted(units.items(),key=lambda x:-x[1]['pin']['calls']):
         root=OUT/'reproduction'/item[0]/'unit.json'
         jobs.append((item,tapes,source['units'],(str(root),baseline['units'][str(root)])))
-    with ProcessPoolExecutor(16) as pool:
-        generated=dict(pool.map(generate_one,jobs))
+    kit=[job for job in jobs if job[0][0].startswith(('C2/','C5/'))]
+    other=[job for job in jobs if not job[0][0].startswith(('C2/','C5/'))]
+    with ProcessPoolExecutor(24) as pool:
+        isolated={job[0][0]:{a:pool.submit(seal_kit_policy,job,a) for a in POLICIES} for job in kit}
+        completed=[pool.submit(generate_one,job) for job in other]
+        for job in kit:
+            pins={a:f.result() for a,f in isolated[job[0][0]].items()}
+            completed.append(pool.submit(generate_one,job,pins))
+        generated=dict(f.result() for f in completed)
     assert len(generated)==148 and not guard
     write(OUT/'before_GT.json',dict(units=generated,sources=dict(map(pinned,(plan_path,baseline_path,PROTOCOL))),
                                    seconds=perf_counter()-start,GT_open_attempts=0,
@@ -385,6 +456,7 @@ def evaluate():
                 [[d,*[x[k] for k in ('track','query','interaction','active_minus_random')]] for d,x in native_effect.items()]),
           f'生成与封存墙钟 {score["generated_seconds"]:.2f} 秒，独立官评 {score["eval_seconds"]:.2f} 秒。'
           f'{prefix_checks} 次中点前缀一致。正式 BASE、WIDE 复用并保持旧 HOTA。'
+          '预测与上轮逐行一致时引用既有预测及官评。'
           '本轮推理复用已付答复，生成 GT 打开为 0，新增 GPU 调用为 0，官评复算误差为 0.0。',
           table(['替换','原生和双向人数比较同时领先的方向','晋级'],[[a,positives[a],gates[a]] for a in OTHERS]),
           f'[预设方案]({PROTOCOL.name}) · [类别、方位、动静及聚类区间]({path.name})']
