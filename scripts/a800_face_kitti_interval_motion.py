@@ -188,7 +188,7 @@ def decode(obs,base,margins,sig,types,rules,paid):
             eligible = roster|keep
             ranked['BASE_AT_INTERVAL'][q,i[eligible]] = select(roster[eligible],old[eligible],ids[indices][eligible],new_counts)
             np.testing.assert_equal(ranked['BASE_AT_INTERVAL'][q,i].sum(),ranked['INTERVAL'][q,i].sum())
-        loc = {int(k):i for i,k in enumerate(cols) if visible[i]}
+        loc = {int(k):i for i,k in enumerate(ids) if visible[i]}
         waiting = []
         for q,k,p in paid_by_frame[frame]:
             if q not in rules or k not in loc:
@@ -230,18 +230,20 @@ def contract():
     assert zero<PRIOR[1]
     np.testing.assert_allclose(history.estimate(1,10)[1],PRIOR)
     assert signed_support(np.array([.3,.7]),np.array([.7,.9]))[0]==0
-    obs = np.array([(f,i) for f in (0,1,2) for i in (1,2)])
+    obs = np.array([(f,i) for f in (0,1,2) for i in (17,29)])
     prior = np.array([[1,0]*3,[0,1]*3],bool)
     scores = np.ones(prior.shape)
     sig = np.zeros((4,len(obs)))
     sig[2] = [1.3,.04]*3
     rules = {0:(-1,1,True,()),1:(1,1,True,())}
-    paid = [(0,0,1,'crop',.95)]
-    full,_,_ = decode(obs,prior,scores,sig,np.ones(len(obs)),rules,paid)
+    paid = [(0,0,17,'crop',.95)]
+    full,counts,trace = decode(obs,prior,scores,sig,np.ones(len(obs)),rules,paid)
     short,_,_ = decode(obs[:2],prior[:,:2],scores[:,:2],sig[:,:2],np.ones(2),rules,paid)
     for arm in full:
         np.testing.assert_array_equal(full[arm][:,:2],short[arm])
     assert full['INTERVAL'][0,0] and full['INTERVAL'][0,2]
+    assert counts['point']==1 and len(trace)==1
+    assert trace[0]['track']==17 and trace[0]['index']==0
     print('PASS generalized isotonic constraints, exact physical-ID exclusion, whole-frame order and budget locks',flush=True)
 
 
