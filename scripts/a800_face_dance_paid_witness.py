@@ -75,7 +75,7 @@ class WitnessGaze(dual.primary.BudgetGaze):
         self.frame=None
         self.cursor=0
         self.weight=dual.BrierMemory()
-        self.trace=[]
+        self.witness_trace=[]
 
     def step(self,frame,tracks,*args):
         now=set(map(int,tracks))
@@ -159,7 +159,7 @@ class WitnessGaze(dual.primary.BudgetGaze):
                 new[track]=np.array(branch['side_probability'])
         self.side.update(new)
         if self.witness_change is not None:
-            self.trace.append(dict(self.witness_change,answer=float(y[self.witness_change['slot']])))
+            self.witness_trace.append(dict(self.witness_change,answer=float(y[self.witness_change['slot']])))
         return super().local_evidence(frame,tracks,q,k,y)
 
 
@@ -223,11 +223,11 @@ def one(u,arm,t):
         ranker,=agent
         if cutoff is None:
             trace=folder/'trace.json'
-            write(trace,ranker.trace)
+            write(trace,ranker.witness_trace)
             write(folder/'parent.json',dict(source=sha(parent),file=str(parent),trace=sha(trace)))
         else:
             full=read(folder/'trace.json')
-            assert ranker.trace==[row for row in full if row['frame']<=cutoff]
+            assert ranker.witness_trace==[row for row in full if 'old_q' in row and row['frame']<=cutoff]
         return z
 
     resume=(root/d/v/'dual_sealed.json').is_file()
@@ -323,12 +323,31 @@ def member_audit(job):
     ix={tuple(row):i for i,row in enumerate(obs)}
     present,_,truth=label_presence(meta,v)
     result=Counter()
-    for r in read(folder/'trace.json'):
+    _,_,addresses,_=parent_receipt(d,v)
+    edited=read(folder/'dual_actions.json')
+    qids={q['expression_id']:i for i,q in enumerate(meta['episodes'])}
+    trace={(r['frame'],r['slot']):r for r in read(folder/'trace.json') if 'old_q' in r}
+    seen=set()
+    slots=Counter()
+    for a,b in zip(addresses,edited,strict=True):
+        frame=a['frame_id']
+        position=frame,slots[frame]
+        slots[frame]+=1
+        before=(qids[a['query_id']],a['track_id'])
+        after=(qids[b['query_id']],b['track_id'])
+        if before==after:
+            assert position not in trace
+            continue
+        r=trace[position]
+        assert (r['old_q'],r['old_track'])==before and (r['query'],r['track'])==after
+        assert r['answer']==b['probability']
+        seen.add(position)
         src=truth[r['old_q'],ix[r['frame'],r['old_track']]]
         dst=truth[r['query'],ix[r['frame'],r['track']]]
         result.update(moves=1,old_true=int(src),new_true=int(dst),yes=int(r['answer']>.5),
                       true_yes=int(dst and r['answer']>.5),false_yes=int(not dst and r['answer']>.5),
                       into_empty=int(not present[r['query']]),change_query=int(r['query']!=r['old_q']))
+    assert seen==trace.keys()
     return d,v,result
 
 

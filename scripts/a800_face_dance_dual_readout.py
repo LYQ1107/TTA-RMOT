@@ -207,11 +207,11 @@ def evidence(actions,batches,qids):
     return seen
 
 
-def consume(c,root,teacher,md,*,journal=None,batches=None,cutoff=None,tag='F25',ranker_factory=None):
+def consume(c,root,teacher,md,*,journal=None,batches=None,cutoff=None,tag='F25',ranker_factory=None,record_order=False):
     d,v = c['pair'],c['evaluated_video']
     ranker=[]
     def make(*args):
-        config=dict(reader=gaze.Reader(c),dest=root,tag=tag,mode='KEEP',video=v)
+        config=dict(reader=gaze.Reader(c),dest=root,tag=tag,mode='KEEP',video=v,record_order=record_order)
         g=primary.BudgetGaze(*args,**config) if ranker_factory is None else ranker_factory(*args,**config)
         ranker.append(g)
         return g
@@ -233,6 +233,8 @@ def consume(c,root,teacher,md,*,journal=None,batches=None,cutoff=None,tag='F25',
     qids={q['expression_id']:i for i,q in enumerate(md['episodes'])}
     baseline=primary.dance_gate(held,obs,primary.events(book,qids))[0]['AFFIRMATIVE']
     outputs,fit=readouts(obs,held,baseline,evidence(book,tape,qids))
+    if record_order:
+        stats['order']=extra['DEPLOY_ORDER']
     return baseline,outputs,actual,stats,fit.tolist()
 
 
