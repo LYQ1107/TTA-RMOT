@@ -463,6 +463,7 @@ def evaluate():
     from scripts.a800_face_proxy_risk import truth
     seal_path=OUT/'before_GT.json'
     seal=read(seal_path)
+    elapsed=seal_path.stat().st_mtime-(OUT/'admission.json').stat().st_mtime
     plan=read(OUT/'plan.json')
     assert seal['plan']==sha(OUT/'plan.json') and not seal['GT_open_attempts']
     for path,fingerprint in seal['workers'].items():
@@ -542,7 +543,7 @@ def evaluate():
         directions_why[d]=dict(changes=counts, answers=dict(answers))
     final=dict(directions=directions,attribution=directions_why,videos=rows,official=official,passed=passed,kit_gate=gates,rank_gate=swaps,
                maximum_exact_recomputation_error=max(consistency),generation_GT_attempts=0,
-               seal={str(seal_path):sha(seal_path)},gpu_launch_wall=seal['wall'])
+               seal={str(seal_path):sha(seal_path)},from_admission_to_seal_seconds=elapsed)
     write(public.with_suffix('.json'),final)
     text=['# 固定付费时钟下的视野缩放与新增核验',
           f"预注册晋级{'通过' if passed else '未通过'}。KITTI 两个方向均覆盖完整四视频，Dance 和 SportsMOT 各一个物理视频的双方向结果。",
@@ -565,6 +566,8 @@ def evaluate():
           '表中匹配基于 IoU 0.5 的固定候选一对一离线标签。匹配行的增删与 TrackEval 重分配后的 TP/FP 指标分别保留。',
           f"生成 GT 打开 0，新增账本逐帧与模型报告的实际视觉位置相同，截断回放复现预算和预测。"
           f"冻结参数 SHA 逐进程一致。精确复算最大误差 {max(consistency):.12g}。",
+          f"从准入到全量封存 {elapsed:.1f} 秒，含首次四个分片的目录错误和恢复间隔。"
+          '修复只创建预测器写诊断文件所需的目录。保留已完成单位及正在运行的其他分片。'
           '原主方案预算使用同一原问题的封存记录。BASE 计时来自历史独立实验，表内新方法时间从已封存的源输入开始。'
           '全部数据为 DEV。客观评估在结束封存之后单独运行。候选框和 ID 保持固定。',
           '[实验协议](face_visual_credit_20261203_PROTOCOL.md) · [封存、检测与关联指标、实际费用](face_visual_credit_20261203.json)']
