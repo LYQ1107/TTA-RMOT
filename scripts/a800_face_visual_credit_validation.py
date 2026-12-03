@@ -288,7 +288,8 @@ def sports_tasks():
             assert sha(p)==seal['units'][str(p)]
             r=read(p)
             group.update({a['method']:a for a in r['tasks']})
-            bills[arm]=dict(cost=r['cost'],extra=r.get('bonuses',0),wall=r.get('wall',0.))
+            bills[arm]=dict(cost=r['cost'],extra=r.get('bonuses',0),wall=r.get('wall',0.),
+                            adapt=r.get('stats',{}).get('adapt_and_emit_sec',0.))
         if not c['planned_saving']:
             group.update({name:dict(base,method=name) for name in METHODS[3:]})
         assert set(group)==set(METHODS)
@@ -380,6 +381,24 @@ def cluster(weights,target,comparisons):
                                                  for a,b in comparisons})
 
 
+def propagation_rows(direction, units):
+    from scripts.a800_face_proxy_risk import truth
+    comparisons=(('DROP','RESCALE'),('DIRECT','DROP'),('REDIRECT','DIRECT'))
+    grouped=defaultdict(Counter)
+    for video,row in units.items():
+        target=gaze.PAIRS[direction][1]
+        meta=gaze.subset_metadata(target,video)
+        y=truth(meta,target,video)
+        selected={a:gaze.mask_from_seal(Path(row['real'][a]['folder']),meta)
+                  for a in ('RESCALE','REDIRECT','DROP','DIRECT')}
+        for a,b in comparisons:
+            add=selected[a]&~selected[b]
+            rem=selected[b]&~selected[a]
+            grouped[f'{a}-{b}'].update(recovered=int((add&y).sum()),lost=int((rem&y).sum()),
+                                      added_unmatched=int((add&~y).sum()),removed_unmatched=int((rem&~y).sum()))
+    return {name:dict(count) for name,count in grouped.items()}
+
+
 def summarize(scope,units):
     output={}
     directions=sorted({s.split('/')[0] for s in units})
@@ -409,9 +428,12 @@ def summarize(scope,units):
                     if a=='BASE':
                         bill.update(calls=r['calls'],tokens=r['tokens'])
                     else:
-                        bill.update(calls=r['cost']['calls'],tokens=r['cost']['tokens'],extras=r['extra'],wall=r['wall'])
+                        bill.update(calls=r['cost']['calls'],tokens=r['cost']['tokens'],extras=r['extra'],
+                                    wall=r['wall'], adaptation_seconds=r['adapt'],
+                                    inference_seconds=r['cost'].get('forward_seconds',0.))
                 row['physical_cost'][a]=dict(bill)
         else:
+            row['prediction_transitions']=propagation_rows(d,video)
             row['equal_ledger_budget']=dict(calls=sum(z['cost']['calls'] for z in video.values()),
                                             tokens=sum(z['cost']['tokens'] for z in video.values()),
                                             extras=sum(z['extra_questions'] for z in video.values()))
@@ -440,15 +462,18 @@ def evaluate():
          table(['方向','比较','录像簇','HOTA 差值 95% 区间'],[
              [d,k,z['bootstrap']['clusters'],f'[{lo:+.3f}, {hi:+.3f}]']
              for d,z in results.items() for k,(lo,hi) in z['bootstrap']['intervals'].items()]),
-         table(['方向','方法','核验次数','追加次数','视觉位置','流式墙钟秒之和'],[
-             [d,a,z['calls'],z.get('extras',0),z['tokens'],z.get('wall','历史封存')]
+         table(['方向','方法','核验次数','追加次数','视觉位置','流式墙钟秒之和','适配和输出秒之和'],[
+             [d,a,z['calls'],z.get('extras',0),z['tokens'],z.get('wall','历史封存'),z.get('adaptation_seconds','历史封存')]
              for d,u in results.items() for a,z in u['physical_cost'].items()]),
          '## KITTI 同一批已付费问题的归因',
          table(['方向','回放方式','HOTA','DetA','AssA','DetRe','TP50','FP50'],[
              [d,a,*(r[k] for k in ('HOTA','DetA','AssA','DetRe','TP50','FP50'))]
              for d,u in result['KITTI'].items() for a,r in u['metrics'].items()]),
+         table(['方向','比较','恢复真匹配','丢失真匹配','新增无匹配','删除无匹配'],[
+             [d,comparison,*(r[k] for k in ('recovered','lost','added_unmatched','removed_unmatched'))]
+             for d,u in result['KITTI'].items() for comparison,r in u['prediction_transitions'].items()]),
          'DROP 固定原问题在 REDIRECT 中的实测概率，只去除追加回答的观测影响。DIRECT 将追加回答直接归还给截至当前帧的相同查询、相同轨迹记忆。两个回放使用同一个已付费账本。'
-         '前向对照、逐录像及检测关联指标、完整区间在机器数据。',
+         '匹配行使用固定候选的一对一 IoU 0.5 标注。前向对照、逐录像及检测关联指标、完整区间在机器数据。',
          '## 复算与封存',
          f"SportsMOT 从准入至封存 {result['wall']:.2f} 秒。原候选位图、每表达预测文本哈希及官方 CSV 压缩封存。"
          '在独立评测进程用未修改的官方 TrackEval，逐条恢复 MOT 文本并核对 SHA。GT 打开 0，教师固定，观察因果。',
