@@ -53,17 +53,20 @@ class DualTeacher(live.LiveTeacher):
             self.matrix,self.menu = sensor.descriptions([r['query_text'] for r in episodes])
             assert len(self.menu)==len(self.side_ids)
 
-    def ask(self,spec,requests):
-        if not self.dual:
-            return super().ask(spec,requests)
-        tick = perf_counter()
+    def side_indices(self,spec,requests):
         chosen = {}
         for i,r in enumerate(requests):
             if parts.description(r['query_text']) is not None:
                 chosen.setdefault(r['track_id'],i)
-        if not chosen:
+        return list(chosen.values())
+
+    def ask(self,spec,requests):
+        if not self.dual:
             return super().ask(spec,requests)
-        subset = list(chosen.values())
+        tick = perf_counter()
+        subset = self.side_indices(spec,requests)
+        if not subset:
+            return super().ask(spec,requests)
         backend = self.client.backend
         model = backend.model.model
         encode = model.get_image_features
