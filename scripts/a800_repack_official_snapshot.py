@@ -30,9 +30,9 @@ def add_file(archive, member, data):
     archive.addfile(entry, io.BytesIO(data))
 
 
-def repack(source, destination):
+def repack(source, destination, *, preset=3):
     entries = {}
-    with tarfile.open(source, 'r:gz') as original, tarfile.open(destination, 'x:xz', preset=3) as compact:
+    with tarfile.open(source, 'r:gz') as original, tarfile.open(destination, 'x:xz', preset=preset) as compact:
         for member in original:
             assert member.name != INDEX and (member.isdir() or member.isfile())
             if member.isdir():
@@ -87,8 +87,10 @@ if __name__ == '__main__':
     cli.add_argument('action', choices=('repack', 'verify', 'recover'))
     cli.add_argument('source', type=Path)
     cli.add_argument('destination', type=Path, nargs='?')
+    cli.add_argument('--preset', type=int, choices=range(10), default=3)
     args = cli.parse_args()
     if args.action != 'verify' and args.destination is None:
         cli.error('destination is required')
-    n = repack(args.source, args.destination) if args.action == 'repack' else recover(args.source, args.destination)
+    n = (repack(args.source, args.destination, preset=args.preset)
+         if args.action == 'repack' else recover(args.source, args.destination))
     print(n)
