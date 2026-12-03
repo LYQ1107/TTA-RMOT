@@ -306,7 +306,7 @@ def row_edits(u, methods=METHODS):
     return r
 
 
-def evaluate(out=OUT, methods=METHODS, expected_units=164):
+def evaluate(out=OUT, methods=METHODS, expected_units=164, slice_report=context.slices):
     from flex_uda.a100.fast_evaluation_reuse import evaluate_many
     from scripts.a800_face_visual_credit_validation import cluster
     t0=perf_counter()
@@ -371,7 +371,7 @@ def evaluate(out=OUT, methods=METHODS, expected_units=164):
                     score,weights[method],err=fair.result(t)
                     assert err==0.
                     if queries:
-                        score['slices']=context.slices(t,queries)
+                        score['slices']=slice_report(t,queries)
                     metrics[method]=score
                 sections[g][d]=metrics
                 if g=='native' and target!='KITTI-V2':
