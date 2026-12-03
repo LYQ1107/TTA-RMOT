@@ -374,12 +374,22 @@ def evaluate():
 def render():
     r = read(prior.PUBLIC/(NAME+'.json'))
     assert sha(OUT/'before_GT.json')==r['source'] and sha(OUT/'official_receipts.json')==r['receipt']
+    prediction = read(OUT/'before_GT.json')
     results=r['metrics']['native']
     columns=('HOTA','DetA','AssA','IDF1','TP50','FP50','rows')
     scores=[[d,a,*[z[k] for k in columns],
              *[z['slices'][k]['HOTA'] for k in ('moving','still','car','pedestrian')]] for d,m in results.items() for a,z in m.items()]
     sensor = [[v,x['obs'],*[x['counts'][k] for k in ('old','road','relay','relay_only','intersection')],
                *[x['edges'][k] for k in ('tested','road','rigid_fallback')],x['seconds']] for v,x in r['sensors'].items()]
+    n,total_old,total_new = (sum(row[i] for row in sensor) for i in (1,2,4))
+    equal = 0
+    for name,pin in prediction['units'].items():
+        file = Path(name)
+        assert sha(file)==pin
+        tasks = read(file)['tasks']
+        p,q = [common.stamp_for(tasks[a]) for a in ('ROAD_STATE','RELAY_STATE')]
+        same = p==q or ('payload_sha' in read(p) and read(p)['payload_sha']==read(q).get('payload_sha'))
+        equal += same
     source = read(prior.PUBLIC/'face_latest_count_identity_20261203.json')
     combos=[]
     fixed=defaultdict(Counter)
@@ -401,10 +411,16 @@ def render():
                    [[d,*[m[x]['HOTA'] for x in ('BASE','OLD_STATE','ROAD_STATE','RELAY_STATE')],
                      m['RELAY_STATE']['HOTA']-m['OLD_STATE']['HOTA'],m['RELAY_AT_BASE']['HOTA'],m['BASE_AT_RELAY']['HOTA']]
                     for d,m in results.items()]),
+               f'可测候选由 {total_old:,}/{n:,} ({total_old/n:.1%}) 扩至 {total_new:,}/{n:,} ({total_new/n:.1%})。'
+               f'ROAD_STATE 与 RELAY_STATE 有 {equal}/{len(prediction["units"])} 个方向–视频的预测内容完全相同。'
+               '相似变换只补充少量有效候选，扩大覆盖主要来自相邻帧道路拟合。',
                table(['视频','观测','旧覆盖','ROAD 覆盖','RELAY 覆盖','较 ROAD 新增覆盖','与旧共同覆盖',
                       '背景边尝试','道路通过','相似回退边','传感器秒'],sensor),
                table(['支持区域和谓词','含正负候选的列表','RAW AUROC','RELAY AUROC','OLD AUROC'],
                      [[k,s['n'],s['raw'],s['relay'],s['old']] for k,s in r['sensor_discrimination'].items()]),
+               '新增可测区域的补偿残差强于同支持的原位移。'
+               '整套名单的增益与上一轮接近，说明观测覆盖的改善很少传递到两向总体 HOTA。'
+               'C2/C5 动静切面在运动分组继续改善，在静止分组相对旧读出回落。',
                table(['方向','RELAY 固定人数列表','可操作候选','新增','删除','合格付费身份'],
                      [[d,*[x[k] for k in ('fixed_lists','state_comparables','state_adds','state_drops','witnesses')]]
                       for d,x in fixed.items()]),
