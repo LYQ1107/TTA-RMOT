@@ -376,7 +376,8 @@ def verify_answers(item):
     quality=defaultdict(Counter)
     for x in read(p.with_name('scores.json')):
         i=ids[x['t'],x['track']]
-        for (q,_,p),(role,_) in zip(x['probabilities'][1:],x['roles'],strict=True):
+        peer_answers = [answer for answer in x['probabilities'] if answer[0]!=x['q']]
+        for (q,_,p),(role,_) in zip(peer_answers,x['roles'],strict=True):
             y=bool(lab[q,i])
             r=quality[role]
             r.update(n=1,positive=int(y),brier=(p-y)**2,high=int(p>=.9),high_true=int(p>=.9 and y),
