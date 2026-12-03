@@ -18,13 +18,14 @@ dual,gaze,read,sha,write=fair.dual,fair.gaze,fair.read,fair.sha,fair.write
 SOURCES=('P',*fair.WITH_SIDE)
 
 
-def reorder(obs,old,events,half_life=0.):
+def reorder(obs,old,events,half_life=0.,*,return_soft=False):
     memory=dual.BrierMemory()
     state={}
     actual={}
     last=None
     previous=set()
     result=np.empty_like(old)
+    soft=np.empty(old.shape,dtype=float) if return_soft else None
     n_queries=len(old)
     smoothed={}
     decay=np.exp(-np.log(2.)/(20*half_life)) if half_life else 0.
@@ -64,10 +65,12 @@ def reorder(obs,old,events,half_life=0.):
         else:
             stable=mixed
         result[:,ix]=-np.argsort(np.lexsort((ranks,-mixed,-stable),axis=1),axis=1)
+        if return_soft:
+            soft[:,ix]=stable
         for a,tr,raw,side,y in fit:
             memory.observe(a,tr,0,raw,side,y)
         last,previous=frame,current
-    return result
+    return (result,soft) if return_soft else result
 
 
 def contract():
