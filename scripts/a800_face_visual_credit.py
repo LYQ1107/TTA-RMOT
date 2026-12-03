@@ -435,9 +435,32 @@ def launch():
                  lambda gpu:'A800' in gpu['name'] and int(gpu['memory.free'])>=24*1024)
 
 
+def attribution(meta, truth, base_mask, resized_mask, updated_mask, new_rows):
+    difference = {}
+    for name,left,right in [('RESCALE_minus_BASE',base_mask,resized_mask),
+                            ('REDIRECT_minus_RESCALE',resized_mask,updated_mask)]:
+        added,removed = right & ~left, left & ~right
+        difference[name] = dict(recovered=int((added & truth).sum()), lost=int((removed & truth).sum()),
+                                new_unmatched=int((added & ~truth).sum()), removed_unmatched=int((removed & ~truth).sum()))
+    video=next(iter(meta['videos']))
+    positions={tuple(k):i for i,k in enumerate(meta['videos'][video]['observations'])}
+    stats=Counter()
+    for r in new_rows:
+        q,track=r['bonus']
+        col=positions[r['frame'],track]
+        label=bool(truth[q,col])
+        positive=r['feedback']['y']>=.5
+        stats.update(added_questions=1, true_matches=int(label), positive_answers=int(positive),
+                     true_yes=int(positive and label), false_yes=int(positive and not label),
+                     selected_after=int(updated_mask[q,col]), selected_before=int(resized_mask[q,col]),
+                     previously_excluded_true=int(label and not resized_mask[q,col]))
+    return dict(differences=difference, bonus=dict(stats))
+
+
 def evaluate():
     from scripts.a800_face_measurement_tables import table
     from flex_uda.a100.fast_evaluation_reuse import evaluate_many
+    from scripts.a800_face_proxy_risk import truth
     seal_path=OUT/'before_GT.json'
     seal=read(seal_path)
     plan=read(OUT/'plan.json')
@@ -472,6 +495,13 @@ def evaluate():
     consistency=[]
     for key,z in rows.items():
         group=z['tasks']
+        d,v=key.split('/')
+        target=gaze.PAIRS[d][1]
+        meta=gaze.subset_metadata(target,v)
+        m=[gaze.mask_from_seal(Path(group[a]['folder']),meta) for a in ('BASE',*MODES)]
+        ledger=OUT/'units'/'REDIRECT'/key/'credits.json'
+        new_rows=[r for r in read(ledger) if r['bonus'] is not None] if ledger.is_file() else []
+        z['attribution']=attribution(meta,truth(meta,target,v),*m,new_rows)
         z['metrics']={}
         for a,m in group.items():
             result,_,error=face.result([m])
@@ -497,7 +527,20 @@ def evaluate():
            for d,v in SWAPS}
     passed=all(gates.values()) and sum(swaps.values())>=2
     public=face.PUBLIC/NAME
-    final=dict(directions=directions,videos=rows,official=official,passed=passed,kit_gate=gates,rank_gate=swaps,
+    directions_why={}
+    for d in gaze.PAIRS:
+        parts=[r['attribution'] for name,r in rows.items() if name.startswith(d+'/')]
+        counts={}
+        for op in ('RESCALE_minus_BASE','REDIRECT_minus_RESCALE'):
+            result=Counter()
+            for p in parts:
+                result.update(p['differences'][op])
+            counts[op]=dict(result)
+        answers=Counter()
+        for p in parts:
+            answers.update(p['bonus'])
+        directions_why[d]=dict(changes=counts, answers=dict(answers))
+    final=dict(directions=directions,attribution=directions_why,videos=rows,official=official,passed=passed,kit_gate=gates,rank_gate=swaps,
                maximum_exact_recomputation_error=max(consistency),generation_GT_attempts=0,
                seal={str(seal_path):sha(seal_path)},gpu_launch_wall=seal['wall'])
     write(public.with_suffix('.json'),final)
@@ -512,6 +555,14 @@ def evaluate():
           table(['方向/视频','BASE','R@O','O@R','REDIRECT','R@O 是否提高'],[
               [k,*(rows[k]['metrics'][a]['HOTA'] for a in ('BASE','REDIRECT_AT_BASE','BASE_AT_REDIRECT','REDIRECT')),ok]
               for k,ok in swaps.items()]),
+          '## 错误归因',
+          table(['方向','干预','真匹配恢复','真匹配丢失','新增无匹配','删除无匹配'],[
+              [d, op, *(r[k] for k in ('recovered','lost','new_unmatched','removed_unmatched'))]
+              for d,a in directions_why.items() for op,r in a['changes'].items()]),
+          table(['方向','追加问题','GT 匹配','教师肯定','真实肯定','错误肯定'],[
+              [d, *(a['answers'].get(k,0) for k in ('added_questions','true_matches','positive_answers','true_yes','false_yes'))]
+              for d,a in directions_why.items()]),
+          '表中匹配基于 IoU 0.5 的固定候选一对一离线标签。匹配行的增删与 TrackEval 重分配后的 TP/FP 指标分别保留。',
           f"生成 GT 打开 0，新增账本逐帧与模型报告的实际视觉位置相同，截断回放复现预算和预测。"
           f"冻结参数 SHA 逐进程一致。精确复算最大误差 {max(consistency):.12g}。",
           '原主方案预算使用同一原问题的封存记录。BASE 计时来自历史独立实验，表内新方法时间从已封存的源输入开始。'
