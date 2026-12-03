@@ -146,6 +146,9 @@ def evaluate():
     old = read(official_refs)
     assert old['source'] == sha(refs) and read(source)['admission'] == sha(OUT/'admission.json')
     assert all(sha(Path(p)) == h for p,h in old['receipts'].items())
+    new_plan,old_plan = (read(root/'admission.json') for root in (OUT,dual.OUT))
+    exact_cards = all(new_plan[k] == old_plan[k] for k in ('gpus','shards','source'))
+    assert exact_cards, 'F25 reused wall clock requires matching physical cards per video'
     runs = collect(source)
     tasks = [r for r,_ in runs.values()]
     assert len(tasks) == 400
@@ -198,7 +201,7 @@ def evaluate():
     final = dict(scores=scores,costs=costs,pairs=pairs,gates=gates,selected=selected,official=official,
                  GT_open_attempts=0,recompute_error=0.,new_predictions=400,reused_predictions=100,
                  before_GT=sha(source),direct_proof=sha(equal),F25_receipts=sha(official_refs),
-                 official_receipts=sha(OUT/'official_receipts.json'),wall=read(source)['wall'],gpus=read(source)['gpus'])
+                 official_receipts=sha(OUT/'official_receipts.json'),wall=read(source)['wall'],gpus=read(source)['gpus'],same_video_card_as_F25=exact_cards)
     write(dual.parts.PUBLIC/(NAME+'.json'),final)
     report(final)
     print('RESULT',selected,gates,flush=True)
@@ -225,7 +228,7 @@ def report(z):
         '成对区间以 25 个录像聚类，2,000 次，seed 0。',
         f'GPU {z["gpus"]}，新臂队列墙钟 {z["wall"]:.2f} 秒。'
         '每录像墙钟从封存的前端特征起算，包含同帧旁证的全部语言与解析操作。'
-        'F25 取此前同款 A800 上已封存的配对墙钟。完整图像到输出的冷启动测速另行比较。',
+        'F25 取此前逐录像同一张 A800 上已封存的配对墙钟。完整图像到输出的冷启动测速另行比较。',
         f'输出目录 {OUT}。'
     ]
     (dual.parts.PUBLIC/(NAME+'.md')).write_text('\n\n'.join(lines)+'\n')
