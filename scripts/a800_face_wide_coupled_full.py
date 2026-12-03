@@ -188,7 +188,73 @@ def evaluate():
     print('CLOSED FORM FULL OFFICIAL',macro,flush=True)
 
 
+def same_address_root(item):
+    import torch
+
+    torch.set_num_threads(1)
+    guard=run.gaze.generation_guard()
+    key,unit=item
+    _,source,_=crossed.addresses(unit)
+    active=run.addresses(unit)[2]['ACTIVE']
+    assert all(s[:4]==p[:4] for s,p in zip(active,source['paid'],strict=True))
+    prior_evidence=read(crossed.PREVIOUS/'evidence_all.json')
+    _,_,_,_,md,_,base,_=run.archive.bank(source['unit'])
+    book,paid,_=measured(key,'ACTIVE',active,unit['pin']['case'],md,{'prior':prior_evidence})
+    past=np.asarray([v[-1] for v in source['paid']],dtype=np.float32)
+    observed=np.asarray([v[-1] for v in paid],dtype=np.float32)
+    master=read(OUT/'before_GT.json')
+    f=OUT/'predictions'/key/'sealed.json'
+    masks=verified((str(f),master['units'][str(f)]))
+    current=run.official.fair.source_mask(masks['tasks']['ACTIVE_ROOT'],masks['pins']['ACTIVE_ROOT'],md)
+    fixed=None
+    if key in run.PILOT:
+        original=[dict(row,probability=reference[-1]) for row,reference in zip(book,source['paid'],strict=True)]
+        older,_=pilot.coupled(unit['pin']['case'],original,md,OUT/'root_audit'/key)
+        receipt,historical,independent=pilot.reference(key,unit,md)
+        fields=('frame_id','query_id','track_id','view','probability')
+        assert all(tuple(a[x] for x in fields)==tuple(b[x] for x in fields)
+                   for a,b in zip(original,historical,strict=True))
+        fixed=dict(formal_difference=int((older!=base).sum()),
+                   historical_replay_difference=int((older!=independent).sum()),
+                   historical_formal_difference=int((independent!=base).sum()),
+                   formal_folder=source['unit']['task']['folder'],independent_folder=receipt['task']['folder'])
+    assert current.shape==base.shape and not guard
+    return key,dict(replies=len(past),equal=int((past==observed).sum()),sign_changes=int(((past>=.5)!=(observed>=.5)).sum()),
+                    delta=np.abs(past-observed).tolist(),rows=int(base.size),base_selected=int(base.sum()),
+                    new_selected=int(current.sum()),flipped=int((base!=current).sum()),original_answer_replay_flips=fixed)
+
+
+def root_audit():
+    guard=run.gaze.generation_guard()
+    index=crossed.OUT/'registration.json'
+    with ProcessPoolExecutor(8) as pool:
+        rows=dict(pool.map(same_address_root,read(index)['units'].items()))
+    assert len(rows)==148 and not guard
+    summary=[]
+    for direction in sorted({k.split('/')[0] for k in rows}):
+        subset=[r for k,r in rows.items() if k.startswith(direction+'/')]
+        delta=np.concatenate([r['delta'] for r in subset])
+        summary.append([direction,len(subset),len(delta),sum(r['equal'] for r in subset),float(np.quantile(delta,.99)),
+                        float(delta.max()),sum(r['sign_changes'] for r in subset),sum(r['flipped'] for r in subset),
+                        sum(r['flipped'] for r in subset if r['equal']==r['replies'])])
+    path=run.PUBLIC/(NAME+'_ROOT_AUDIT.json')
+    write(path,dict(units=rows,summary=summary,registry=sha(index),predictions=sha(OUT/'before_GT.json'),
+                    GT_open_attempts=0,teacher_new_calls=0))
+    report=['# 固定主动地址的根答复差异',
+            '相同主动时钟、轨迹、视路和根表达。把原封存根答复与本轮实测根答复统一到 FP32 比较，再比较原正式名单和本轮重算的 ROOT 名单。'
+            '同答复组的名单变化指出必须继续检查状态或解码路径。其他组的名单变化可以同时来自数值差异和路径差异。',
+            table(['方向','视频','原根答复','逐位相同','概率差 p99','最大概率差','跨 .5','翻转行','答复全同的视频翻转行'],summary),
+            '三段先导在同一重放器内替回历史根答复，再与原封存名单逐行比较。',
+            table(['视频','新答复对正式','原答复对正式','原答复对独立 F25','独立 F25 对正式'],
+                  [[key,rows[key]['flipped'],*[rows[key]['original_answer_replay_flips'][name] for name in (
+                    'formal_difference','historical_replay_difference','historical_formal_difference')]] for key in run.PILOT]),
+            '三段均逐行复现独立 F25。正式 C2 先导来自 HOLD2，正式 C3 先导来自 SCENE_SET。'
+            '这两段的根答复相同，但读出不同，因而相对正式版本或 WIDE 的差距不能归为选址本身。',
+            '只使用封存证据和预测。新增教师调用为零，生成 GT 打开为零。']
+    path.with_suffix('.md').write_text('\n\n'.join(report)+'\n')
+
+
 if __name__=='__main__':
     cli=ArgumentParser(description=__doc__)
-    cli.add_argument('phase',choices=('prepare','generate','evaluate'))
+    cli.add_argument('phase',choices=('prepare','generate','evaluate','root_audit'))
     globals()[cli.parse_args().phase]()
