@@ -3,7 +3,7 @@ from argparse import ArgumentParser
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from time import perf_counter
+from time import perf_counter, time
 import os
 import subprocess
 import sys
@@ -238,8 +238,15 @@ def launch(tag):
         records.update(w['units'])
         workers[str(f)]=sha(f)
     assert len(records)==50 and not guard
+    if tag=='FULL':
+        f25_report=dual.parts.PUBLIC/(NAME+'_F25.md')
+        elapsed=time()-f25_report.stat().st_mtime
+        wall_scope='from_F25_report_through_FULL_receipts_including_recovery'
+    else:
+        elapsed=perf_counter()-begin
+        wall_scope='F25_launcher_through_receipts'
     write(OUT/tag/'before_GT.json',dict(units=records,workers=workers,admission=sha(p),
-                                      reference=sha(ref),wall=perf_counter()-begin,GT_open_attempts=0))
+                                      reference=sha(ref),wall=elapsed,wall_scope=wall_scope,GT_open_attempts=0))
     print('SEALED',tag,len(records),flush=True)
 
 
@@ -328,8 +335,9 @@ def evaluate(tag):
               [[d,sum(b['original']),sum(b['actual']),sum(l==r for l,r in zip(b['original'],b['actual']))]
                for d,b in budgets.items()]),
         f'{len(tasks)} 套新预测先封存后官方评测，聚合复算差 0.0。'
-        '按录像重采样 2,000 次，seed 0，生成 GT 打开为 0。源特征起算累计墙钟含教师和学习，原图端到端另验。'
-        f'并行队列用时 {proof["wall"]:.2f} 秒。',
+        '按录像重采样 2,000 次，seed 0，生成 GT 打开为 0。源特征起算累计墙钟含教师和学习，原图端到端另验。',
+        (f'从 F25 官评报告落盘至 FULL 封存共 {proof["wall"]:.2f} 秒，含失败恢复和合并。'
+         if tag=='FULL' else f'并行队列用时 {proof["wall"]:.2f} 秒。'),
         f'[预登记]({NAME}_PROTOCOL.md)'
     ])+'\n')
     print('RESULT',tag,{d:{a:round(x['HOTA'],4) for a,x in r.items()} for d,r in metrics.items()},flush=True)

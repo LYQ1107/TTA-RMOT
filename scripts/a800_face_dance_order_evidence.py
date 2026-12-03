@@ -12,11 +12,13 @@ from scripts.a800_face_measurement_tables import ci, table
 
 NAME='face_dance_order_evidence_20261203'
 OUT=fair.OUT.with_name(NAME)
+PROTOCOL=NAME+'_PROTOCOL.md'
+HALF_LIFE=0.
 dual,gaze,read,sha,write=fair.dual,fair.gaze,fair.read,fair.sha,fair.write
 SOURCES=('P',*fair.WITH_SIDE)
 
 
-def reorder(obs,old,events):
+def reorder(obs,old,events,half_life=0.):
     memory=dual.BrierMemory()
     state={}
     actual={}
@@ -24,6 +26,8 @@ def reorder(obs,old,events):
     previous=set()
     result=np.empty_like(old)
     n_queries=len(old)
+    smoothed={}
+    decay=np.exp(-np.log(2.)/(20*half_life)) if half_life else 0.
     for frame,ix in gaze.by_frame(obs).items():
         tracks=obs[ix,1]
         current=set(tracks)
@@ -51,8 +55,15 @@ def reorder(obs,old,events):
         for (a,tr),y in actual.items():
             assert 0<=a<n_queries
             mixed[a,place[tr]]=y
-        # The canonical old rank breaks exact probability ties, regardless of input order.
-        result[:,ix]=-np.argsort(np.lexsort((ranks,-mixed),axis=1),axis=1)
+        if half_life:
+            stable=mixed.copy()
+            for tr in resident:
+                j=place[tr]
+                stable[:,j]+=decay*(smoothed[tr]-stable[:,j])
+            smoothed={tr:stable[:,j].copy() for tr,j in place.items()}
+        else:
+            stable=mixed
+        result[:,ix]=-np.argsort(np.lexsort((ranks,-mixed,-stable),axis=1),axis=1)
         for a,tr,raw,side,y in fit:
             memory.observe(a,tr,0,raw,side,y)
         last,previous=frame,current
@@ -69,6 +80,11 @@ def contract():
     assert new[1,4]<new[1,5] and new[1,2]<new[1,3]
     part=reorder(obs[:4],src[:,:4],{f:r for f,r in calls.items() if f<=2})
     np.testing.assert_array_equal(new[:,:4],part)
+    for h in (.25,.5,1.):
+        full=reorder(obs,src,calls,h)
+        early=reorder(obs[:4],src[:,:4],{f:r for f,r in calls.items() if f<=2},h)
+        np.testing.assert_array_equal(full[:,:4],early)
+        np.testing.assert_array_equal(full[:,4:],new[:,4:])
     print('PASS current direct evidence, precise tie handling and causal identity expiry',flush=True)
 
 
@@ -116,9 +132,9 @@ def generate_one(item):
     keep=obs[:,0]<=cut
     with np.load(p.parent/'sorting.npz') as order:
         for a in SOURCES:
-            x=reorder(obs,order[a],events[a])
+            x=reorder(obs,order[a],events[a],HALF_LIFE)
             new[a]=fair.order_at_own_count(x,values[a],obs)
-            shorter=reorder(obs[keep],order[a][:,keep],{f:r for f,r in events[a].items() if f<=cut})
+            shorter=reorder(obs[keep],order[a][:,keep],{f:r for f,r in events[a].items() if f<=cut},HALF_LIFE)
             np.testing.assert_array_equal(new[a][:,keep],fair.order_at_own_count(shorter,values[a][:,keep],obs[keep]))
     tests=[(a,b) for k in SOURCES[1:] for a,b in (('P',k),(k,'P'))]
     tasks={}
@@ -219,9 +235,9 @@ def evaluate():
     f=dual.parts.PUBLIC/NAME
     write(f.with_suffix('.json'),dict(metrics=stats,comparisons=paired,gates=passed,GT_open_attempts=0,
                                      source=sha(before),official_sha=sha(OUT/'official_receipts.json'),official=receipts,
-                                     sec=lock['sec']))
+                                     sec=lock['sec'],half_life_seconds=HALF_LIFE))
     f.with_suffix('.md').write_text('\n\n'.join([
-        '# Dance 同信息双向人数交换的因果证据重排',
+        '# Dance 同信息双向人数交换的因果证据重排' + (f'（半衰期 {HALF_LIFE:g} 秒）' if HALF_LIFE else ''),
         f'按方向的双向排序门槛为 {passed}。全部维持自己的原生名单原样。',
         table(['方向','读出','HOTA','DetA','AssA','DetRe','IDF1','rows'],
               [[d,a,*[x[k] for k in ('HOTA','DetA','AssA','DetRe','IDF1','rows')]]
@@ -230,7 +246,7 @@ def evaluate():
               [[d,a,x['delta'],ci(x['ci95'])] for d,row in paired.items() for a,x in row.items()]),
         f'200 套新人数交换预测先封存，独立官评聚合误差 0。CPU 生成 {lock["sec"]:.2f} 秒。'
         '目标 GT 打开、GPU 和新教师均为零。置信区间按录像 2,000 次，seed 0。全部 DEV。',
-        '[预登记](face_dance_order_evidence_20261203_PROTOCOL.md)'
+        f'[预登记]({PROTOCOL})'
     ])+'\n')
     print('RESULT',passed,{d:{a:round(x['delta'],3) for a,x in row.items()} for d,row in paired.items()},flush=True)
 
@@ -238,4 +254,11 @@ def evaluate():
 if __name__=='__main__':
     parser=ArgumentParser()
     parser.add_argument('phase',choices=('contract','generate','evaluate'))
-    globals()[parser.parse_args().phase]()
+    parser.add_argument('--half-life',type=float,choices=(.25,.5,1.),default=0.)
+    args=parser.parse_args()
+    HALF_LIFE=args.half_life
+    if HALF_LIFE:
+        PROTOCOL='face_dance_temporal_rank_20261203_PROTOCOL.md'
+        NAME=f'face_dance_temporal_rank_20261203_H{round(HALF_LIFE*100):03d}'
+        OUT=fair.OUT.with_name(NAME)
+    globals()[args.phase]()
