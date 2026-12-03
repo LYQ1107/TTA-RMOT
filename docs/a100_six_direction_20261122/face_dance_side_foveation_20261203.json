@@ -1,0 +1,266 @@
+{
+  "scores": {
+    "C1": {
+      "SIDE_COVER": {
+        "HOTA": 38.030674012367335,
+        "DetA": 46.732568318777155,
+        "AssA": 31.02484700552406,
+        "IDF1": 38.3333461191278,
+        "IDSW": 1644,
+        "DetRe": 58.054681214448024,
+        "rows": 178518,
+        "TP50": 130780,
+        "FP50": 47738,
+        "FN50": 81761
+      },
+      "F15_RSI_ANY": {
+        "HOTA": 37.94341043142745,
+        "DetA": 46.65938352462632,
+        "AssA": 30.9307904803314,
+        "IDF1": 38.17161392640572,
+        "IDSW": 1653,
+        "DetRe": 57.78372420528647,
+        "rows": 177136,
+        "TP50": 130161,
+        "FP50": 46975,
+        "FN50": 82380
+      },
+      "F25_TEXT": {
+        "HOTA": 40.06278013950679,
+        "DetA": 49.55743054596407,
+        "AssA": 32.45818334246772,
+        "IDF1": 39.89799543263131,
+        "IDSW": 1674,
+        "DetRe": 60.848247483643405,
+        "rows": 181559,
+        "TP50": 136982,
+        "FP50": 44577,
+        "FN50": 75559
+      }
+    },
+    "C6": {
+      "SIDE_COVER": {
+        "HOTA": 35.842241206258024,
+        "DetA": 41.462293273445745,
+        "AssA": 31.057817686786276,
+        "IDF1": 36.13338653356178,
+        "IDSW": 1735,
+        "DetRe": 52.45127936925606,
+        "rows": 170916,
+        "TP50": 117874,
+        "FP50": 53042,
+        "FN50": 94667
+      },
+      "F15_RSI_ANY": {
+        "HOTA": 35.877873787713895,
+        "DetA": 41.532616974231985,
+        "AssA": 31.06687143563559,
+        "IDF1": 36.2220454575091,
+        "IDSW": 1733,
+        "DetRe": 52.51157733281925,
+        "rows": 170894,
+        "TP50": 117985,
+        "FP50": 52909,
+        "FN50": 94556
+      },
+      "F25_TEXT": {
+        "HOTA": 36.375838633271925,
+        "DetA": 40.24687411539964,
+        "AssA": 32.951214854683485,
+        "IDF1": 36.6828917283471,
+        "IDSW": 1726,
+        "DetRe": 51.36368735295406,
+        "rows": 171022,
+        "TP50": 115532,
+        "FP50": 55490,
+        "FN50": 97009
+      }
+    }
+  },
+  "gates": {
+    "C1": {
+      "F15_RSI_ANY": {
+        "hota": true,
+        "recall": true,
+        "visual": true,
+        "wall": true
+      },
+      "F25_TEXT": {
+        "hota": false,
+        "recall": false,
+        "visual": true,
+        "wall": true
+      }
+    },
+    "C6": {
+      "F15_RSI_ANY": {
+        "hota": false,
+        "recall": true,
+        "visual": true,
+        "wall": false
+      },
+      "F25_TEXT": {
+        "hota": false,
+        "recall": true,
+        "visual": true,
+        "wall": true
+      }
+    }
+  },
+  "comparisons": {
+    "C1": {
+      "F15_RSI_ANY": {
+        "delta": 0.08726358093988296,
+        "ci95": [
+          -0.08113364706046174,
+          0.37019447393756477
+        ]
+      },
+      "F25_TEXT": {
+        "delta": -2.032106127139457,
+        "ci95": [
+          -3.2830867032598303,
+          -0.8737985261002497
+        ]
+      }
+    },
+    "C6": {
+      "F15_RSI_ANY": {
+        "delta": -0.03563258145587156,
+        "ci95": [
+          -0.15912670596143866,
+          0.052251520318579006
+        ]
+      },
+      "F25_TEXT": {
+        "delta": -0.5335974270139019,
+        "ci95": [
+          -2.4231667236829226,
+          1.3062494045499673
+        ]
+      }
+    }
+  },
+  "coverage": {
+    "C1": {
+      "original_segments": 176,
+      "new_segments": 199,
+      "original_calls": 208,
+      "new_calls": 199
+    },
+    "C6": {
+      "original_segments": 260,
+      "new_segments": 289,
+      "original_calls": 298,
+      "new_calls": 289
+    }
+  },
+  "cost": {
+    "C1": {
+      "SIDE_COVER": {
+        "calls": 528,
+        "factored": 214,
+        "tokens": 52800,
+        "language": 36265,
+        "forward": 32.876640189788304,
+        "teacher_wall": 44.565407231566496,
+        "batches": 423,
+        "peak": 114410677760,
+        "wall": 133.8006457099691,
+        "side_calls": 199,
+        "side_forward": 8.501592468703166,
+        "side_language": 37014,
+        "side_lm_vision": 19900,
+        "dual_wall": 30.662961343186907
+      },
+      "F15_RSI_ANY": {
+        "calls": 528,
+        "factored": 214,
+        "tokens": 52800,
+        "language": 36265,
+        "forward": 31.198461915599182,
+        "teacher_wall": 43.942002987489104,
+        "batches": 423,
+        "peak": 115970150400,
+        "wall": 134.25272652611602,
+        "side_calls": 208,
+        "side_forward": 8.84475115640089,
+        "side_language": 38688,
+        "side_lm_vision": 20800,
+        "dual_wall": 30.26170695084147
+      },
+      "F25_TEXT": {
+        "calls": 883,
+        "factored": 364,
+        "tokens": 88300,
+        "language": 60846,
+        "forward": 43.13023401610553,
+        "teacher_wall": 59.90356460318435,
+        "batches": 554,
+        "peak": 115850057216,
+        "wall": 144.99690683733206
+      }
+    },
+    "C6": {
+      "SIDE_COVER": {
+        "calls": 528,
+        "factored": 306,
+        "tokens": 52800,
+        "language": 39162,
+        "forward": 32.887010920094326,
+        "teacher_wall": 44.9724031110527,
+        "batches": 423,
+        "peak": 114093917696,
+        "side_calls": 289,
+        "side_forward": 12.344408267410472,
+        "side_language": 53754,
+        "side_lm_vision": 28900,
+        "dual_wall": 42.609867254737765,
+        "wall": 139.46608027408365
+      },
+      "F15_RSI_ANY": {
+        "calls": 528,
+        "factored": 306,
+        "tokens": 52800,
+        "language": 39162,
+        "forward": 31.57380762475077,
+        "teacher_wall": 44.63272593903821,
+        "batches": 423,
+        "peak": 115492494336,
+        "side_calls": 298,
+        "side_forward": 12.676890920149162,
+        "side_language": 55428,
+        "side_lm_vision": 29800,
+        "dual_wall": 43.53092249715701,
+        "wall": 138.89560353988782
+      },
+      "F25_TEXT": {
+        "calls": 883,
+        "factored": 501,
+        "tokens": 88300,
+        "language": 65175,
+        "forward": 43.23868518299423,
+        "teacher_wall": 60.66348407533951,
+        "batches": 554,
+        "peak": 115220664320,
+        "wall": 146.291148407734
+      }
+    }
+  },
+  "official": {
+    "status": "PASS_FAST_BATCH_OFFICIAL_EVALUATION",
+    "total_tasks": 50,
+    "evaluated_tasks": 50,
+    "unique_episodes": 850,
+    "cache_hits": 0,
+    "unique_computed": 850,
+    "eval_phase_seconds": 6.905,
+    "total_wall_seconds": 10.435,
+    "max_workers": 16
+  },
+  "official_pin": "e1bac6367911676a87c68e53595130e7c3f955f8d9f22b97b41b0ef18effdb02",
+  "GT_open_attempts": 0,
+  "source": "d21abe4f90993734ce8ce978d4ff860872d981f037c71fbdbd9812edc403e298",
+  "seconds": 83.19324451405555,
+  "passed": false
+}
