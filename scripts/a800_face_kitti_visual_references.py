@@ -12,11 +12,11 @@ from time import perf_counter
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageOps
-from sklearn.metrics import average_precision_score
 
 from scripts import a800_face_kitti_paid_heading_rank as paid
 from scripts import a800_face_kitti_reference_line as probe
 from scripts.a800_face_measurement_tables import PUBLIC, table
+from scripts.diag_pf_query_information import average_precision
 
 NAME = 'face_kitti_visual_references_20261204'
 MODULE = 'scripts.a800_face_kitti_visual_references'
@@ -140,7 +140,7 @@ def launch():
     assert len(units) == 8
     snapshot = probe.full.run.cold.snapshot()
     cards = [k for k,s in sorted(snapshot.items(), key=lambda x: len(x[1]['jobs']))
-             if probe.full.run.cold.admitted(s)]
+             if 'A800' in s['name'] and int(s['memory.free']) >= 30 * 1024]
     assert cards
     pending = [(d,v) for d,v in units if not (OUT / d / v / 'sealed.json').exists()]
     assignments = dict(zip(cards, [[] for _ in cards], strict=True))
@@ -150,6 +150,7 @@ def launch():
     def execute(item):
         card, tasks = item
         for d, v in tasks:
+            assert int(probe.full.run.cold.snapshot()[card]['memory.free']) >= 30 * 1024
             with (OUT / d / f'worker_{v}.log').open('a') as log:
                 subprocess.run([sys.executable, '-u', '-m', MODULE, 'worker', d, v], check=True,
                                env=dict(os.environ, CUDA_VISIBLE_DEVICES=card), stdout=log, stderr=subprocess.STDOUT)
@@ -227,7 +228,7 @@ def evaluate():
             predictions = p >= .5
             fixed = int(((original != y) & (predictions == y)).sum())
             broken = int(((original == y) & (predictions != y)).sum())
-            m[arm] = dict(n=len(p), brier=float(np.mean((p-y)**2)), ap=float(average_precision_score(y,p)),
+            m[arm] = dict(n=len(p), brier=float(np.mean((p-y)**2)), ap=average_precision(p,y),
                           recall=float(predictions[y].mean()), fpr=float(predictions[~y].mean()),
                           fixed=fixed, broken=broken)
             matrix.append([d,arm,*m[arm].values()])
