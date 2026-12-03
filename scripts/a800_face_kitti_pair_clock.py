@@ -336,7 +336,14 @@ def launch():
 
 
 def evaluate():
+    from scripts.a800_face_kitti_family_nuisance import single_video
+
+    start=perf_counter()
     r=official.evaluate(OUT,methods=('P',*METHODS),expected_units=8)
+    units=sorted(read(OUT/'before_GT.json')['units'].items())
+    with ProcessPoolExecutor(8) as pool:
+        by_video=dict(pool.map(single_video,units))
+    r['per_video_eval_seconds']=perf_counter()-start-r['eval_seconds']
     by_side=[]
     checks={}
     for d,x in r['metrics']['native'].items():
@@ -347,11 +354,20 @@ def evaluate():
             by_side.append([d,a,m['HOTA'],m['HOTA']-p,m['HOTA']-x['BASE']['HOTA'],
                            *[m[k] for k in ('DetA','DetRe','AssA','IDF1','TP50','FP50','rows')]])
     clock=[]
+    paid_costs={}
     for k,v in r['audits'].items():
         a,c=v['policy'],v['paid']
+        paid_costs[k]=c
         clock.append([k,c['gpu'],a.get('pairs',0),a.get('replaced',0),a.get('already_brackets',0),
                      a.get('repeat_donors',0),a['slots'],c['cost']['tokens'],c['wall']])
-    r.update(gates=checks)
+    cost=dict(calls=sum(x['teacher']['new_calls'] for x in paid_costs.values()),
+              tokens=sum(x['cost']['tokens'] for x in paid_costs.values()),
+              cache_hits=sum(x['teacher']['cache_hits'] for x in paid_costs.values()),
+              forward_seconds=sum(x['cost']['forward'] for x in paid_costs.values()),
+              peak_allocated_bytes=max(x['cost']['peak'] for x in paid_costs.values()),
+              devices=sorted({x['gpu'] for x in paid_costs.values()}))
+    assert cost['calls']==10456 and not cost['cache_hits']
+    r.update(gates=checks,by_video=by_video,teacher_new_calls=cost['calls'],cost=cost)
     write(REPORT.with_suffix('.json'),r)
     pages=[
         '# KITTI 原时钟的成对换问',
@@ -359,9 +375,14 @@ def evaluate():
         '逐视频视觉 token 完全相同。整段预测先封存再独立官评，复算误差 0.0。生成 GT、未来帧及新模型均为 0。',
         table(['方向','方法','HOTA','较 P','较正式','DetA','DetRe','AssA','IDF1','TP50','FP50','行数'],by_side),
         table(['单元','GPU','新边界对子','实际换槽','原已是边界','重复捐赠槽','教师逻辑问数','视觉 token','流阶段秒'],clock),
+        table(['单元',*next(iter(by_video.values()))],[[k,*v.values()] for k,v in by_video.items()]),
         table(['方向','方法','切面','HOTA'],
               [[d,a,k,v['HOTA']] for d,r in r['metrics']['native'].items() for a,u in r.items() for k,v in u['slices'].items()]),
-        f'并行封存 {r["generated_seconds"]:.2f} 秒，官评与归因 {r["eval_seconds"]:.2f} 秒。'
+        f'并行封存 {r["generated_seconds"]:.2f} 秒，官评与归因 {r["eval_seconds"]:.2f} 秒，'
+        f'逐视频官评补充耗时 {r["per_video_eval_seconds"]:.2f} 秒。'
+        f'新成功前向 {cost["calls"]:,} 问，{cost["tokens"]:,} 视觉 token，缓存命中 {cost["cache_hits"]}。'
+        f'{len(cost["devices"])} 张 A800，教师前向累加 {cost["forward_seconds"]:.2f} 秒，'
+        f'单卡峰值分配显存 {cost["peak_allocated_bytes"]/2**30:.3f} GiB。'
         '这轮各臂复用原时钟约束。速度冷启动和更高预算结果保留原独立报告。',
         f'[预登记]({PROTOCOL.name})'
     ]
