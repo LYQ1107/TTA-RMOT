@@ -1,0 +1,19 @@
+{
+  "status": "LOCAL_VERIFIED_WAITING_FOR_NAS",
+  "archive": "/data3/user/FlexHook-TTA-A800/a100_runs/nas_pending/20261204_face_crossed_and_coupled_generation/sealed_generation_lossless.tar.xz",
+  "size": 16120544,
+  "sha256": "daca847a4f542f6b2150e0c6a0aa3829a5f80cd6ab9553b18019dc78be7ea338",
+  "prediction_seals": {
+    "face_wide_crossed_live_20261204": "c987ec2675129a686c49ff1bda611a812f42fc69d034ffcd02bb8eae9bde776a",
+    "face_wide_coupled_full_20261204": "7585aabe73208511689a5effdf55753f68e35bd5b7f55f6b1790d9fee84ccbb7"
+  },
+  "files": 10036,
+  "decode_command": "python3 scripts/a800_repack_official_snapshot.py recover <archive> <new-tar.gz>",
+  "nas_error": "A800 NAS SSHFS mount returns EIO",
+  "includes": [
+    "complete sealed masks",
+    "new fit and teacher receipts",
+    "run logs"
+  ],
+  "official_detailed": "separate RAM archive"
+}
