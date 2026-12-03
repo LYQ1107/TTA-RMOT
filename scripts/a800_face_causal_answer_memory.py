@@ -59,6 +59,8 @@ def replay(obs, base, margin, lock, book, fps):
                      reachable_lists=int(at_boundary.any(1).sum()),
                      replaceable_lists=int(replacement_allowed.sum()))
         old_teacher = bank_teacher[:, ids]
+        conflict = at_boundary & ((roster & (old_teacher < .5)) | (~roster & (old_teacher > .5)))
+        stats.update(conflicting_rows=int(conflict.sum()), conflicting_lists=int(conflict.any(1).sum()))
         for arm in METHODS:
             old = bank_source[:, ids] if arm == 'SOURCE' else old_teacher
             weight = feedback.weight if arm == 'RECURSIVE' else .5
@@ -112,7 +114,7 @@ def contract():
     print('PASS independent historical evidence, current-frame order, gap reset, lock and prefix', flush=True)
 
 
-def generate_one(item, out, lock_mode):
+def generate_one(item, out, lock_mode, coverage_only=False):
     guard = gaze.generation_guard()
     file, pin = item
     assert sha(Path(file)) == pin
@@ -126,6 +128,9 @@ def generate_one(item, out, lock_mode):
     lock_fn = causal.lock_rows if lock_mode == 'suffix' else paid_frame_lock
     lock = lock_fn(obs, base.shape, book)
     result, stats = replay(obs, base, margin, lock, book, archive.FPS[target])
+    if coverage_only:
+        assert not guard
+        return f'{d}/{v}', stats
     prefix = obs[:, 0] <= (int(obs[0, 0]) + int(obs[-1, 0])) // 2
     short, _ = replay(obs[prefix], base[:, prefix], margin[:, prefix], lock[:, prefix], book, archive.FPS[target])
     tasks = {'BASE': old}
@@ -159,6 +164,35 @@ def generate(out, lock_mode):
     write(out / 'before_GT.json', dict(units=units, sources={str(source): sha(source)}, lock_mode=lock_mode,
                                       seconds=perf_counter()-start, totals=dict(totals), GT_open_attempts=0))
     print('SEALED', len(units), dict(totals), flush=True)
+
+
+def diagnose(out, lock_mode):
+    """Measure disagreement on the original inputs after sealing the score comparison."""
+    guard = gaze.generation_guard()
+    seal = out / 'before_GT.json'
+    master = read(seal)
+    source_path, source_hash = next(iter(master['sources'].items()))
+    source = Path(source_path)
+    assert sha(source) == source_hash
+    before = read(source)
+    assert all(sha(Path(v)) == h for v, h in before['margin_hashes'].items())
+    worker = partial(generate_one, out=out, lock_mode=lock_mode, coverage_only=True)
+    with ProcessPoolExecutor(12) as pool:
+        stats = dict(pool.map(worker, before['plans'].items()))
+    for path, digest in master['units'].items():
+        path = Path(path)
+        assert sha(path) == digest
+        u = read(path)
+        assert all(stats[u['key']][k] == n for k, n in u['audit'].items())
+    assert not guard
+    summary = defaultdict(Counter)
+    fields = ('reachable_rows', 'reachable_lists', 'conflicting_rows', 'conflicting_lists')
+    for key, row in stats.items():
+        summary[key.split('/')[0]].update({k: row[k] for k in fields})
+    write(causal.PUBLIC / f'{out.name}_CONFLICT.json',
+          dict(seal=sha(seal), GT_open_attempts=0, groups=dict(summary),
+               per_video={k: {name: v[name] for name in fields} for k, v in stats.items()}))
+    print(dict(summary), flush=True)
 
 
 def evaluate(out):
@@ -195,7 +229,7 @@ def evaluate(out):
 
 if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('phase', choices=('generate', 'evaluate', 'contract'))
+    parser.add_argument('phase', choices=('generate', 'evaluate', 'contract', 'diagnose'))
     parser.add_argument('--lock-mode', choices=('suffix', 'frame'), default='suffix')
     args = parser.parse_args()
     if args.phase == 'contract':
@@ -205,5 +239,7 @@ if __name__ == '__main__':
         out = causal.OUT.with_name(name)
         if args.phase == 'generate':
             generate(out, args.lock_mode)
-        else:
+        elif args.phase == 'evaluate':
             evaluate(out)
+        else:
+            diagnose(out, args.lock_mode)
