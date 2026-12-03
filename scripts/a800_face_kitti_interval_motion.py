@@ -188,7 +188,7 @@ def decode(obs,base,margins,sig,types,rules,paid):
             eligible = roster|keep
             ranked['BASE_AT_INTERVAL'][q,i[eligible]] = select(roster[eligible],old[eligible],ids[indices][eligible],new_counts)
             np.testing.assert_equal(ranked['BASE_AT_INTERVAL'][q,i].sum(),ranked['INTERVAL'][q,i].sum())
-        loc = {int(k):i for i,k in enumerate(ids) if visible[i]}
+        loc = {int(k):int(i) for k,i,ok in zip(ids,cols,visible,strict=True) if ok}
         waiting = []
         for q,k,p in paid_by_frame[frame]:
             if q not in rules or k not in loc:
@@ -244,6 +244,13 @@ def contract():
     assert full['INTERVAL'][0,0] and full['INTERVAL'][0,2]
     assert counts['point']==1 and len(trace)==1
     assert trace[0]['track']==17 and trace[0]['index']==0
+    later_obs = obs+np.array([40,0])
+    later_sig = sig.copy()
+    later_sig[2,2] = .04
+    later = [(41,1,17,'crop',.95)]
+    _,proof,evidence = decode(later_obs,prior,scores,later_sig,np.array([2,2,1,1,1,1]),rules,later)
+    assert proof['point']==1 and evidence[0]['index']==2 and evidence[0]['bin']==0
+    assert later_obs[evidence[0]['index']].tolist()==[41,17]
     print('PASS generalized isotonic constraints, exact physical-ID exclusion, whole-frame order and budget locks',flush=True)
 
 
@@ -272,6 +279,11 @@ def one(item):
     prefix = obs[:,0]<=cut
     start = perf_counter()
     masks,stats,trace = decode(obs,base,margins,sig,types,rules,paid)
+    addressed = {(time,q,k):p for time,q,k,_,p in paid}
+    for row in trace:
+        i = row['index']
+        assert obs[i].tolist()==[row['frame'],row['track']] and types[i]==row['kind']
+        assert row['teacher']==addressed[row['frame'],row['query'],row['track']]
     sub,_,entries = decode(obs[prefix],base[:,prefix],margins[:,prefix],sig[:,prefix],types[prefix],rules,
                             [r for r in paid if r[0]<=cut])
     assert entries==[r for r in trace if r['frame']<=cut]
