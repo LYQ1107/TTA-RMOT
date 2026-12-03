@@ -13,6 +13,8 @@
 
 真实图像计时取各四个 KITTI 视频的两个方向，另取 Dance 和 SportsMOT 各一个样例。同一句前后顺序与答复分支隔离在 CPU 和 GPU 检验。独立批处理最多 4 句。首次使用单独列出，后续秒仍包含可能的形状重编译。此处为图文输入至冻结教师答复的组件测量。
 
+SGLang 的 RadixAttention 利用前缀结构复用跨请求的 KV。本实现对同一视觉输入上的并行整句使用单次前向的祖先掩码与路径位置编码，独立核对每个 Yes/No 端点。 [RadixAttention](https://proceedings.neurips.cc/paper_files/paper/2024/hash/724be4472168f31ba1c9ac630f15dec8-Abstract-Conference.html)
+
 | 上限 | 方法 | 组数 | 答复数 | 实问超过17组 | 视觉 token | 语言 token | 平均差 | p99 差 | 倒序最大差 | 后续秒 | 同组独立秒 | 首次秒 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 16 | INDEPENDENT | 54 | 667 | 0 | 149662 | 58745 | 0.000 | 0.000 | None | 24.046 | 24.046 | 6.208 |
