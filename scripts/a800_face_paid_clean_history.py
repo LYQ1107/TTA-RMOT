@@ -256,7 +256,8 @@ def evaluate():
         x=read(p)
         data=p.with_name('answers.json')
         assert sha(data)==x['answers'] and not x['GT_open_attempts']
-        costs[d].update(x['cost'])
+        costs[d].update({k:n for k,n in x['cost'].items() if k!='peak'})
+        costs[d]['peak']=max(costs[d]['peak'],x['cost']['peak'])
         by_video[d,v]={(a['frame'],a['query'],*a['ids']):a for a in read(data)}
     grouped=defaultdict(lambda:defaultdict(list))
     direct=defaultdict(Counter)
@@ -332,9 +333,83 @@ def evaluate():
     print('RESULT',gates,score,flush=True)
 
 
+def capacity():
+    """Tight post-hoc match ceilings for three preset acceptance-budget groupings."""
+    reports=witness.plan.retrieval.PUBLIC
+    source=reports/(witness.NAME+'.json')
+    archive=read(source)
+    assert archive['source']==sha(witness.OUT/'before_GT.json')
+    old_scores=read(reports/(witness.NAME+'_QUOTA.json'))
+    clean=read(reports/(NAME+'.json'))
+    assert clean['source']==sha(OUT/'before_GT.json')
+    buckets=defaultdict(dict)
+    false_coverage=defaultdict(Counter)
+    for address,unit in archive['units'].items():
+        d,v=address.split('/')
+        items=unit['rows']
+        truth=np.asarray([p['true'] for p in items],bool)
+        conf=np.asarray([p['teacher'] for p in items])>=.8
+        k=conf.sum(0)
+        n=truth.sum(0)
+        buckets[d][v]=np.array([*k,*n])
+        p=OUT/d/v/'answers.json'
+        edited=read(p) if p.exists() else []
+        lookup={(a['frame'],a['query'],*a['ids']):a for a in edited}
+        for row in items:
+            private=lookup.get((row['frame'],row['query'],*row['track']))
+            active=private is not None and private['history'][1] is not None
+            if row['teacher'][1]>=.8 and not row['true'][1]:
+                false_coverage[d]['old_false_yes']+=1
+                false_coverage[d]['revisitable_false']+=int(active)
+                if active:
+                    false_coverage[d]['removed_false']+=int(private['arms']['OWNED'][1]<.8)
+    detail={}
+    for d,videos in buckets.items():
+        groups=defaultdict(list)
+        for v,x in videos.items():
+            r=witness.recording(v) if gaze.PAIRS[d][1]=='SportsMOT' else v
+            groups[r].append(x)
+        footprints={
+            'per_clip':np.array(list(videos.values())),
+            'per_recording':np.array([np.sum(x,axis=0) for x in groups.values()]),
+            'pooled':np.sum(list(videos.values()),axis=0)[None,:],
+        }
+        caps={}
+        for group,m in footprints.items():
+            k,truth=m[:,:2],m[:,2:]
+            caps[group]={a:np.minimum(k[:,i,None],truth).sum(0).tolist() for i,a in enumerate(BUDGETS)}
+        metrics={}
+        for a in BUDGETS:
+            baseline=old_scores['shared_video_counts'][d][a]
+            measured=np.array([baseline['prior_TP'],baseline['residual_TP']])
+            upper=np.array(caps['per_clip'][a])
+            assert (upper>=measured).all()
+            metrics[a]=dict(shared_count=baseline['shared_count'],observed=measured.tolist(),
+                            per_clip=upper.tolist(),per_recording=caps['per_recording'][a],
+                            pooled=caps['pooled'][a],
+                            ranking_headroom=(upper-measured).tolist())
+        detail[d]=dict(metrics=metrics,videos={v:x.tolist() for v,x in videos.items()},
+                      false_coverage=dict(false_coverage[d]))
+    result=dict(oracle_only=True,source=sha(source),history=clean['source'],scope=detail)
+    write(reports/(NAME+'_CAPACITY.json'),result)
+    rows=[[d,a,x['shared_count'],x['observed'],x['per_clip'],x['per_recording'],x['pooled'],x['ranking_headroom']]
+           for d,r in sorted(detail.items()) for a,x in r['metrics'].items()]
+    coverage=[[d,*[f.get(k,0) for k in ('old_false_yes','revisitable_false','removed_false')]]
+              for d,r in sorted(detail.items()) for f in (r['false_coverage'],)]
+    doc=['# 同槽候选固定名额的容量上界',
+         '【ORACLE，仅诊断】配对和视频名额已封存后计算。任意一个预算集合内的最大真确认数为 min(名额, 该组已测可匹配候选数)。按剪辑、原录像和整个方向分别计算。所有对都是旧探针中的付费候选。没有训练或生成新名单。',
+         table(['方向','共同名额来源','确认名额','已测真 原/新','剪辑上界 原/新','原录像上界 原/新',
+                '方向总量上界 原/新','仅排序剩余容量 原/新'],rows),
+         table(['方向','新提名原强假确认','有符合规则历史','替换后消除'],coverage),
+         '原始名额下 C4 的两种榜外提名的剪辑级上界均为 40。这批已测候选上，重排至多补回新提名落后的两个确认。改变候选支持，或调整名额落在什么时刻和视频，才有可能超过旧的 40。',
+         f'[实际历史裁剪结果]({NAME}.md) · [机器输出]({NAME}_CAPACITY.json)']
+    (reports/(NAME+'_CAPACITY.md')).write_text('\n\n'.join(doc)+'\n')
+    print('CAPACITY', {d:z['metrics']['prior_count'] for d,z in detail.items()},flush=True)
+
+
 if __name__=='__main__':
     parser=ArgumentParser(description=__doc__)
-    parser.add_argument('phase',choices=('contract','prepare','worker','launch','evaluate'))
+    parser.add_argument('phase',choices=('contract','prepare','worker','launch','evaluate','capacity'))
     parser.add_argument('lane',nargs='?')
     args=parser.parse_args()
     if args.phase=='worker':
