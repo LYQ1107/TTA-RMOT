@@ -45,7 +45,11 @@ def partition(logit_change, visual, starts, control=False):
 
 
 def add_bias(mask, selected):
-    edited=mask.clone()
+    if mask.dtype==torch.bool:
+        mask=torch.where(mask,0.,-torch.inf).to(torch.bfloat16)
+    length=selected.shape[1]
+    assert mask.ndim==4 and mask.shape[1]==1 and mask.shape[2] in (1,length)
+    edited=mask.expand(-1,-1,length,-1).clone()
     n,k=selected.nonzero(as_tuple=True)
     edited[n,0,-1,k]-=np.log(4)
     return edited
@@ -64,6 +68,12 @@ def contract():
     assert torch.equal(edited[:,:,:-1],mask[:,:,:-1])
     assert torch.equal(edited[:,:,-1,:][~selected[:,None]],mask[:,:,-1,:][~selected[:,None]])
     assert (edited[0,0,-1,[3,6]]<0).all()
+    boolean=mask==0
+    biased=add_bias(boolean,selected)
+    assert torch.equal(torch.isneginf(biased),~boolean)
+    assert torch.equal(biased[boolean],edited[boolean])
+    expanded=add_bias(boolean[:,:,-1:],selected)
+    assert torch.equal(expanded[:,:,-1],biased[:,:,-1]) and torch.count_nonzero(expanded[:,:,:-1])==0
     print('PASS stable per-view contrast, equal-size sham and final-token-only bias',flush=True)
 
 
@@ -112,7 +122,6 @@ def review(backend, arm, receipt):
         mask=kwargs.get('attention_mask')
         if mask is None:
             mask=allowed_mask(valid)
-        assert mask.ndim==4 and mask.shape[1]==1 and mask.shape[2]==ids.shape[1] and mask.dtype!=torch.bool
         kwargs['attention_mask']=add_bias(mask,selected)
         receipt.update(layers=levels,muted=selected.sum(1).tolist(),visual=visual.sum(1).tolist())
         return args,kwargs
