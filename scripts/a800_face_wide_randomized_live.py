@@ -3,6 +3,7 @@
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+import fcntl
 from itertools import groupby
 from pathlib import Path
 from time import perf_counter
@@ -450,7 +451,11 @@ def train_worker(scope,*keys):
     assert evidence['passed'] and not evidence['GT_open_attempts']
     assert evidence['registration']==sha(OUT/'registration.json')
     for key in keys:
-        train_unit(key,units[key],evidence,guard)
+        lock = OUT/'training'/key/'worker.lock'
+        lock.parent.mkdir(parents=True,exist_ok=True)
+        with lock.open('a') as hold:
+            fcntl.flock(hold,fcntl.LOCK_EX)
+            train_unit(key,units[key],evidence,guard)
 
 
 def train_pilot():
@@ -497,6 +502,23 @@ def train_remaining(scope):
             admit(keys,name,'train_worker',name)
         else:
             print('Waiting for the complete reply audit before training',name,flush=True)
+
+
+def train_tail(*scopes):
+    guard = gaze.generation_guard()
+    registry = OUT/'registration.json'
+    source = read(OUT/'evidence_all.json')
+    reserved = set()
+    for scope in ('pilot',*scopes):
+        p = read(OUT/f'evidence_{scope}.json')
+        assert p['registration']==source['registration']==sha(registry)
+        assert p['passed'] and not p['GT_open_attempts']
+        assert all(source['units'][path]==pin for path,pin in p['units'].items())
+        reserved.update(verified(pin)['key'] for pin in p['units'].items())
+    keys = [k for k in read(registry)['units'] if k not in reserved and not (OUT/'training'/k/'sealed.json').exists()]
+    assert not guard
+    if keys:
+        admit(keys,'paired_fit_tail','train_worker','all')
 
 
 def train():
@@ -680,7 +702,7 @@ def evaluate():
 if __name__=='__main__':
     cli=ArgumentParser(description=__doc__)
     cli.add_argument('phase',choices=('registration','design','observe','scout','train_pilot','train_ready',
-                                      'train_remaining','train','train_worker','evaluate'))
+                                      'train_remaining','train_tail','train','train_worker','evaluate'))
     cli.add_argument('extra',nargs='*')
     args=cli.parse_args()
     globals()[args.phase](*args.extra)
