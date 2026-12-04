@@ -24,7 +24,8 @@ from scripts.a800_face_measurement_tables import table
 
 NAME = 'face_multifocal_20261204'
 MODULE = 'scripts.a800_face_multifocal'
-OUT = Path('/dev/shm') / NAME
+PILOT_OUT = Path('/dev/shm') / NAME
+OUT = PILOT_OUT
 PROTOCOL = panel.PUBLIC / (NAME + '_PROTOCOL.md')
 archive, gaze, read, sha, write = panel.archive, panel.gaze, panel.read, panel.sha, panel.write
 formal, run = witness.formal, witness.run
@@ -32,6 +33,7 @@ ARMS = {'K2': (2, (256,128)), 'K4': (4, (128,128))}
 KEY_VIDEO = {'Dance': 'dancetrack0004', 'SportsMOT': 'v_00HRwkvvjtQ_c001'}
 COLORS = (*panel.COLORS, (80,173,255), (246,118,233))
 MARKS = 'ABCD'
+FULL_METHODS = ('K2_SWAP','K4_SWAP','K2_ADD','K4_ADD')
 
 
 def schedule(obs, raw, types, query_types, paid, fps):
@@ -98,10 +100,11 @@ def plan():
     assert all(sha(Path(f)) == h for f,h in z['margin_hashes'].items())
     indexed = {f'{Path(f).parent.name}/{Path(f).stem}':(f,h) for f,h in z['plans'].items()}
     assert len(indexed) == 148
+    pilot = read(PILOT_OUT/'plan.json')['units'] if OUT != PILOT_OUT else {}
     chosen = {}
     for d,(source,target) in gaze.PAIRS.items():
         names = sorted(k.split('/')[1] for k in indexed if k.startswith(d+'/'))
-        if target in KEY_VIDEO:
+        if OUT == PILOT_OUT and target in KEY_VIDEO:
             a = KEY_VIDEO[target]
             b = next(v for v in names if v != a and
                      (target != 'SportsMOT' or archive.recording(a) != archive.recording(v)))
@@ -109,9 +112,12 @@ def plan():
         for v in names:
             key = f'{d}/{v}'
             chosen[key] = indexed[key]
-    assert len(chosen) == 16
-    with ProcessPoolExecutor(8) as pool:
-        units = dict(pool.map(prepare_unit,chosen.items()))
+    assert len(chosen) == (16 if OUT == PILOT_OUT else 148)
+    with ProcessPoolExecutor(12) as pool:
+        units = dict(pilot)
+        units.update(pool.map(prepare_unit,((k,p) for k,p in chosen.items() if k not in pilot)))
+    assert set(units) == set(chosen)
+    assert all(witness.verified(u)['clock'] == list(chosen[k]) for k,u in units.items())
     counts = {k:len(witness.verified(p)['rows']) for k,p in units.items()}
     assert sum(bool(v) for v in counts.values()) >= 8 and not guard
     write(OUT/'plan.json',dict(units=units,counts=counts,parent=witness.pinned(path),protocol=sha(PROTOCOL),
@@ -300,7 +306,13 @@ def launch():
     plan_path = OUT/'plan.json'
     p = read(plan_path)
     assert p['protocol'] == sha(PROTOCOL) and not p['GT_open_attempts']
-    needed = [k for k,n in p['counts'].items() if n]
+    pilot = read(PILOT_OUT/'evidence.json') if OUT != PILOT_OUT else {'units':{},'workers':{}}
+    reused = pilot['units']
+    for key,pin in reused.items():
+        rec = witness.verified(pin)
+        assert rec['plan'] == p['units'][key] and not rec['GT_open_attempts']
+        witness.verified(rec['rows'])
+    needed = [k for k,n in p['counts'].items() if n and k not in reused]
     inventory = panel.clock.shared.parent.probe.full.run.cold.snapshot()
     free = [g for g,r in sorted(inventory.items(),key=lambda a:(len(a[1]['jobs']),-int(a[1]['memory.free'])))
             if 'A800' in r['name'] and int(r['memory.free']) >= 20*1024]
@@ -317,21 +329,22 @@ def launch():
 
     def execute(g):
         with (OUT/f'log_{g}.txt').open('a') as log:
-            subprocess.run([sys.executable,'-u','-m',MODULE,'worker',g],check=True,stdout=log,
+            flags = ['--full'] if OUT != PILOT_OUT else []
+            subprocess.run([sys.executable,'-u','-m',MODULE,'worker',g,*flags],check=True,stdout=log,
                            stderr=subprocess.STDOUT,env=dict(os.environ,CUDA_VISIBLE_DEVICES=g))
 
     with ThreadPoolExecutor(len(jobs)) as pool:
         list(pool.map(execute,jobs))
-    units, workers = {}, {}
+    units, workers = dict(reused), {f'pilot_{g}':r for g,r in pilot['workers'].items()}
     for gpu in jobs:
         path = OUT/f'gpu_{gpu}.json'
         receipt = read(path)
         assert not receipt['GT_open_attempts']
         units.update(receipt['units'])
         workers[gpu] = witness.pinned(path)
-    assert set(units) == set(needed) and not guard
+    assert set(units) == set(needed) | set(reused) and not guard
     write(OUT/'evidence.json',dict(units=units,workers=workers,plan=witness.pinned(plan_path),
-                                  elapsed=perf_counter()-start,GT_open_attempts=0))
+                                  elapsed=perf_counter()-start,reused=len(reused),GT_open_attempts=0))
     print('EVIDENCE SEALED',len(units),perf_counter()-start,flush=True)
 
 
@@ -344,11 +357,16 @@ def compare():
     keys = {Path(f).parent.relative_to(formal.OUT/'predictions').as_posix():(f,h)
             for f,h in z['units'].items()}
     units = {}
-    for key,pin in evidence['units'].items():
+    plans = witness.verified(evidence['plan'])['units']
+    for key,plan_pin in plans.items():
         parent = witness.verified(keys[key])
-        record = witness.verified(pin)
-        rows = witness.verified(record['rows'])
-        p = witness.verified(record['plan'])
+        pin = evidence['units'].get(key)
+        record = witness.verified(pin) if pin else None
+        rows = witness.verified(record['rows']) if record else []
+        p = witness.verified(plan_pin)
+        assert len(rows) == len(p['rows'])
+        if record:
+            assert record['plan'] == plan_pin
         _,v,_,_,md,obs,_,_ = archive.bank(witness.verified(p['clock'])['unit'])
         base = run.official.fair.source_mask(parent['tasks']['ACTIVE_HOLD'],parent['pins']['ACTIVE_HOLD'],md)
         picks = {a:defaultdict(lambda:defaultdict(list)) for a in ARMS}
@@ -369,7 +387,7 @@ def compare():
                 swaps.extend([[t,q,i,j] for i,j in zip(add,drop)])
             alternatives[a] = dict(swaps=swaps,offers=offers)
         f = OUT/'predictions'/key/'fixed_count.json'
-        write(f,dict(key=key,base=keys[key],evidence=pin,alternatives=alternatives,GT_open_attempts=0))
+        write(f,dict(key=key,base=keys[key],evidence=pin,plan=plan_pin,alternatives=alternatives,GT_open_attempts=0))
         units[key] = witness.pinned(f)
     assert not guard
     write(OUT/'before_GT.json',dict(evidence=witness.pinned(path),units=units,GT_open_attempts=0))
@@ -381,9 +399,9 @@ def statistics(job):
 
     key,pin = job
     pred = witness.verified(pin)
-    receipt = witness.verified(pred['evidence'])
-    rows = witness.verified(receipt['rows'])
-    plan = witness.verified(receipt['plan'])
+    receipt = witness.verified(pred['evidence']) if pred['evidence'] else {'costs':{},'peak':0}
+    rows = witness.verified(receipt['rows']) if pred['evidence'] else []
+    plan = witness.verified(pred['plan'])
     _,v,_,target,md,obs,_,_ = archive.bank(witness.verified(plan['clock'])['unit'])
     label = truth(md,target,v)
     scores = defaultdict(Counter)
@@ -450,8 +468,8 @@ def evaluate():
                   isolation_max=max(isolation),cold_wall_seconds=evidence['elapsed'],peak=max(r[-1] for r in rows),
                   workers=evidence['workers'],predictions=witness.pinned(path),GT_open_attempts=0)
     write(OUT/(NAME+'.json'),result)
-    text = ['# 四候选支路的等视觉预算先导','',
-            f"先导覆盖 {len(rows)} 个方向–视频单元、{totals['coverage']['panels']} 个真实帧面板。"
+    text = ['# 四候选支路的等视觉预算','',
+            f"观测诊断覆盖 {len(rows)} 个方向–视频单元、{totals['coverage']['panels']} 个真实帧面板。"
             f"K4 新增高置信漏选提名的精度为 {new['true']}/{new['n']}（{precision:.2%}）。"
             f"共用地址的 Brier 差为 {brier['K4']-brier['K2']:+.4f}。"
             f"同帧固定数量交换的净匹配变化分别为 K2 {delta['K2']:+d}、K4 {delta['K4']:+d}。",'',
@@ -467,14 +485,94 @@ def evaluate():
             f"预登记检验 {checks}。此处匹配为同帧候选诊断，不代表完整 TrackEval HOTA。",'',
             '[预登记](face_multifocal_20261204_PROTOCOL.md) · [机器结果与封存路径](face_multifocal_20261204.json)']
     (OUT/(NAME+'.md')).write_text('\n'.join(text)+'\n')
-    print('PILOT',checks,brier,precision,delta,'extra answers',extra['n'],flush=True)
+    print('OBSERVATION DIAGNOSTIC',checks,brier,precision,delta,'extra answers',extra['n'],flush=True)
 
+
+def score_mask(job):
+    key,pin = job
+    guard = gaze.generation_guard()
+    u = witness.verified(pin)
+    d,v = key.split('/')
+    target = gaze.PAIRS[d][1]
+    md = gaze.subset_metadata(target,v)
+    obs = np.asarray(md['videos'][v]['observations'])
+    parent = witness.verified(u['base'])
+    base = parent['tasks']['ACTIVE_HOLD']
+    fingerprint = parent['pins']['ACTIVE_HOLD']
+    selected = run.official.fair.source_mask(base,fingerprint,md)
+    tasks = {'BASE':base}
+    card = dict(unit=dict(case=dict(pair=d,evaluated_video=v)),baseline_sha=fingerprint)
+    path = OUT/'official'/'masks'/key
+    unchanged = dict(selected=int(selected.sum()))
+    for a,r in u['alternatives'].items():
+        local = selected.copy()
+        for t,q,i,j in r['swaps']:
+            assert t == obs[i,0] == obs[j,0] and local[q,j] and not local[q,i]
+            local[q,i],local[q,j] = True,False
+        for name,mask in ((a+'_SWAP',local),(a+'_ADD',selected.copy())):
+            if name.endswith('_ADD'):
+                for q,i in r['offers']:
+                    mask[q,i] = True
+            tasks[name] = (base if np.array_equal(mask,selected) else
+                           run.official.compact.save_mask(path/name,md,mask.ravel(),card,name,base))
+    assert set(tasks) == {'BASE',*FULL_METHODS}
+    assert not guard
+    proof = run.official.seal(path,dict(key=key,tasks=tasks,source=pin,audit=unchanged))
+    return proof,len(md['episodes'])
+
+
+def prepare_official():
+    start = perf_counter()
+    guard = gaze.generation_guard()
+    assert OUT != PILOT_OUT
+    path = OUT/'before_GT.json'
+    selection = read(path)
+    assert not selection['GT_open_attempts'] and len(selection['units']) == 148
+    with ProcessPoolExecutor(12) as pool:
+        results = list(pool.map(score_mask,selection['units'].items()))
+    assert sum(n for _,n in results) == 3506 and not guard
+    inference = witness.verified(selection['evidence'])
+    write(OUT/'official'/'before_GT.json',dict(units=dict(r for r,_ in results),
+          sources={str(path):sha(path)},seconds=perf_counter()-start,GT_open_attempts=0,
+          totals=dict(videos=148,queries=3506,new_units=len(inference['units'])-inference['reused'])))
+    print('ALL TRACKING PREDICTIONS SEALED',perf_counter()-start,flush=True)
+
+
+def official():
+    prior = read(formal.previous.OUT/'before_GT.json')
+    order = [witness.verified(p)['key'] for p in prior['units'].items()]
+    path = OUT/'official'
+    comparisons = [(a,'BASE') for a in FULL_METHODS] + [('K4_SWAP','K2_SWAP'),('K4_ADD','K2_ADD')]
+    result = run.official.evaluate(path,methods=FULL_METHODS,expected_units=148,unit_order=order,
+                                   comparisons=comparisons)
+    metrics = result['metrics']['native']
+    gains = {a:float(np.mean([r[a]['HOTA']-r['BASE']['HOTA'] for r in metrics.values()])) for a in FULL_METHODS}
+    base = float(np.mean([r['BASE']['HOTA'] for r in metrics.values()]))
+    assert abs(base-45.580778)<.000001
+    write(OUT/(NAME+'_official.json'),dict(scores=result,gains=gains,mean_reference=base,exact_recompute_error=0.))
+    columns = ('BASE',*FULL_METHODS)
+    lines = ['# 四候选观察的全量官方评测','',
+             f"148 个方向–视频单元、3,506 个表达。算法在线阶段 GT 打开 0 次。TrackEval 复算误差为 0.0。"
+             f"参照 ACTIVE_HOLD 的六方向均值为 {base:.6f}。",'',
+             table(['方向',*columns],[[d,*[r[a]['HOTA'] for a in columns]] for d,r in metrics.items()]
+                   + [['六向均值',base,*[base+gains[a] for a in FULL_METHODS]]]),'',
+             table(['臂','HOTA 差值','新增匹配','删除匹配','新增未匹配','删除未匹配'],
+                   [[a,gains[a],*np.sum([r[a] for r in result['fixed_match_edits'].values()],axis=0).tolist()]
+                    for a in FULL_METHODS]),'',
+             "[预登记](face_multifocal_20261204_FULL_PROTOCOL.md) · [全量诊断](face_multifocal_20261204_full.md) · "
+             "[指标、视频聚类区间与归档路径](face_multifocal_20261204_official.json)"]
+    (OUT/(NAME+'_official.md')).write_text('\n'.join(lines)+'\n')
+    print('OFFICIAL',base,gains,flush=True)
 
 if __name__ == '__main__':
     cli = ArgumentParser()
-    cli.add_argument('stage',choices=('contract','plan','worker','launch','compare','evaluate'))
+    cli.add_argument('stage',choices=('contract','plan','worker','launch','compare','evaluate','prepare_official','official'))
     cli.add_argument('gpu',nargs='?')
+    cli.add_argument('--full',action='store_true')
     args = cli.parse_args()
+    if args.full:
+        OUT = PILOT_OUT.with_name(NAME+'_full')
+        PROTOCOL = panel.PUBLIC/(NAME+'_FULL_PROTOCOL.md')
     if args.stage == 'worker':
         worker(args.gpu)
     else:
