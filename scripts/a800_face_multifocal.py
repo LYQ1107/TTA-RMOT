@@ -564,9 +564,113 @@ def official():
     (OUT/(NAME+'_official.md')).write_text('\n'.join(lines)+'\n')
     print('OFFICIAL',base,gains,flush=True)
 
+COVERAGE = ('HIGH','ASKED','CROP','FRAME')
+
+
+def cover_unit(job):
+    key,pin = job
+    guard = gaze.generation_guard()
+    pred = witness.verified(pin)
+    p = witness.verified(pred['plan'])
+    _,v,_,target,md,obs,_,_ = archive.bank(witness.verified(p['clock'])['unit'])
+    evidence = witness.verified(pred['evidence']) if pred['evidence'] else None
+    rows = witness.verified(evidence['rows']) if evidence else []
+    ty = typed_candidates(md['videos'][v])[0] if target == 'KITTI-V2' else np.ones(len(obs),int)
+    nq = len(md['episodes'])
+    qt = np.asarray([intent(e['query_text'])[0] for e in md['episodes']]) if target == 'KITTI-V2' else np.ones(nq,int)
+    eligible = {k:np.flatnonzero(qt==k) for k in np.unique(ty)}
+    look = {tuple(r):i for i,r in enumerate(obs)}
+    times = gaze.by_frame(obs)
+    fps = archive.FPS[target]
+    cover = {a:np.zeros((nq,len(obs)),dtype=bool) for a in COVERAGE}
+    for row in rows:
+        t = row['frame']
+        span = {}
+        for i in times[t]:
+            track = int(obs[i,1])
+            available = []
+            for u in range(t,t+fps):
+                j = look.get((u,track))
+                if j is None:
+                    break
+                available.append(j)
+            span[i] = available
+            cover['FRAME'][np.ix_(eligible[ty[i]],available)] = True
+        for i in row['cols']:
+            cover['CROP'][np.ix_(eligible[ty[i]],span[i])] = True
+        for j,q,prob in row['arms']['K4']['answers']:
+            i = row['cols'][j]
+            cover['ASKED'][q,span[i]] = True
+            if prob >= .90:
+                cover['HIGH'][q,span[i]] = True
+    for a,b in zip(COVERAGE[:-1],COVERAGE[1:],strict=True):
+        assert not np.any(cover[a] & ~cover[b])
+    assert not guard
+    folder = OUT/'coverage'/key
+    folder.mkdir(parents=True,exist_ok=True)
+    arr = folder/'mask.npz'
+    np.savez_compressed(arr,shape=np.asarray((nq,len(obs))),
+                        **{a:np.packbits(m,axis=None) for a,m in cover.items()})
+    record = folder/'sealed.json'
+    write(record,dict(key=key,prediction=pin,array=witness.pinned(arr),GT_open_attempts=0))
+    return key,witness.pinned(record)
+
+
+def cover():
+    assert OUT != PILOT_OUT
+    guard = gaze.generation_guard()
+    p = OUT/'before_GT.json'
+    result = read(p)
+    assert len(result['units']) == 148 and not result['GT_open_attempts']
+    with ProcessPoolExecutor(12) as pool:
+        caps = dict(pool.map(cover_unit,result['units'].items()))
+    assert not guard
+    write(OUT/'coverage_seal.json',dict(units=caps,parents=witness.pinned(p),GT_open_attempts=0))
+    print('COVERAGE SEALED',len(caps),flush=True)
+
+
+def coverage_score(job):
+    from scripts.a800_face_proxy_risk import truth
+
+    key,pin = job
+    p = witness.verified(pin)
+    d,v = key.split('/')
+    target = gaze.PAIRS[d][1]
+    meta = gaze.subset_metadata(target,v)
+    y = truth(meta,target,v)
+    pred = witness.verified(p['prediction'])
+    parent = witness.verified(pred['base'])
+    base = run.official.fair.source_mask(parent['tasks']['ACTIVE_HOLD'],parent['pins']['ACTIVE_HOLD'],meta)
+    missed = y & ~base
+    path,h = p['array']
+    assert sha(Path(path)) == h and not p['GT_open_attempts']
+    with np.load(path) as arrays:
+        assert tuple(arrays['shape']) == missed.shape
+        recovered = {}
+        for a in COVERAGE:
+            addressed = np.unpackbits(arrays[a],count=missed.size).reshape(missed.shape).astype(bool)
+            recovered[a] = int((addressed & missed).sum())
+    return d,dict(missed=int(missed.sum()),**recovered)
+
+
+def coverage_eval():
+    p = OUT/'coverage_seal.json'
+    z = read(p)
+    assert not z['GT_open_attempts']
+    with ProcessPoolExecutor(12) as pool:
+        got = list(pool.map(coverage_score,z['units'].items()))
+    values = defaultdict(Counter)
+    for d,row in got:
+        values[d].update(row)
+    total = Counter()
+    for x in values.values():
+        total.update(x)
+    write(OUT/'capacity.json',dict(seal=witness.pinned(p),total=total,directions=values))
+    print('COVERAGE',total,flush=True)
+
 if __name__ == '__main__':
     cli = ArgumentParser()
-    cli.add_argument('stage',choices=('contract','plan','worker','launch','compare','evaluate','prepare_official','official'))
+    cli.add_argument('stage',choices=('contract','plan','worker','launch','compare','evaluate','prepare_official','official','cover','coverage_eval'))
     cli.add_argument('gpu',nargs='?')
     cli.add_argument('--full',action='store_true')
     args = cli.parse_args()
