@@ -42,11 +42,13 @@ def verified(pair):
     return read(path)
 
 
-def answers_book(rows, ids):
+def answers_book(rows, ids, *, independent=True):
     book = defaultdict(lambda:defaultdict(list))
     for row in rows:
         frame = int(row['frame_id'])
-        assert max(row['causal_frames'])<=frame and not row.get('cache_hit',False)
+        assert max(row['causal_frames'])<=frame
+        if independent:
+            assert not row.get('cache_hit',False)
         book[frame][ids[row['query_id']],int(row['track_id'])].append(float(row['probability']))
     return book
 
@@ -102,11 +104,11 @@ def patch_inputs():
 
 
 def arm_labels():
-    return (patch.object(primary,'TAGS',(*TAGS,'AUXF15')),
-            patch.dict(primary.RATIOS,{'AUXF15':primary.RATIOS['F15']}))
+    return (patch.object(primary,'TAGS',(*TAGS,'AUXF15','CAPF15')),
+            patch.dict(primary.RATIOS,{a:primary.RATIOS['F15'] for a in ('AUXF15','CAPF15')}))
 
 
-def prepare_aux(d,backend,dest):
+def prepare_aux(d,backend,dest,*,n):
     """Run live frozen Qwen at the prescribed, previously sealed image addresses."""
     import a800_face_query_fanout as fan
 
@@ -117,7 +119,6 @@ def prepare_aux(d,backend,dest):
     old = verified(manifest['units'][key])
     measured = verified(old['evidence'])
     original_rows = verified(measured['rows'])
-    n = AUX_COUNT[d]
     assert old['key']==key and not old['GT_open_attempts'] and n<=len(original_rows)
     rows = original_rows[:n]
     aux = dest/'auxiliary'
@@ -177,16 +178,18 @@ def readout(d,name,extra):
 
 def run_cold_arm(direction,mode,preload):
     with patch_inputs():
-        if mode not in ADAPT:
+        if mode not in (*ADAPT,'CAPF15'):
             raw.arm(direction,mode,preload)
             return
         extra = []
-        if mode=='AUXF15':
+        if mode in ('AUXF15','CAPF15'):
+            n = (AUX_COUNT[direction] if mode=='AUXF15'
+                 else read(COLD/'caps.json')['rows'][direction]['cap'])
             original = primary.replay_case
 
             def replay(u,tag,dest,teacher=None,**kwargs):
                 value = original(u,tag,dest,teacher=teacher,**kwargs)
-                extra.append(prepare_aux(direction,teacher.client.backend,dest))
+                extra.append(prepare_aux(direction,teacher.client.backend,dest,n=n))
                 return value
 
             one,two = arm_labels()
@@ -462,16 +465,18 @@ def pareto_report():
 
 
 def cold_report():
-    f = COLD/'before_GT.json'
+    f = COLD/'paired_before_GT.json'
     seal = read(f)
-    assert len(seal['units'])==18 and len(seal['tasks'])==30 and not seal['GT_open_attempts']
+    assert len(seal['units'])>=18 and len(seal['tasks'])>=30 and not seal['GT_open_attempts']
+    caps = verified(seal['caps'])['rows']
     eval_status = gaze.official_part(f,COLD/'official.json')['official']
-    assert eval_status['total_tasks']==30 and eval_status['status']=='PASS_FAST_BATCH_OFFICIAL_EVALUATION'
+    assert eval_status['total_tasks']==len(seal['tasks']) and eval_status['status']=='PASS_FAST_BATCH_OFFICIAL_EVALUATION'
     main = read(COLD/'admission.json')
     report, speed, language, material = [],[],[],{}
     for d,v in CASES:
         by = {}
-        for a in COLD_ARMS:
+        arms = (*COLD_ARMS,'CAPF15') if caps[d]['selected']=='CAPF15' else COLD_ARMS
+        for a in arms:
             root = COLD/'units'/d/a
             p = root/'sealed.json'
             info = verified((p,seal['units'][str(root)]))
@@ -489,7 +494,7 @@ def cold_report():
             assert error==0.
             native = None
             wall = timing['wall_seconds']
-            if a in ADAPT:
+            if a in (*ADAPT,'CAPF15'):
                 x = info['readout']
                 native_task = x['native']
                 assert official.stamp_for(native_task).is_file() and sha(official.stamp_for(native_task))==x['native_sha']
@@ -519,32 +524,293 @@ def cold_report():
                                  aux['language'],aux['seconds'],aux['wall_seconds']])
         assert by['FULL_SINGLE']['teacher_addresses']==by['FULL_FACE']['teacher_addresses']
         assert by['F15']['teacher_addresses']==by['AUXF15']['teacher_addresses']
-        for a in ADAPT:
+        if 'CAPF15' in by:
+            assert by['F15']['teacher_addresses']==by['CAPF15']['teacher_addresses']
+        for a in (*ADAPT,*(['CAPF15'] if 'CAPF15' in by else [])):
             t = by[a]['timing']['wall_seconds']
             s,p = [by[n]['timing']['wall_seconds']/t for n in ('FULL_SINGLE','FULL_FACE')]
             speed.append([d,a,f'{s:.4f}',f'{p:.4f}',s>=2 and p>=2])
         material[d] = by
-    ratios = [float(x) for row in speed if row[1]!='AUXF15' for x in row[2:4]]
+    ratios = [float(x) for row in speed if row[1] in ('F15','F25','EARLY') for x in row[2:4]]
     limits = [s[:2] for s in speed if not s[-1]]
     budget = [[d,by['AUXF15']['visual'],by['F25']['visual'],by['AUXF15']['forwards'],by['F25']['forwards'],
                by['AUXF15']['leaves'],by['F25']['leaves']] for d,by in material.items()]
+    cap_table = []
+    for d,by in material.items():
+        a = caps[d]['selected']
+        m,b = by[a],by['F25']
+        cap_table.append([d,a,caps[d]['cap'],m['forwards'],b['forwards'],m['visual'],b['visual'],
+                          m['timing']['wall_seconds'],b['timing']['wall_seconds'],
+                          f"{m['score']['HOTA']-b['score']['HOTA']:+.6f}"])
     write(OUT/'cold_results.json',dict(data=material,numerical_seal=pinned(f),official=eval_status,
                                       speedup=speed,ratio_min=min(ratios),ratio_max=max(ratios),
-                                      under_2x=limits,aux_budget=budget,exact_recompute_error=0.,GT_open_attempts=0))
+                                      under_2x=limits,aux_budget=budget,cap_table=cap_table,exact_recompute_error=0.,GT_open_attempts=0))
     lines = ['# AGE10 在真实原图流程的同硬件冷启动','',
              '三个预先固定的 DEV 视频，每视频各臂在同一空闲 A800。计入源模型、外观、冻结教师加载和从原图到封存；'
              '同视频单框与双视野对照实际跑满 4,800 步和 9,352 维。教师权重 SHA 相同，沿用最多四个样本的原批上限，'
-             '无答复缓存。AUXF15 的多问题面板每次一张，单独记录语言叶子。30 个预测均晚于封存才读 GT，'
+             '无答复缓存。AUXF15 的多问题面板每次一张，单独记录语言叶子。全部预测均在读取 GT 前封存，'
              '官方复算误差 0.0。','',
              table(['方向','视频','GPU','臂','根问题','教师前向','视觉 token','适配/拟合秒','持有秒','端到端秒','HOTA','持有变化'],report),'',
              table(['方向','臂','相对满单框','相对满双视野','两者均≥2×'],speed),'',
              table(['方向','AUX 面板','前向','视觉 token','问题','语言 token','累计前向秒','含渲染秒'],language),'',
              table(['方向','AUXF15 视觉','F25 视觉','AUXF15 前向','F25 前向','AUXF15 问题','F25 问题'],budget),'',
+             table(['方向','双上限臂','面板','臂前向','F25 前向','臂视觉','F25 视觉','臂墙钟','F25 墙钟','HOTA 差'],
+                    cap_table),'',
              f"F15/F25/EARLY 含 ROOT10 的 18 组端到端倍率范围 {min(ratios):.4f}×–{max(ratios):.4f}×。"
              '图像前向、语言调用和批次按上表逐项比较。AUXF15 的变化相对于当天实际 F15 原生方法。','',
              '[预登记](face_age10_pareto_20261204_PROTOCOL.md) · [全部收据与指标](face_age10_pareto_20261204_cold.json)']
     (OUT/'COLD.md').write_text('\n'.join(lines)+'\n')
     print('COLD COMPLETE',speed,budget,flush=True)
+
+
+
+TRADE_METHODS = ('F15_ROOT','F25','F25_ROOT','AUX_COMMON','AUX_RANDOM')
+
+
+def timed_batches(actions):
+    sizes = Counter(r['frame_id'] for r in actions)
+    assert max(sizes.values())<=4
+    return len(sizes)
+
+
+def trade_one(item):
+    import a800_face_query_fanout as fan
+
+    key,fifteen,twentyfive,teacher = item
+    guard = gaze.generation_guard()
+    a,b,fresh = map(verified,(fifteen,twentyfive,teacher))
+    ja,jb = a['job'],b['job']
+    j = verified(fresh['plan'])
+    assert key==a['key']==b['key']==j['key']
+    d,v,target,meta,obs,_,_,_,rows = fan.task_inputs(j['evidence'])
+    old,ext = verified(ja['answers']),verified(jb['answers'])
+    af,bf = timed_batches(old),timed_batches(ext)
+    assert af==verified(ja['source'])['cost']['batches']
+    # The one-batch-per-frame property holds for all three sealed provenance paths.
+    p = verified(jb['source'])
+    if p['cost']:
+        assert bf==p['cost']['batches']
+    if p['kind']=='COLD_REUSE':
+        old_record = read(Path(p['book']).parent/'sealed.json')
+        assert bf==old_record['cost']['batches'] and not old_record['GT_open_attempts']
+    cap = max(0,min(len(rows),bf-af,(jb['tokens']-ja['tokens'])//96))
+    base = mask_from(a['tasks']['BASE'],meta)
+    cost = Counter()
+    folder = OUT/'trade'/'masks'/key
+    tasks = {'BASE':a['tasks']['BASE'],'F15_ROOT':a['tasks']['ROOT10'],
+             'F25':b['tasks']['BASE'],'F25_ROOT':b['tasks']['ROOT10']}
+    count = dict(unit=dict(case=dict(pair=d,evaluated_video=v)),baseline_sha=a['pins']['BASE'])
+    board = verified(fresh['rows'])
+    for method in ('AUX_COMMON','AUX_RANDOM'):
+        book = answers_book(old,label_ids(meta))
+        for r,z,p in zip(rows[:cap],j['jobs'][:cap],board[:cap],strict=True):
+            assert r['slot']==z['slot']==p['slot']
+            keep = {(k,q) for k,q,_ in r['arms']['K4']['answers']}
+            if method=='AUX_RANDOM':
+                keep.update(tuple(x) for x in z['arms']['RANDOM'])
+            fetched = {(k,q):y for k,q,y in p['prob']}
+            assert keep<=fetched.keys()
+            for k,q in sorted(keep):
+                book[r['frame']][q,int(r['tracks'][k])].append(float(fetched[k,q]))
+            cost[method] += len(keep)
+        value = hold(obs,base,book,FPS[target])
+        split = int((obs[0,0]+obs[-1,0])//2)
+        seen = obs[:,0]<=split
+        np.testing.assert_array_equal(value[:,seen],hold(obs[seen],base[:,seen],book,FPS[target]))
+        tasks[method] = tasks['F15_ROOT'] if not cap else official.compact.save_mask(
+            folder/method,meta,value.ravel(),count,method,tasks['BASE'])
+    assert not guard
+    tf,tok = af+cap,ja['tokens']+96*cap
+    matched = tf<=bf and tok<=jb['tokens']
+    return official.seal(folder,dict(key=key,tasks=tasks,source=[fifteen,twentyfive,teacher],audit=dict(
+          cap=cap,F15_calls=len(old),F25_calls=len(ext),F15_forwards=af,F25_forwards=bf,TRADE_forwards=tf,
+          F15_visual=ja['tokens'],F25_visual=jb['tokens'],TRADE_visual=tok,within_both=matched,leaves=cost)))
+
+
+def trade_generate():
+    import a800_face_query_fanout as fan
+
+    start = perf_counter()
+    guard = gaze.generation_guard()
+    q = fan.OUT/'evidence.json'
+    p = OUT/'pareto'
+    sources = [p/'F15'/'before_GT.json',p/'F25'/'before_GT.json',q]
+    a,b,bank = map(read,sources)
+    index = lambda x:{verified(k)['key']:k for k in x['units'].items()}
+    aa,bb = index(a),index(b)
+    assert aa.keys()==bb.keys()==bank['units'].keys() and len(aa)==148
+    assert not any(z['GT_open_attempts'] for z in (a,b,bank))
+    with ProcessPoolExecutor(16) as p:
+        results = dict(p.map(trade_one,((k,x,bb[k],bank['units'][k]) for k,x in aa.items())))
+    assert not guard
+    write(OUT/'trade'/'before_GT.json',dict(units=results,sources={str(s):sha(s) for s in sources},
+              totals=dict(videos=148,queries=3506,teacher_new_calls=0),seconds=perf_counter()-start,GT_open_attempts=0))
+    print('SEALED FULL VISUAL TRADE',len(results),perf_counter()-start,flush=True)
+
+
+def trade_evaluate():
+    from scripts import a800_face_formal_reader_crossed as formal
+
+    root = OUT/'trade'
+    p = root/'before_GT.json'
+    ext = read(formal.previous.OUT/'before_GT.json')
+    order = [verified(k)['key'] for k in ext['units'].items()]
+    pairs = [(a,b) for a in ('AUX_COMMON','AUX_RANDOM') for b in ('F15_ROOT','F25','F25_ROOT')]
+    z = official.evaluate(root,methods=TRADE_METHODS,expected_units=148,comparisons=pairs,unit_order=order)
+    n = z['metrics']['native']
+    arms = ('BASE',*TRADE_METHODS)
+    avg = {a:float(np.mean([r[a]['HOTA'] for r in n.values()])) for a in arms}
+    audits = defaultdict(Counter)
+    exceptions = []
+    seen = read(p)
+    for address in seen['units'].items():
+        x = verified(address)
+        a = dict(x['audit'])
+        leaf = a.pop('leaves')
+        audits[x['key'].split('/')[0]].update(a)
+        audits[x['key'].split('/')[0]].update(leaf)
+        if not a['within_both']:
+            exceptions.append(x['key'])
+    write(OUT/'trade_results.json',dict(official=z,macro=avg,audits=audits,budget_exceptions=exceptions))
+    r = ['# F15 与稀疏面板的视觉预算交换','',
+         '完整 148 方向–视频、3,506 条表达。以独立的既往 F25 账本为逐视频外部费用上限。'
+         '所有观察复用既有封存实答。生成无 GT，无新教师调用，复算误差 0.0。','',
+         table(['方向',*arms],[[d,*[f"{m[a]['HOTA']:.6f}" for a in arms]] for d,m in sorted(n.items())]
+               +[['六向均值',*[f'{avg[a]:.6f}' for a in arms]]]),'',
+         table(['方向','面板','F25 视觉','扩充视觉','F25 前向','扩充前向','随机新增问题','原问问题','同时满足的视频'],
+               [[d,x['cap'],x['F25_visual'],x['TRADE_visual'],x['F25_forwards'],x['TRADE_forwards'],x['AUX_RANDOM'],x['AUX_COMMON'],
+                 x['within_both']] for d,x in sorted(audits.items())]),'',
+         f'逐视频预算超限项 {exceptions}。AUX_RANDOM 相对 ROOT_F15 的六向差 {avg["AUX_RANDOM"]-avg["F15_ROOT"]:+.6f}，'
+         f'相对独立 F25 差 {avg["AUX_RANDOM"]-avg["F25"]:+.6f}。不同读出问句数和实际原图费用需各自计入。','',
+         '[协议](face_age10_pareto_20261204_TRADE_PROTOCOL.md) · [封存读数与置信区间](face_age10_pareto_20261204_trade.json)']
+    (OUT/'TRADE.md').write_text('\n'.join(r)+'\n')
+    print('VISUAL BUDGET TRADE',avg,'exceptions',exceptions,flush=True)
+
+
+
+def current_unit(job):
+    key,ref,source=job
+    guard = gaze.generation_guard()
+    d,v=key.split('/')
+    target=gaze.PAIRS[d][1]
+    baseline = verified(ref)
+    tape = verified(source)
+    assert baseline['key']==key and not baseline['GT_open_attempts'] and not tape['GT_open_attempts']
+    p = Path(tape['book'])
+    assert sha(p)==tape['answers_sha']
+    a = baseline['tasks']['BASE']
+    assert sha(official.stamp_for(a))==baseline['pins']['BASE']
+    md = gaze.subset_metadata(target,v)
+    obs = np.asarray(md['videos'][v]['observations'])
+    base = mask_from(a,md)
+    book = answers_book(read(p),label_ids(md))
+    mask = hold(obs,base,book,FPS[target])
+    stop = int((obs[0,0]+obs[-1,0])//2)
+    keep = obs[:,0]<=stop
+    np.testing.assert_array_equal(mask[:,keep],hold(obs[keep],base[:,keep],{t:r for t,r in book.items() if t<=stop},
+                                                    FPS[target]))
+    card = dict(unit=dict(case=dict(pair=d,evaluated_video=v)),baseline_sha=baseline['pins']['BASE'])
+    path = OUT/'current'/'masks'/d/v
+    task = a if np.array_equal(mask,base) else official.compact.save_mask(path/'ROOT10',md,mask.ravel(),card,'ROOT10',a)
+    assert not guard
+    return official.seal(path,dict(key=key,tasks={'BASE':a,'ROOT10':task},audit=dict(
+            observations=len(obs),queries=len(md['episodes']),rows=int((mask!=base).sum()),root=source)))
+
+
+def current_generate():
+    from scripts import a800_face_formal_reader_crossed as formal
+
+    guard = gaze.generation_guard()
+    start = perf_counter()
+    p = formal.OUT/'before_GT.json'
+    q = independent.OUT/'before_GT.json'
+    reserve,ledgers = read(p),read(q)
+    assert not reserve['GT_open_attempts'] and not ledgers['GT_open_attempts'] and len(reserve['units'])==148
+    job = []
+    for ref in reserve['units'].items():
+        key = verified(ref)['key']
+        root = independent.OUT/'units'/key
+        job.append((key,ref,(str(root/'sealed.json'),ledgers['units'][str(root)])))
+    assert len(job)==len(ledgers['units'])==148
+    with ProcessPoolExecutor(16) as pool:
+        units = dict(pool.map(current_unit,job))
+    assert not guard
+    write(OUT/'current'/'before_GT.json',dict(units=units,sources={str(p):sha(p),str(q):sha(q)},
+          totals=dict(videos=148,queries=3506,teacher_new_calls=0),seconds=perf_counter()-start,GT_open_attempts=0))
+    print('SEALED CURRENT FORMAL F25 READER',len(units),flush=True)
+
+
+def current_evaluate():
+    from scripts import a800_face_formal_reader_crossed as formal
+    root = OUT/'current'
+    old = read(formal.previous.OUT/'before_GT.json')
+    order = [verified(x)['key'] for x in old['units'].items()]
+    z = official.evaluate(root,methods=('ROOT10',),expected_units=148,unit_order=order,comparisons=[('ROOT10','BASE')])
+    scores = z['metrics']['native']
+    a,b = (float(np.mean([r[x]['HOTA'] for r in scores.values()])) for x in ('BASE','ROOT10'))
+    assert abs(a-45.16985835044164)<1e-9
+    write(OUT/'current_results.json',dict(official=z,baseline=a,root10=b,difference=b-a))
+    print('CURRENT FORMAL',a,b,b-a,flush=True)
+
+
+
+def cold_extend():
+    guard = gaze.generation_guard()
+    p = COLD/'before_GT.json'
+    parent = read(p)
+    assert len(parent['units'])==18 and not parent['GT_open_attempts']
+    admission = read(COLD/'admission.json')
+    caps = {}
+    for d,_ in CASES:
+        original = {}
+        for a in ('F15','F25','AUXF15'):
+            path = COLD/'units'/d/a
+            x = verified((path/'sealed.json',parent['units'][str(path)]))
+            aux = x['readout']['aux'] or {}
+            original[a] = dict(visual=x['cost']['tokens'],forward=x['cost']['batches'],
+                               auxviz=aux.get('visual',0),auxn=aux.get('forwards',0))
+        f15,f25,aux = (original[a] for a in ('F15','F25','AUXF15'))
+        assert f15['visual']==aux['visual'] and f15['forward']==aux['forward']
+        n = max(0,min(AUX_COUNT[d],(f25['visual']-f15['visual'])//96,f25['forward']-f15['forward']))
+        if n==AUX_COUNT[d]:
+            selection = 'AUXF15'
+        elif n==0:
+            selection = 'F15'
+        else:
+            selection = 'CAPF15'
+        caps[d] = dict(cap=n,selected=selection,tape=original,source=pinned(p))
+    q = COLD/'caps.json'
+    write(q,dict(rows=caps,protocol=sha(OUT/'CAP_PROTOCOL.md'),GT_open_attempts=0))
+    cards = admission['cards']
+    queue = [(0,(d,cards[d])) for d,row in caps.items() if row['selected']=='CAPF15']
+    paths = dict(parent['units'])
+    tasks = list(parent['tasks'])
+    if queue:
+        repo = Path(raw.__file__).resolve().parents[1]
+        path = os.pathsep.join((str(Path(__file__).parent),'/dev/shm/face_query_fanout_20261204/runtime',str(repo)))
+        flags = ('--reuse-language','--graph-decode','--graph-visual')
+
+        def worker(job):
+            return raw.joined.run_video(job,modes=('CAPF15',),module=MODULE,source_args=flags,
+                                        process_env={'PYTHONPATH':path},overlap_model_load=True)
+
+        with patch_inputs(),ThreadPoolExecutor(len(queue)) as pool:
+            results = {k:h for result in pool.map(worker,queue) for k,h in result.items()}
+        for k,h in results.items():
+            ready = verified((Path(k)/'sealed.json',h))
+            d = ready['task']['pair']
+            x = ready['readout']['aux']
+            baseline = caps[d]['tape']['F25']
+            assert x['forwards']==caps[d]['cap']
+            assert x['visual']+ready['cost']['tokens']<=baseline['visual']
+            assert x['forwards']+ready['cost']['batches']<=baseline['forward']
+            assert not ready['teacher']['cache_hits'] and not ready['GT_open_attempts']
+            paths[k] = h
+            tasks.extend((ready['task'],ready['readout']['native']))
+    assert not guard
+    write(COLD/'paired_before_GT.json',dict(units=paths,tasks=tasks,caps=pinned(q),
+                                            parent=pinned(p),GT_open_attempts=0))
+    print('SEALED BUDGET-CAPPED COLD ARMS',len(paths),{d:(z['cap'],z['selected']) for d,z in caps.items()},flush=True)
 
 
 if __name__ == '__main__':
