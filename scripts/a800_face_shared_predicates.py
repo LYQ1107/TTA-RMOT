@@ -618,7 +618,7 @@ def replay(obs, base, margin, clauses, classes, kinds, obs_side, answers, reques
         n,r=map(int,total[s])
         stat[f'events_{s}']=n
         stat[f'agree_{s}']=r
-        stat[f'tracks_{s}']=sum(v[0]>0 for v in owned[s].values())
+        stat[f'tracks_{s}']=sum(int(v[0]>0) for v in owned[s].values())
     return masks,stat
 
 
@@ -631,7 +631,8 @@ def compiled_readout_contract():
     margin=np.zeros(base.shape)
     root={}
     data=[obs,base,margin,[('car',)],np.array([1]),np.ones(6,int),side,values,root,20]
-    record,_=replay(*data)
+    record,diagnostics=replay(*data)
+    assert all(isinstance(x,int) for x in diagnostics.values())
     # Both observations in a frame can change a count only with independent positive and negative evidence.
     check=record['ATOM_FIXED']
     assert check.tolist()==[[True,False,True,False,False,True]]
