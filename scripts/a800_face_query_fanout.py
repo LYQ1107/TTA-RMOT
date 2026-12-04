@@ -508,6 +508,105 @@ def official():
     print('OFFICIAL',deltas,'qualified',qualify,'question counts',qtotal,flush=True)
 
 
+
+def missed_readout(job):
+    from scripts.a800_face_proxy_risk import truth
+
+    key,pin = job
+    rec = verified(pin)
+    plan = verified(rec['plan'])
+    if not any(s['exhaustive'] for s in plan['jobs']):
+        return []
+    d,v,target,md,obs,raw,ty,qt,rows = task_inputs(plan['evidence'])
+    y = truth(md,target,v)
+    old = verified(multi.witness.pinned(PARENT/'official'/'masks'/key/'sealed.json'))
+    base = run.official.fair.source_mask(old['tasks']['K4_ADD'],old['pins']['K4_ADD'],md)
+    observed = []
+    for r,s,a in zip(rows,plan['jobs'],verified(rec['rows']),strict=True):
+        if not s['exhaustive']:
+            continue
+        p = {(j,q):p for j,q,p in a['prob']}
+        for j,q in s['exhaustive']:
+            i = r['cols'][j]
+            if not base[q,i]:
+                observed.append([d,key,r['slot'],j,q,int(y[q,i]),p[j,q],float(raw[q,i])])
+    return observed
+
+
+def confidence():
+    from scipy.stats import rankdata
+
+    def auc(y,score):
+        positive = y.astype(bool)
+        n1 = int(positive.sum())
+        return float((rankdata(score)[positive].sum()-n1*(n1+1)/2)/(n1*(len(y)-n1)))
+
+    def ap(y,score):
+        order = np.argsort(-score,kind='stable')
+        breaks = np.r_[np.flatnonzero(np.diff(score[order]))+1,len(y)]
+        true = np.cumsum(y[order])[breaks-1]
+        return float(np.dot(np.diff(np.r_[0,true])/true[-1],true/breaks))
+
+    assert auc(np.array([0,1,1,0]),np.array([.2,.2,.8,.3]))==.625
+    assert abs(ap(np.array([0,1,1,0]),np.array([.2,.2,.8,.3]))-.75)<1e-12
+
+    pre = OUT/'tracking'/'before_GT.json'
+    ev = OUT/'evidence.json'
+    assert not read(pre)['GT_open_attempts']
+    with ProcessPoolExecutor(12) as pl:
+        by_unit = list(pl.map(missed_readout,read(ev)['units'].items()))
+    slices = defaultdict(list)
+    for v in by_unit:
+        for r in v:
+            slices[r[0]].append(r)
+            slices['ALL'].append(r)
+    edges = [0,.05,.2,.5,.7,.9,1.000001]
+    results = {}
+    for name,rows in slices.items():
+        y,p,margin = np.array([r[-3:] for r in rows],float).T
+        item = dict(n=len(y),matched=int(y.sum()),models={},groups={})
+        for a,vals in (('teacher',p),('source',margin)):
+            item['models'][a] = dict(auprc=ap(y,vals),auroc=auc(y,vals))
+        item['probability_bins'] = [[int(((p>=lo)&(p<hi)).sum()),int(y[(p>=lo)&(p<hi)].sum())]
+                                    for lo,hi in zip(edges[:-1],edges[1:],strict=True)]
+        for dimension,index in (('hold_object',3),('hold_query',4)):
+            groups = defaultdict(list)
+            for r in rows:
+                groups[r[1],r[2],r[index]].append(r[-3:])
+            matched = []
+            for cells in groups.values():
+                labels,scores,prior = np.asarray(cells).T
+                if labels.min()<labels.max():
+                    matched.append([auc(labels,scores),auc(labels,prior)])
+            item['groups'][dimension] = dict(mixed=len(matched),all=len(groups),
+                mean=np.asarray(matched).mean(axis=0).tolist() if matched else [None,None])
+        results[name] = item
+    result = dict(slices=results,bins=edges,inputs={'teacher':pin(ev),'sealed_tracking':pin(pre)},
+                  protocol=sha(OUT/'READOUT_PROTOCOL.md'))
+    write(OUT/'readout.json',result)
+    labels = ['方向','候选-问句','符合GT','教师 AUROC','源 AUROC','教师 AUPRC','源 AUPRC',
+              '固定对象混合名单','教师/源','固定表达混合名单','教师/源']
+    table = multi.table
+    lines = []
+    for d in sorted(results):
+        item = results[d]
+        x = item['models']
+        g = item['groups']
+        fmt = lambda ar: ' / '.join(f'{v:.3f}' if v is not None else '—' for v in ar)
+        lines.append([d,item['n'],item['matched'],x['teacher']['auroc'],x['source']['auroc'],
+                      x['teacher']['auprc'],x['source']['auprc'],g['hold_object']['mixed'],
+                      fmt(g['hold_object']['mean']),g['hold_query']['mixed'],fmt(g['hold_query']['mean'])])
+    text = ['# 全问抽查的排序与置信度归因','',
+            '完全相同的候选–表达地址，排除 K4 已输出的候选和原先已问过的两个问题。固定对象衡量跨表达排序，固定表达衡量跨候选排序。','',
+            table(labels,lines),'',
+            table(['教师 p 区间','候选–表达','符合GT'],
+                [[s,*c] for s,c in zip(('[0,.05)','[.05,.2)','[.2,.5)','[.5,.7)','[.7,.9)','[.9,1]'),
+                                       results['ALL']['probability_bins'],strict=True)]),'',
+            '[补充预登记](face_query_fanout_20261204_READOUT_PROTOCOL.md) · [完整诊断](face_query_fanout_20261204_readout.json)']
+    (OUT/'READOUT.md').write_text('\n'.join(text)+'\n')
+    print('READOUT',results['ALL'],flush=True)
+
+
 if __name__ == '__main__':
     cli = ArgumentParser()
     cli.add_argument('stage')
