@@ -72,3 +72,9 @@ KITTI 四段视频仅给点估计。
 预测均先封存。生成与学习环节 GT 打开尝试为 0。每个因果前缀重放的名单和排序逐项一致。官方全 19 阈值的精确复算误差为 0.0。完整指标、复算收据与逐视频匹配变化保存在机器表。
 
 [预登记](face_same_pixel_pair_query_20261204_PROTOCOL.md) · [机器指标与配对区间](face_same_pixel_pair_query_20261204.json) · [逐方向候选匹配核对](face_same_pixel_pair_query_20261204_AUDIT.json)
+
+## 撤问对照
+
+SportsMOT 的单因素回放表明删去原答案导致 C3/C4 固定人数 HOTA 分别降低 0.118281 和 0.126732。写入新答案分别追回 0.022414 和 0.005347，区间均跨 0。实验记录分开报告原答案的机会成本与重问的边际收益。 [撤问归因](face_same_pixel_pair_query_20261204_WITHDRAWAL.md)
+
+代码、逐槽问答、预测与收据已归档并逐文件复核。NAS 挂载和 SFTP 连接当前不可用，归档保存在 A800 本机等待传输。 [归档 SHA256 收据](face_same_pixel_pair_query_20261204_NAS.json)
