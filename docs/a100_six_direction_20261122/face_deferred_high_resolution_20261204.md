@@ -129,3 +129,6 @@ BASE 为原三对象完整名单，OLD_FIXED 为其共同人数复放，WITHHOLD
 序贯实验设计把可视观测视为付费测量。这里应先证明高分辨率读数能在真实边界改正名单，再让递归反馈奖励产生独立证据的注视。此次正对照是同地点同价均匀候选，主要终点继续使用正式 TrackEval 和固定人数排序。 [The Perceptual Bandwidth Bottleneck](https://arxiv.org/abs/2605.01345)
 
 Dyn-3D 和 FoundationMotion 分别提供相机运动歧义与显式轨迹观测的参照。我们的单目平面和四帧历史实验已量出支持不足，后续可在冻结教师和固定候选的范围内，先检验视觉证据的可识别性与稠密性，再考虑在线校准。 [Dyn-3D](https://arxiv.org/abs/2609.01059) · [FoundationMotion](https://arxiv.org/abs/2512.10927)
+## 后续事后归因
+
+实付文本上限下，C5 定向核验增加的 967 条未匹配预测中，966 条在核验当帧便不匹配。这个结果将初始确认错误与轨迹标签后续变化区分开。 [逐证据回放与延迟拆分](face_deferred_provenance_20261204.md)
