@@ -130,26 +130,28 @@ def native_rows(backend, groups, letters):
     image,deep=core.get_image_features(pixels,grid)
     counts=[x[2] for x in groups]
     paths=[row for s in groups for row in s[1]]
-    assert all(len(s[1])==3 for s in groups)
+    copies=[len(g[1]) for g in groups]
+    assert all(n>0 for n in copies)
     tokenizer=backend.processor.tokenizer
     tokenizer.padding_side='left'
     padded=tokenizer.pad(dict(input_ids=paths),padding=True,return_tensors='pt').to(backend.device)
     ids,attention=padded['input_ids'],padded['attention_mask']
-    grid_for_rows=grid.repeat_interleave(3,dim=0)
+    grid_for_rows=grid.repeat_interleave(grid.new_tensor(copies),dim=0)
     pos,_=core.get_rope_index(ids,image_grid_thw=grid_for_rows,attention_mask=attention)
     embedding=core.get_input_embeddings()(ids)
-    image_embeddings=torch.cat([e for a in image for e in (a,a,a)],dim=0).to(embedding)
+    image_embeddings=torch.cat([a for a,n in zip(image,copies,strict=True) for _ in range(n)],dim=0).to(embedding)
     visual_mask,_=core.get_placeholder_mask(ids,embedding,image_features=image_embeddings)
     embedding=embedding.masked_scatter(visual_mask,image_embeddings)
     auxiliary=[]
     for layer in deep:
         pieces=layer.split(counts,dim=0)
-        auxiliary.append(torch.cat([e for a in pieces for e in (a,a,a)],dim=0))
+        auxiliary.append(torch.cat([a for a,n in zip(pieces,copies,strict=True) for _ in range(n)],dim=0))
     result=core.language_model(input_ids=None,position_ids=pos,attention_mask=attention,
                inputs_embeds=embedding,visual_pos_masks=visual_mask[...,0],deepstack_visual_embeds=auxiliary,
                use_cache=False)
     logits=model.lm_head(result.last_hidden_state[:,-1,:])[:,letters].float().cpu().numpy()
-    spend=dict(vision=sum(counts),language=sum(map(len,paths))-3*sum(counts),decoder_image_tokens=3*sum(counts))
+    dispatched=sum(n*m for n,m in zip(counts,copies,strict=True))
+    spend=dict(vision=sum(counts),language=sum(map(len,paths))-dispatched,decoder_image_tokens=dispatched)
     return logits,spend
 
 
