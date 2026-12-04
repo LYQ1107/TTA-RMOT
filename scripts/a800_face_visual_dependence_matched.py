@@ -93,19 +93,18 @@ def generate():
     s=parent.OUT/'confirm'/'tracking'/'before_GT.json'
     z=read(s)
     assert not z['GT_open_attempts'] and len(z['units'])==148
-    # The original masks must have matching official payloads before they are aliased.
-    receipts=s.with_name('official_receipts.json')
-    official=read(receipts)
-    assert official['predictions']==parent.sha(s) and official['exact_recompute_error']==0
     with ProcessPoolExecutor(16) as pool:
         units=dict(pool.map(unit,z['units'].items()))
     assert not guard and len(units)==148
-    write(ROOT/'before_GT.json',dict(units=units,sources=dict(map(pin,(s,receipts,PROTO))),
+    write(ROOT/'before_GT.json',dict(units=units,sources=dict(map(pin,(s,PROTO))),
           GT_open_attempts=0,seconds=perf_counter()-start,totals=dict(videos=148,queries=3506)))
     print('SEALED BIDIRECTIONAL COUNT MATCHING',flush=True)
 
 
 def evaluate():
+    source=parent.OUT/'confirm'/'tracking'/'before_GT.json'
+    official=read(source.with_name('official_receipts.json'))
+    assert official['predictions']==parent.sha(source) and official['exact_recompute_error']==0
     m=run.official.evaluate(ROOT,methods=(*VIEWS,*ARMS),expected_units=148,
               comparisons=[('FOCUS_AT_INTACT','INTACT_AVG'),('FOCUS_VCD','INTACT_AT_FOCUS')],
               aggregate_existing=(ROOT/'official_receipts.json').exists())
