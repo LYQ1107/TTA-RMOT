@@ -1,0 +1,930 @@
+{
+  "seal": [
+    "/dev/shm/face_census_named_counterevidence_20261204/evidence_seal.json",
+    "4b997ff0e89dacafe3e02b92b589c4dfade95f529a36f36e44626840ea841138"
+  ],
+  "by_direction": {
+    "choices": {
+      "C2": {
+        "OLD": {
+          "n": 97,
+          "true": 65,
+          "false": 32,
+          "double_yes_bad": 23,
+          "gt_state_shift": 7
+        },
+        "REPEAT": {
+          "reject": 11,
+          "correct_reject": 9,
+          "harm": 2,
+          "rescued_repeat_error": 0
+        },
+        "GENERIC": {
+          "reject": 65,
+          "correct_reject": 18,
+          "harm": 47,
+          "rescued_repeat_error": 15
+        },
+        "NAMED": {
+          "reject": 73,
+          "correct_reject": 20,
+          "harm": 53,
+          "rescued_repeat_error": 17
+        },
+        "VERIFIED": {
+          "reject": 0,
+          "correct_reject": 0,
+          "harm": 0,
+          "rescued_repeat_error": 0
+        },
+        "PHYSICAL": {
+          "reject": 0,
+          "correct_reject": 0,
+          "harm": 0,
+          "rescued_repeat_error": 0
+        }
+      },
+      "C5": {
+        "OLD": {
+          "n": 87,
+          "true": 50,
+          "false": 37,
+          "double_yes_bad": 30,
+          "gt_state_shift": 5
+        },
+        "REPEAT": {
+          "reject": 11,
+          "correct_reject": 8,
+          "harm": 3,
+          "rescued_repeat_error": 1
+        },
+        "GENERIC": {
+          "reject": 56,
+          "correct_reject": 22,
+          "harm": 34,
+          "rescued_repeat_error": 20
+        },
+        "NAMED": {
+          "reject": 65,
+          "correct_reject": 26,
+          "harm": 39,
+          "rescued_repeat_error": 23
+        },
+        "VERIFIED": {
+          "reject": 0,
+          "correct_reject": 0,
+          "harm": 0,
+          "rescued_repeat_error": 0
+        },
+        "PHYSICAL": {
+          "reject": 0,
+          "correct_reject": 0,
+          "harm": 0,
+          "rescued_repeat_error": 0
+        }
+      }
+    },
+    "causes": {
+      "C2": {
+        "colour": {
+          "scope": 5,
+          "physical_observed": 5,
+          "physical_reject": 0,
+          "physical_wrong": 0,
+          "high": 3,
+          "high_wrong": 1
+        },
+        "side": {
+          "scope": 20,
+          "physical_observed": 20,
+          "physical_reject": 0,
+          "physical_wrong": 0,
+          "high": 2,
+          "high_wrong": 2
+        },
+        "motion": {
+          "scope": 16,
+          "physical_observed": 0,
+          "physical_reject": 0,
+          "physical_wrong": 0,
+          "high": 0,
+          "high_wrong": 0
+        }
+      },
+      "C5": {
+        "side": {
+          "scope": 28,
+          "physical_observed": 28,
+          "physical_reject": 0,
+          "physical_wrong": 0,
+          "high": 2,
+          "high_wrong": 1
+        },
+        "colour": {
+          "scope": 4,
+          "physical_observed": 3,
+          "physical_reject": 0,
+          "physical_wrong": 0,
+          "high": 2,
+          "high_wrong": 1
+        },
+        "motion": {
+          "scope": 10,
+          "physical_observed": 1,
+          "physical_reject": 0,
+          "physical_wrong": 0,
+          "high": 0,
+          "high_wrong": 0
+        }
+      }
+    },
+    "scores": {
+      "C2": {
+        "REPEAT": {
+          "n": 281,
+          "brier": 39.46606298181382,
+          "prediction_correct": 235
+        },
+        "GENERIC": {
+          "n": 281,
+          "brier": 70.42821715361299,
+          "prediction_correct": 207
+        },
+        "NAMED": {
+          "n": 281,
+          "brier": 71.43654449482455,
+          "prediction_correct": 207
+        }
+      },
+      "C5": {
+        "REPEAT": {
+          "n": 269,
+          "brier": 34.87090222315783,
+          "prediction_correct": 228
+        },
+        "GENERIC": {
+          "n": 269,
+          "brier": 57.73205207320145,
+          "prediction_correct": 208
+        },
+        "NAMED": {
+          "n": 269,
+          "brier": 57.17320332432789,
+          "prediction_correct": 209
+        }
+      }
+    }
+  },
+  "cases": {
+    "C2/0005": [
+      {
+        "OLD": {
+          "n": 12,
+          "true": 8,
+          "false": 4,
+          "double_yes_bad": 2,
+          "gt_state_shift": 0
+        },
+        "REPEAT": {
+          "reject": 2,
+          "correct_reject": 2,
+          "harm": 0,
+          "rescued_repeat_error": 0
+        },
+        "GENERIC": {
+          "reject": 7,
+          "correct_reject": 2,
+          "harm": 5,
+          "rescued_repeat_error": 1
+        },
+        "NAMED": {
+          "reject": 10,
+          "correct_reject": 3,
+          "harm": 7,
+          "rescued_repeat_error": 2
+        },
+        "VERIFIED": {
+          "reject": 0,
+          "correct_reject": 0,
+          "harm": 0,
+          "rescued_repeat_error": 0
+        },
+        "PHYSICAL": {
+          "reject": 0,
+          "correct_reject": 0,
+          "harm": 0,
+          "rescued_repeat_error": 0
+        }
+      },
+      {
+        "colour": {
+          "scope": 3,
+          "physical_observed": 3,
+          "physical_reject": 0,
+          "physical_wrong": 0,
+          "high": 2,
+          "high_wrong": 0
+        },
+        "side": {
+          "scope": 2,
+          "physical_observed": 2,
+          "physical_reject": 0,
+          "physical_wrong": 0,
+          "high": 1,
+          "high_wrong": 1
+        },
+        "motion": {
+          "scope": 1,
+          "physical_observed": false,
+          "physical_reject": false,
+          "physical_wrong": false,
+          "high": false,
+          "high_wrong": false
+        }
+      },
+      {
+        "REPEAT": {
+          "n": 26,
+          "brier": 3.959786258696113,
+          "prediction_correct": 22
+        },
+        "GENERIC": {
+          "n": 26,
+          "brier": 7.091067235201591,
+          "prediction_correct": 17
+        },
+        "NAMED": {
+          "n": 26,
+          "brier": 7.821467827334882,
+          "prediction_correct": 17
+        }
+      }
+    ],
+    "C2/0011": [
+      {
+        "OLD": {
+          "n": 19,
+          "true": 12,
+          "false": 7,
+          "double_yes_bad": 6,
+          "gt_state_shift": 3
+        },
+        "REPEAT": {
+          "reject": 1,
+          "correct_reject": 1,
+          "harm": 0,
+          "rescued_repeat_error": 0
+        },
+        "GENERIC": {
+          "reject": 15,
+          "correct_reject": 5,
+          "harm": 10,
+          "rescued_repeat_error": 5
+        },
+        "NAMED": {
+          "reject": 16,
+          "correct_reject": 5,
+          "harm": 11,
+          "rescued_repeat_error": 5
+        },
+        "VERIFIED": {
+          "reject": 0,
+          "correct_reject": 0,
+          "harm": 0,
+          "rescued_repeat_error": 0
+        },
+        "PHYSICAL": {
+          "reject": 0,
+          "correct_reject": 0,
+          "harm": 0,
+          "rescued_repeat_error": 0
+        }
+      },
+      {
+        "side": {
+          "scope": 7,
+          "physical_observed": 7,
+          "physical_reject": 0,
+          "physical_wrong": 0,
+          "high": 0,
+          "high_wrong": 0
+        },
+        "motion": {
+          "scope": 8,
+          "physical_observed": 0,
+          "physical_reject": 0,
+          "physical_wrong": 0,
+          "high": 0,
+          "high_wrong": 0
+        },
+        "colour": {
+          "scope": 1,
+          "physical_observed": true,
+          "physical_reject": false,
+          "physical_wrong": false,
+          "high": false,
+          "high_wrong": false
+        }
+      },
+      {
+        "REPEAT": {
+          "n": 75,
+          "brier": 7.470380047569051,
+          "prediction_correct": 66
+        },
+        "GENERIC": {
+          "n": 75,
+          "brier": 14.779077122121993,
+          "prediction_correct": 61
+        },
+        "NAMED": {
+          "n": 75,
+          "brier": 14.00585797805129,
+          "prediction_correct": 61
+        }
+      }
+    ],
+    "C2/0013": [
+      {
+        "OLD": {
+          "n": 20,
+          "true": 14,
+          "false": 6,
+          "double_yes_bad": 3,
+          "gt_state_shift": 4
+        },
+        "REPEAT": {
+          "reject": 3,
+          "correct_reject": 3,
+          "harm": 0,
+          "rescued_repeat_error": 0
+        },
+        "GENERIC": {
+          "reject": 13,
+          "correct_reject": 3,
+          "harm": 10,
+          "rescued_repeat_error": 2
+        },
+        "NAMED": {
+          "reject": 15,
+          "correct_reject": 3,
+          "harm": 12,
+          "rescued_repeat_error": 2
+        },
+        "VERIFIED": {
+          "reject": 0,
+          "correct_reject": 0,
+          "harm": 0,
+          "rescued_repeat_error": 0
+        },
+        "PHYSICAL": {
+          "reject": 0,
+          "correct_reject": 0,
+          "harm": 0,
+          "rescued_repeat_error": 0
+        }
+      },
+      {
+        "side": {
+          "scope": 9,
+          "physical_observed": 9,
+          "physical_reject": 0,
+          "physical_wrong": 0,
+          "high": 1,
+          "high_wrong": 1
+        },
+        "motion": {
+          "scope": 5,
+          "physical_observed": 0,
+          "physical_reject": 0,
+          "physical_wrong": 0,
+          "high": 0,
+          "high_wrong": 0
+        },
+        "colour": {
+          "scope": 1,
+          "physical_observed": true,
+          "physical_reject": false,
+          "physical_wrong": false,
+          "high": true,
+          "high_wrong": true
+        }
+      },
+      {
+        "REPEAT": {
+          "n": 44,
+          "brier": 4.663704083988932,
+          "prediction_correct": 39
+        },
+        "GENERIC": {
+          "n": 44,
+          "brier": 15.011098799850947,
+          "prediction_correct": 27
+        },
+        "NAMED": {
+          "n": 44,
+          "brier": 16.114030723781788,
+          "prediction_correct": 27
+        }
+      }
+    ],
+    "C2/0019": [
+      {
+        "OLD": {
+          "n": 46,
+          "true": 31,
+          "false": 15,
+          "double_yes_bad": 12,
+          "gt_state_shift": 0
+        },
+        "REPEAT": {
+          "reject": 5,
+          "correct_reject": 3,
+          "harm": 2,
+          "rescued_repeat_error": 0
+        },
+        "GENERIC": {
+          "reject": 30,
+          "correct_reject": 8,
+          "harm": 22,
+          "rescued_repeat_error": 7
+        },
+        "NAMED": {
+          "reject": 32,
+          "correct_reject": 9,
+          "harm": 23,
+          "rescued_repeat_error": 8
+        },
+        "VERIFIED": {
+          "reject": 0,
+          "correct_reject": 0,
+          "harm": 0,
+          "rescued_repeat_error": 0
+        },
+        "PHYSICAL": {
+          "reject": 0,
+          "correct_reject": 0,
+          "harm": 0,
+          "rescued_repeat_error": 0
+        }
+      },
+      {
+        "side": {
+          "scope": 2,
+          "physical_observed": 2,
+          "physical_reject": 0,
+          "physical_wrong": 0,
+          "high": 0,
+          "high_wrong": 0
+        },
+        "motion": {
+          "scope": 2,
+          "physical_observed": 0,
+          "physical_reject": 0,
+          "physical_wrong": 0,
+          "high": 0,
+          "high_wrong": 0
+        }
+      },
+      {
+        "REPEAT": {
+          "n": 136,
+          "brier": 23.372192591559724,
+          "prediction_correct": 108
+        },
+        "GENERIC": {
+          "n": 136,
+          "brier": 33.54697399643846,
+          "prediction_correct": 102
+        },
+        "NAMED": {
+          "n": 136,
+          "brier": 33.49518796565658,
+          "prediction_correct": 102
+        }
+      }
+    ],
+    "C5/0005": [
+      {
+        "OLD": {
+          "n": 13,
+          "true": 9,
+          "false": 4,
+          "double_yes_bad": 2,
+          "gt_state_shift": 0
+        },
+        "REPEAT": {
+          "reject": 2,
+          "correct_reject": 2,
+          "harm": 0,
+          "rescued_repeat_error": 0
+        },
+        "GENERIC": {
+          "reject": 9,
+          "correct_reject": 2,
+          "harm": 7,
+          "rescued_repeat_error": 1
+        },
+        "NAMED": {
+          "reject": 9,
+          "correct_reject": 2,
+          "harm": 7,
+          "rescued_repeat_error": 1
+        },
+        "VERIFIED": {
+          "reject": 0,
+          "correct_reject": 0,
+          "harm": 0,
+          "rescued_repeat_error": 0
+        },
+        "PHYSICAL": {
+          "reject": 0,
+          "correct_reject": 0,
+          "harm": 0,
+          "rescued_repeat_error": 0
+        }
+      },
+      {
+        "side": {
+          "scope": 4,
+          "physical_observed": 4,
+          "physical_reject": 0,
+          "physical_wrong": 0,
+          "high": 0,
+          "high_wrong": 0
+        },
+        "colour": {
+          "scope": 1,
+          "physical_observed": false,
+          "physical_reject": false,
+          "physical_wrong": false,
+          "high": true,
+          "high_wrong": true
+        }
+      },
+      {
+        "REPEAT": {
+          "n": 23,
+          "brier": 1.7565676386002451,
+          "prediction_correct": 21
+        },
+        "GENERIC": {
+          "n": 23,
+          "brier": 8.073457425304081,
+          "prediction_correct": 14
+        },
+        "NAMED": {
+          "n": 23,
+          "brier": 7.883407413982576,
+          "prediction_correct": 14
+        }
+      }
+    ],
+    "C5/0011": [
+      {
+        "OLD": {
+          "n": 22,
+          "true": 12,
+          "false": 10,
+          "double_yes_bad": 9,
+          "gt_state_shift": 1
+        },
+        "REPEAT": {
+          "reject": 2,
+          "correct_reject": 2,
+          "harm": 0,
+          "rescued_repeat_error": 1
+        },
+        "GENERIC": {
+          "reject": 15,
+          "correct_reject": 7,
+          "harm": 8,
+          "rescued_repeat_error": 7
+        },
+        "NAMED": {
+          "reject": 20,
+          "correct_reject": 9,
+          "harm": 11,
+          "rescued_repeat_error": 8
+        },
+        "VERIFIED": {
+          "reject": 0,
+          "correct_reject": 0,
+          "harm": 0,
+          "rescued_repeat_error": 0
+        },
+        "PHYSICAL": {
+          "reject": 0,
+          "correct_reject": 0,
+          "harm": 0,
+          "rescued_repeat_error": 0
+        }
+      },
+      {
+        "side": {
+          "scope": 11,
+          "physical_observed": 11,
+          "physical_reject": 0,
+          "physical_wrong": 0,
+          "high": 0,
+          "high_wrong": 0
+        },
+        "colour": {
+          "scope": 3,
+          "physical_observed": 3,
+          "physical_reject": 0,
+          "physical_wrong": 0,
+          "high": 1,
+          "high_wrong": 0
+        },
+        "motion": {
+          "scope": 5,
+          "physical_observed": 1,
+          "physical_reject": 0,
+          "physical_wrong": 0,
+          "high": 0,
+          "high_wrong": 0
+        }
+      },
+      {
+        "REPEAT": {
+          "n": 81,
+          "brier": 10.19399959288421,
+          "prediction_correct": 70
+        },
+        "GENERIC": {
+          "n": 81,
+          "brier": 14.328659461373919,
+          "prediction_correct": 66
+        },
+        "NAMED": {
+          "n": 81,
+          "brier": 14.057265635801244,
+          "prediction_correct": 67
+        }
+      }
+    ],
+    "C5/0013": [
+      {
+        "OLD": {
+          "n": 15,
+          "true": 6,
+          "false": 9,
+          "double_yes_bad": 8,
+          "gt_state_shift": 2
+        },
+        "REPEAT": {
+          "reject": 1,
+          "correct_reject": 1,
+          "harm": 0,
+          "rescued_repeat_error": 0
+        },
+        "GENERIC": {
+          "reject": 9,
+          "correct_reject": 6,
+          "harm": 3,
+          "rescued_repeat_error": 5
+        },
+        "NAMED": {
+          "reject": 13,
+          "correct_reject": 8,
+          "harm": 5,
+          "rescued_repeat_error": 7
+        },
+        "VERIFIED": {
+          "reject": 0,
+          "correct_reject": 0,
+          "harm": 0,
+          "rescued_repeat_error": 0
+        },
+        "PHYSICAL": {
+          "reject": 0,
+          "correct_reject": 0,
+          "harm": 0,
+          "rescued_repeat_error": 0
+        }
+      },
+      {
+        "side": {
+          "scope": 9,
+          "physical_observed": 9,
+          "physical_reject": 0,
+          "physical_wrong": 0,
+          "high": 1,
+          "high_wrong": 0
+        },
+        "motion": {
+          "scope": 2,
+          "physical_observed": 0,
+          "physical_reject": 0,
+          "physical_wrong": 0,
+          "high": 0,
+          "high_wrong": 0
+        }
+      },
+      {
+        "REPEAT": {
+          "n": 46,
+          "brier": 7.633107055575238,
+          "prediction_correct": 38
+        },
+        "GENERIC": {
+          "n": 46,
+          "brier": 7.754751824297676,
+          "prediction_correct": 38
+        },
+        "NAMED": {
+          "n": 46,
+          "brier": 7.698739510109838,
+          "prediction_correct": 38
+        }
+      }
+    ],
+    "C5/0019": [
+      {
+        "OLD": {
+          "n": 37,
+          "true": 23,
+          "false": 14,
+          "double_yes_bad": 11,
+          "gt_state_shift": 2
+        },
+        "REPEAT": {
+          "reject": 6,
+          "correct_reject": 3,
+          "harm": 3,
+          "rescued_repeat_error": 0
+        },
+        "GENERIC": {
+          "reject": 23,
+          "correct_reject": 7,
+          "harm": 16,
+          "rescued_repeat_error": 7
+        },
+        "NAMED": {
+          "reject": 23,
+          "correct_reject": 7,
+          "harm": 16,
+          "rescued_repeat_error": 7
+        },
+        "VERIFIED": {
+          "reject": 0,
+          "correct_reject": 0,
+          "harm": 0,
+          "rescued_repeat_error": 0
+        },
+        "PHYSICAL": {
+          "reject": 0,
+          "correct_reject": 0,
+          "harm": 0,
+          "rescued_repeat_error": 0
+        }
+      },
+      {
+        "side": {
+          "scope": 4,
+          "physical_observed": 4,
+          "physical_reject": 0,
+          "physical_wrong": 0,
+          "high": 1,
+          "high_wrong": 1
+        },
+        "motion": {
+          "scope": 3,
+          "physical_observed": 0,
+          "physical_reject": 0,
+          "physical_wrong": 0,
+          "high": 0,
+          "high_wrong": 0
+        }
+      },
+      {
+        "REPEAT": {
+          "n": 119,
+          "brier": 15.287227936098134,
+          "prediction_correct": 99
+        },
+        "GENERIC": {
+          "n": 119,
+          "brier": 27.575183362225772,
+          "prediction_correct": 90
+        },
+        "NAMED": {
+          "n": 119,
+          "brier": 27.533790764434237,
+          "prediction_correct": 90
+        }
+      }
+    ]
+  },
+  "admit": false,
+  "evidence": {
+    "plan": "e0b94d1144ba9dfa031372ec5845e61d903f87f8f2ba70e2ac1a722c6aa11234",
+    "units": {
+      "/dev/shm/face_census_named_counterevidence_20261204/evidence/C2/0005/sealed.json": "37c60432f6ffe840e6fd7b67ee40243fb59a0dddbfa920e125d8fc521bbac256",
+      "/dev/shm/face_census_named_counterevidence_20261204/evidence/C2/0011/sealed.json": "f1c5f798625633108a05de51ee4d6dbe832cd405bdaf9b8a0330364d49c78a66",
+      "/dev/shm/face_census_named_counterevidence_20261204/evidence/C2/0013/sealed.json": "f571e48fea03a986c7354948c5bd458930c4bbe4bb37298b5da9fd3739149e59",
+      "/dev/shm/face_census_named_counterevidence_20261204/evidence/C2/0019/sealed.json": "8926b9661edb463062b46fea70fb02d38fbf04cd3f98b451aec187813e555f38",
+      "/dev/shm/face_census_named_counterevidence_20261204/evidence/C5/0005/sealed.json": "6ce5c82f94376369d18fd42221d249574978d9a02295808ed35bc4b5a5c71323",
+      "/dev/shm/face_census_named_counterevidence_20261204/evidence/C5/0011/sealed.json": "00ad0064e40cb94f67b51ecb83c1af6355301a33d89128d683396737dc06c773",
+      "/dev/shm/face_census_named_counterevidence_20261204/evidence/C5/0013/sealed.json": "af2e51e18d6133c6554671989a0e112d9a869676ec694f29757be885ec8bc6ef",
+      "/dev/shm/face_census_named_counterevidence_20261204/evidence/C5/0019/sealed.json": "d008b2e3763d63b779b4bf6d070bd25936c7231f6188f843f674d934d0714491"
+    },
+    "cost": {
+      "C2": {
+        "calls": 281,
+        "tokens": 49198
+      },
+      "C5": {
+        "calls": 269,
+        "tokens": 51078
+      }
+    },
+    "parity": {
+      "C2": {
+        "n": 281,
+        "mean": 0.004867475652185624,
+        "p99": 0.03125,
+        "max": 0.060546875
+      },
+      "C5": {
+        "n": 269,
+        "mean": 0.00457394965076092,
+        "p99": 0.03699218749999994,
+        "max": 0.0625
+      },
+      "ALL": {
+        "n": 550,
+        "mean": 0.004723914753306996,
+        "p99": 0.03274414062499997,
+        "max": 0.0625
+      }
+    },
+    "passed": true,
+    "wall": 57.6645607840037,
+    "GT_open_attempts": 0
+  },
+  "costs": {
+    "REPEAT": {
+      "seconds": 46.89921440847684,
+      "tokens": 100276,
+      "language_tokens": 42771,
+      "calls": 550
+    },
+    "GENERIC": {
+      "seconds": 42.512410723022185,
+      "tokens": 100276,
+      "language_tokens": 44831,
+      "calls": 550
+    },
+    "NAMED": {
+      "seconds": 42.477931790519506,
+      "tokens": 100276,
+      "language_tokens": 48285,
+      "calls": 550
+    }
+  },
+  "condition_coverage": {
+    "C2": {
+      "request": 35,
+      "physics": 24,
+      "other_high": 54,
+      "explicit_high": 5
+    },
+    "C5": {
+      "request": 37,
+      "physics": 31,
+      "other_high": 49,
+      "explicit_high": 4
+    }
+  },
+  "worker_GPU_hours": 0.07813743452806698,
+  "worker_wall_seconds": 56.348695516586304,
+  "GPU_count": 8,
+  "max_allocated_GiB": 4.108977794647217,
+  "new_forward_samples": 1650,
+  "zero_cache": true,
+  "zero_GT_generate": true,
+  "future_frames": 0,
+  "annotation": "DEV reset cohort after first joint experiment, no new RMOT TrackEval",
+  "release_HOTA": 45.16985835044164,
+  "delta_historical_single": 11.35003958085164,
+  "inputs": [
+    [
+      "/dev/shm/face_census_named_counterevidence_20261204/plan.json",
+      "e0b94d1144ba9dfa031372ec5845e61d903f87f8f2ba70e2ac1a722c6aa11234"
+    ],
+    [
+      "/dev/shm/face_census_named_counterevidence_20261204/admission.json",
+      "9aa4dc9740a8716001a2629fcbbcc882b85caf6bc7cde5c2732723f0ab2b13b1"
+    ],
+    [
+      "/dev/shm/face_census_named_counterevidence_20261204/evidence_seal.json",
+      "4b997ff0e89dacafe3e02b92b589c4dfade95f529a36f36e44626840ea841138"
+    ],
+    [
+      "/dev/shm/face_census_named_counterevidence_20261204/result.json",
+      "6cbc16f39feb19a1a32ab1fa8e0b5f3d87b485ccd5f83811d316b72cbbfd74e4"
+    ]
+  ]
+}
