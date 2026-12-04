@@ -351,7 +351,7 @@ def compare():
         p = witness.verified(record['plan'])
         _,v,_,_,md,obs,_,_ = archive.bank(witness.verified(p['clock'])['unit'])
         base = run.official.fair.source_mask(parent['tasks']['ACTIVE_HOLD'],parent['pins']['ACTIVE_HOLD'],md)
-        picks = defaultdict(lambda:defaultdict(list))
+        picks = {a:defaultdict(lambda:defaultdict(list)) for a in ARMS}
         for r in rows:
             for a in ARMS:
                 for j,q,ans in r['arms'][a]['answers']:
@@ -406,6 +406,11 @@ def statistics(job):
         n.update(offers=len(x['offers']),true_offers=sum(bool(label[q,i]) for q,i in x['offers']),
                  swaps=len(x['swaps']),true_add=sum(bool(label[q,i]) for _,q,i,j in x['swaps']),
                  true_drop=sum(bool(label[q,j]) for _,q,i,j in x['swaps']))
+    extra_addresses = {(q,r['cols'][j]) for r in rows for j,q,_ in r['arms']['K4']['answers'] if j >= 2}
+    k2_offers = set(map(tuple,pred['alternatives']['K2']['offers']))
+    for q,i in pred['alternatives']['K4']['offers']:
+        if (q,i) in extra_addresses and (q,i) not in k2_offers:
+            scores['K4_extra_offers'].update(n=1,true=int(label[q,i]))
     scores['coverage']['reference_misses'] = int((~base & label).sum())
     scores['coverage']['panels'] = len(rows)
     return key,dict(scores),receipt['costs'],receipt['peak']
@@ -433,34 +438,21 @@ def evaluate():
             costs[a].update(x)
     brier = {a:totals[a+'_common']['brier']/totals[a+'_common']['n'] for a in ARMS}
     extra = totals['K4_extra']
-    # Restrict the extra-occupancy precision to offers not already in the reference output.
-    new = []
-    for key,pin in z['units'].items():
-        pred = witness.verified(pin)
-        r = witness.verified(pred['evidence'])
-        more = {(q,p['cols'][j]) for p in witness.verified(r['rows']) for j,q,_ in p['arms']['K4']['answers'] if j >= 2}
-        old = {tuple(a) for a in pred['alternatives']['K2']['offers']}
-        extra_only = [a for a in pred['alternatives']['K4']['offers'] if tuple(a) in more and tuple(a) not in old]
-        plan = witness.verified(r['plan'])
-        _,v,_,target,md,_,_,_ = archive.bank(witness.verified(plan['clock'])['unit'])
-        from scripts.a800_face_proxy_risk import truth
-
-        label = truth(md,target,v)
-        new.extend(bool(label[q,i]) for q,i in extra_only)
-    precision = sum(new)/len(new) if new else 0.
+    new = totals['K4_extra_offers']
+    precision = new['true']/new['n'] if new['n'] else 0.
     delta = {a:totals[a]['true_add']-totals[a]['true_drop'] for a in ARMS}
     checks = dict(parity=max(parity)<=.075,isolation=max(isolation)<=.015,
                   common_brier=brier['K4']-brier['K2']<=.015,extra_precision=precision>=.60,
                   swaps=delta['K4']>delta['K2'])
     result = dict(totals=totals,per_direction=directions,costs=costs,
-                  per_unit={k:r for k,r,_,_ in rows},common_brier=brier,extra_total=len(new),extra_true=sum(new),
+                  per_unit={k:r for k,r,_,_ in rows},common_brier=brier,extra_total=new['n'],extra_true=new['true'],
                   extra_precision=precision,checks=checks,net_fixed_count=delta,parity_max=max(parity),
                   isolation_max=max(isolation),cold_wall_seconds=evidence['elapsed'],peak=max(r[-1] for r in rows),
                   workers=evidence['workers'],predictions=witness.pinned(path),GT_open_attempts=0)
     write(panel.PUBLIC/(NAME+'.json'),result)
     text = ['# 四候选支路的等视觉预算先导','',
             f"先导覆盖 {len(rows)} 个方向–视频单元、{totals['coverage']['panels']} 个真实帧面板。"
-            f"K4 新增高置信漏选提名的精度为 {sum(new)}/{len(new)}（{precision:.2%}）。"
+            f"K4 新增高置信漏选提名的精度为 {new['true']}/{new['n']}（{precision:.2%}）。"
             f"共用地址的 Brier 差为 {brier['K4']-brier['K2']:+.4f}。"
             f"同帧固定数量交换的净匹配变化分别为 K2 {delta['K2']:+d}、K4 {delta['K4']:+d}。",'',
             table(['方向','面板','K2 漏选提名 真/总','K4 漏选提名 真/总','K2 净真交换','K4 净真交换'],
