@@ -1,0 +1,47 @@
+{
+  "prefix": {
+    "exact": true,
+    "n": 86,
+    "queries": 197,
+    "rows": 16942,
+    "later_images": 0,
+    "GT_open_attempts": 0,
+    "source": [
+      "/dev/shm/face_checkpoint_direct_20261204/source/C2/R1/DIRECT/data/sealed.json",
+      "e24c59afa308bfa31ad80668c33613d29807754cbce92403a29c8079aafc8f88"
+    ]
+  },
+  "initialization": {
+    "policy": "DIRECT_GRAPH",
+    "actions": {
+      "checkpoint_mmap": 1,
+      "official_strict_assign": 1,
+      "swin_config_only": 1,
+      "roberta_config_only": 1,
+      "weight_transfer": 1,
+      "construct_seconds": 0.9913354199379683,
+      "mmap_seconds": 0.025936873978935182,
+      "strict_assign_seconds": 0.05720556701999158
+    },
+    "text_graph": {
+      "replays": 197,
+      "capture_seconds": 0.3145168259507045,
+      "attention": "sdpa"
+    }
+  },
+  "gpu": 5,
+  "receipts": {
+    "/dev/shm/face_checkpoint_text_graph_20261204/smoke/prefix.json": "fc6eb0cc5d5f31d4126de2ac0da7b57a7b8050730fee8d0ac3aa040a97886f36",
+    "/dev/shm/face_checkpoint_text_graph_20261204/smoke/data/initialization.json": "86e959c9cf72bb8f993110d8097ecff8a78cfe8a067294967af865edf267fb12",
+    "/dev/shm/face_checkpoint_text_graph_20261204/PROTOCOL.md": "0a62a258817453aa183e4c5e3e83b643677847c652f1fa05dbcf3276a023dc84",
+    "/dev/shm/face_checkpoint_text_graph_20261204/a800_face_checkpoint_text_graph.py": "f5b797d57f5d95126a08f966aba994afc3b070aa26bbcc7c036417360a792f71",
+    "/dev/shm/face_checkpoint_text_graph_20261204/smoke.log": "7e1c505454d2926cc8395501945cdb0f9b3fc9831f766dba9c2a60ec534b2f78",
+    "/dev/shm/face_checkpoint_text_graph_20261204/smoke_missing_pydeps_initial.log": "bfe757b399a31a7ba0837856ad5d5d1e73d97373bbc16e2c608abacd7c90d2c1",
+    "/dev/shm/face_checkpoint_text_graph_20261204/component_missing_import_initial.log": "6542fb45b4709174886924187769c526e99a72633395bbdfd05f088912a3e7b7"
+  },
+  "fixes": [
+    "short prefix launcher now inherits the existing wordninja dependency path",
+    "component children receive the shared implementation directory",
+    "graph counters are assigned as totals rather than accumulated repeatedly"
+  ]
+}

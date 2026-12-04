@@ -198,25 +198,25 @@ def prefix(dest, reference):
     print('PREFIX EXACT',k*nq,flush=True)
 
 
-def component():
+def component(output=OUT, script=Path(__file__).resolve(), variant='DIRECT', threshold=2.0):
     import a800_face_exact_mask_cold as stock
     import a800_face_region_reuse as previous
 
-    jobs = [('C1','R1',('CONTROL','DIRECT'),'0'),('C2','R1',('CONTROL','DIRECT'),'2'),
-            ('C2','R2',('DIRECT','CONTROL'),'3'),('C3','R1',('DIRECT','CONTROL'),'4')]
+    jobs = [('C1','R1',('CONTROL',variant),'0'),('C2','R1',('CONTROL',variant),'2'),
+            ('C2','R2',(variant,'CONTROL'),'3'),('C3','R1',(variant,'CONTROL'),'4')]
     before = stock.cold.snapshot()
     assert all(not before[gpu]['jobs'] and int(before[gpu]['memory.free']) >= 45*1024
                for _,_,_,gpu in jobs)
-    admission = OUT/'component_admission.json'
-    stock.write(admission,dict(jobs=jobs,snapshot=before,protocol=stock.pin(OUT/'PROTOCOL.md')))
+    admission = output/'component_admission.json'
+    stock.write(admission,dict(jobs=jobs,snapshot=before,protocol=stock.pin(output/'PROTOCOL.md')))
 
     def worker(spec):
         direction,rep,arms,gpu = spec
         env = stock.environment(gpu)
-        env['PYTHONPATH'] = os.pathsep.join((str(OUT),str(PREVIOUS),env['PYTHONPATH']))
+        env['PYTHONPATH'] = os.pathsep.join((str(output),str(OUT),str(PREVIOUS),env['PYTHONPATH']))
         data = {}
         for mode in arms:
-            folder = OUT/'source'/direction/rep/mode
+            folder = output/'source'/direction/rep/mode
             folder.mkdir(parents=True,exist_ok=True)
             receipt = folder/'wall.json'
             if receipt.exists():
@@ -224,7 +224,7 @@ def component():
                 stock.verified(data[mode]['source'])
                 continue
             build = folder/'data'
-            cmd = [previous.SOURCE_PYTHON,'-u',__file__,'extract',mode,direction,previous.WATCH[direction],str(build)]
+            cmd = [previous.SOURCE_PYTHON,'-u',str(script),'extract',mode,direction,previous.WATCH[direction],str(build)]
             start = perf_counter()
             with (folder/'run.log').open('x') as log:
                 subprocess.run(cmd,env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
@@ -239,11 +239,11 @@ def component():
               history=stock.pin(history),memory=seal['peak_gpu_bytes'],rows=seal['elements'],hashes=seal['hashes'])
             stock.write(receipt,data[mode])
             print('SOURCE',direction,rep,gpu,mode,round(seconds,3),data[mode]['sha_parity'],flush=True)
-        same = data['CONTROL']['hashes']==data['DIRECT']['hashes']
+        same = data['CONTROL']['hashes']==data[variant]['hashes']
         return dict(direction=direction,rep=rep,gpu=gpu,order=arms,arms=data,
                     parity=same and all(x['sha_parity'] for x in data.values()),
-                    wall_saved=data['CONTROL']['wall']-data['DIRECT']['wall'],
-                    load_saved=data['CONTROL']['load']-data['DIRECT']['load'])
+                    wall_saved=data['CONTROL']['wall']-data[variant]['wall'],
+                    load_saved=data['CONTROL']['load']-data[variant]['load'])
 
     with ThreadPoolExecutor(len(jobs)) as pool:
         rows = list(pool.map(worker,jobs))
@@ -251,17 +251,17 @@ def component():
     gap = statistics.mean(x['wall_saved'] for x in rows if x['direction']=='C2')
     result = dict(units=rows,exact=all_exact,c2_average_saved=gap,admission=stock.pin(admission),
                   prefix=None,promote=False,GT_open_attempts=0,teacher_calls=0)
-    stock.write(OUT/'COMPONENT.json',result)
+    stock.write(output/'COMPONENT.json',result)
     assert all_exact, 'Check mismatch against original source tensors before further timing'
     env = stock.environment('2')
-    env['PYTHONPATH'] = os.pathsep.join((str(OUT),str(PREVIOUS),env['PYTHONPATH']))
-    ref = OUT/'source'/'C2'/'R1'/'DIRECT'/'data'/'sealed.json'
-    with (OUT/'prefix.log').open('x') as log:
-        subprocess.run([previous.SOURCE_PYTHON,'-u',__file__,'prefix',str(OUT/'prefix'),str(ref)],
+    env['PYTHONPATH'] = os.pathsep.join((str(output),str(OUT),str(PREVIOUS),env['PYTHONPATH']))
+    ref = output/'source'/'C2'/'R1'/variant/'data'/'sealed.json'
+    with (output/'prefix.log').open('x') as log:
+        subprocess.run([previous.SOURCE_PYTHON,'-u',str(script),'prefix',str(output/'prefix'),str(ref)],
             env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
-    pre = OUT/'prefix'/'prefix.json'
-    result.update(prefix=stock.pin(pre),promote=(gap>=2 and stock.read(pre)['exact']))
-    stock.write(OUT/'COMPONENT.json',result)
+    pre = output/'prefix'/'prefix.json'
+    result.update(prefix=stock.pin(pre),promote=(gap>=threshold and stock.read(pre)['exact']))
+    stock.write(output/'COMPONENT.json',result)
     print('COMPONENT SEALED',round(gap,3),result['promote'],flush=True)
 
 
