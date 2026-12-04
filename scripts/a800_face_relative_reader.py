@@ -652,6 +652,14 @@ def budget_unit(job):
     guard = gaze.generation_guard()
     prev = verified(address)
     hi = verified(full)
+    marker = OUT/'budget'/'masks'/prev['key']/'sealed.json'
+    if marker.exists():
+        old = read(marker)
+        assert old['source']==list(address) and old['tasks']['FULL10']==hi['tasks']['AGE10']
+        assert not old['GT_open_attempts'] and not guard
+        for a,t in old['tasks'].items():
+            assert sha(run.official.stamp_for(t))==old['pins'][a]
+        return str(marker),sha(marker)
     receipt = verified(prev['bank'])
     s = verified(receipt['plan'])
     d,v,target,md,obs,raw,ty,qt,rows = fan.task_inputs(s['evidence'])
@@ -698,7 +706,7 @@ def budget_generate():
         z = verified(address)['audit']
         counts.update(z['questions'])
         panels += z['panels']
-    assert panels==1634 and counts['COMMON']==13072
+    assert panels==1634 and counts['COMMON']==12807
     assert all(counts[a]-counts['COMMON']==51569 for a in fan.ARMS)
     write(OUT/'budget'/'before_GT.json',dict(units=units,sources={str(p):sha(p),str(reference):sha(reference)},
           seconds=perf_counter()-start,totals=dict(videos=148,queries=3506,panel_count=panels,
@@ -725,7 +733,7 @@ def budget_evaluate():
                                          VLM_calls=0,exact_recompute_error=0.))
     table = fan.multi.table
     lines = ['# AGE10 的同画面同问题数检验','',
-             '全部 148 方向–视频单元和 3,506 条表达。原始八问为 13,072 个。三个追加问题计划各计 64,641 个总问题。'
+             '全部 148 方向–视频单元和 3,506 条表达。原始问答有 13,072 个付费位置、12,807 个唯一问题。三个追加计划各计 64,376 个唯一问题。'
              '共用 1,634 份已封存视觉面板。追加问题计划内的预算和因果解码固定。新增调用 0。','',
              table(['方向',*arms],[[d,*[f'{m[a]["HOTA"]:.6f}' for a in arms]] for d,m in metrics.items()]
                    +[['六向均值',*[f'{macro[a]:.6f}' for a in arms]]]),'',
