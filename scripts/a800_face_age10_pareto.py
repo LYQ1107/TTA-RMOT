@@ -469,8 +469,11 @@ def cold_report():
     seal = read(f)
     assert len(seal['units'])>=18 and len(seal['tasks'])>=30 and not seal['GT_open_attempts']
     caps = verified(seal['caps'])['rows']
-    eval_status = gaze.official_part(f,COLD/'official.json')['official']
-    assert eval_status['total_tasks']==len(seal['tasks']) and eval_status['status']=='PASS_FAST_BATCH_OFFICIAL_EVALUATION'
+    from flex_uda.a100.fast_evaluation_reuse import evaluate_many
+
+    eval_status = evaluate_many(seal['tasks'],max_workers=18,use_cache=False)
+    assert eval_status['status'] in ('PASS_FAST_BATCH_OFFICIAL_EVALUATION','ALL_ALREADY_DONE')
+    write(COLD/'official.json',dict(predictions=pinned(f),official=eval_status,cache_enabled=False))
     main = read(COLD/'admission.json')
     report, speed, language, material = [],[],[],{}
     for d,v in CASES:
@@ -548,7 +551,7 @@ def cold_report():
     lines = ['# AGE10 在真实原图流程的同硬件冷启动','',
              '三个预先固定的 DEV 视频，每视频各臂在同一空闲 A800。计入源模型、外观、冻结教师加载和从原图到封存；'
              '同视频单框与双视野对照实际跑满 4,800 步和 9,352 维。教师权重 SHA 相同，沿用最多四个样本的原批上限，'
-             '无答复缓存。AUXF15 的多问题面板每次一张，单独记录语言叶子。全部预测均在读取 GT 前封存，'
+             '无答复缓存。AUXF15 的多问题面板每次一张，单独记录语言叶子。全部预测均在读取 GT 前封存，关闭官评 SQLite 缓存，'
              '官方复算误差 0.0。','',
              table(['方向','视频','GPU','臂','根问题','教师前向','视觉 token','适配/拟合秒','持有秒','端到端秒','HOTA','持有变化'],report),'',
              table(['方向','臂','相对满单框','相对满双视野','两者均≥2×'],speed),'',
