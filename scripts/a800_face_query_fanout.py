@@ -227,20 +227,7 @@ def run_unit(plan,backend,guard,check):
             torch.cuda.synchronize()
             start = perf_counter()
             if dense:
-                original = panel.encode_panel
-                language = None
-
-                def counted(*args):
-                    nonlocal language
-                    n,all_ids,bind = original(*args)
-                    h,c,_ = multi.split_tokens(all_ids[0],backend.model.config,4)
-                    language = len(h)+sum(map(len,c))-n
-                    language += sum(len(multi.split_tokens(x,backend.model.config,4)[2]) for x in all_ids)
-                    return n,all_ids,bind
-
-                with patch.object(panel,'encode_panel',counted):
-                    p,n = multi.score(backend,views,prompts,who)
-                out = dict(p=p,visual=n,language=language)
+                out = multi.score(backend,views,prompts,who)
             else:
                 out = score(backend,views,prompts,who)
             torch.cuda.synchronize()
@@ -450,6 +437,8 @@ def answer_diagnostic(job):
     s = verified(rec['plan'])
     d,v,target,md,obs,raw,ty,qt,rows = task_inputs(s['evidence'])
     y = truth(md,target,v)
+    official = verified(multi.witness.pinned(PARENT/'official'/'masks'/key/'sealed.json'))
+    base = run.official.fair.source_mask(official['tasks']['K4_ADD'],official['pins']['K4_ADD'],md)
     m = defaultdict(Counter)
     for r,step,sc in zip(rows,s['jobs'],verified(rec['rows']),strict=True):
         probs = {(j,q):p for j,q,p in sc['prob']}
@@ -457,6 +446,9 @@ def answer_diagnostic(job):
             for j,q in asks:
                 p = probs[j,q]
                 ok = bool(y[q,r['cols'][j]])
+                if step['exhaustive']:
+                    missed = ok and not base[q,r['cols'][j]]
+                    m[a].update(audit_reachable=int(missed),audit_high=int(missed and p>=.90))
                 m[a].update(answers=1,true=int(ok),yes=int(p>=.90),true_yes=int(ok and p>=.90),
                             brier=(p-ok)**2)
     return d,m,rec['cost'],rec['peak']
@@ -502,8 +494,8 @@ def official():
              f"接受进入正式预算交换验证的预登记门槛 {qualify}。所有生成阶段 GT 打开为 0，TrackEval 精确复算误差 0.0。",'',
              table(['方向',*names],[[d,*[f"{r[a]['HOTA']:.6f}" for a in names]] for d,r in native.items()]
                    +[['六向均值',*[f'{h(a):.6f}' for a in names]]]),'',
-             table(['臂','询问','匹配','高置信 Yes','高置信真 Yes','均值 Brier'],
-                   [[a,m['answers'],m['true'],m['yes'],m['true_yes'],m['brier']/m['answers']]
+             table(['臂','询问','匹配','高置信 Yes','高置信真 Yes','均值 Brier','全问面板上的漏选真目标','其中高置信'],
+                   [[a,m['answers'],m['true'],m['yes'],m['true_yes'],m['brier']/m['answers'],m['audit_reachable'],m['audit_high']]
                     for a,m in qtotal.items()]),'',
              table(['测量','前向次数','真实回答','视觉 token','语言 token','累计秒'],
                    [[a,v['forwards'],v['answers'],v['visual'],v['language'],v['seconds']] for a,v in costs.items()]),'',
