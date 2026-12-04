@@ -591,7 +591,157 @@ def hold_evaluate():
     print('HOLD OFFICIAL',macro,delta,gate,added,flush=True)
 
 
+
+ROSTERS = ('COMMON',*fan.ARMS)
+BUDGET_METHODS = tuple(f'{a}_{t}' for a in ROSTERS for t in (1,10))
+
+
+def restricted_books(receipt,rows):
+    bank = verified(receipt['rows'])
+    schedule = verified(receipt['plan'])['jobs']
+    batches = {a:defaultdict(lambda:defaultdict(list)) for a in ROSTERS}
+    price = Counter()
+    for r,z,s in zip(rows,bank,schedule,strict=True):
+        assert r['slot']==z['slot']==s['slot']
+        probabilities = {(j,q):p for j,q,p in z['prob']}
+        old = {(j,q) for j,q,_ in r['arms']['K4']['answers']}
+        picks = sorted(old)
+        for a in ROSTERS:
+            full = picks if a=='COMMON' else [*picks,*sorted(map(tuple,s['arms'][a]))]
+            assert len(full)==len(set(full))
+            price[a] += len(full)
+            for j,q in full:
+                batches[a][r['frame']][q,int(r['tracks'][j])].append(probabilities[j,q])
+    clean = {a:{t:{c:float(np.mean(values)) for c,values in by_frame.items()} for t,by_frame in batch.items()}
+             for a,batch in batches.items()}
+    return clean,price
+
+
+def same_roster_history(obs,raw,ty,base,book,fps):
+    one = base.copy()
+    ten = base.copy()
+    state = {}
+    previous = None
+    for t,cols in gaze.by_frame(obs).items():
+        where = {int(obs[i,1]):int(i) for i in cols}
+        if previous != t-1:
+            state.clear()
+        previous = t
+        state = {c:f for c,f in state.items() if c[1] in where and t-f<10*fps}
+        for cell,p in book.get(t,{}).items():
+            if p>=.9:
+                state[cell] = t
+            else:
+                state.pop(cell,None)
+        for (q,k),f in state.items():
+            col = where[k]
+            ten[q,col] = True
+            dt = t-f
+            if dt==0:
+                one[q,col] = True
+            elif dt<fps:
+                pool = cols[ty[cols]==ty[col]]
+                ahead = (raw[q,pool]>raw[q,col])|((raw[q,pool]==raw[q,col])&(obs[pool,1]<k))
+                if int(ahead.sum())<(len(pool)+1)//2:
+                    one[q,col] = True
+    return one,ten
+
+
+def budget_unit(job):
+    address,full = job
+    guard = gaze.generation_guard()
+    prev = verified(address)
+    hi = verified(full)
+    receipt = verified(prev['bank'])
+    s = verified(receipt['plan'])
+    d,v,target,md,obs,raw,ty,qt,rows = fan.task_inputs(s['evidence'])
+    assert hi['key']==prev['key']
+    fps = fan.multi.archive.FPS[target]
+    base = run.official.fair.source_mask(prev['tasks']['BASE'],prev['pins']['BASE'],md)
+    books,tally = restricted_books(receipt,rows)
+    cut = int((obs[0,0]+obs[-1,0])//2)
+    early = obs[:,0]<=cut
+    tasks = {'BASE':prev['tasks']['BASE'],'FULL10':hi['tasks']['AGE10']}
+    card = dict(unit=dict(case=dict(pair=d,evaluated_video=v)),baseline_sha=prev['pins']['BASE'])
+    folder = OUT/'budget'/'masks'/prev['key']
+    for a,book in books.items():
+        one,ten = same_roster_history(obs,raw,ty,base,book,fps)
+        prefix = same_roster_history(obs[early],raw[:,early],ty[early],base[:,early],
+                                     {t:m for t,m in book.items() if t<=cut},fps)
+        for h,value,small in zip((1,10),(one,ten),prefix,strict=True):
+            np.testing.assert_array_equal(small,value[:,early])
+            assert (value>=base).all()
+            label = f'{a}_{h}'
+            tasks[label] = (tasks['BASE'] if np.array_equal(value,base) else
+                            run.official.compact.save_mask(folder/label,md,value.ravel(),card,label,tasks['BASE']))
+    assert not guard and len(set(tally[a] for a in fan.ARMS))==1
+    return run.official.seal(folder,dict(key=prev['key'],tasks=tasks,source=address,
+            audit=dict(questions=tally,panels=len(rows),queries=len(md['episodes']))))
+
+
+def budget_generate():
+    guard = gaze.generation_guard()
+    start = perf_counter()
+    p = OUT/'tracking'/'before_GT.json'
+    reference = OUT/'hold'/'before_GT.json'
+    d = read(p)
+    e = read(reference)
+    assert len(e['units'])==len(d['units'])==148 and not d['GT_open_attempts'] and not e['GT_open_attempts']
+    full = {verified(a)['key']:a for a in e['units'].items()}
+    tasks = [(a,full[verified(a)['key']]) for a in d['units'].items()]
+    with ProcessPoolExecutor(16) as pool:
+        units = dict(pool.map(budget_unit,tasks))
+    assert len(units)==148 and not guard
+    counts = Counter()
+    panels = 0
+    for address in units.items():
+        z = verified(address)['audit']
+        counts.update(z['questions'])
+        panels += z['panels']
+    assert panels==1634 and counts['COMMON']==13072
+    assert all(counts[a]-counts['COMMON']==51569 for a in fan.ARMS)
+    write(OUT/'budget'/'before_GT.json',dict(units=units,sources={str(p):sha(p),str(reference):sha(reference)},
+          seconds=perf_counter()-start,totals=dict(videos=148,queries=3506,panel_count=panels,
+                                                  billed_bank_new_calls=0,prompt_counts=counts),GT_open_attempts=0))
+    print('SEALED EQUAL ROSTERS',counts,perf_counter()-start,flush=True)
+
+
+def budget_evaluate():
+    root = OUT/'budget'
+    old = read(formal.previous.OUT/'before_GT.json')
+    order = [verified(x)['key'] for x in old['units'].items()]
+    comparisons = [(f'{a}_10',f'{a}_1') for a in ROSTERS]+[('FOCUS_10','RANDOM_10'),('FOCUS_10','MARGIN_10')]
+    result = run.official.evaluate(root,methods=('FULL10',*BUDGET_METHODS),expected_units=148,
+                                   unit_order=order,comparisons=comparisons)
+    metrics = result['metrics']['native']
+    arms = ('BASE','FULL10',*BUDGET_METHODS)
+    macro = {a:float(np.mean([x[a]['HOTA'] for x in metrics.values()])) for a in arms}
+    assert abs(macro['FULL10']-45.883501)<.000001
+    delta = {a:macro[f'{a}_10']-macro[f'{a}_1'] for a in ROSTERS}
+    gate = {a:delta[a]>=.138363 and all(x[f'{a}_10']['HOTA']>x[f'{a}_1']['HOTA'] for x in metrics.values())
+            for a in ROSTERS}
+    rows = {a:[int(x) for x in np.sum([u[a] for u in result['fixed_match_edits'].values()],axis=0)] for a in arms[1:]}
+    write(OUT/'budget_results.json',dict(official=result,macro=macro,delta=delta,gate=gate,rows=rows,
+                                         VLM_calls=0,exact_recompute_error=0.))
+    table = fan.multi.table
+    lines = ['# AGE10 的同画面同问题数检验','',
+             '全部 148 方向–视频单元和 3,506 条表达。原始八问为 13,072 个。三个追加问题计划各计 64,641 个总问题。'
+             '共用 1,634 份已封存视觉面板。追加问题计划内的预算和因果解码固定。新增调用 0。','',
+             table(['方向',*arms],[[d,*[f'{m[a]["HOTA"]:.6f}' for a in arms]] for d,m in metrics.items()]
+                   +[['六向均值',*[f'{macro[a]:.6f}' for a in arms]]]),'',
+             table(['问题计划','10 秒减 1 秒 HOTA','六向为正','进入正式冷启动比较'],
+                    [[a,f'{delta[a]:+.6f}',sum(x[f'{a}_10']['HOTA']>x[f'{a}_1']['HOTA'] for x in metrics.values()),gate[a]]
+                     for a in ROSTERS]),'',
+             table(['方法','新增匹配','删除匹配','新增未匹配','删除未匹配'],
+                    [[a,*rows[a]] for a in arms[1:]]),'',
+             f"记录完整轨迹与聚类置信区间。生成 GT=0，TrackEval 复算误差 0.0。运行生成 {result['generated_seconds']:.2f} 秒，"
+             f"评测 {result['eval_seconds']:.2f} 秒。",'',
+             '[预登记](face_relative_reader_20261204_BUDGET_PROTOCOL.md) · [等额指标、区间、归档](face_relative_reader_20261204_budget.json)']
+    (OUT/'BUDGET.md').write_text('\n'.join(lines)+'\n')
+    print('BUDGET OFFICIAL',macro,delta,gate,flush=True)
+
+
 if __name__ == '__main__':
     cli = ArgumentParser()
-    cli.add_argument('stage',choices=('contract','generate','evaluate','age_generate','age_evaluate','hold_generate','hold_evaluate'))
+    cli.add_argument('stage',choices=('contract','generate','evaluate','age_generate','age_evaluate','hold_generate','hold_evaluate','budget_generate','budget_evaluate'))
     globals()[cli.parse_args().stage]()
