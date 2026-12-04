@@ -1,0 +1,715 @@
+{
+  "scope": {
+    "C1": {
+      "scheduled": 0,
+      "eligible": 0
+    },
+    "C2": {
+      "scheduled": 56,
+      "eligible": 56
+    },
+    "C3": {
+      "scheduled": 5,
+      "eligible": 5
+    },
+    "C4": {
+      "scheduled": 0,
+      "eligible": 0
+    },
+    "C5": {
+      "scheduled": 59,
+      "eligible": 59
+    },
+    "C6": {
+      "scheduled": 0,
+      "eligible": 0
+    }
+  },
+  "metrics": {
+    "C2": {
+      "n": 56,
+      "positive": 15,
+      "support": 0,
+      "arms": {
+        "REPEAT": {
+          "brier": 0.5250716209411621,
+          "tp": 15,
+          "fp": 37,
+          "forecast_brier": null
+        },
+        "PAIR": {
+          "brier": 0.2626168480684148,
+          "tp": 10,
+          "fp": 15,
+          "forecast_brier": null
+        },
+        "SHAM": {
+          "brier": 0.33166837619197953,
+          "tp": 11,
+          "fp": 27,
+          "forecast_brier": null
+        }
+      },
+      "initial_brier": null,
+      "posthoc": {
+        "all": {
+          "REPEAT": {
+            "brier": 0.5250716209411621,
+            "tp": 15,
+            "fp": 37,
+            "auroc": 0.675609756097561,
+            "ap": 0.44676597476597474
+          },
+          "PAIR": {
+            "brier": 0.2626168480684148,
+            "tp": 10,
+            "fp": 15,
+            "auroc": 0.6325203252032521,
+            "ap": 0.41899101802042976
+          },
+          "SHAM": {
+            "brier": 0.33166837619197953,
+            "tp": 11,
+            "fp": 27,
+            "auroc": 0.5447154471544715,
+            "ap": 0.32684043540296187
+          },
+          "HALF_SHRINK": {
+            "brier": 0.35110781873975483,
+            "tp": 15,
+            "fp": 37,
+            "auroc": 0.675609756097561,
+            "ap": 0.44676597476597474
+          },
+          "HALF_ONLY": {
+            "brier": 0.25,
+            "tp": 15,
+            "fp": 41,
+            "auroc": 0.5,
+            "ap": 0.2678571428571429
+          }
+        },
+        "same_debit": {
+          "REPEAT": {
+            "brier": 0.5651618109809028,
+            "tp": 6,
+            "fp": 19,
+            "auroc": 0.49206349206349204,
+            "ap": 0.3789963710329842
+          },
+          "PAIR": {
+            "brier": 0.31977861642817096,
+            "tp": 4,
+            "fp": 9,
+            "auroc": 0.5873015873015873,
+            "ap": 0.39881993006993005
+          },
+          "SHAM": {
+            "brier": 0.3614767123241538,
+            "tp": 5,
+            "fp": 14,
+            "auroc": 0.5555555555555556,
+            "ap": 0.2866374269005848
+          },
+          "HALF_SHRINK": {
+            "brier": 0.37414635552300346,
+            "tp": 6,
+            "fp": 19,
+            "auroc": 0.49206349206349204,
+            "ap": 0.3789963710329842
+          },
+          "HALF_ONLY": {
+            "brier": 0.25,
+            "tp": 6,
+            "fp": 21,
+            "auroc": 0.5,
+            "ap": 0.2222222222222222
+          }
+        },
+        "priced": 27,
+        "priced_positive": 6,
+        "old_visual": 9758,
+        "new_visual": 14224,
+        "pair_uncertain": 0.09645625990773868,
+        "pair_both": 0.16922504189937543,
+        "mixed_same_frame_lists": 0
+      },
+      "per_video": {
+        "C2/0011": {
+          "n": 5,
+          "positive": 2,
+          "support": 0,
+          "arms": {
+            "REPEAT": {
+              "brier": 0.216680908203125,
+              "tp": 2,
+              "fp": 1,
+              "forecast_brier": null
+            },
+            "PAIR": {
+              "brier": 0.15537507498886302,
+              "tp": 2,
+              "fp": 1,
+              "forecast_brier": null
+            },
+            "SHAM": {
+              "brier": 0.12681689676060934,
+              "tp": 2,
+              "fp": 1,
+              "forecast_brier": null
+            }
+          },
+          "initial_brier": null
+        },
+        "C2/0019": {
+          "n": 51,
+          "positive": 13,
+          "support": 0,
+          "arms": {
+            "REPEAT": {
+              "brier": 0.5553060045429304,
+              "tp": 13,
+              "fp": 36,
+              "forecast_brier": null
+            },
+            "PAIR": {
+              "brier": 0.2731307473899395,
+              "tp": 8,
+              "fp": 14,
+              "forecast_brier": null
+            },
+            "SHAM": {
+              "brier": 0.35175185456760405,
+              "tp": 9,
+              "fp": 26,
+              "forecast_brier": null
+            }
+          },
+          "initial_brier": null
+        }
+      }
+    },
+    "C3": {
+      "n": 5,
+      "positive": 1,
+      "support": 0,
+      "arms": {
+        "REPEAT": {
+          "brier": 0.69698486328125,
+          "tp": 1,
+          "fp": 4,
+          "forecast_brier": null
+        },
+        "PAIR": {
+          "brier": 0.19567841226067134,
+          "tp": 0,
+          "fp": 1,
+          "forecast_brier": null
+        },
+        "SHAM": {
+          "brier": 0.2559566222274049,
+          "tp": 1,
+          "fp": 2,
+          "forecast_brier": null
+        }
+      },
+      "initial_brier": null,
+      "posthoc": {
+        "all": {
+          "REPEAT": {
+            "brier": 0.69698486328125,
+            "tp": 1,
+            "fp": 4,
+            "auroc": 0.5,
+            "ap": 0.3333333333333333
+          },
+          "PAIR": {
+            "brier": 0.19567841226067134,
+            "tp": 0,
+            "fp": 1,
+            "auroc": 0.75,
+            "ap": 0.5
+          },
+          "SHAM": {
+            "brier": 0.2559566222274049,
+            "tp": 1,
+            "fp": 2,
+            "auroc": 0.5,
+            "ap": 0.3333333333333333
+          },
+          "HALF_SHRINK": {
+            "brier": 0.4265899658203125,
+            "tp": 1,
+            "fp": 4,
+            "auroc": 0.5,
+            "ap": 0.3333333333333333
+          },
+          "HALF_ONLY": {
+            "brier": 0.25,
+            "tp": 1,
+            "fp": 4,
+            "auroc": 0.5,
+            "ap": 0.2
+          }
+        },
+        "same_debit": {
+          "REPEAT": {
+            "brier": 0.69698486328125,
+            "tp": 1,
+            "fp": 4,
+            "auroc": 0.5,
+            "ap": 0.3333333333333333
+          },
+          "PAIR": {
+            "brier": 0.19567841226067134,
+            "tp": 0,
+            "fp": 1,
+            "auroc": 0.75,
+            "ap": 0.5
+          },
+          "SHAM": {
+            "brier": 0.2559566222274049,
+            "tp": 1,
+            "fp": 2,
+            "auroc": 0.5,
+            "ap": 0.3333333333333333
+          },
+          "HALF_SHRINK": {
+            "brier": 0.4265899658203125,
+            "tp": 1,
+            "fp": 4,
+            "auroc": 0.5,
+            "ap": 0.3333333333333333
+          },
+          "HALF_ONLY": {
+            "brier": 0.25,
+            "tp": 1,
+            "fp": 4,
+            "auroc": 0.5,
+            "ap": 0.2
+          }
+        },
+        "priced": 5,
+        "priced_positive": 1,
+        "old_visual": 1820,
+        "new_visual": 1820,
+        "pair_uncertain": 0.11463900996074965,
+        "pair_both": 0.22098318110019272,
+        "mixed_same_frame_lists": 0
+      },
+      "per_video": {
+        "C3/v_00HRwkvvjtQ_c003": {
+          "n": 1,
+          "positive": 0,
+          "support": 0,
+          "arms": {
+            "REPEAT": {
+              "brier": 0.8862457275390625,
+              "tp": 0,
+              "fp": 1,
+              "forecast_brier": null
+            },
+            "PAIR": {
+              "brier": 0.06356451372437033,
+              "tp": 0,
+              "fp": 0,
+              "forecast_brier": null
+            },
+            "SHAM": {
+              "brier": 0.06314617450058597,
+              "tp": 0,
+              "fp": 0,
+              "forecast_brier": null
+            }
+          },
+          "initial_brier": null
+        },
+        "C3/v_00HRwkvvjtQ_c007": {
+          "n": 2,
+          "positive": 0,
+          "support": 0,
+          "arms": {
+            "REPEAT": {
+              "brier": 0.8391799926757812,
+              "tp": 0,
+              "fp": 2,
+              "forecast_brier": null
+            },
+            "PAIR": {
+              "brier": 0.09826115873177292,
+              "tp": 0,
+              "fp": 0,
+              "forecast_brier": null
+            },
+            "SHAM": {
+              "brier": 0.24034292621041242,
+              "tp": 0,
+              "fp": 1,
+              "forecast_brier": null
+            }
+          },
+          "initial_brier": null
+        },
+        "C3/v_BgwzTUxJaeU_c008": {
+          "n": 2,
+          "positive": 1,
+          "support": 0,
+          "arms": {
+            "REPEAT": {
+              "brier": 0.4601593017578125,
+              "tp": 1,
+              "fp": 1,
+              "forecast_brier": null
+            },
+            "PAIR": {
+              "brier": 0.3591526150577203,
+              "tp": 0,
+              "fp": 1,
+              "forecast_brier": null
+            },
+            "SHAM": {
+              "brier": 0.3679755421078069,
+              "tp": 1,
+              "fp": 1,
+              "forecast_brier": null
+            }
+          },
+          "initial_brier": null
+        }
+      },
+      "cluster_count": 2,
+      "brier_differences_ci": {
+        "REPEAT": [
+          -0.7681729605675697,
+          -0.10100668670009222
+        ],
+        "SHAM": [
+          -0.09458173191116485,
+          -0.008822927050086637
+        ]
+      }
+    },
+    "C5": {
+      "n": 59,
+      "positive": 15,
+      "support": 0,
+      "arms": {
+        "REPEAT": {
+          "brier": 0.4825676861455885,
+          "tp": 15,
+          "fp": 37,
+          "forecast_brier": null
+        },
+        "PAIR": {
+          "brier": 0.21909927680875693,
+          "tp": 9,
+          "fp": 14,
+          "forecast_brier": null
+        },
+        "SHAM": {
+          "brier": 0.2422779430783099,
+          "tp": 9,
+          "fp": 13,
+          "forecast_brier": null
+        }
+      },
+      "initial_brier": null,
+      "posthoc": {
+        "all": {
+          "REPEAT": {
+            "brier": 0.4825676861455885,
+            "tp": 15,
+            "fp": 37,
+            "auroc": 0.7825757575757576,
+            "ap": 0.6163034480139743
+          },
+          "PAIR": {
+            "brier": 0.21909927680875693,
+            "tp": 9,
+            "fp": 14,
+            "auroc": 0.7439393939393939,
+            "ap": 0.4977532890453305
+          },
+          "SHAM": {
+            "brier": 0.2422779430783099,
+            "tp": 9,
+            "fp": 13,
+            "auroc": 0.6787878787878788,
+            "ap": 0.49550646362190776
+          },
+          "HALF_SHRINK": {
+            "brier": 0.32905732474084626,
+            "tp": 15,
+            "fp": 37,
+            "auroc": 0.7825757575757576,
+            "ap": 0.6163034480139743
+          },
+          "HALF_ONLY": {
+            "brier": 0.25,
+            "tp": 15,
+            "fp": 44,
+            "auroc": 0.5,
+            "ap": 0.2542372881355932
+          }
+        },
+        "same_debit": {
+          "REPEAT": {
+            "brier": 0.45280417080583246,
+            "tp": 10,
+            "fp": 17,
+            "auroc": 0.7552631578947369,
+            "ap": 0.7276931401931402
+          },
+          "PAIR": {
+            "brier": 0.22590826780631298,
+            "tp": 7,
+            "fp": 7,
+            "auroc": 0.7368421052631579,
+            "ap": 0.5536959823801929
+          },
+          "SHAM": {
+            "brier": 0.2670905224632585,
+            "tp": 8,
+            "fp": 8,
+            "auroc": 0.6684210526315789,
+            "ap": 0.5836670736670737
+          },
+          "HALF_SHRINK": {
+            "brier": 0.3153326429169753,
+            "tp": 10,
+            "fp": 17,
+            "auroc": 0.7552631578947369,
+            "ap": 0.7276931401931402
+          },
+          "HALF_ONLY": {
+            "brier": 0.25,
+            "tp": 10,
+            "fp": 19,
+            "auroc": 0.5,
+            "ap": 0.3448275862068965
+          }
+        },
+        "priced": 29,
+        "priced_positive": 10,
+        "old_visual": 10366,
+        "new_visual": 14986,
+        "pair_uncertain": 0.08475071895926187,
+        "pair_both": 0.11073301910841302,
+        "mixed_same_frame_lists": 0
+      },
+      "per_video": {
+        "C5/0011": {
+          "n": 1,
+          "positive": 0,
+          "support": 0,
+          "arms": {
+            "REPEAT": {
+              "brier": 0.8570709228515625,
+              "tp": 0,
+              "fp": 1,
+              "forecast_brier": null
+            },
+            "PAIR": {
+              "brier": 0.24277384598684915,
+              "tp": 0,
+              "fp": 0,
+              "forecast_brier": null
+            },
+            "SHAM": {
+              "brier": 0.6952919512570932,
+              "tp": 0,
+              "fp": 1,
+              "forecast_brier": null
+            }
+          },
+          "initial_brier": null
+        },
+        "C5/0019": {
+          "n": 58,
+          "positive": 15,
+          "support": 0,
+          "arms": {
+            "REPEAT": {
+              "brier": 0.4761107337885889,
+              "tp": 15,
+              "fp": 36,
+              "forecast_brier": null
+            },
+            "PAIR": {
+              "brier": 0.21869109458154845,
+              "tp": 9,
+              "fp": 14,
+              "forecast_brier": null
+            },
+            "SHAM": {
+              "brier": 0.23446735673039992,
+              "tp": 9,
+              "fp": 12,
+              "forecast_brier": null
+            }
+          },
+          "initial_brier": null
+        }
+      }
+    }
+  },
+  "gates": {
+    "sensor": false,
+    "carry": false
+  },
+  "paths_and_sha256": {
+    "/dev/shm/face_delayed_pair_feedback_20261204/plan.json": "d2e4e891ea19cebc4f8c9eb0f8fd638ddc189187a1d0e31a9be80d0a80fc7f4f",
+    "/dev/shm/face_delayed_pair_feedback_20261204/admission.json": "54b9ab639dfd637a27aa56ddc80612d8d8c2b69088b1be92c740aeba7a4497eb",
+    "/dev/shm/face_delayed_pair_feedback_20261204/answers_seal.json": "f0fc780bb9be3aa50a59b17cf9ec4e37a8fa880011bce88324fd08b39722f224",
+    "/dev/shm/face_delayed_pair_feedback_20261204/before_GT.json": "402ce1c549e54bae1938bab16951c4a25ea9841c448872cde1615f9e47028f99",
+    "/dev/shm/face_delayed_pair_feedback_20261204/scored.json": "df8a3608961348c8763f647ca2fdf27838cc967900af63e6c8a302b02a3e0722",
+    "/dev/shm/face_delayed_pair_feedback_20261204/posthoc.json": "904f3fb4cb7e2c275c878fe56c4d1959ea24f7ef6e3df232c16ab6e73aafc128"
+  },
+  "budget": {
+    "C5": {
+      "REPEAT": {
+        "calls": 59,
+        "visual": 14986,
+        "language": 5842,
+        "forward": 3.038651170791127,
+        "wall": 3.079928820952773
+      },
+      "PAIR": {
+        "calls": 59,
+        "visual": 14986,
+        "language": 5908,
+        "forward": 2.2070369992870837,
+        "wall": 2.2515523112379014
+      },
+      "SHAM": {
+        "calls": 59,
+        "visual": 14986,
+        "language": 5848,
+        "forward": 2.1931907328544185,
+        "wall": 2.2372082967776805
+      }
+    },
+    "C2": {
+      "REPEAT": {
+        "calls": 56,
+        "visual": 14224,
+        "language": 5702,
+        "forward": 3.133372226031497,
+        "wall": 3.1740973569685593
+      },
+      "PAIR": {
+        "calls": 56,
+        "visual": 14224,
+        "language": 5617,
+        "forward": 2.2446131302276626,
+        "wall": 2.2897820331854746
+      },
+      "SHAM": {
+        "calls": 56,
+        "visual": 14224,
+        "language": 5587,
+        "forward": 2.108379119890742,
+        "wall": 2.1514677453087643
+      }
+    },
+    "C3": {
+      "REPEAT": {
+        "calls": 5,
+        "visual": 1820,
+        "language": 420,
+        "forward": 1.8976135021075606,
+        "wall": 1.9054851740365848
+      },
+      "PAIR": {
+        "calls": 5,
+        "visual": 1820,
+        "language": 490,
+        "forward": 0.3554723330307752,
+        "wall": 0.3634936409071088
+      },
+      "SHAM": {
+        "calls": 5,
+        "visual": 1820,
+        "language": 475,
+        "forward": 0.3091736880596727,
+        "wall": 0.31692047498654574
+      }
+    }
+  },
+  "actual_wall_seconds": 39.872392432997,
+  "per_unit": {
+    "C5/0019": {
+      "wall": 8.922866099979728,
+      "memory": 4759567360,
+      "count": 58,
+      "equal_debit": 28
+    },
+    "C2/0019": {
+      "wall": 7.74871618009638,
+      "memory": 4759578624,
+      "count": 51,
+      "equal_debit": 22
+    },
+    "C2/0011": {
+      "wall": 1.8059486219426617,
+      "memory": 4763696128,
+      "count": 5,
+      "equal_debit": 5
+    },
+    "C3/v_00HRwkvvjtQ_c007": {
+      "wall": 0.8979404290439561,
+      "memory": 4592393216,
+      "count": 2,
+      "equal_debit": 2
+    },
+    "C3/v_BgwzTUxJaeU_c008": {
+      "wall": 0.8730224369792268,
+      "memory": 4592393216,
+      "count": 2,
+      "equal_debit": 2
+    },
+    "C3/v_00HRwkvvjtQ_c003": {
+      "wall": 1.0712351519614458,
+      "memory": 4441243648,
+      "count": 1,
+      "equal_debit": 1
+    },
+    "C5/0011": {
+      "wall": 0.7738810440059751,
+      "memory": 4407080960,
+      "count": 1,
+      "equal_debit": 1
+    }
+  },
+  "GPUs": {
+    "0": [
+      "C5/0019"
+    ],
+    "2": [
+      "C2/0019"
+    ],
+    "3": [
+      "C2/0011"
+    ],
+    "4": [
+      "C3/v_00HRwkvvjtQ_c007"
+    ],
+    "5": [
+      "C3/v_BgwzTUxJaeU_c008"
+    ],
+    "6": [
+      "C3/v_00HRwkvvjtQ_c003"
+    ],
+    "7": [
+      "C5/0011"
+    ]
+  },
+  "prior_input_sha256": "d2e4e891ea19cebc4f8c9eb0f8fd638ddc189187a1d0e31a9be80d0a80fc7f4f",
+  "gt_generation_attempts": 0,
+  "cache_hits": 0,
+  "label_changes": {
+    "C2": 0,
+    "C3": 0,
+    "C5": 0
+  }
+}
