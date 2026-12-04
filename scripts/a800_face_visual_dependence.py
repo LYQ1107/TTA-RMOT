@@ -300,6 +300,16 @@ def launch(scope):
                            stdout=log,stderr=subprocess.STDOUT,env=dict(os.environ,CUDA_VISIBLE_DEVICES=device))
     with ThreadPoolExecutor(len(gpus)) as pool:
         list(pool.map(call,gpus))
+    collect(scope,tick)
+
+
+def collect(scope,tick=None):
+    root=OUT/scope
+    p=OUT/'plan.json'
+    allocation=read(root/'admission.json')
+    assert allocation['plan']==sha(p)
+    gpus=allocation['jobs']
+    cohort={k for queue in gpus.values() for k in queue}
     responses={}
     fees=Counter()
     audit=defaultdict(list)
@@ -320,9 +330,16 @@ def launch(scope):
     for suffix in ('forward','visual','answers','language'):
         assert len({fees[a+'_'+suffix] for a in INTERVENTIONS})==1
     p99={a:float(np.quantile(er,.99)) for a,er in audit.items()}
-    passed=bool(p99) and max(p99.values())<=.075 and max(root_gap,default=0.)<=.075
+    max_gap=float(max(root_gap,default=0.))
+    passed=bool(p99 and max(p99.values())<=.075 and max_gap<=.075)
+    if tick is None:
+        seconds=max(Path(r[0]).stat().st_mtime for r in reports)-(root/'admission.json').stat().st_mtime
+        clock='admission_to_last_worker_receipt'
+    else:
+        seconds=perf_counter()-tick
+        clock='launcher_monotonic'
     write(root/'evidence.json',dict(units=responses,workers=reports,plan=pin(p),cost=fees,
-               parity=p99,root_max=max(root_gap,default=0.),gate=passed,wall=perf_counter()-tick,GT_open_attempts=0))
+               parity=p99,root_max=max_gap,gate=passed,wall=seconds,clock=clock,GT_open_attempts=0))
     print('PAIRED FOVEAL EVIDENCE SEALED',scope,passed,p99,fees,flush=True)
 
 
@@ -368,7 +385,7 @@ def feedback_policy(rows,span,root):
             n,advantage=totals[sign]-owned[sign,k]
             use=n>=5 and advantage>0
             opt[cell]=a if use else b
-            applied['applied']+=use
+            applied['applied']+=int(use)
         elif (sign,k) not in counted:
             counted.add((sign,k))
             soft=root[time][q,k]
