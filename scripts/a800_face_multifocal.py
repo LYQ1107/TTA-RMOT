@@ -449,7 +449,7 @@ def evaluate():
                   extra_precision=precision,checks=checks,net_fixed_count=delta,parity_max=max(parity),
                   isolation_max=max(isolation),cold_wall_seconds=evidence['elapsed'],peak=max(r[-1] for r in rows),
                   workers=evidence['workers'],predictions=witness.pinned(path),GT_open_attempts=0)
-    write(panel.PUBLIC/(NAME+'.json'),result)
+    write(OUT/(NAME+'.json'),result)
     text = ['# 四候选支路的等视觉预算先导','',
             f"先导覆盖 {len(rows)} 个方向–视频单元、{totals['coverage']['panels']} 个真实帧面板。"
             f"K4 新增高置信漏选提名的精度为 {new['true']}/{new['n']}（{precision:.2%}）。"
@@ -466,7 +466,7 @@ def evaluate():
             f"冻结教师权重一致，生成 GT 打开 0 次。独立前向误差最大 {max(parity):.5f}，相邻裁剪替换下误差最大 {max(isolation):.5f}。",'',
             f"预登记检验 {checks}。此处匹配为同帧候选诊断，不代表完整 TrackEval HOTA。",'',
             '[预登记](face_multifocal_20261204_PROTOCOL.md) · [机器结果与封存路径](face_multifocal_20261204.json)']
-    (panel.PUBLIC/(NAME+'.md')).write_text('\n'.join(text)+'\n')
+    (OUT/(NAME+'.md')).write_text('\n'.join(text)+'\n')
     print('PILOT',checks,brier,precision,delta,'extra answers',extra['n'],flush=True)
 
 
