@@ -1,0 +1,170 @@
+{
+  "rows": [
+    {
+      "video": "0005",
+      "group": "moving",
+      "total_mixed": 1057,
+      "matched_support": 0,
+      "auroc": {
+        "CENTER": null,
+        "EPIPOLAR": null,
+        "STATIC": null,
+        "HELD_GAIN": null
+      }
+    },
+    {
+      "video": "0005",
+      "group": "still",
+      "total_mixed": 1775,
+      "matched_support": 0,
+      "auroc": {
+        "CENTER": null,
+        "EPIPOLAR": null,
+        "STATIC": null,
+        "HELD_GAIN": null
+      }
+    },
+    {
+      "video": "0011",
+      "group": "moving",
+      "total_mixed": 3404,
+      "matched_support": 4,
+      "auroc": {
+        "CENTER": 1.0,
+        "EPIPOLAR": 1.0,
+        "STATIC": 1.0,
+        "HELD_GAIN": 1.0
+      }
+    },
+    {
+      "video": "0011",
+      "group": "still",
+      "total_mixed": 4461,
+      "matched_support": 55,
+      "auroc": {
+        "CENTER": 0.6439393939393939,
+        "EPIPOLAR": 0.6712121212121211,
+        "STATIC": 0.6287878787878788,
+        "HELD_GAIN": 0.6424242424242425
+      }
+    },
+    {
+      "video": "0013",
+      "group": "moving",
+      "total_mixed": 0,
+      "matched_support": 0,
+      "auroc": {
+        "CENTER": null,
+        "EPIPOLAR": null,
+        "STATIC": null,
+        "HELD_GAIN": null
+      }
+    },
+    {
+      "video": "0013",
+      "group": "still",
+      "total_mixed": 0,
+      "matched_support": 0,
+      "auroc": {
+        "CENTER": null,
+        "EPIPOLAR": null,
+        "STATIC": null,
+        "HELD_GAIN": null
+      }
+    },
+    {
+      "video": "0019",
+      "group": "moving",
+      "total_mixed": 714,
+      "matched_support": 0,
+      "auroc": {
+        "CENTER": null,
+        "EPIPOLAR": null,
+        "STATIC": null,
+        "HELD_GAIN": null
+      }
+    },
+    {
+      "video": "0019",
+      "group": "still",
+      "total_mixed": 2692,
+      "matched_support": 0,
+      "auroc": {
+        "CENTER": null,
+        "EPIPOLAR": null,
+        "STATIC": null,
+        "HELD_GAIN": null
+      }
+    }
+  ],
+  "quality": {
+    "0005": {
+      "counters": {
+        "windows": 285,
+        "candidate_windows": 693,
+        "poses": 182,
+        "foreground_support": 25,
+        "rank_reject": 25
+      },
+      "cars": 1064,
+      "supported_cars": 0,
+      "seconds": 17.317996389931068,
+      "median_held_error": 0.8167213221598332
+    },
+    "0011": {
+      "counters": {
+        "windows": 361,
+        "candidate_windows": 1922,
+        "poses": 250,
+        "foreground_support": 326,
+        "rank_reject": 271,
+        "held_gain_positive": 17,
+        "supported": 47,
+        "projection_reject": 8
+      },
+      "cars": 2517,
+      "supported_cars": 47,
+      "seconds": 24.15045861294493,
+      "median_held_error": 0.7612203065372349
+    },
+    "0013": {
+      "counters": {
+        "windows": 244,
+        "candidate_windows": 501,
+        "poses": 142,
+        "foreground_support": 1,
+        "rank_reject": 1
+      },
+      "cars": 41,
+      "supported_cars": 0,
+      "seconds": 16.627775655011646,
+      "median_held_error": 0.8464767111922636
+    },
+    "0019": {
+      "counters": {
+        "windows": 1009,
+        "candidate_windows": 4392,
+        "poses": 679,
+        "foreground_support": 454,
+        "projection_reject": 87,
+        "rank_reject": 258,
+        "held_gain_positive": 50,
+        "supported": 109
+      },
+      "cars": 1188,
+      "supported_cars": 10,
+      "seconds": 69.48773159389384,
+      "median_held_error": 0.6769914724747819
+    }
+  },
+  "passing": {
+    "moving": 0,
+    "still": 0
+  },
+  "gate": false,
+  "source": [
+    "/dev/shm/face_shared_velocity_20261204/before_GT.json",
+    "3966e4dec108e14b87cad4b1e92e727f88b3e2dcc16fcfbedc3f3eed467b69fb"
+  ],
+  "GT_open_attempts_generation": 0
+}
