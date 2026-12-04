@@ -1,0 +1,289 @@
+{
+  "runs": {
+    "C1": {
+      "arms": {
+        "BASE": {
+          "gpu": "0",
+          "wall_seconds": 57.832131953095086,
+          "peak_allocated": 4763630592,
+          "peak_reserved": 5446303744,
+          "decoder": {
+            "captures": 2,
+            "replays": 1049,
+            "eager": 155
+          },
+          "profiles": {
+            "text": 0.38053703599143773,
+            "image_read_and_transform": 24.670793817844242,
+            "backbone_enqueue": 0.6176230094861239,
+            "prepare_including_vision": 31.68527266778983,
+            "decode_enqueue": 2.515621777740307,
+            "isolate_and_read_margin": 9.99115696537774,
+            "pcd_copy_and_write": 0.48960294644348323
+          },
+          "hashes": {
+            "pcd.npy": "a289f75c79ef76a77adbd3e19ff0b6f18bf7a323b6c93559a37624f7a40f4e0d",
+            "margin.npy": "e8c206b77c313890b027df2d2888a6f77948bdac071053217a1ba051ea55cc72",
+            "sentence.npy": "eb772e909c2bcc0ae1ad56e0075c90bb67ad816fdc62e44a20ded945978931cd",
+            "boxes.npy": "f4b821af42ccb6ba7669dfd33ce497533e1c1a1de3065fa9a3e414a4efce7302",
+            "index.npy": "3693e980744fc0fe0a9e79e6fe05f06147be332c901d5edc07825cae563de4c4",
+            "observations.npy": "474604a1dbc67f7fd075086f449bc756cd28c4c3d881d685fe696f84ca2fc309",
+            "metadata.json": "1d6e67e2a7d244a3cce58e35d5b8d7f2d20b9812217d687edb4ec8ce0013181c"
+          },
+          "semantic_reuse": null,
+          "source": [
+            "/dev/shm/face_exact_region_reuse_20261204/source_pairs/C1/BASE/data/sealed.json",
+            "372e479bf8ca9ecfa3930f21e91a7fbf66b7f1149ec20100fa0b8d81ae3a0e2f"
+          ]
+        },
+        "REUSE": {
+          "gpu": "0",
+          "wall_seconds": 57.624810780980624,
+          "peak_allocated": 4754536960,
+          "peak_reserved": 5393874944,
+          "decoder": {
+            "captures": 2,
+            "replays": 1049,
+            "eager": 155
+          },
+          "profiles": {
+            "text": 0.43793516198638827,
+            "image_read_and_transform": 24.934670600341633,
+            "backbone_enqueue": 0.6515750538092107,
+            "prepare_including_vision": 31.967453518300317,
+            "decode_enqueue": 2.483556632651016,
+            "isolate_and_read_margin": 9.970668349647895,
+            "pcd_copy_and_write": 0.4968510365579277
+          },
+          "hashes": {
+            "pcd.npy": "a289f75c79ef76a77adbd3e19ff0b6f18bf7a323b6c93559a37624f7a40f4e0d",
+            "margin.npy": "e8c206b77c313890b027df2d2888a6f77948bdac071053217a1ba051ea55cc72",
+            "sentence.npy": "eb772e909c2bcc0ae1ad56e0075c90bb67ad816fdc62e44a20ded945978931cd",
+            "boxes.npy": "f4b821af42ccb6ba7669dfd33ce497533e1c1a1de3065fa9a3e414a4efce7302",
+            "index.npy": "3693e980744fc0fe0a9e79e6fe05f06147be332c901d5edc07825cae563de4c4",
+            "observations.npy": "474604a1dbc67f7fd075086f449bc756cd28c4c3d881d685fe696f84ca2fc309",
+            "metadata.json": "1d6e67e2a7d244a3cce58e35d5b8d7f2d20b9812217d687edb4ec8ce0013181c"
+          },
+          "semantic_reuse": {
+            "hits": 2,
+            "misses": 156,
+            "graph_capture_bypasses": 6
+          },
+          "source": [
+            "/dev/shm/face_exact_region_reuse_20261204/source_pairs/C1/REUSE/data/sealed.json",
+            "9a5709af5fba1768d5a0d5cbbc816c8ba5483bc8774b51b3d51032ab0837ac76"
+          ]
+        }
+      },
+      "same": true,
+      "same_history": true
+    },
+    "C2": {
+      "arms": {
+        "REUSE": {
+          "gpu": "2",
+          "wall_seconds": 40.609129599062726,
+          "peak_allocated": 5228165120,
+          "peak_reserved": 14210301952,
+          "decoder": {
+            "captures": 2,
+            "replays": 140,
+            "eager": 1057
+          },
+          "profiles": {
+            "text": 2.5706147130113095,
+            "image_read_and_transform": 5.0278702871873975,
+            "backbone_enqueue": 0.3576469636755064,
+            "prepare_including_vision": 6.948036634479649,
+            "decode_enqueue": 10.114466734812595,
+            "isolate_and_read_margin": 7.723740505985916,
+            "pcd_copy_and_write": 1.1484361285110936
+          },
+          "hashes": {
+            "pcd.npy": "5d9d383c23593951f345aa54549cac50d522ac74c6a2f495b52644aff43731fa",
+            "margin.npy": "a68efbed12a85285cdf6a7c13c6be916a938ae00f3bb52b91c599d57bfa9e7d6",
+            "sentence.npy": "687b9237df6f152d37f8657c3ff81afb40bc9c3d6e5a0b69d919760d7e62986c",
+            "boxes.npy": "bdf6ae17047749f80755068229e28dd154e84ebbfca581f9535a054ee560392a",
+            "index.npy": "c74f91821a19c5314af3a27b8d674300f844deef1f38bbe93b773b8820ef7613",
+            "observations.npy": "936cfbfab3b0b92ac8da6b969bae2bd86e07cd311ac0a54758ff74b79cb1acfc",
+            "metadata.json": "4a63d8599282b0405b9e1f1cb993b60e5ecaa49cbfacdce39dd7ca30333ae25d"
+          },
+          "semantic_reuse": {
+            "hits": 771,
+            "misses": 298,
+            "graph_capture_bypasses": 6
+          },
+          "source": [
+            "/dev/shm/face_exact_region_reuse_20261204/source_pairs/C2/REUSE/data/sealed.json",
+            "9a04224fda55c0e135f4c76c1dadffbe8b2595cea2b0aec8fa52e21a41173f3d"
+          ]
+        },
+        "BASE": {
+          "gpu": "2",
+          "wall_seconds": 44.83033245196566,
+          "peak_allocated": 5281995264,
+          "peak_reserved": 14126415872,
+          "decoder": {
+            "captures": 2,
+            "replays": 140,
+            "eager": 1057
+          },
+          "profiles": {
+            "text": 2.556394267012365,
+            "image_read_and_transform": 5.060490824980661,
+            "backbone_enqueue": 0.3530158143257722,
+            "prepare_including_vision": 6.973437846172601,
+            "decode_enqueue": 12.258361116284505,
+            "isolate_and_read_margin": 10.102341525373049,
+            "pcd_copy_and_write": 1.1505204744171351
+          },
+          "hashes": {
+            "pcd.npy": "5d9d383c23593951f345aa54549cac50d522ac74c6a2f495b52644aff43731fa",
+            "margin.npy": "a68efbed12a85285cdf6a7c13c6be916a938ae00f3bb52b91c599d57bfa9e7d6",
+            "sentence.npy": "687b9237df6f152d37f8657c3ff81afb40bc9c3d6e5a0b69d919760d7e62986c",
+            "boxes.npy": "bdf6ae17047749f80755068229e28dd154e84ebbfca581f9535a054ee560392a",
+            "index.npy": "c74f91821a19c5314af3a27b8d674300f844deef1f38bbe93b773b8820ef7613",
+            "observations.npy": "936cfbfab3b0b92ac8da6b969bae2bd86e07cd311ac0a54758ff74b79cb1acfc",
+            "metadata.json": "4a63d8599282b0405b9e1f1cb993b60e5ecaa49cbfacdce39dd7ca30333ae25d"
+          },
+          "semantic_reuse": null,
+          "source": [
+            "/dev/shm/face_exact_region_reuse_20261204/source_pairs/C2/BASE/data/sealed.json",
+            "5503488a4a5c4d33a72a7efe0ac9d159f705c5bbc92bec802a29d4d641f5f35c"
+          ]
+        }
+      },
+      "same": true,
+      "same_history": true
+    },
+    "C3": {
+      "arms": {
+        "BASE": {
+          "gpu": "3",
+          "wall_seconds": 69.18736014410388,
+          "peak_allocated": 4985629696,
+          "peak_reserved": 10081009664,
+          "decoder": {
+            "captures": 2,
+            "replays": 1961,
+            "eager": 259
+          },
+          "profiles": {
+            "text": 0.2697744780452922,
+            "image_read_and_transform": 17.339369302615523,
+            "backbone_enqueue": 0.5371618659701198,
+            "prepare_including_vision": 25.33455176325515,
+            "decode_enqueue": 3.6305558446329087,
+            "isolate_and_read_margin": 26.237683536834083,
+            "pcd_copy_and_write": 0.6391412679804489
+          },
+          "hashes": {
+            "pcd.npy": "bdfcf7d9fa44e850014208764aad59abf5a7c52743f6d1fa0b4372512a66491d",
+            "margin.npy": "17e7e35b36b470791ba4c9e5e67b53b468e8342cd63c2d68689fc4cd3d3b11f5",
+            "sentence.npy": "54138404c6007a8666a96d6c063333fd9cb0e01d09dabeb8feccdeff6e9e1ded",
+            "boxes.npy": "8f96d6bc078792565ec27be95a7a5d0e9ce263d3ca7752664f1d2ad790127b7b",
+            "index.npy": "9229c8e7a3a67b5da48712056a3b4c8c3bc9f75582879d181dab12493ebc1786",
+            "observations.npy": "f824c119e2d526a587935a247b5025cfac1c76870b3755756a1f7ce3bfc888f9",
+            "metadata.json": "598a8bc3d09bafa51b4af82ab8d58be31321dbac867871cba1c662ef78fc27aa"
+          },
+          "semantic_reuse": null,
+          "source": [
+            "/dev/shm/face_exact_region_reuse_20261204/source_pairs/C3/BASE/data/sealed.json",
+            "94a94d89d3cf6e3b72981d4f229dd4b151af1b86bce4c7fbe1fdc19fa21deaad"
+          ]
+        },
+        "REUSE": {
+          "gpu": "3",
+          "wall_seconds": 68.1180278940592,
+          "peak_allocated": 4985333248,
+          "peak_reserved": 10093592576,
+          "decoder": {
+            "captures": 2,
+            "replays": 1961,
+            "eager": 259
+          },
+          "profiles": {
+            "text": 0.3067772960057482,
+            "image_read_and_transform": 17.170255163568072,
+            "backbone_enqueue": 0.5291414910461754,
+            "prepare_including_vision": 25.122974901692942,
+            "decode_enqueue": 3.5784783059498295,
+            "isolate_and_read_margin": 26.138066452927887,
+            "pcd_copy_and_write": 0.6293894835980609
+          },
+          "hashes": {
+            "pcd.npy": "bdfcf7d9fa44e850014208764aad59abf5a7c52743f6d1fa0b4372512a66491d",
+            "margin.npy": "17e7e35b36b470791ba4c9e5e67b53b468e8342cd63c2d68689fc4cd3d3b11f5",
+            "sentence.npy": "54138404c6007a8666a96d6c063333fd9cb0e01d09dabeb8feccdeff6e9e1ded",
+            "boxes.npy": "8f96d6bc078792565ec27be95a7a5d0e9ce263d3ca7752664f1d2ad790127b7b",
+            "index.npy": "9229c8e7a3a67b5da48712056a3b4c8c3bc9f75582879d181dab12493ebc1786",
+            "observations.npy": "f824c119e2d526a587935a247b5025cfac1c76870b3755756a1f7ce3bfc888f9",
+            "metadata.json": "598a8bc3d09bafa51b4af82ab8d58be31321dbac867871cba1c662ef78fc27aa"
+          },
+          "semantic_reuse": {
+            "hits": 1,
+            "misses": 263,
+            "graph_capture_bypasses": 6
+          },
+          "source": [
+            "/dev/shm/face_exact_region_reuse_20261204/source_pairs/C3/REUSE/data/sealed.json",
+            "5a7e7aba32a099b98c0da36f61c608a1daddcf45d5054f8d2c5700dcf17f37fa"
+          ]
+        }
+      },
+      "same": true,
+      "same_history": true
+    }
+  },
+  "prefix": {
+    "cutoff": 31,
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+    ],
+    "observations": 86,
+    "queries": 197,
+    "rows": 16942,
+    "later_images": 0,
+    "GT_open_attempts": 0,
+    "exact": true,
+    "source_hash": "54ea9102985dea76fb9bff20b37c5d4deead0d6a1a7bbc3109f04856fe179566",
+    "full_hash": "9a04224fda55c0e135f4c76c1dadffbe8b2595cea2b0aec8fa52e21a41173f3d",
+    "seconds": 13.904862059047446
+  },
+  "c2_savings": 4.221202852902934,
+  "passed": true,
+  "GT_open_attempts": 0,
+  "teacher_calls": 0,
+  "protocol": "e1e7917ad4446249cf8311f93da29273ff4f00dce3c97af5278272d331c56bb7"
+}
