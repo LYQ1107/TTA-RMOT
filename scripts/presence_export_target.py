@@ -14,13 +14,67 @@ sys.path.insert(0, str(ROOT))
 from flex_tta.runtime.pf_receipts import atomic_json, file_sha
 
 
-def export_video(model, tokenizer, transform, device, meta, video, target, name, output, reference, smoke, *, source=False, frame_ids=None, packed_transfer=False, profile=None, decode=None, host_margin_check=False):
+def _source_batches(model, prepared, texts, decode, phase, host_margin_check):
+    for offset in range(0, len(texts), 64):
+        queries = texts[offset:offset + 64]
+        with phase('decode_enqueue'):
+            value, feature = decode(model, prepared, queries)
+        with phase('isolate_and_read_margin'):
+            if host_margin_check:
+                cpu = value.cpu().numpy()
+                near_zero = np.flatnonzero((np.abs(cpu) <= np.float32(1e-3)).any(axis=0))
+            else:
+                near_zero = (value.abs() <= 1e-3).any(dim=0).nonzero().flatten().tolist()
+            for j in near_zero:
+                isolated, fi = decode(model, prepared, [queries[j]])
+                value[:, j] = isolated[:, 0]
+                feature[:, j] = fi[:, 0]
+            if not host_margin_check or len(near_zero):
+                cpu = value.cpu().numpy()
+        yield offset, queries, value, cpu, feature
+
+
+def _slab_batches(model, prepared, texts, decode, phase):
+    """Coalesce readback within one frame and one fixed candidate block."""
+    import torch
+
+    pending = []
+    with phase('decode_enqueue'):
+        for offset in range(0, len(texts), 64):
+            queries = texts[offset:offset + 64]
+            value, feature = decode(model, prepared, queries)
+            pending.append((offset, queries, value, feature))
+    with phase('isolate_and_read_margin'):
+        cpu = torch.cat([row[2] for row in pending], dim=1).cpu().numpy()
+        near_zero = (np.abs(cpu) <= np.float32(1e-3)).any(axis=0)
+        if near_zero.any():
+            for offset, queries, value, feature in pending:
+                for j in np.flatnonzero(near_zero[offset:offset + len(queries)]):
+                    isolated, fi = decode(model, prepared, [queries[j]])
+                    value[:, j] = isolated[:, 0]
+                    feature[:, j] = fi[:, 0]
+            cpu = torch.cat([row[2] for row in pending], dim=1).cpu().numpy()
+    with phase('pcd_copy_and_write'):
+        full = torch.cat([row[3] for row in pending], dim=1)
+        header = torch.isfinite(full).all().to(torch.float16).reshape(1)
+        packet = torch.cat((header, full.to(torch.float16).reshape(-1))).cpu().numpy()
+        if packet[0] != 1:
+            raise FloatingPointError('Nonfinite frozen PCD feature')
+        features = packet[1:].reshape(tuple(full.shape))
+    for offset, queries, value, _ in pending:
+        end = offset + len(queries)
+        yield offset, queries, value, cpu[:, offset:end], features[:, offset:end]
+
+
+def export_video(model, tokenizer, transform, device, meta, video, target, name, output, reference, smoke, *, source=False, frame_ids=None, packed_transfer=False, profile=None, decode=None, host_margin_check=False, slab_transfer=False):
     import torch
     from flex_uda.presence.features import margins_and_features, sentence_vector
     from flex_uda.presence.runtime import episode_from_bank, cache_for
     from flex_uda.model.flexhook_uda import prepared_inputs
     from flex_uda.evaluation import query_margins
     decode = margins_and_features if decode is None else decode
+    if slab_transfer and (not packed_transfer or host_margin_check):
+        raise ValueError('Slab readback is the packed FP32 source path')
     folder = output / ('smoke' if smoke else 'videos') / video
     seal_path = folder / 'seal.json'
     if seal_path.exists():
@@ -79,22 +133,9 @@ def export_video(model, tokenizer, transform, device, meta, video, target, name,
                 local = np.asarray([positions[t, i] for i in prepared['track_ids']])
                 old = np.asarray([original[t, i] for i in prepared['track_ids']])
                 box[local] = prepared['boxes'][:, -1].cpu().numpy()
-                for qa in range(0, nq, 64):
-                    qt = texts[qa:qa+64]
-                    with phase('decode_enqueue'):
-                        value, feature = decode(model, prepared, qt)
-                    # Same pre-existing near-zero query-isolation policy as sealed banks.
-                    with phase('isolate_and_read_margin'):
-                        if host_margin_check:
-                            cpu = value.cpu().numpy()
-                            near_zero = np.flatnonzero((np.abs(cpu) <= np.float32(1e-3)).any(axis=0))
-                        else:
-                            near_zero = (value.abs() <= 1e-3).any(dim=0).nonzero().flatten().tolist()
-                        for j in near_zero:
-                            isolated, fi = decode(model, prepared, [qt[j]])
-                            value[:, j] = isolated[:, 0]; feature[:, j] = fi[:, 0]
-                        if not host_margin_check or len(near_zero):
-                            cpu = value.cpu().numpy()
+                batches = (_slab_batches(model, prepared, texts, decode, phase) if slab_transfer else
+                           _source_batches(model, prepared, texts, decode, phase, host_margin_check))
+                for qa, qt, value, cpu, feature in batches:
                     expected = (np.stack([reference[q['start'] + old] for q in queries[qa:qa+64]], 1)
                                 if reference is not None else cpu)
                     error = float(np.abs(cpu - expected).max())
@@ -123,11 +164,14 @@ def export_video(model, tokenizer, transform, device, meta, video, target, name,
                             raise RuntimeError('Final-PCD hook changed query_margins')
                     with phase('pcd_copy_and_write'):
                         if packed_transfer:
-                            features = feature.cpu().numpy()
-                            if not np.isfinite(features).all():
-                                raise FloatingPointError('Nonfinite frozen PCD feature')
+                            if slab_transfer:
+                                features = feature
+                            else:
+                                features = feature.cpu().numpy()
+                                if not np.isfinite(features).all():
+                                    raise FloatingPointError('Nonfinite frozen PCD feature')
                             dest = np.arange(qa, qa + len(qt))[:, None] * n + local
-                            pcd[dest] = features.transpose(1, 0, 2).astype('float16')
+                            pcd[dest] = features.transpose(1, 0, 2).astype('float16', copy=False)
                             margin[dest] = cpu.T
                         else:
                             if not torch.isfinite(feature).all():
@@ -158,6 +202,8 @@ def export_video(model, tokenizer, transform, device, meta, video, target, name,
         old_KITTI_replay_discrepancy_reference='results/multidomain_generality/smoke_V2-best.json',
         files_sha256={p: file_sha(folder / p) for p in files},
         packed_transfer=packed_transfer, wall_seconds=time.perf_counter()-begin, cache=cache.stats)
+    if slab_transfer:
+        receipt['slab_transfer'] = True
     atomic_json(seal_path, receipt)
     print(json.dumps({k: v for k, v in receipt.items() if k not in ('files_sha256', 'parity', 'cache')}), flush=True)
     return receipt
