@@ -113,7 +113,7 @@ def acquire(file, proof, teacher, guard):
     key = job['key']
     d,v = key.split('/')
     root = OUT/'evidence'/key
-    seal,payload = root/'sealed.json',root/'answers.json'
+    seal,payload = root/'sealed.json',root/'scores.json'
     if seal.exists():
         old = read(seal)
         assert old['plan'] == proof and old['scores'] == sha(payload) and not old['GT_open_attempts']
@@ -242,7 +242,7 @@ def output(obs, base, paid, answers, fps):
             for key in (None,k):
                 n,y = info.get(key,(0,0.))
                 info[key] = (n+1,y+r)
-            totals.update({f'\x7bsign\x7d_confirmations':1,f'\x7bsign\x7d_correct_mass':r})
+            totals.update({f'{sign}_confirmations':1,f'{sign}_correct_mass':r})
         last = t
     return results,dict(totals)
 
@@ -271,7 +271,7 @@ def prediction(item):
     unit = verified((OUT/'plans'/d/(v+'.json'),obs_receipt['plan']))
     z = verified(unit['src'])
     _,_,_,target,md,obs,base,raw = archive.bank(z['unit'])
-    answers = verified((p.with_name('answers.json'),obs_receipt['scores']))
+    answers = verified((p.with_name('scores.json'),obs_receipt['scores']))
     old = z['paid']
     fps = archive.FPS[target]
     masks,feedback = output(obs,base,old,answers,fps)
@@ -321,12 +321,49 @@ def predict():
         units = dict(pool.map(prediction,e['units'].items()))
     assert not guard and len(units) == 10
     write(OUT/'before_GT.json',dict(units=units,sources=dict([pin(p),pin(PROTOCOL)]),
+                                    totals=read(OUT/'plan.json')['totals'],
                                     seconds=perf_counter()-t,GT_open_attempts=0))
     print('OBJECT ROSTERS SEALED',len(units),flush=True)
 
 
+def check_feedback_unit(item):
+    guard = gaze.generation_guard()
+    sealed = verified(item)
+    d,v = sealed['key'].split('/')
+    fitting = OUT/'evidence'/d/v
+    receipt = verified((fitting/'sealed.json',sealed['inputs']))
+    plan_path = OUT/'plans'/d/(v+'.json')
+    plan = verified((plan_path,receipt['plan']))
+    z = verified(plan['src'])
+    _,_,_,target,md,obs,base,_ = archive.bank(z['unit'])
+    scores = verified((fitting/'scores.json',receipt['scores']))
+    masks,stats = output(obs,base,z['paid'],scores,archive.FPS[target])
+    for arm,bits in masks.items():
+        stored = official.fair.source_mask(sealed['tasks'][arm],sealed['pins'][arm],md)
+        np.testing.assert_array_equal(stored,bits)
+    assert not guard
+    return sealed['key'],stats
+
+
+def feedback():
+    guard = gaze.generation_guard()
+    p = OUT/'before_GT.json'
+    z = read(p)
+    assert not z['GT_open_attempts']
+    with ProcessPoolExecutor(10) as pool:
+        rows = dict(pool.map(check_feedback_unit,z['units'].items()))
+    assert len(rows) == 10 and not guard
+    counts = defaultdict(Counter)
+    for key,c in rows.items():
+        counts[key.split('/')[0]].update(c)
+    write(OUT/'feedback_sign.json',dict(masks_identical=True,source=pin(p),units=rows,by_direction=counts,
+                                        GT_open_attempts=0))
+    print('SIGNED FEEDBACK WITH BYTE-IDENTICAL MASKS',dict(counts),flush=True)
+
+
 def attribution(item):
     from scripts.a800_face_proxy_risk import truth
+    from scripts.a800_face_packed_clock_reach import support
 
     path,h = item
     unit = verified((path,h))
@@ -346,10 +383,17 @@ def attribution(item):
     receipt = OUT/'evidence'/d/v/'sealed.json'
     assert sha(receipt) == unit['inputs']
     proof = read(receipt)
-    book = verified((receipt.with_name('answers.json'),proof['scores']))
+    book = verified((receipt.with_name('scores.json'),proof['scores']))
     obs = md['videos'][v]['observations']
+    scope_rows = [dict(r,probabilities=[(q,None,p) for q,p in r['probabilities']]) for r in book]
+    plan_path = OUT/'plans'/d/(v+'.json')
+    unit_date = verified((plan_path,proof['plan']))
+    clock_rows = verified(unit_date['src'])['paid']
+    scope = support(np.asarray(obs),base.shape,clock_rows,scope_rows,archive.FPS[target])
     lookup = {tuple(x):i for i,x in enumerate(obs)}
-    observed = Counter()
+    observed = Counter(miss_total=int((y & ~base).sum()),miss_in_scope=int((scope & y & ~base).sum()),
+                       false_total=int((~y & base).sum()),false_in_scope=int((scope & ~y & base).sum()),
+                       reachable_cells=int(scope.sum()))
     for row in book:
         i = lookup[row['t'],row['track']]
         for q,p in row['probabilities']:
@@ -393,7 +437,7 @@ def evaluate():
 
 if __name__ == '__main__':
     cli = ArgumentParser(description=__doc__)
-    cli.add_argument('stage',choices=('plan','launch','worker','predict','evaluate','contract'))
+    cli.add_argument('stage',choices=('plan','launch','worker','predict','evaluate','feedback','contract'))
     cli.add_argument('gpu',nargs='?')
     args = cli.parse_args()
     clock.NAME,clock.MODULE,clock.OUT,clock.PROTOCOL = NAME,MODULE,OUT,PROTOCOL
