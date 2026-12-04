@@ -1,0 +1,1793 @@
+{
+  "result": {
+    "metrics": {
+      "native": {
+        "C2": {
+          "BASE": {
+            "HOTA": 36.17931384132643,
+            "DetA": 24.10380417807131,
+            "AssA": 54.42617849613905,
+            "IDF1": 38.70241368888823,
+            "IDSW": 2143,
+            "DetRe": 41.974532146244755,
+            "rows": 580766,
+            "TP50": 223549,
+            "FP50": 357217,
+            "FN50": 267737,
+            "slices": {
+              "side": {
+                "seqs": 338,
+                "HOTA": 37.53948204581309
+              },
+              "car": {
+                "seqs": 481,
+                "HOTA": 36.822365189239996
+              },
+              "heading": {
+                "seqs": 97,
+                "HOTA": 34.02447031263524
+              },
+              "motion": {
+                "seqs": 158,
+                "HOTA": 30.758813454209623
+              },
+              "pedestrian": {
+                "seqs": 381,
+                "HOTA": 35.68337591428565
+              }
+            }
+          },
+          "FOCUS_ONLY": {
+            "HOTA": 36.55969569864849,
+            "DetA": 24.50138460911091,
+            "AssA": 54.671474335807865,
+            "IDF1": 39.250836021425826,
+            "IDSW": 2156,
+            "DetRe": 42.89358090699447,
+            "rows": 590026,
+            "TP50": 228453,
+            "FP50": 361573,
+            "FN50": 262833,
+            "slices": {
+              "side": {
+                "seqs": 338,
+                "HOTA": 37.4680829764185
+              },
+              "car": {
+                "seqs": 481,
+                "HOTA": 37.06752232075274
+              },
+              "heading": {
+                "seqs": 97,
+                "HOTA": 35.061403478040816
+              },
+              "motion": {
+                "seqs": 158,
+                "HOTA": 31.440730666865445
+              },
+              "pedestrian": {
+                "seqs": 381,
+                "HOTA": 36.14385722311901
+              }
+            }
+          },
+          "CROP_ONLY": {
+            "HOTA": 36.44682891384354,
+            "DetA": 24.435636450726143,
+            "AssA": 54.48319711537897,
+            "IDF1": 39.074802410850324,
+            "IDSW": 2150,
+            "DetRe": 42.19068879805675,
+            "rows": 574562,
+            "TP50": 224675,
+            "FP50": 349887,
+            "FN50": 266611,
+            "slices": {
+              "side": {
+                "seqs": 338,
+                "HOTA": 37.744556163033174
+              },
+              "car": {
+                "seqs": 481,
+                "HOTA": 37.41517469196072
+              },
+              "heading": {
+                "seqs": 97,
+                "HOTA": 34.38456907386276
+              },
+              "motion": {
+                "seqs": 158,
+                "HOTA": 31.702808224870832
+              },
+              "pedestrian": {
+                "seqs": 381,
+                "HOTA": 35.75995907666476
+              }
+            }
+          },
+          "CAPPED_SPLIT": {
+            "HOTA": 36.52028141951155,
+            "DetA": 24.479678136023917,
+            "AssA": 54.60279532692836,
+            "IDF1": 39.183624875946734,
+            "IDSW": 2152,
+            "DetRe": 42.61990603822364,
+            "rows": 583857,
+            "TP50": 226962,
+            "FP50": 356895,
+            "FN50": 264324,
+            "slices": {
+              "side": {
+                "seqs": 338,
+                "HOTA": 37.561260924453364
+              },
+              "car": {
+                "seqs": 481,
+                "HOTA": 37.244681997716135
+              },
+              "heading": {
+                "seqs": 97,
+                "HOTA": 34.98112626781033
+              },
+              "motion": {
+                "seqs": 158,
+                "HOTA": 31.51652897042334
+              },
+              "pedestrian": {
+                "seqs": 381,
+                "HOTA": 35.97678260464183
+              }
+            }
+          },
+          "CAPPED_SPLIT_FIXED": {
+            "HOTA": 36.03287520305496,
+            "DetA": 24.02862553924993,
+            "AssA": 54.15504112032528,
+            "IDF1": 38.579285333174134,
+            "IDSW": 2149,
+            "DetRe": 41.869898057021985,
+            "rows": 580766,
+            "TP50": 223001,
+            "FP50": 357765,
+            "FN50": 268285,
+            "slices": {
+              "side": {
+                "seqs": 338,
+                "HOTA": 37.13283925070779
+              },
+              "car": {
+                "seqs": 481,
+                "HOTA": 36.61660344085229
+              },
+              "heading": {
+                "seqs": 97,
+                "HOTA": 33.928065301011756
+              },
+              "motion": {
+                "seqs": 158,
+                "HOTA": 30.44580124843569
+              },
+              "pedestrian": {
+                "seqs": 381,
+                "HOTA": 35.57192365708672
+              }
+            }
+          },
+          "BOUNDARY": {
+            "HOTA": 36.5055804790454,
+            "DetA": 24.452905767934432,
+            "AssA": 54.619057534441986,
+            "IDF1": 39.15491167636411,
+            "IDSW": 2146,
+            "DetRe": 42.37953795591677,
+            "rows": 578756,
+            "TP50": 225700,
+            "FP50": 353056,
+            "FN50": 265586,
+            "slices": {
+              "side": {
+                "seqs": 338,
+                "HOTA": 37.656470859602855
+              },
+              "car": {
+                "seqs": 481,
+                "HOTA": 37.312245018073284
+              },
+              "heading": {
+                "seqs": 97,
+                "HOTA": 34.65167032207124
+              },
+              "motion": {
+                "seqs": 158,
+                "HOTA": 31.525972732572388
+              },
+              "pedestrian": {
+                "seqs": 381,
+                "HOTA": 35.91533169306628
+              }
+            }
+          },
+          "BOUNDARY_FIXED": {
+            "HOTA": 36.04980116101444,
+            "DetA": 24.003984547738895,
+            "AssA": 54.260768785806654,
+            "IDF1": 38.56902463686463,
+            "IDSW": 2146,
+            "DetRe": 41.83522000369814,
+            "rows": 580766,
+            "TP50": 222823,
+            "FP50": 357943,
+            "FN50": 268463,
+            "slices": {
+              "side": {
+                "seqs": 338,
+                "HOTA": 37.26727014419275
+              },
+              "car": {
+                "seqs": 481,
+                "HOTA": 36.660225745194055
+              },
+              "heading": {
+                "seqs": 97,
+                "HOTA": 33.78889669811559
+              },
+              "motion": {
+                "seqs": 158,
+                "HOTA": 30.449433922678054
+              },
+              "pedestrian": {
+                "seqs": 381,
+                "HOTA": 35.57225588920207
+              }
+            }
+          },
+          "FEEDBACK": {
+            "HOTA": 36.49873452851203,
+            "DetA": 24.45406532937317,
+            "AssA": 54.59588232493567,
+            "IDF1": 39.14314899566453,
+            "IDSW": 2149,
+            "DetRe": 42.380170024235,
+            "rows": 578725,
+            "TP50": 225698,
+            "FP50": 353027,
+            "FN50": 265588,
+            "slices": {
+              "side": {
+                "seqs": 338,
+                "HOTA": 37.65463402025252
+              },
+              "car": {
+                "seqs": 481,
+                "HOTA": 37.32980653767673
+              },
+              "heading": {
+                "seqs": 97,
+                "HOTA": 34.65167032207124
+              },
+              "motion": {
+                "seqs": 158,
+                "HOTA": 31.60630263774149
+              },
+              "pedestrian": {
+                "seqs": 381,
+                "HOTA": 35.89394452120211
+              }
+            }
+          },
+          "FEEDBACK_FIXED": {
+            "HOTA": 36.041706822966106,
+            "DetA": 23.997799934751054,
+            "AssA": 54.25047784523823,
+            "IDF1": 38.55465966203132,
+            "IDSW": 2149,
+            "DetRe": 41.82657459466745,
+            "rows": 580766,
+            "TP50": 222778,
+            "FP50": 357988,
+            "FN50": 268508,
+            "slices": {
+              "side": {
+                "seqs": 338,
+                "HOTA": 37.27478884787889
+              },
+              "car": {
+                "seqs": 481,
+                "HOTA": 36.66312964305003
+              },
+              "heading": {
+                "seqs": 97,
+                "HOTA": 33.78889669811559
+              },
+              "motion": {
+                "seqs": 158,
+                "HOTA": 30.462336473383022
+              },
+              "pedestrian": {
+                "seqs": 381,
+                "HOTA": 35.55754473657801
+              }
+            }
+          }
+        },
+        "C5": {
+          "BASE": {
+            "HOTA": 36.859944335690074,
+            "DetA": 25.1951839387244,
+            "AssA": 54.07744399442239,
+            "IDF1": 40.09951345591484,
+            "IDSW": 2453,
+            "DetRe": 45.2391757229201,
+            "rows": 624543,
+            "TP50": 241326,
+            "FP50": 383217,
+            "FN50": 249960,
+            "slices": {
+              "side": {
+                "seqs": 338,
+                "HOTA": 36.777742883712186
+              },
+              "car": {
+                "seqs": 481,
+                "HOTA": 38.19769983718868
+              },
+              "heading": {
+                "seqs": 97,
+                "HOTA": 36.432204009208
+              },
+              "motion": {
+                "seqs": 158,
+                "HOTA": 32.318054428694154
+              },
+              "pedestrian": {
+                "seqs": 381,
+                "HOTA": 35.977052533044784
+              }
+            }
+          },
+          "FOCUS_ONLY": {
+            "HOTA": 37.064538582784,
+            "DetA": 25.48552987210752,
+            "AssA": 54.05249938895136,
+            "IDF1": 40.39758368462299,
+            "IDSW": 2462,
+            "DetRe": 45.99551510032639,
+            "rows": 632905,
+            "TP50": 245312,
+            "FP50": 387593,
+            "FN50": 245974,
+            "slices": {
+              "side": {
+                "seqs": 338,
+                "HOTA": 36.73231678271338
+              },
+              "car": {
+                "seqs": 481,
+                "HOTA": 38.28729313337545
+              },
+              "heading": {
+                "seqs": 97,
+                "HOTA": 36.66396160614476
+              },
+              "motion": {
+                "seqs": 158,
+                "HOTA": 32.87055569224
+              },
+              "pedestrian": {
+                "seqs": 381,
+                "HOTA": 36.242881539297564
+              }
+            }
+          },
+          "CROP_ONLY": {
+            "HOTA": 37.14912381001994,
+            "DetA": 25.52930050757498,
+            "AssA": 54.207443532679946,
+            "IDF1": 40.48399876545661,
+            "IDSW": 2432,
+            "DetRe": 45.39344324465736,
+            "rows": 616816,
+            "TP50": 242249,
+            "FP50": 374567,
+            "FN50": 249037,
+            "slices": {
+              "side": {
+                "seqs": 338,
+                "HOTA": 36.87582107775052
+              },
+              "car": {
+                "seqs": 481,
+                "HOTA": 38.50525832908625
+              },
+              "heading": {
+                "seqs": 97,
+                "HOTA": 36.46540645293375
+              },
+              "motion": {
+                "seqs": 158,
+                "HOTA": 32.666868356665404
+              },
+              "pedestrian": {
+                "seqs": 381,
+                "HOTA": 36.25061731546159
+              }
+            }
+          },
+          "CAPPED_SPLIT": {
+            "HOTA": 37.170916465399486,
+            "DetA": 25.564193169996237,
+            "AssA": 54.197039198690156,
+            "IDF1": 40.54334208461639,
+            "IDSW": 2451,
+            "DetRe": 45.89503766377264,
+            "rows": 627788,
+            "TP50": 244860,
+            "FP50": 382928,
+            "FN50": 246426,
+            "slices": {
+              "side": {
+                "seqs": 338,
+                "HOTA": 36.8119231854198
+              },
+              "car": {
+                "seqs": 481,
+                "HOTA": 38.489435712706495
+              },
+              "heading": {
+                "seqs": 97,
+                "HOTA": 36.7945097811484
+              },
+              "motion": {
+                "seqs": 158,
+                "HOTA": 32.99329541753275
+              },
+              "pedestrian": {
+                "seqs": 381,
+                "HOTA": 36.292819087459485
+              }
+            }
+          },
+          "CAPPED_SPLIT_FIXED": {
+            "HOTA": 36.81178023169263,
+            "DetA": 25.24339984977378,
+            "AssA": 53.832312125924766,
+            "IDF1": 40.164577188798646,
+            "IDSW": 2462,
+            "DetRe": 45.30734268408776,
+            "rows": 624543,
+            "TP50": 241722,
+            "FP50": 382821,
+            "FN50": 249564,
+            "slices": {
+              "side": {
+                "seqs": 338,
+                "HOTA": 36.50209138503133
+              },
+              "car": {
+                "seqs": 481,
+                "HOTA": 38.13050605360161
+              },
+              "heading": {
+                "seqs": 97,
+                "HOTA": 36.228081822602356
+              },
+              "motion": {
+                "seqs": 158,
+                "HOTA": 32.31027520652721
+              },
+              "pedestrian": {
+                "seqs": 381,
+                "HOTA": 35.93764257951219
+              }
+            }
+          },
+          "BOUNDARY": {
+            "HOTA": 37.10988604952766,
+            "DetA": 25.431161588830868,
+            "AssA": 54.30248842617878,
+            "IDF1": 40.403086015034894,
+            "IDSW": 2443,
+            "DetRe": 45.47286959230736,
+            "rows": 622124,
+            "TP50": 242665,
+            "FP50": 379459,
+            "FN50": 248621,
+            "slices": {
+              "side": {
+                "seqs": 338,
+                "HOTA": 36.7989129279876
+              },
+              "car": {
+                "seqs": 481,
+                "HOTA": 38.46571880542006
+              },
+              "heading": {
+                "seqs": 97,
+                "HOTA": 36.65165256759971
+              },
+              "motion": {
+                "seqs": 158,
+                "HOTA": 32.65862935609067
+              },
+              "pedestrian": {
+                "seqs": 381,
+                "HOTA": 36.21000187841763
+              }
+            }
+          },
+          "BOUNDARY_FIXED": {
+            "HOTA": 36.76007019356879,
+            "DetA": 25.128960157094514,
+            "AssA": 53.92373788328813,
+            "IDF1": 40.036959068100934,
+            "IDSW": 2464,
+            "DetRe": 45.14358342455472,
+            "rows": 624543,
+            "TP50": 240895,
+            "FP50": 383648,
+            "FN50": 250391,
+            "slices": {
+              "side": {
+                "seqs": 338,
+                "HOTA": 36.401368931405834
+              },
+              "car": {
+                "seqs": 481,
+                "HOTA": 38.08488159084258
+              },
+              "heading": {
+                "seqs": 97,
+                "HOTA": 36.11767983328999
+              },
+              "motion": {
+                "seqs": 158,
+                "HOTA": 32.17183103569692
+              },
+              "pedestrian": {
+                "seqs": 381,
+                "HOTA": 35.88325756274859
+              }
+            }
+          },
+          "FEEDBACK": {
+            "HOTA": 37.112783542576025,
+            "DetA": 25.4435530341376,
+            "AssA": 54.28455441171226,
+            "IDF1": 40.39859027259342,
+            "IDSW": 2446,
+            "DetRe": 45.47881531970766,
+            "rows": 621837,
+            "TP50": 242697,
+            "FP50": 379140,
+            "FN50": 248589,
+            "slices": {
+              "side": {
+                "seqs": 338,
+                "HOTA": 36.79376448140415
+              },
+              "car": {
+                "seqs": 481,
+                "HOTA": 38.47989353397943
+              },
+              "heading": {
+                "seqs": 97,
+                "HOTA": 36.65165256759971
+              },
+              "motion": {
+                "seqs": 158,
+                "HOTA": 32.720798357925354
+              },
+              "pedestrian": {
+                "seqs": 381,
+                "HOTA": 36.20575908562388
+              }
+            }
+          },
+          "FEEDBACK_FIXED": {
+            "HOTA": 36.75239752897947,
+            "DetA": 25.127757653816467,
+            "AssA": 53.90412933510852,
+            "IDF1": 40.02297843128293,
+            "IDSW": 2474,
+            "DetRe": 45.14175149773408,
+            "rows": 624543,
+            "TP50": 240887,
+            "FP50": 383656,
+            "FN50": 250399,
+            "slices": {
+              "side": {
+                "seqs": 338,
+                "HOTA": 36.40057455534925
+              },
+              "car": {
+                "seqs": 481,
+                "HOTA": 38.08819772838703
+              },
+              "heading": {
+                "seqs": 97,
+                "HOTA": 36.11767983328999
+              },
+              "motion": {
+                "seqs": 158,
+                "HOTA": 32.185432391846334
+              },
+              "pedestrian": {
+                "seqs": 381,
+                "HOTA": 35.86913690488389
+              }
+            }
+          }
+        }
+      },
+      "TAPE": {},
+      "UNIFORM": {}
+    },
+    "intervals": {},
+    "official": {
+      "status": "PASS_FAST_BATCH_OFFICIAL_EVALUATION",
+      "total_tasks": 48,
+      "evaluated_tasks": 48,
+      "unique_episodes": 3960,
+      "cache_hits": 0,
+      "unique_computed": 3960,
+      "eval_phase_seconds": 31.535,
+      "total_wall_seconds": 35.043,
+      "max_workers": 24
+    },
+    "source": "8b290cefab2f6ed8803280e2e3ccd2e7a5253ea7d3176cd2ae10c503d2f5b8df",
+    "receipt": "641e7ecdddedaac16024af017e18fbae5bd7bd5cbc0b29eb939483336decc6b7",
+    "generated_seconds": 8.363954095984809,
+    "eval_seconds": 58.2950500450097,
+    "scope": {
+      "videos": 8,
+      "queries": 1724
+    },
+    "GT_open_attempts": 0,
+    "teacher_new_calls": 0,
+    "fixed_match_edits": {
+      "native/C2/0005": {
+        "FOCUS_ONLY": [
+          398,
+          8,
+          731,
+          533
+        ],
+        "CROP_ONLY": [
+          292,
+          31,
+          616,
+          2174
+        ],
+        "CAPPED_SPLIT": [
+          398,
+          4,
+          591,
+          1415
+        ],
+        "BOUNDARY": [
+          345,
+          4,
+          669,
+          681
+        ],
+        "FEEDBACK": [
+          345,
+          4,
+          669,
+          681
+        ],
+        "CAPPED_SPLIT_FIXED": [
+          198,
+          143,
+          1114,
+          1169
+        ],
+        "BOUNDARY_FIXED": [
+          184,
+          186,
+          629,
+          627
+        ],
+        "FEEDBACK_FIXED": [
+          184,
+          186,
+          629,
+          627
+        ]
+      },
+      "native/C2/0011": {
+        "FOCUS_ONLY": [
+          541,
+          0,
+          2244,
+          337
+        ],
+        "CROP_ONLY": [
+          504,
+          129,
+          884,
+          4403
+        ],
+        "CAPPED_SPLIT": [
+          491,
+          84,
+          1728,
+          2275
+        ],
+        "BOUNDARY": [
+          504,
+          129,
+          988,
+          4377
+        ],
+        "FEEDBACK": [
+          504,
+          129,
+          988,
+          4377
+        ],
+        "CAPPED_SPLIT_FIXED": [
+          434,
+          840,
+          3412,
+          3006
+        ],
+        "BOUNDARY_FIXED": [
+          476,
+          751,
+          4740,
+          4465
+        ],
+        "FEEDBACK_FIXED": [
+          476,
+          751,
+          4740,
+          4465
+        ]
+      },
+      "native/C2/0013": {
+        "FOCUS_ONLY": [
+          525,
+          6,
+          678,
+          129
+        ],
+        "CROP_ONLY": [
+          205,
+          482,
+          75,
+          1159
+        ],
+        "CAPPED_SPLIT": [
+          443,
+          223,
+          568,
+          648
+        ],
+        "BOUNDARY": [
+          331,
+          271,
+          359,
+          746
+        ],
+        "FEEDBACK": [
+          314,
+          280,
+          393,
+          757
+        ],
+        "CAPPED_SPLIT_FIXED": [
+          333,
+          412,
+          1041,
+          962
+        ],
+        "BOUNDARY_FIXED": [
+          326,
+          368,
+          917,
+          875
+        ],
+        "FEEDBACK_FIXED": [
+          314,
+          377,
+          993,
+          930
+        ]
+      },
+      "native/C2/0019": {
+        "FOCUS_ONLY": [
+          3485,
+          63,
+          2968,
+          1234
+        ],
+        "CROP_ONLY": [
+          2036,
+          1288,
+          3218,
+          4368
+        ],
+        "CAPPED_SPLIT": [
+          2946,
+          583,
+          3507,
+          2349
+        ],
+        "BOUNDARY": [
+          2106,
+          761,
+          2856,
+          3199
+        ],
+        "FEEDBACK": [
+          2133,
+          764,
+          2866,
+          3261
+        ],
+        "CAPPED_SPLIT_FIXED": [
+          1955,
+          2059,
+          4056,
+          3952
+        ],
+        "BOUNDARY_FIXED": [
+          1393,
+          1800,
+          4760,
+          4353
+        ],
+        "FEEDBACK_FIXED": [
+          1370,
+          1801,
+          4855,
+          4424
+        ]
+      },
+      "native/C5/0005": {
+        "FOCUS_ONLY": [
+          318,
+          111,
+          1727,
+          722
+        ],
+        "CROP_ONLY": [
+          360,
+          75,
+          368,
+          1320
+        ],
+        "CAPPED_SPLIT": [
+          377,
+          59,
+          1218,
+          1034
+        ],
+        "BOUNDARY": [
+          287,
+          77,
+          1163,
+          648
+        ],
+        "FEEDBACK": [
+          287,
+          77,
+          1163,
+          648
+        ],
+        "CAPPED_SPLIT_FIXED": [
+          302,
+          231,
+          1126,
+          1197
+        ],
+        "BOUNDARY_FIXED": [
+          202,
+          294,
+          904,
+          812
+        ],
+        "FEEDBACK_FIXED": [
+          202,
+          294,
+          904,
+          812
+        ]
+      },
+      "native/C5/0011": {
+        "FOCUS_ONLY": [
+          420,
+          35,
+          1715,
+          567
+        ],
+        "CROP_ONLY": [
+          359,
+          110,
+          1171,
+          2806
+        ],
+        "CAPPED_SPLIT": [
+          551,
+          92,
+          1563,
+          1692
+        ],
+        "BOUNDARY": [
+          359,
+          110,
+          1151,
+          2664
+        ],
+        "FEEDBACK": [
+          359,
+          110,
+          1151,
+          2664
+        ],
+        "CAPPED_SPLIT_FIXED": [
+          441,
+          557,
+          2922,
+          2806
+        ],
+        "BOUNDARY_FIXED": [
+          396,
+          479,
+          3440,
+          3357
+        ],
+        "FEEDBACK_FIXED": [
+          396,
+          479,
+          3440,
+          3357
+        ]
+      },
+      "native/C5/0013": {
+        "FOCUS_ONLY": [
+          294,
+          20,
+          330,
+          440
+        ],
+        "CROP_ONLY": [
+          209,
+          562,
+          215,
+          2149
+        ],
+        "CAPPED_SPLIT": [
+          350,
+          231,
+          264,
+          1198
+        ],
+        "BOUNDARY": [
+          199,
+          173,
+          325,
+          791
+        ],
+        "FEEDBACK": [
+          185,
+          218,
+          339,
+          1055
+        ],
+        "CAPPED_SPLIT_FIXED": [
+          283,
+          195,
+          1042,
+          1130
+        ],
+        "BOUNDARY_FIXED": [
+          190,
+          152,
+          794,
+          832
+        ],
+        "FEEDBACK_FIXED": [
+          198,
+          192,
+          999,
+          1005
+        ]
+      },
+      "native/C5/0019": {
+        "FOCUS_ONLY": [
+          3270,
+          146,
+          4420,
+          2091
+        ],
+        "CROP_ONLY": [
+          2434,
+          1694,
+          3709,
+          7836
+        ],
+        "CAPPED_SPLIT": [
+          3434,
+          799,
+          4344,
+          3751
+        ],
+        "BOUNDARY": [
+          2240,
+          1384,
+          3786,
+          6082
+        ],
+        "FEEDBACK": [
+          2330,
+          1384,
+          3834,
+          6198
+        ],
+        "CAPPED_SPLIT_FIXED": [
+          2906,
+          2550,
+          5502,
+          5858
+        ],
+        "BOUNDARY_FIXED": [
+          2729,
+          3005,
+          8167,
+          7891
+        ],
+        "FEEDBACK_FIXED": [
+          2774,
+          3020,
+          8286,
+          8040
+        ]
+      }
+    },
+    "audits": {
+      "native/C2/0005": {
+        "CAPPED_SPLIT": {
+          "available": 24832,
+          "spent": {
+            "focus": 12032,
+            "crop": 12200
+          },
+          "details": {
+            "unspent": 600,
+            "spent": {
+              "focus": 12032,
+              "crop": 12200
+            }
+          }
+        },
+        "BOUNDARY": {
+          "available": 24832,
+          "spent": {
+            "focus": 17408,
+            "crop": 7400
+          },
+          "details": {
+            "total": {
+              "bought": 142,
+              "queries": 840,
+              "queries_with_peer_feedback": 0
+            },
+            "by_view": {
+              "crop": {
+                "events": 74,
+                "questions": 296,
+                "tokens": 7400
+              },
+              "focus": {
+                "events": 68,
+                "questions": 544,
+                "tokens": 17408
+              }
+            }
+          }
+        },
+        "FEEDBACK": {
+          "available": 24832,
+          "spent": {
+            "focus": 17408,
+            "crop": 7400
+          },
+          "details": {
+            "total": {
+              "bought": 142,
+              "queries": 840,
+              "queries_with_peer_feedback": 192,
+              "feedback_answers": 8
+            },
+            "by_view": {
+              "crop": {
+                "events": 74,
+                "questions": 296,
+                "tokens": 7400,
+                "feedback_answers": 1,
+                "feedback_brier_gain": 0.00017982896851927778
+              },
+              "focus": {
+                "events": 68,
+                "questions": 544,
+                "tokens": 17408,
+                "feedback_answers": 7,
+                "feedback_brier_gain": 0.6217740744134166
+              }
+            }
+          }
+        }
+      },
+      "native/C2/0011": {
+        "CAPPED_SPLIT": {
+          "available": 35700,
+          "spent": {
+            "crop": 17800,
+            "focus": 15616
+          },
+          "details": {
+            "unspent": 2284,
+            "spent": {
+              "focus": 15616,
+              "crop": 17800
+            }
+          }
+        },
+        "BOUNDARY": {
+          "available": 35700,
+          "spent": {
+            "crop": 35400,
+            "focus": 256
+          },
+          "details": {
+            "total": {
+              "bought": 355,
+              "queries": 1419,
+              "queries_with_peer_feedback": 0
+            },
+            "by_view": {
+              "crop": {
+                "events": 354,
+                "questions": 1411,
+                "tokens": 35400
+              },
+              "focus": {
+                "events": 1,
+                "questions": 8,
+                "tokens": 256
+              }
+            }
+          }
+        },
+        "FEEDBACK": {
+          "available": 35700,
+          "spent": {
+            "crop": 35400,
+            "focus": 256
+          },
+          "details": {
+            "total": {
+              "bought": 355,
+              "queries": 1419,
+              "queries_with_peer_feedback": 1136,
+              "feedback_answers": 19
+            },
+            "by_view": {
+              "crop": {
+                "events": 354,
+                "questions": 1411,
+                "tokens": 35400,
+                "feedback_answers": 19,
+                "feedback_brier_gain": 1.833234945229118
+              },
+              "focus": {
+                "events": 1,
+                "questions": 8,
+                "tokens": 256
+              }
+            }
+          }
+        }
+      },
+      "native/C2/0013": {
+        "CAPPED_SPLIT": {
+          "available": 29200,
+          "spent": {
+            "focus": 14592,
+            "crop": 14600
+          },
+          "details": {
+            "unspent": 8,
+            "spent": {
+              "focus": 14592,
+              "crop": 14600
+            }
+          }
+        },
+        "BOUNDARY": {
+          "available": 29200,
+          "spent": {
+            "crop": 19400,
+            "focus": 9728
+          },
+          "details": {
+            "total": {
+              "bought": 232,
+              "queries": 1080,
+              "queries_with_peer_feedback": 0
+            },
+            "by_view": {
+              "focus": {
+                "events": 38,
+                "questions": 304,
+                "tokens": 9728
+              },
+              "crop": {
+                "events": 194,
+                "questions": 776,
+                "tokens": 19400
+              }
+            }
+          }
+        },
+        "FEEDBACK": {
+          "available": 29200,
+          "spent": {
+            "crop": 19900,
+            "focus": 9216
+          },
+          "details": {
+            "total": {
+              "bought": 235,
+              "queries": 1084,
+              "queries_with_peer_feedback": 760,
+              "feedback_answers": 26
+            },
+            "by_view": {
+              "focus": {
+                "events": 36,
+                "questions": 288,
+                "tokens": 9216,
+                "feedback_answers": 2,
+                "feedback_brier_gain": -0.15799672371638743
+              },
+              "crop": {
+                "events": 199,
+                "questions": 796,
+                "tokens": 19900,
+                "feedback_answers": 24,
+                "feedback_brier_gain": 7.221265317787593
+              }
+            }
+          }
+        }
+      },
+      "native/C2/0019": {
+        "CAPPED_SPLIT": {
+          "available": 63488,
+          "spent": {
+            "crop": 31700,
+            "focus": 31744
+          },
+          "details": {
+            "unspent": 44,
+            "spent": {
+              "focus": 31744,
+              "crop": 31700
+            }
+          }
+        },
+        "BOUNDARY": {
+          "available": 63488,
+          "spent": {
+            "crop": 50400,
+            "focus": 13056
+          },
+          "details": {
+            "total": {
+              "bought": 555,
+              "queries": 2418,
+              "queries_with_peer_feedback": 0
+            },
+            "by_view": {
+              "crop": {
+                "events": 504,
+                "questions": 2010,
+                "tokens": 50400
+              },
+              "focus": {
+                "events": 51,
+                "questions": 408,
+                "tokens": 13056
+              }
+            }
+          }
+        },
+        "FEEDBACK": {
+          "available": 63488,
+          "spent": {
+            "crop": 51400,
+            "focus": 12032
+          },
+          "details": {
+            "total": {
+              "bought": 561,
+              "queries": 2426,
+              "queries_with_peer_feedback": 2198,
+              "feedback_answers": 66
+            },
+            "by_view": {
+              "crop": {
+                "events": 514,
+                "questions": 2050,
+                "tokens": 51400,
+                "feedback_answers": 58,
+                "feedback_brier_gain": 17.881622607640388
+              },
+              "focus": {
+                "events": 47,
+                "questions": 376,
+                "tokens": 12032,
+                "feedback_answers": 8,
+                "feedback_brier_gain": 2.329780827957924
+              }
+            }
+          }
+        }
+      },
+      "native/C5/0005": {
+        "CAPPED_SPLIT": {
+          "available": 24200,
+          "spent": {
+            "crop": 12100,
+            "focus": 11520
+          },
+          "details": {
+            "unspent": 580,
+            "spent": {
+              "focus": 11520,
+              "crop": 12100
+            }
+          }
+        },
+        "BOUNDARY": {
+          "available": 24200,
+          "spent": {
+            "crop": 13400,
+            "focus": 10752
+          },
+          "details": {
+            "total": {
+              "bought": 176,
+              "queries": 872,
+              "queries_with_peer_feedback": 0
+            },
+            "by_view": {
+              "crop": {
+                "events": 134,
+                "questions": 536,
+                "tokens": 13400
+              },
+              "focus": {
+                "events": 42,
+                "questions": 336,
+                "tokens": 10752
+              }
+            }
+          }
+        },
+        "FEEDBACK": {
+          "available": 24200,
+          "spent": {
+            "crop": 13400,
+            "focus": 10752
+          },
+          "details": {
+            "total": {
+              "bought": 176,
+              "queries": 872,
+              "queries_with_peer_feedback": 85,
+              "feedback_answers": 2
+            },
+            "by_view": {
+              "crop": {
+                "events": 134,
+                "questions": 536,
+                "tokens": 13400,
+                "feedback_answers": 2,
+                "feedback_brier_gain": 0.08233338507268328
+              },
+              "focus": {
+                "events": 42,
+                "questions": 336,
+                "tokens": 10752
+              }
+            }
+          }
+        }
+      },
+      "native/C5/0011": {
+        "CAPPED_SPLIT": {
+          "available": 29400,
+          "spent": {
+            "focus": 14080,
+            "crop": 14700
+          },
+          "details": {
+            "unspent": 620,
+            "spent": {
+              "focus": 14080,
+              "crop": 14700
+            }
+          }
+        },
+        "BOUNDARY": {
+          "available": 29400,
+          "spent": {
+            "crop": 28800,
+            "focus": 512
+          },
+          "details": {
+            "total": {
+              "bought": 290,
+              "queries": 1160,
+              "queries_with_peer_feedback": 0
+            },
+            "by_view": {
+              "focus": {
+                "events": 2,
+                "questions": 16,
+                "tokens": 512
+              },
+              "crop": {
+                "events": 288,
+                "questions": 1144,
+                "tokens": 28800
+              }
+            }
+          }
+        },
+        "FEEDBACK": {
+          "available": 29400,
+          "spent": {
+            "crop": 28800,
+            "focus": 512
+          },
+          "details": {
+            "total": {
+              "bought": 290,
+              "queries": 1160,
+              "queries_with_peer_feedback": 955,
+              "feedback_answers": 16
+            },
+            "by_view": {
+              "focus": {
+                "events": 2,
+                "questions": 16,
+                "tokens": 512,
+                "feedback_answers": 1,
+                "feedback_brier_gain": 0.4148516011828428
+              },
+              "crop": {
+                "events": 288,
+                "questions": 1144,
+                "tokens": 28800,
+                "feedback_answers": 15,
+                "feedback_brier_gain": 3.9468520834498584
+              }
+            }
+          }
+        }
+      },
+      "native/C5/0013": {
+        "CAPPED_SPLIT": {
+          "available": 29200,
+          "spent": {
+            "crop": 14200,
+            "focus": 14336
+          },
+          "details": {
+            "unspent": 664,
+            "spent": {
+              "focus": 14336,
+              "crop": 14200
+            }
+          }
+        },
+        "BOUNDARY": {
+          "available": 29200,
+          "spent": {
+            "crop": 11200,
+            "focus": 17920
+          },
+          "details": {
+            "total": {
+              "bought": 182,
+              "queries": 1008,
+              "queries_with_peer_feedback": 0
+            },
+            "by_view": {
+              "crop": {
+                "events": 112,
+                "questions": 448,
+                "tokens": 11200
+              },
+              "focus": {
+                "events": 70,
+                "questions": 560,
+                "tokens": 17920
+              }
+            }
+          }
+        },
+        "FEEDBACK": {
+          "available": 29200,
+          "spent": {
+            "crop": 12700,
+            "focus": 16384
+          },
+          "details": {
+            "total": {
+              "bought": 191,
+              "queries": 1020,
+              "queries_with_peer_feedback": 703,
+              "feedback_answers": 30
+            },
+            "by_view": {
+              "crop": {
+                "events": 127,
+                "questions": 508,
+                "tokens": 12700,
+                "feedback_answers": 17,
+                "feedback_brier_gain": 6.8312055779225025
+              },
+              "focus": {
+                "events": 64,
+                "questions": 512,
+                "tokens": 16384,
+                "feedback_answers": 13,
+                "feedback_brier_gain": 3.119536414781826
+              }
+            }
+          }
+        }
+      },
+      "native/C5/0019": {
+        "CAPPED_SPLIT": {
+          "available": 80128,
+          "spent": {
+            "crop": 40000,
+            "focus": 39936
+          },
+          "details": {
+            "unspent": 192,
+            "spent": {
+              "focus": 39936,
+              "crop": 40000
+            }
+          }
+        },
+        "BOUNDARY": {
+          "available": 80128,
+          "spent": {
+            "crop": 70400,
+            "focus": 9728
+          },
+          "details": {
+            "total": {
+              "bought": 742,
+              "queries": 3113,
+              "queries_with_peer_feedback": 0
+            },
+            "by_view": {
+              "crop": {
+                "events": 704,
+                "questions": 2809,
+                "tokens": 70400
+              },
+              "focus": {
+                "events": 38,
+                "questions": 304,
+                "tokens": 9728
+              }
+            }
+          }
+        },
+        "FEEDBACK": {
+          "available": 80128,
+          "spent": {
+            "crop": 70400,
+            "focus": 9728
+          },
+          "details": {
+            "total": {
+              "bought": 742,
+              "queries": 3113,
+              "queries_with_peer_feedback": 2894,
+              "feedback_answers": 101
+            },
+            "by_view": {
+              "crop": {
+                "events": 704,
+                "questions": 2809,
+                "tokens": 70400,
+                "feedback_answers": 89,
+                "feedback_brier_gain": 22.89633777683193
+              },
+              "focus": {
+                "events": 38,
+                "questions": 304,
+                "tokens": 9728,
+                "feedback_answers": 12,
+                "feedback_brier_gain": 4.724242103181184
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "gate": false,
+  "predictions": [
+    "/dev/shm/face_boundary_value_20261204/tracking/before_GT.json",
+    "8b290cefab2f6ed8803280e2e3ccd2e7a5253ea7d3176cd2ae10c503d2f5b8df"
+  ],
+  "costs": {
+    "C2": {
+      "CAPPED_SPLIT": {
+        "focus": 73984,
+        "crop": 76300,
+        "cap": 153220
+      },
+      "BOUNDARY": {
+        "focus": 40448,
+        "crop": 112600,
+        "cap": 153220,
+        "bought": 1284,
+        "queries": 5757,
+        "queries_with_peer_feedback": 0
+      },
+      "FEEDBACK": {
+        "focus": 38912,
+        "crop": 114100,
+        "cap": 153220,
+        "bought": 1293,
+        "queries": 5769,
+        "queries_with_peer_feedback": 4286,
+        "feedback_answers": 119,
+        "added_sites": 32,
+        "removed_sites": 23
+      }
+    },
+    "C5": {
+      "CAPPED_SPLIT": {
+        "crop": 81000,
+        "focus": 79872,
+        "cap": 162928
+      },
+      "BOUNDARY": {
+        "crop": 123800,
+        "focus": 38912,
+        "cap": 162928,
+        "bought": 1390,
+        "queries": 6153,
+        "queries_with_peer_feedback": 0
+      },
+      "FEEDBACK": {
+        "crop": 125300,
+        "focus": 37376,
+        "cap": 162928,
+        "bought": 1399,
+        "queries": 6165,
+        "queries_with_peer_feedback": 4637,
+        "feedback_answers": 149,
+        "added_sites": 30,
+        "removed_sites": 21
+      }
+    }
+  },
+  "edits": {
+    "C2": {
+      "FOCUS_ONLY": {
+        "recovered": 4949,
+        "lost": 77,
+        "new_false": 6621,
+        "removed_false": 2233
+      },
+      "CROP_ONLY": {
+        "recovered": 3037,
+        "lost": 1930,
+        "new_false": 4793,
+        "removed_false": 12104
+      },
+      "CAPPED_SPLIT": {
+        "recovered": 4278,
+        "lost": 894,
+        "new_false": 6394,
+        "removed_false": 6687
+      },
+      "BOUNDARY": {
+        "recovered": 3286,
+        "lost": 1165,
+        "new_false": 4872,
+        "removed_false": 9003
+      },
+      "FEEDBACK": {
+        "recovered": 3296,
+        "lost": 1177,
+        "new_false": 4916,
+        "removed_false": 9076
+      },
+      "CAPPED_SPLIT_FIXED": {
+        "recovered": 2920,
+        "lost": 3454,
+        "new_false": 9623,
+        "removed_false": 9089
+      },
+      "BOUNDARY_FIXED": {
+        "recovered": 2379,
+        "lost": 3105,
+        "new_false": 11046,
+        "removed_false": 10320
+      },
+      "FEEDBACK_FIXED": {
+        "recovered": 2344,
+        "lost": 3115,
+        "new_false": 11217,
+        "removed_false": 10446
+      }
+    },
+    "C5": {
+      "FOCUS_ONLY": {
+        "recovered": 4302,
+        "lost": 312,
+        "new_false": 8192,
+        "removed_false": 3820
+      },
+      "CROP_ONLY": {
+        "recovered": 3362,
+        "lost": 2441,
+        "new_false": 5463,
+        "removed_false": 14111
+      },
+      "CAPPED_SPLIT": {
+        "recovered": 4712,
+        "lost": 1181,
+        "new_false": 7389,
+        "removed_false": 7675
+      },
+      "BOUNDARY": {
+        "recovered": 3085,
+        "lost": 1744,
+        "new_false": 6425,
+        "removed_false": 10185
+      },
+      "FEEDBACK": {
+        "recovered": 3161,
+        "lost": 1789,
+        "new_false": 6487,
+        "removed_false": 10565
+      },
+      "CAPPED_SPLIT_FIXED": {
+        "recovered": 3932,
+        "lost": 3533,
+        "new_false": 10592,
+        "removed_false": 10991
+      },
+      "BOUNDARY_FIXED": {
+        "recovered": 3517,
+        "lost": 3930,
+        "new_false": 13305,
+        "removed_false": 12892
+      },
+      "FEEDBACK_FIXED": {
+        "recovered": 3570,
+        "lost": 3985,
+        "new_false": 13629,
+        "removed_false": 13214
+      }
+    }
+  }
+}
