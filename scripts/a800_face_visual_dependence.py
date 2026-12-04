@@ -276,6 +276,12 @@ def launch(scope):
         status=read(OUT/'pilot'/'RESULT.json')
         assert status['passed']
         cohort=list(plan['units'])
+    elif scope=='confirm':
+        status=read(OUT/'pilot'/'RESULT.json')
+        assert not status['passed']
+        assert (OUT/'dance'/'RESULT.json').is_file()
+        assert (OUT/'CONFIRMATION.md').is_file()
+        cohort=list(plan['units'])
     else:
         assert scope=='dance' and read(OUT/'pilot'/'RESULT.json')['requires_dance']
         cohort=[k for k in plan['units'] if k[:2] in ('C1','C6')]
@@ -540,12 +546,19 @@ def evaluate(scope):
                c1_bad=fixed_edits['C1'][m][2]-fixed_edits['C1']['INTACT_AVG'][2],
                kitti={d:a[d][m]['HOTA']-a[d]['INTACT_AVG']['HOTA'] for d in ('C2','C5') if d in a})
            for m in ('ROUTED_GROUNDED','ROUTED_VCD')}
+    confirmed=None
+    if scope=='confirm':
+        values={d:v['FOCUS_VCD']['HOTA']-v['INTACT_AVG']['HOTA'] for d,v in a.items()}
+        confirmed=dict(delta=means['FOCUS_VCD']-means['INTACT_AVG'],directions=values,
+                       passed=bool(e['gate'] and len(values)==6 and min(values.values())>0.
+                                   and means['FOCUS_VCD']-means['INTACT_AVG']>=.25),
+                       registration=pin(OUT/'CONFIRMATION.md'))
     for v in which.values():
         v['passed']=e['gate'] and v['delta']>=.25 and min(v['kitti'].values(),default=-1)>=0 and v['c1_bad']<0
     needs_dance=(scope=='pilot' and not any(verify(e['units'][k])['cost'].get('INTACT_forward',0)
                      for k in e['units'] if k.startswith('C1/')))
     write(main/'RESULT.json',dict(scope=scope,metrics=r,means=means,variants=which,requires_dance=needs_dance,
-       passed=any(x['passed'] for x in which.values()),at_purchase=denses,feedback=notes,edits=fixed_edits,
+       passed=any(x['passed'] for x in which.values()),confirmation=confirmed,at_purchase=denses,feedback=notes,edits=fixed_edits,
        evidence=pin(main/'evidence.json'),prediction=pin(p),seconds=perf_counter()-start))
     print('VISUAL DEPENDENCE OFFICIAL',scope,means,which,'needs Dance',needs_dance,flush=True)
 
