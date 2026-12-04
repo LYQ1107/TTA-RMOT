@@ -181,7 +181,7 @@ def side(p):
     return 1 if p >= .9 else -1 if p <= .1 else 0
 
 
-def output(obs, base, paid, answers, fps):
+def output(obs, base, paid, answers, fps, trace=None):
     results = {name:base.copy() for name in PRIMARY}
     events, roots = defaultdict(dict), defaultdict(dict)
     for t,q,k,_,p in paid:
@@ -208,6 +208,8 @@ def output(obs, base, paid, answers, fps):
                 sign = side(before)
                 if sign and t-old_t >= fps/4:
                     feedback.append((sign,pair[1],p if sign > 0 else 1-p))
+                    if trace is not None:
+                        trace.append((old_t,t,*pair,before,p))
             latest.pop(pair,None)
         for pair,p in direct.items():
             confirmed[pair] = (t,side(p),False)
@@ -337,12 +339,15 @@ def check_feedback_unit(item):
     z = verified(plan['src'])
     _,_,_,target,md,obs,base,_ = archive.bank(z['unit'])
     scores = verified((fitting/'scores.json',receipt['scores']))
-    masks,stats = output(obs,base,z['paid'],scores,archive.FPS[target])
+    trace = []
+    masks,stats = output(obs,base,z['paid'],scores,archive.FPS[target],trace=trace)
     for arm,bits in masks.items():
         stored = official.fair.source_mask(sealed['tasks'][arm],sealed['pins'][arm],md)
         np.testing.assert_array_equal(stored,bits)
     assert not guard
-    return sealed['key'],stats
+    f = OUT/'feedback_addresses'/d/(v+'.json')
+    write(f,dict(key=sealed['key'],rows=trace,source=item,GT_open_attempts=0))
+    return sealed['key'],stats,pin(f)
 
 
 def feedback():
@@ -351,14 +356,47 @@ def feedback():
     z = read(p)
     assert not z['GT_open_attempts']
     with ProcessPoolExecutor(10) as pool:
-        rows = dict(pool.map(check_feedback_unit,z['units'].items()))
+        rows = list(pool.map(check_feedback_unit,z['units'].items()))
     assert len(rows) == 10 and not guard
     counts = defaultdict(Counter)
-    for key,c in rows.items():
+    for key,c,_ in rows:
         counts[key.split('/')[0]].update(c)
-    write(OUT/'feedback_sign.json',dict(masks_identical=True,source=pin(p),units=rows,by_direction=counts,
-                                        GT_open_attempts=0))
+    write(OUT/'feedback_addresses_seal.json',dict(units={k:ref for k,_,ref in rows},
+                source=pin(p),GT_open_attempts=0))
+    write(OUT/'feedback_sign.json',dict(masks_identical=True,source=pin(p),
+                units={k:c for k,c,_ in rows},by_direction=counts,GT_open_attempts=0))
     print('SIGNED FEEDBACK WITH BYTE-IDENTICAL MASKS',dict(counts),flush=True)
+
+
+def feedback_truth():
+    from scripts.a800_face_proxy_risk import truth
+
+    p = OUT/'feedback_addresses_seal.json'
+    book = read(p)
+    assert not book['GT_open_attempts'] and book['source'] == pin(OUT/'before_GT.json')
+    result = defaultdict(lambda:defaultdict(Counter))
+    for ref in book['units'].values():
+        unit = verified(ref)
+        assert not unit['GT_open_attempts']
+        d,v = unit['key'].split('/')
+        if not unit['rows']:
+            continue
+        target = gaze.PAIRS[d][1]
+        meta = gaze.subset_metadata(target,v)
+        observed = {tuple(x):i for i,x in enumerate(meta['videos'][v]['observations'])}
+        labels = truth(meta,target,v)
+        for origin,t,q,k,prior,new in unit['rows']:
+            assert origin < t and side(prior)
+            y0 = bool(labels[q,observed[origin,k]])
+            y = bool(labels[q,observed[t,k]])
+            yes = side(prior) > 0
+            row = result[d]['YES' if yes else 'NO']
+            row.update(n=1,soft_agreement=new if yes else 1-new,hard_agreement=(new >= .5) == yes,
+                       matched_anchor=yes == y0,matched_followup=yes == y,GT_switch=y0 != y,
+                       agrees_but_wrong=(new >= .5) == yes and yes != y)
+    write(OUT/'feedback_truth.json',dict(scope=pin(p),by_direction=result,
+                shared_candidate_protocol='sealed IoU .5 one-to-one',offline_diagnostic=True))
+    print('TEACHER AGREEMENT AND GT ON IDENTICAL FOLLOW-UPS',dict(result),flush=True)
 
 
 def attribution(item):
@@ -437,7 +475,7 @@ def evaluate():
 
 if __name__ == '__main__':
     cli = ArgumentParser(description=__doc__)
-    cli.add_argument('stage',choices=('plan','launch','worker','predict','evaluate','feedback','contract'))
+    cli.add_argument('stage',choices=('plan','launch','worker','predict','evaluate','feedback','feedback_truth','contract'))
     cli.add_argument('gpu',nargs='?')
     args = cli.parse_args()
     clock.NAME,clock.MODULE,clock.OUT,clock.PROTOCOL = NAME,MODULE,OUT,PROTOCOL
