@@ -182,7 +182,7 @@ def worker(gpu):
     write(OUT/f'worker_{gpu}.json',dict(units=tasks,teacher=meta,GT_open_attempts=0))
 
 
-def launch():
+def launch(entrypoint=__file__):
     t=perf_counter()
     path=OUT/'plan.json'
     p=read(path)
@@ -203,7 +203,7 @@ def launch():
     print('A800 REFERENCE WINDOWS',jobs,flush=True)
     def call(gpu):
         with (OUT/f'gpu_{gpu}.log').open('a') as fd:
-            subprocess.run([sys.executable,'-u',__file__,'worker',gpu],stdout=fd,stderr=subprocess.STDOUT,
+            subprocess.run([sys.executable,'-u',entrypoint,'worker',gpu],stdout=fd,stderr=subprocess.STDOUT,
                            check=True,env=dict(os.environ,CUDA_VISIBLE_DEVICES=gpu))
     with ThreadPoolExecutor(len(cards)) as pool:
         list(pool.map(call,cards))
